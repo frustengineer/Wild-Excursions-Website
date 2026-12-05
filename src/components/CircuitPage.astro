@@ -1,0 +1,2047 @@
+---
+import Layout from '../layouts/Layout.astro';
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { photoImage, photoSet } from '../utils/photo';
+import { circuits, type Circuit } from '../data/circuits';
+import { tours } from '../data/tours';
+import { testimonialsByJungle } from '../data/testimonials';
+import { buildCircuitPlan, circuitBySlug, listPhrase, nightBreakdown, numberWord, safariBreakdown } from '../data/circuitContent';
+import askBgSource from '../../home_images/bengal-tiger-wildlife-06.webp';
+import whyPortrait from '../../home_images/bengal-tiger-wildlife-01.webp';
+import whyTree from '../../home_images/bengal-tiger-wildlife-22.webp';
+import whyCub from '../../home_images/bengal-tiger-wildlife-28.webp';
+import whyWater from '../../home_images/bengal-tiger-wildlife-25.webp';
+import overviewFallback from '../../home_images/bengal-tiger-wildlife-38.webp';
+import { lastModified } from '../utils/lastModified';
+import { personSchema } from '../data/authors';
+import FaqAccordion from './FaqAccordion.astro';
+import PhoneCountrySelect from './PhoneCountrySelect.astro';
+import { COUNTRY_CODES } from '../data/countryCodes';
+import tripAdvisorLogo from '../../trip_advisor.webp';
+
+/**
+ * One layout for every circuit detail page under /tours/.
+ *
+ * The page files are thin wrappers: they pass a slug and nothing else. Everything on
+ * the page is derived from `circuits.ts` (the trip), `circuitParks.ts` (the reserves)
+ * and `circuitContent.ts` (the night-split rule plus the hand-written copy for that
+ * circuit). A change here reaches all eighteen pages; a change to one trip's numbers
+ * belongs in CIRCUIT_COPY, not in this file.
+ */
+interface Props {
+  /** The circuit's slug in circuits.ts. */
+  slug: string;
+}
+
+const { slug } = Astro.props as Props;
+const circuit: Circuit = circuitBySlug(slug);
+const plan = buildCircuitPlan(circuit);
+const { copy, parks, nights, safaris, startCity, endCity, totalNights, totalDays, totalSafaris } = plan;
+
+const pagePath = `/tours/${slug}/`;
+// Git's own last commit date for this file and its data; undefined until the page is
+// committed, so no date is ever invented.
+const updated = lastModified(Astro.routePattern);
+const updatedLabel = updated
+  ? new Date(`${updated}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  : '';
+const pageUrl = new URL(pagePath, Astro.site).toString();
+const orgId = new URL('/#organization', Astro.site).toString();
+
+// --- small text helpers ---------------------------------------------------------
+// Counts are phrased in one place, circuitContent.ts, so /llms.txt and this page
+// cannot describe the same trip two different ways.
+const num = numberWord;
+const Num = (n: number) => { const word = num(n); return `${word.charAt(0).toUpperCase()}${word.slice(1)}`; };
+const list = listPhrase;
+
+const parkNames = parks.map((park) => park.name);
+const parkCount = parks.length;
+const states = [...new Set(parks.map((park) => park.state))];
+const isLoop = startCity === endCity;
+const reserveWord = parkCount === 1 ? 'reserve' : 'reserves';
+
+const safariCounts = safariBreakdown(plan);
+
+const nightCounts = nightBreakdown(plan);
+
+// --- images ---------------------------------------------------------------------
+// The hero is stepped down into a WebP srcset rather than shipped whole: several of the
+// source photographs are over 7000px wide.
+const heroSource = copy.hero ?? circuit.photo;
+const heroAlt = copy.heroAlt ?? `${circuit.name}: a tiger in the forests of ${circuit.region}`;
+const hero = await photoSet(heroSource, [1280, 1920, 2560], { quality: 82 });
+// Portrait crop: the overview photo sits beside a tall column of text, so it is cut to 3:4
+// at build time rather than letting object-fit throw away two thirds of a landscape frame.
+const overviewSource = copy.overview ?? parks[0]?.photo ?? overviewFallback;
+const overviewAlt = copy.overviewAlt ?? parks[0]?.alt ?? 'A Bengal tiger in central Indian forest';
+const overview = await photoSet(overviewSource, [560, 840, 1120], { height: Math.round(1120 * 4 / 3), fit: 'cover', position: 'entropy' });
+// 1200x630 is what Layout declares in og:image:width/height, and social cards crop to it.
+const ogImage = await photoImage(copy.og ?? heroSource, { width: 1200, height: 630, fit: 'cover', position: 'entropy', quality: 82 });
+
+// --- the reserves ----------------------------------------------------------------
+// Straight from the park library, in the order they are driven. This drives both the
+// parks section and the `subjectOf` entities in the structured data.
+const parksIncluded = parks.map((park) => ({
+  name: park.name,
+  full: park.full,
+  state: park.state,
+  href: park.href,
+  lead: park.lead,
+  facts: park.facts,
+  extra: park.extra,
+}));
+
+// --- answer-engine block ---------------------------------------------------------
+// The facts a person (or a model answering for one) asks for first, in one liftable
+// table. Every value is computed from the itinerary below, so the two cannot drift.
+const tripFacts: Array<[string, string]> = [
+  ['Duration', `${totalNights} nights / ${totalDays} days`],
+  ['Reserves', list(parkNames)],
+  ['Route', plan.airports],
+  ['Jeep safaris', `${totalSafaris} in a private vehicle: ${safariCounts}`],
+  ['Nights', `${plan.arrivalNight ? `one in ${startCity} on arrival, then ` : ''}${nightCounts}`],
+  ['Naturalist', `One Wild Excursions naturalist for the whole ${parkCount > 2 ? 'circuit' : 'trip'}`],
+  ['Open season', plan.season],
+  ['Best for sightings', 'March to June, when water thins out and so does the cover'],
+  ['Permits', plan.permitNote],
+  ['Price', 'Custom quote, land-only, by lodge tier and season'],
+];
+
+// --- generated section copy -------------------------------------------------------
+const parksTitle = copy.parksTitle ?? `Journey through ${circuit.region}’s tiger country`;
+const parksLead = isLoop
+  ? `One loop, ${num(parkCount)} ${reserveWord}, one airport.`
+  : `One route, ${num(parkCount)} ${reserveWord}, no backtracking.`;
+const parksIntro = `This ${parkCount > 2 ? 'circuit' : 'route'} crosses ${num(parkCount)} of ${circuit.region}’s tiger ${reserveWord}, each with its own terrain, its own season and its own resident tigers. In the order you drive them, the route includes:`;
+const parksFoot = isLoop
+  ? 'The reserves are visited in the order that keeps the loop tight, so no stretch of road is driven twice and most of your time goes on drives rather than transfers.'
+  : 'The reserves are visited in geographic order, so each transfer moves you forward instead of doubling back — which keeps the driving short and leaves most of your time for drives.';
+
+const stopLabels = plan.routeStops.map((stop) => stop.label);
+const mapIntro = `The route runs ${stopLabels.join(' → ')}. The line shows the order of travel rather than the exact road taken. Tap the map to open it in full, where the trip reads day by day and every reserve is one click away.`;
+const mapAria = `Map of the route, from ${stopLabels[0]} through ${list(stopLabels.slice(1, -1))} to ${stopLabels.at(-1)}`;
+
+const itinIntro = `${Num(totalNights)} nights across ${num(parkCount)} ${reserveWord}, ${isLoop ? `arriving and leaving from ${startCity}` : `arriving at ${startCity} and flying home from ${endCity}`}. Every drive is private and naturalist-led, and the plan below is the shape of the trip — exact gates and zones are fixed once your permits are confirmed.`;
+const itinFoot = 'Permits are date, shift and zone specific, so a day may be reordered to hold the better drive. Longer and shorter versions of this route, adding or dropping a reserve, are available on request.';
+
+const inexIntro = `The quote for this ${parkCount > 2 ? 'circuit' : 'trip'} is a single figure, and these two lists are what sits inside and outside it. Anything you would rather add — an extra night, a lodge in a higher category, a second vehicle for photographers — is priced separately before you confirm.`;
+const inexFoot = `Park fees are set by the ${list(states)} forest ${states.length > 1 ? 'departments' : 'department'} and can change between seasons. If a rate is revised after you book, we show you the department notice rather than simply passing on a number.`;
+
+const bookingIntro = `Forest permits are released months ahead of travel and the strongest gates sell within hours of opening, which is why the order of the steps below matters as much as the dates themselves.`;
+const moreIntro = `${totalDays >= 10 ? 'This is one of the longer routes we run.' : 'This is one of our shorter routes.'} These are the others through the same forests, each one a trip we run on the same terms.`;
+const whyLede = copy.whyLede ?? `${Num(totalDays)} days across ${num(parkCount)} ${reserveWord} only works if the parts behind it hold: the permits, the gates, the drivers, the person in the seat beside you. This is how we run it.`;
+const faqIntro = `The questions people ask before they commit ${num(totalDays)} days to one route. Anything not answered here, <a href="#enquire">ask us below</a> — a specialist answers, not a bot.`;
+const askTitle = `Get a quote for your private ${num(totalDays)}-day ${parkCount > 2 ? 'tiger circuit' : 'tiger safari'}`;
+const crmSource = `circuit_${slug.replace(/-/g, '_')}`;
+
+// --- direct, self-contained answers ------------------------------------------------
+// Each one stands on its own if an answer engine quotes it without the page around it.
+const faqs = [
+  {
+    question: `How long is the ${circuit.name} safari?`,
+    answer: `The route runs ${totalNights} nights and ${totalDays} days. It ${isLoop ? `starts and ends at ${startCity}` : `starts at ${startCity} and ends at ${endCity}`}, covering ${num(parkCount)} tiger ${reserveWord} — ${list(parkNames)} — ${isLoop ? 'on one loop' : 'in one line with no backtracking'}.`,
+  },
+  {
+    question: 'Which tiger reserves are included?',
+    answer: `${Num(parkCount)}: ${list(parks.map((park) => `${park.full} in ${park.state}`))}. They are driven in the order that keeps the transfers shortest, with ${nightCounts}${plan.arrivalNight ? `, plus one night in ${startCity} on arrival` : ''}.`,
+  },
+  {
+    question: 'How many safaris does the trip include?',
+    answer: `${Num(totalSafaris)} jeep safaris in a private vehicle: ${safariCounts}.${plan.softActivities.includes('Panna') ? ' Panna also includes a boat ride on the Ken river where the season, the water level and current forest rules allow it.' : ''}${plan.softActivities.includes('Satpura') ? ' Satpura adds a walking safari and canoe time on the Denwa, which it is uniquely licensed for, subject to season and water level.' : ''}`,
+  },
+  {
+    question: 'When is the best time to travel this route?',
+    answer: `${plan.season}. March to June gives the best odds of a tiger sighting, because shrinking water concentrates animals and thinner foliage improves visibility. November to February is cooler and better for birding.`,
+  },
+  {
+    question: 'How far in advance should the trip be booked?',
+    answer: `Book before the permit window opens. ${plan.permitNote}, and the strongest gates are taken within hours, so a ${totalDays}-day route across ${num(parkCount)} ${reserveWord} is planned around that release rather than booked close to departure.`,
+  },
+  {
+    question: 'Are the safaris private or shared?',
+    answer: `Private throughout. You have your own jeep inside every reserve, your own air-conditioned vehicle for every road transfer, and the same Wild Excursions naturalist from ${parkNames[0]} to ${parkNames.at(-1)} rather than a new guide at each park.`,
+  },
+  {
+    question: 'Which airports does the route use?',
+    answer: isLoop
+      ? `You fly into and out of ${startCity}, which is why this route is a loop — one flight in, one flight out, and no internal flights.`
+      : `You fly into ${startCity} and out of ${endCity}. That is why the route runs in this direction: each transfer moves you towards the departure airport instead of back towards the arrival one.`,
+  },
+  {
+    question: 'What is included in the price?',
+    answer: `${Num(totalNights)} nights of accommodation${plan.arrivalNight ? ` (one night in ${startCity} on bed and breakfast, every park night on full board)` : ' on full board at the park lodges'}, ${totalSafaris} private jeep safaris, all forest permits, gate entry, gypsy hire and guide charges, a naturalist for the whole ${parkCount > 2 ? 'circuit' : 'trip'}, every land transfer in a private air-conditioned vehicle, and 5% GST. Airfare, visa fees, travel insurance and personal expenses are not included.`,
+  },
+  {
+    question: 'What is the cancellation policy?',
+    answer: 'Cancel 120 days or more before departure for a 100% refund, 60 to 120 days for 75%, 45 to 60 days for 50%, and 30 to 45 days for 25%. Inside 30 days, or on a no-show, no refund is due. Forest permits are non-transferable once issued, which is what the bands are built around.',
+  },
+  {
+    question: 'Is a tiger sighting guaranteed?',
+    answer: `No. No operator can guarantee a wild tiger, and we do not. What ${totalSafaris} drives across ${num(parkCount)} ${reserveWord} buys you is repetition: different terrain, different zones and different light over ${num(totalDays)} days, so a single quiet morning does not decide the trip.`,
+  },
+  ...(copy.extraFaqs ?? []),
+];
+
+const overviewHighlights = [
+  {
+    lead: isLoop ? `${Num(parkCount)} reserves, one airport` : `${Num(parkCount)} reserves, one line on the map`,
+    text: isLoop
+      ? `${list(parkNames)} are all reached from ${startCity}, so the trip has one flight in and one flight out and the shortest total driving of any route covering this much ground.`
+      : `${list(parkNames)} run in geographic order, so each transfer moves you forward instead of doubling back — ${startCity} in, ${endCity} out.`,
+  },
+  ...parks.map((park) => park.highlight),
+  {
+    lead: 'Private, naturalist-led throughout',
+    text: `Morning and afternoon drives at every reserve in your own 4x4 gypsy, with permits, zones and lodges planned around your dates — ${totalSafaris} drives in all.`,
+  },
+];
+
+// --- the day-by-day ----------------------------------------------------------------
+// Generated from the night split in circuitContent.ts. See the rule documented there
+// before correcting a day number: change the split, not the itinerary.
+const itinerary = plan.itinerary;
+// One rendition set per leg, keyed by its heading, built alongside the days above.
+const legPhotos = Object.fromEntries(
+  await Promise.all(
+    itinerary.map(async (leg) => [leg.leg, await photoSet(leg.photo, [700, 1000, 1400], { height: 1000, fit: 'cover', position: 'entropy' })] as const)
+  )
+);
+const routeStops = plan.routeStops;
+// The panel beside the map is driven by the same day data as the section below, joined to
+// the route coordinates by place name, so the two can never fall out of step.
+const mapDays = itinerary.flatMap((leg) => leg.days).map((day) => {
+  const stop = routeStops.find((candidate) => candidate.label === day.at);
+  return { n: day.n, title: day.title, at: day.at, kind: day.kind, lat: stop?.lat ?? 0, lng: stop?.lng ?? 0 };
+});
+
+const inexCards = [
+  {
+    kind: 'in',
+    title: 'Trip inclusions',
+    items: [
+      `${Num(totalNights)} nights of accommodation: ${plan.arrivalNight ? `one night in ${startCity} on bed and breakfast, and every park night on full board — breakfast, lunch and dinner` : 'every night on full board at the park lodges — breakfast, lunch and dinner'}.`,
+      `${totalSafaris} exclusive jeep safaris in a private vehicle — ${safariCounts}.`,
+      `All forest permits, gate entry, gypsy hire and forest guide charges across the ${num(parkCount)} ${reserveWord}.`,
+      `A Wild Excursions naturalist with you for the whole ${parkCount > 2 ? 'circuit' : 'trip'}, not a different one at each park.`,
+      `Every land transfer in a private air-conditioned vehicle, from the ${startCity} arrival to the ${endCity} departure.`,
+      ...(plan.softActivities.includes('Panna') ? ['The Ken river boat ride at Panna, where the season, the water level and current forest rules allow it.'] : []),
+      ...(plan.softActivities.includes('Satpura') ? ['Walking safaris and canoe time on the Denwa at Satpura, subject to season, water level and current forest-department rules.'] : []),
+      ...(endCity === 'Khajuraho' ? ['Time at the Western Group of temples in Khajuraho on the final morning, subject to your flight time.'] : []),
+      `Assistance on arrival at ${startCity} and at every lodge check-in.`,
+      'All currently applicable taxes, including 5% GST.',
+      ...(copy.extraIncluded ?? []),
+    ],
+  },
+  {
+    kind: 'ex',
+    title: 'Trip exclusions',
+    items: [
+      'International and domestic airfare, and any visa or e-visa fees.',
+      ...(endCity === 'Khajuraho' ? ['Monument entry and still or video camera fees at Khajuraho.'] : []),
+      'Expenses of a personal nature — tips, laundry, telephone calls, alcohol and anything billed to your room.',
+      'Travel insurance, which we ask every guest to carry.',
+      'Any cost arising from flight changes, road closures, political unrest or natural events, or from a revision of forest fees and permit rates.',
+      'Anything not listed in the inclusions.',
+      ...(copy.extraExcluded ?? []),
+    ],
+  },
+];
+
+// The refund bands are the company's standard policy, the same one every tour page carries;
+// the permit window is the one the site's park FAQs already state.
+const bookingSteps = [
+  { title: 'Tell us the dates', text: `Send the window you are thinking of and the number of travellers. ${Num(totalDays)} days is a fixed shape, so a rough month is enough to start with.` },
+  { title: 'We check the permits before quoting', text: `${plan.permitNote} and the strong gates go first, so your dates are checked against what is actually open at ${list(parkNames)} rather than against a calendar.` },
+  { title: 'You get a written quote', text: 'Lodges named, drives counted and the inclusion list above attached, with the price held for a stated number of days.' },
+  { title: 'Confirm with the booking advance', text: 'The advance stated on your quote is what holds the permits and the lodge rooms. Until it is paid nothing is reserved, because permits cannot be held unpaid.' },
+  { title: 'Send one photo ID per traveller', text: 'A government photo ID for every guest, spelled exactly as it will be carried. Permits are issued in those names and the forest department checks them at the gate; names cannot be changed afterwards.' },
+  { title: 'Balance, then your documents', text: 'The balance clears before departure, and your permits, lodge vouchers, day-by-day sheet and the contacts for your driver and naturalist follow by email.' },
+];
+
+const refundBands = [
+  ['120 days or more before departure', '100% refund'],
+  ['60 to 120 days before departure', '75% refund'],
+  ['45 to 60 days before departure', '50% refund'],
+  ['30 to 45 days before departure', '25% refund'],
+  ['Under 30 days, or no-show', 'No refund'],
+];
+
+const refundNotes = [
+  'Cancellations are only accepted in writing, by email to <a href="mailto:info@wildexcursions.in">info@wildexcursions.in</a>. The date we receive that email is the date the band above is read from.',
+  'Refunds are calculated on the total tour cost and processed within 7 to 8 working days, to the bank account you give us. Bank and transaction charges are deducted from the amount refunded.',
+  'Money already spent on your behalf and not recoverable — visa fees, air tickets, a non-refundable lodge rate — stays with the traveller.',
+  'You can move to another departure date instead of cancelling, with no change fee from us. Any difference in park, lodge or season rates is payable.',
+];
+
+const totalDaysCount = itinerary.reduce((count, leg) => count + leg.days.length, 0);
+
+// Every other tour we run, in the slider below: the multi-reserve circuits from the tours
+// listing, then the single-park packages. Both come from their own data modules, so a tour
+// added there appears here without this page being touched.
+const packageSlugs = ['tadoba-tiger-safari', 'kanha-tiger-safari', 'bandhavgarh-tiger-safari', 'pench-tiger-safari'];
+const otherTours = [
+  ...circuits
+    .filter((entry) => entry.slug !== slug)
+    .map((entry) => ({
+      name: entry.name,
+      meta: `${entry.duration} · ${entry.region}`,
+      text: entry.summary,
+      href: entry.href,
+      cta: 'View tour',
+      photo: entry.photo,
+    })),
+  ...packageSlugs.flatMap((packageSlug) => {
+    const tour = tours.find((item) => item.slug === packageSlug);
+    return tour
+      ? [{
+          name: tour.name,
+          meta: `${tour.duration} · ${tour.region}`,
+          text: tour.shortDescription,
+          href: `/tours/${tour.jungle}/${tour.slug}/`,
+          cta: 'View tour',
+          photo: tour.image,
+        }]
+      : [];
+  }),
+];
+
+const moreTours = await Promise.all(otherTours.map(async (tour) => ({
+  ...tour,
+  image: await getImage({ src: tour.photo, width: 520, height: 390, fit: 'cover', position: 'entropy', format: 'webp', quality: 78 }),
+})));
+
+// The reasons are the company's own, from the mission on /about/: small groups, and owning
+// the execution rather than only the itinerary. Nothing here promises an animal.
+const whyReasons = [
+  { title: 'We run the trip, not just the plan', text: 'Route, permits, naturalist, lodges and transfers are all ours to deliver. When a gate closes or a road washes out, the fix happens that morning, from our own team, not through a supplier you have never met.' },
+  { title: 'Independent, so the gate comes first', text: 'We do not own lodges, which means the stay is chosen to suit the gate on your permit instead of the permit being bent to suit a bed we need to fill.' },
+  { title: `One naturalist for the whole ${parkCount > 2 ? 'circuit' : 'trip'}`, text: `The same person travels with you from ${parkNames[0]} to ${parkNames.at(-1)} rather than a new guide at each park, so by the second reserve they already know what you came for and how you like to work.` },
+  { title: 'Permits taken on the day they open', text: `${plan.permitNote} and the best gates go within the hour. We book on the opening day, with traveller names, zones and shifts handled for you.` },
+  { title: 'Private from the first drive to the last', text: 'Your own jeep and your own road vehicle throughout: no shared seats, no stranger’s schedule, and the freedom to stay with a sighting instead of moving on.' },
+  { title: 'Honest about what a forest can give', text: `We will not promise you a tiger. We promise the drives, the zones and the hours that make one likely — ${totalSafaris} of them here — and a naturalist who can read the forest when it is quiet.` },
+];
+
+const whyPhotos = await Promise.all([
+  { src: whyPortrait, alt: 'Close portrait of a Bengal tiger looking down towards the camera' },
+  { src: whyTree, alt: 'A Bengal tiger walking out between the buttress roots of a huge forest tree' },
+  { src: whyCub, alt: 'A tiger cub picking its way down a rocky slope towards the camera' },
+  { src: whyWater, alt: 'A Bengal tiger standing in shallow water with its head raised, mouth open' },
+].map(async (photo) => ({
+  alt: photo.alt,
+  image: await getImage({ src: photo.src, width: 900, height: 1320, fit: 'cover', position: 'entropy', format: 'webp', quality: 80 }),
+})));
+
+// Every real review the site holds, read from its own testimonial data rather than retyped
+// here, so a correction there corrects every circuit page. Each card says which tour the
+// guest actually booked rather than implying they travelled this exact route.
+const guestVoices = await Promise.all(
+  Object.entries(testimonialsByJungle)
+    .flatMap(([jungle, entries]) => entries.map((guest) => ({ guest, jungle })))
+    .sort((a, b) => a.guest.quote.length - b.guest.quote.length)
+    .map(async ({ guest, jungle }) => ({
+      name: guest.name,
+      city: guest.city,
+      quote: guest.quote,
+      rating: guest.rating ?? 5,
+      tourName: guest.tourName,
+      tourHref: `/tours/${jungle}/${guest.tourSlug}/`,
+      avatar: await getImage({ src: guest.avatar, width: 112, height: 112, fit: 'cover', position: 'entropy', format: 'webp', quality: 80 }),
+    }))
+);
+
+// The guest gallery: the travellers' own photographs, the same folder the review galleries on
+// the site already draw from.
+//
+// Chosen by hand, not by filename order. The folder also holds lodge interiors, staff line-ups
+// and a 157x157 thumbnail, none of which belong in a gallery of guests; picking the first
+// fourteen alphabetically shipped several of them. Roughly half of these show overseas
+// guests, who are most of who this page is written for.
+const guestPhotoModules = import.meta.glob('../../travellers_images/*.webp', { eager: true, import: 'default' });
+
+// The grid repeats every seven cells: a 2x2, a 2x1, a 1x2, then four 1x1 (see .ls-gallery-grid).
+// Each photograph is rendered at the shape of the cell it lands in, so `object-fit: cover`
+// has nothing left to crop. Rendering everything square and letting a 2:1 cell crop it was
+// what cut the tops off heads in the wide cells.
+const GUEST_CELLS = [
+  { w: 1000, h: 1000 }, // 2x2
+  { w: 1200, h: 600 },  // 2x1 wide
+  { w: 600, h: 1200 },  // 1x2 tall
+  { w: 620, h: 620 },
+  { w: 620, h: 620 },
+  { w: 620, h: 620 },
+  { w: 620, h: 620 },
+];
+
+// Ordered to the cell pattern: the widest frames take the wide cells, the portrait ones the
+// tall cells. `attention` beats `entropy` here because it weights faces, not texture.
+const GUEST_PICKS: Array<[string, string]> = [
+  ['traveller-03-lodge-group.webp', 'Overseas guests and their Wild Excursions guides on the steps of a forest lodge'],
+  ['traveller-16.webp', 'A small group of guests beside their safari jeeps at the end of a morning drive'],
+  ['traveller-30.webp', 'Guests in a safari jeep watching a tiger walking along the track ahead of them'],
+  ['traveller-13.webp', 'A guest sitting with a village potter at his wheel on a village visit'],
+  ['traveller-10.webp', 'Guests and their naturalist outside the park interpretation centre'],
+  ['traveller-20-safari-friends.webp', 'Four guests in the back of a safari jeep on a forest track'],
+  ['traveller-17.webp', 'Guests in warm layers beside a jeep before an early winter morning drive'],
+  ['traveller-04-safari-break.webp', 'Guests stretching their legs beside the jeeps at a break between drives'],
+  ['traveller-07.webp', 'A group of guests photographed beside their jeep at sunset'],
+  ['traveller-25.webp', 'Guests in the lounge of a forest lodge before heading out'],
+  ['traveller-28.webp', 'Four guests with long lenses on a hillside above the forest'],
+  ['traveller-05-tadoba-gate.webp', 'Guests at the Mohurli gate of Tadoba Andhari Tiger Reserve'],
+  ['traveller-12.webp', 'A family sitting on the steps of their forest lodge between drives'],
+  ['traveller-22.webp', 'A family outside their lodge cottage before a morning safari'],
+];
+
+const guestGallery = await Promise.all(
+  GUEST_PICKS.map(async ([file, alt], i) => {
+    const source = guestPhotoModules[`../../travellers_images/${file}`] as ImageMetadata | undefined;
+    if (!source) throw new Error(`Guest gallery: travellers_images/${file} is missing.`);
+    const cell = GUEST_CELLS[i % GUEST_CELLS.length];
+    return {
+      alt,
+      image: await getImage({ src: source, width: cell.w, height: cell.h, fit: 'cover', position: 'attention', format: 'webp', quality: 76 }),
+    };
+  })
+);
+
+// The two badges the footer already shows, with the same figures and the same live
+// Tripadvisor listing, so this page cannot start claiming a rating the rest of the site does not.
+const trustBadges = [
+  {
+    label: 'Tripadvisor',
+    rating: '4.9',
+    caption: 'Read the reviews',
+    href: 'https://www.tripadvisor.in/Attraction_Review-g662323-d27514308-Reviews-Wild_Excursions-Nagpur_Nagpur_District_Maharashtra.html',
+    image: await getImage({ src: tripAdvisorLogo, width: 96, height: 96, fit: 'contain', background: 'white', format: 'webp', quality: 85 }),
+  },
+  // No Google listing URL is on file, so this card carries the rating without a link rather
+  // than guessing at a Maps URL that may land on a search page instead of the listing.
+  { label: 'Google reviews', rating: '5.0', caption: 'Rated by our guests', href: '', image: null },
+];
+
+// Earliest sensible travel date: the route needs permits, and the core-zone window opens
+// months ahead, so the picker starts four weeks out rather than today.
+const earliestTravel = new Date(Date.now() + 28 * 86_400_000).toISOString().slice(0, 10);
+
+// India first, then the rest alphabetically: most enquiries are domestic, and the pricing
+// a quote is built on turns on Indian citizen vs foreign national.
+const GOOGLE_MARK = '<svg class="ls-ask-google" viewBox="0 0 48 48" width="22" height="22" aria-hidden="true" focusable="false"><path fill="#ffc107" d="M43.6 20.1H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#ff3d00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4caf50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976d2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>';
+
+const askCountries = ['India', ...COUNTRY_CODES.map((country) => country.name).filter((name) => name !== 'India').sort((a, b) => a.localeCompare(b))];
+const askDurations = [`${totalDays} days`, 'Shorter', 'Longer', 'Not sure'];
+const askPartySizes = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12 or more'];
+
+// Same backdrop as the enquiry band on /tiger-safari-tours/: almost entirely black forest
+// with one side-lit tiger, so it carries a dark band and needs only a light scrim.
+const askBg = await getImage({ src: askBgSource, width: 1800, format: 'webp', quality: 72 });
+
+const tour = {
+  name: circuit.name,
+  duration: circuit.duration,
+  region: circuit.region,
+  route: circuit.route,
+  parks: circuit.parks,
+  summary: circuit.summary,
+};
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'TouristTrip',
+  '@id': `${pageUrl}#trip`,
+  name: tour.name,
+  description: `A ${tour.duration.toLowerCase()} private tiger safari across ${list(parkNames)}, travelling ${tour.route}.`,
+  image: new URL(ogImage.src, Astro.site).toString(),
+  url: pageUrl,
+  touristType: ['Wildlife enthusiasts', 'Photographers', 'Couples', 'Small private groups'],
+  itinerary: {
+    '@type': 'ItemList',
+    numberOfItems: totalDaysCount,
+    itemListElement: itinerary.flatMap((leg) => leg.days).map((day, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: { '@type': 'TouristDestination', name: `Day ${day.n}: ${day.title}`, description: day.text },
+    })),
+  },
+  // The reserves as named places rather than words in a sentence, so the trip is tied to
+  // the entities a search or answer engine already knows.
+  subjectOf: parksIncluded.map((park) => ({
+    '@type': 'TouristDestination',
+    name: park.full,
+    address: { '@type': 'PostalAddress', addressRegion: park.state, addressCountry: 'IN' },
+    ...(park.href ? { url: new URL(park.href, Astro.site).toString() } : {}),
+  })),
+  provider: { '@id': orgId },
+  author: personSchema('Hardik Patel', 'Founder'),
+  offers: {
+    '@type': 'Offer',
+    description: 'Custom quote, land-only, priced by lodge tier and season.',
+    availability: 'https://schema.org/InStock',
+    url: new URL('/customize-trip/', Astro.site).toString(),
+    seller: { '@id': orgId },
+  },
+};
+---
+
+<Layout
+  title={copy.title}
+  description={copy.description}
+  canonicalPath={pagePath}
+  image={ogImage.src}
+  breadcrumb={tour.name}
+  heroUnderHeader
+  criticalImagePreloads={[{ href: hero.src, srcset: hero.srcset, sizes: '100vw', type: 'image/webp' }]}
+  defaultTheme="light"
+>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" />
+
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+  <div class="luxury-safari">
+
+    <section class="ls-hero" aria-labelledby="page-title">
+      <img
+        class="ls-hero-image"
+        src={hero.src}
+        srcset={hero.srcset}
+        sizes="100vw"
+        alt={heroAlt}
+        width={hero.width}
+        height={hero.height}
+        fetchpriority="high"
+      />
+      <div class="ls-hero-inner">
+        <h1 id="page-title">{tour.name}</h1>
+        <p class="ls-hero-dek" set:html={copy.dek} />
+        <div class="ls-hero-actions">
+          <a class="ls-hero-btn" href="#enquire">Request a private quote</a>
+          <a class="ls-hero-btn is-ghost" href="#itinerary">View the itinerary</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="ls-section ls-overview" id="tour-detail" aria-labelledby="overview-title">
+      <div class="ls-wrap ls-overview-grid">
+        <div class="ls-overview-copy">
+          <h2 id="overview-title">Tour Overview</h2>
+          <p class="ls-byline">Route planned by <a href="/about/#hardik-patel">Hardik Patel</a>, Founder, Wild Excursions{updatedLabel && <> &middot; Updated <time datetime={updated}>{updatedLabel}</time></>}</p>
+          <p class="ls-overview-lede" set:html={copy.lede} />
+          <ul class="ls-overview-points">
+            {overviewHighlights.map((point) => (
+              <li><strong>{point.lead}:</strong> {point.text}</li>
+            ))}
+          </ul>
+
+          <table class="ls-facts">
+            <caption>{tour.name} at a glance</caption>
+            <tbody>
+              {tripFacts.map(([label, value]) => (
+                <tr><th scope="row">{label}</th><td>{value}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <figure class="ls-overview-figure">
+          <img
+            src={overview.src}
+            srcset={overview.srcset}
+            sizes="(max-width:900px) 100vw, 42vw"
+            alt={overviewAlt}
+            width="1120"
+            height="1493"
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+      </div>
+    </section>
+
+    <section class="ls-section ls-parks" id="parks" aria-labelledby="parks-title">
+      <div class="ls-wrap">
+        <header class="ls-parks-head">
+          <h2 id="parks-title">{parksTitle}</h2>
+        </header>
+        <p class="ls-parks-lead">{parksLead}</p>
+        <p class="ls-parks-intro">{parksIntro}</p>
+
+        <div class="ls-parks-picker">
+          <div class="ls-parks-tabs" role="tablist" aria-orientation="vertical" aria-label="Reserves on this circuit">
+            {parksIncluded.map((park, i) => (
+              <button
+                type="button"
+                role="tab"
+                class:list={['ls-parks-tab', { 'is-active': i === 0 }]}
+                id={`park-tab-${i}`}
+                aria-controls={`park-panel-${i}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+              >
+                <span class="ls-parks-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="ls-parks-name"><strong>{park.full}</strong><span>{park.state}</span></span>
+                <svg class="ls-parks-chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
+              </button>
+            ))}
+          </div>
+
+          <div class="ls-parks-panels">
+            {parksIncluded.map((park, i) => (
+              <div
+                class="ls-parks-panel"
+                role="tabpanel"
+                id={`park-panel-${i}`}
+                aria-labelledby={`park-tab-${i}`}
+                tabindex="0"
+                hidden={i !== 0}
+              >
+                <div class="ls-parks-body" id={`park-body-${i}`}>
+                  <h3>{park.href ? <a href={park.href}>{park.full}</a> : park.full}</h3>
+                  <p class="ls-parks-where">Stop {i + 1} of {parksIncluded.length} &middot; {park.state}</p>
+                  <p class="ls-parks-note">{park.lead}</p>
+                  <dl class="ls-parks-facts">
+                    {park.facts.map(([label, value]) => (
+                      <Fragment><dt>{label}</dt><dd>{value}</dd></Fragment>
+                    ))}
+                  </dl>
+                  <p class="ls-parks-extra">{park.extra}</p>
+                </div>
+                <button class="ls-parks-more" type="button" aria-expanded="false" aria-controls={`park-body-${i}`} hidden>See more</button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <p class="ls-parks-foot">{parksFoot}</p>
+      </div>
+    </section>
+
+    <section class="ls-section ls-map" id="route-map" aria-labelledby="route-map-title">
+      <div class="ls-wrap">
+        <header class="ls-parks-head">
+          <h2 id="route-map-title">Itinerary map</h2>
+        </header>
+        <p class="ls-parks-intro ls-itin-intro">{mapIntro}</p>
+
+        <div class="ls-map-frame">
+          <div class="ls-map-pane">
+            <div class="ls-map-canvas" data-route-map data-stops={JSON.stringify(routeStops)} role="img" aria-label={mapAria}></div>
+            <button class="ls-map-expand" type="button" data-map-expand aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+              <span data-map-expand-label>Expand map</span>
+            </button>
+            <div class="ls-map-legend" aria-hidden="true">
+              <span><i class="ls-map-key ls-map-key--safari"></i>Safari day</span>
+              <span><i class="ls-map-key ls-map-key--transfer"></i>Road transfer</span>
+            </div>
+          </div>
+
+          <div class="ls-map-side">
+            <p class="ls-map-side-head">{totalDaysCount} days &middot; {routeStops.length} stops</p>
+            <ol class="ls-map-days" data-map-days>
+              {mapDays.map((day, i) => (
+                <li>
+                  <button type="button" class:list={['ls-map-day', `is-${day.kind}`, { 'is-active': i === 0 }]} data-lat={day.lat} data-lng={day.lng} data-label={day.at}>
+                    <span class="ls-map-day-at">{day.at}</span>
+                    <span class="ls-map-day-title">Day {day.n}: {day.title}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ls-section ls-itin" id="itinerary" aria-labelledby="itinerary-title">
+      <div class="ls-wrap">
+        <header class="ls-parks-head">
+          <h2 id="itinerary-title">Park covered day by day</h2>
+        </header>
+        <p class="ls-parks-intro ls-itin-intro">{itinIntro}</p>
+
+        <ol class="ls-itin-list">
+          {itinerary.map((leg) => (
+            <li class="ls-itin-leg">
+              <div class="ls-itin-days">
+                {leg.days.map((day) => (
+                  <article class="ls-itin-day">
+                    <h3>
+                      <svg class="ls-itin-paw" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false"><g fill="currentColor"><ellipse cx="9" cy="9.6" rx="3.1" ry="4"/><ellipse cx="16" cy="7.2" rx="3.2" ry="4.2"/><ellipse cx="23" cy="9.6" rx="3.1" ry="4"/><path d="M16 14.2c4.3 0 7.8 3.2 7.8 6.9 0 2.8-2.3 4.6-5.2 4.6-1 0-1.9-.3-2.6-.3s-1.6.3-2.6.3c-2.9 0-5.2-1.8-5.2-4.6 0-3.7 3.5-6.9 7.8-6.9Z"/></g></svg>
+                      <span><b>Day {day.n}:</b> {day.title}</span>
+                    </h3>
+                    <p>{day.text}</p>
+                  </article>
+                ))}
+              </div>
+              <figure class="ls-itin-photo">
+                <img src={legPhotos[leg.leg].src} srcset={legPhotos[leg.leg].srcset} sizes="(max-width:900px) 100vw, 44vw" alt={leg.alt} width={legPhotos[leg.leg].width} height={legPhotos[leg.leg].height} loading="lazy" decoding="async" />
+              </figure>
+            </li>
+          ))}
+        </ol>
+
+        <p class="ls-parks-foot ls-itin-foot">{itinFoot}</p>
+      </div>
+    </section>
+
+    <section class="ls-section ls-inex" id="inclusions" aria-labelledby="inclusions-title">
+      <div class="ls-wrap">
+        <header class="ls-parks-head">
+          <h2 id="inclusions-title">What the price covers</h2>
+        </header>
+        <p class="ls-parks-intro ls-inex-intro">{inexIntro}</p>
+
+        <div class="ls-inex-grid">
+          {inexCards.map((card) => (
+            <article class:list={['ls-inex-card', `is-${card.kind}`]}>
+              <h3>
+                <svg class="ls-inex-paw" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false"><g fill="currentColor"><ellipse cx="9" cy="9.6" rx="3.1" ry="4"/><ellipse cx="16" cy="7.2" rx="3.2" ry="4.2"/><ellipse cx="23" cy="9.6" rx="3.1" ry="4"/><path d="M16 14.2c4.3 0 7.8 3.2 7.8 6.9 0 2.8-2.3 4.6-5.2 4.6-1 0-1.9-.3-2.6-.3s-1.6.3-2.6.3c-2.9 0-5.2-1.8-5.2-4.6 0-3.7 3.5-6.9 7.8-6.9Z"/></g></svg>
+                {card.title}
+              </h3>
+              <ul class="ls-inex-list">
+                {card.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+
+        <p class="ls-parks-foot ls-inex-foot">{inexFoot}</p>
+      </div>
+    </section>
+
+    <section class="ls-section ls-book" id="booking" aria-labelledby="booking-title">
+      <div class="ls-wrap">
+        <header class="ls-parks-head">
+          <h2 id="booking-title">Booking and cancellation</h2>
+        </header>
+        <p class="ls-parks-intro ls-inex-intro">{bookingIntro}</p>
+
+        <div class="ls-book-grid">
+          <article class="ls-book-col">
+            <h3>How a booking is made</h3>
+            <ol class="ls-book-steps">
+              {bookingSteps.map((step) => (
+                <li>
+                  <h4>{step.title}</h4>
+                  <p>{step.text}</p>
+                </li>
+              ))}
+            </ol>
+          </article>
+
+          <article class="ls-book-col ls-book-col--policy">
+            <h3>Cancellation and refunds</h3>
+            <table class="ls-book-table">
+              <caption>Refund due on a cancellation, by the notice we receive in writing</caption>
+              <thead>
+                <tr><th scope="col">Notice before departure</th><th scope="col">Refund</th></tr>
+              </thead>
+              <tbody>
+                {refundBands.map(([band, refund]) => (
+                  <tr><th scope="row">{band}</th><td>{refund}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            <ul class="ls-book-notes">
+              {refundNotes.map((note) => <li set:html={note} />)}
+            </ul>
+          </article>
+        </div>
+
+        <p class="ls-parks-foot ls-book-foot">If we cancel a departure ourselves &mdash; which happens only when a reserve or a route is closed by the authorities &mdash; you choose between a full refund of everything paid to Wild Excursions and a transfer to another date at no charge.</p>
+      </div>
+    </section>
+
+    <section class="ls-section ls-more" id="more-tours" aria-labelledby="more-tours-title">
+      <div class="ls-wrap">
+        <header class="ls-parks-head">
+          <h2 id="more-tours-title">Explore more tours</h2>
+        </header>
+        <p class="ls-parks-intro ls-inex-intro">{moreIntro}</p>
+
+        <div class="ls-rail-wrap" data-rail-wrap data-rail-auto>
+          <button class="ls-rail-arrow is-prev" type="button" data-rail-prev aria-label="Previous tours">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <ul class="ls-rail ls-more-rail" data-rail tabindex="0" role="group" aria-label="More tours, scroll sideways">
+            {moreTours.map((tour) => (
+              <li class="ls-more-card">
+                <a href={tour.href}>
+                  <img src={tour.image.src} width={tour.image.attributes.width} height={tour.image.attributes.height} alt={tour.name} loading="lazy" decoding="async" />
+                  <div class="ls-more-body">
+                    <p class="ls-more-meta">{tour.meta}</p>
+                    <h3>{tour.name}</h3>
+                    <p class="ls-more-text">{tour.text}</p>
+                    <span class="ls-more-cta" aria-hidden="true">{tour.cta} &rarr;</span>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <button class="ls-rail-arrow is-next" type="button" data-rail-next aria-label="More tours">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <p class="ls-parks-foot ls-more-foot"><a href="/tiger-safari-tours/">See every tiger safari circuit we run</a>, from a six-day pair of reserves to the sixteen-day crossing of five — or <a href="/customize-trip/">tell us your dates</a> and we will build the route around them.</p>
+      </div>
+    </section>
+
+    <section class="ls-section ls-why" id="why-us" aria-labelledby="why-title">
+      <div class="ls-wrap ls-why-grid">
+        <figure class="ls-why-figure">
+          <div class="ls-why-stack">
+            {whyPhotos.map((photo, i) => (
+              <img
+                class:list={['ls-why-shot', { 'is-active': i === 0 }]}
+                src={photo.image.src}
+                width={photo.image.attributes.width}
+                height={photo.image.attributes.height}
+                alt={photo.alt}
+                loading="lazy"
+                decoding="async"
+                data-why-shot
+              />
+            ))}
+          </div>
+          <div class="ls-why-dots" data-why-dots>
+            {whyPhotos.map((photo, i) => (
+              <button
+                class:list={['ls-why-dot', { 'is-active': i === 0 }]}
+                type="button"
+                data-why-dot
+                aria-label={`Show photo ${i + 1} of ${whyPhotos.length}`}
+                aria-current={i === 0 ? 'true' : undefined}
+              ></button>
+            ))}
+          </div>
+        </figure>
+
+        <div class="ls-why-copy">
+          <h2 id="why-title">Why travel with us</h2>
+          <p class="ls-why-lede">{whyLede}</p>
+          <ul class="ls-why-list">
+            {whyReasons.map((reason) => (
+              <li>
+                <h3>
+                  <svg class="ls-inex-paw" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" focusable="false"><g fill="currentColor"><ellipse cx="9" cy="9.6" rx="3.1" ry="4"/><ellipse cx="16" cy="7.2" rx="3.2" ry="4.2"/><ellipse cx="23" cy="9.6" rx="3.1" ry="4"/><path d="M16 14.2c4.3 0 7.8 3.2 7.8 6.9 0 2.8-2.3 4.6-5.2 4.6-1 0-1.9-.3-2.6-.3s-1.6.3-2.6.3c-2.9 0-5.2-1.8-5.2-4.6 0-3.7 3.5-6.9 7.8-6.9Z"/></g></svg>
+                  {reason.title}
+                </h3>
+                <p>{reason.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="ls-section ls-says" id="guest-reviews" aria-labelledby="says-title">
+      <div class="ls-wrap">
+        <header class="ls-parks-head">
+          <h2 id="says-title">What our guests say</h2>
+        </header>
+        <p class="ls-parks-intro ls-inex-intro">Reviews left on Google by guests we have taken into the forests of Maharashtra and Madhya Pradesh. Each card says which trip it came from.</p>
+
+        <div class="ls-rail-wrap" data-rail-wrap>
+          <button class="ls-rail-arrow is-prev" type="button" data-rail-prev aria-label="Previous reviews">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <ul class="ls-rail ls-says-rail" data-rail tabindex="0" role="group" aria-label="Guest reviews, scroll sideways">
+            {guestVoices.map((guest) => (
+              <li class="ls-says-card">
+                <p class="ls-says-stars" aria-label={`${guest.rating} out of 5`}>
+                  <span aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                  <b>{guest.rating.toFixed(1)}</b>
+                </p>
+                <blockquote>{guest.quote}</blockquote>
+                <figure class="ls-says-by">
+                  <img src={guest.avatar.src} width={guest.avatar.attributes.width} height={guest.avatar.attributes.height} alt="" loading="lazy" decoding="async" />
+                  <figcaption>
+                    <b>{guest.name}</b>
+                    <span>{guest.city}</span>
+                    <span>Booked <a href={guest.tourHref}>{guest.tourName}</a></span>
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+          <button class="ls-rail-arrow is-next" type="button" data-rail-next aria-label="More reviews">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ls-section ls-gallery" aria-labelledby="gallery-title">
+      <div class="ls-wrap">
+        <header class="ls-parks-head">
+          <h2 id="gallery-title">Guest gallery</h2>
+        </header>
+        <p class="ls-parks-intro ls-inex-intro">Photographs sent to us by the people who travelled: gates, jeeps, lodges and the long road between reserves. Nothing here is a stock image.</p>
+
+        <div class="ls-gallery-grid">
+          {guestGallery.map((photo) => (
+            <figure>
+              <img src={photo.image.src} width={photo.image.attributes.width} height={photo.image.attributes.height} alt={photo.alt} loading="lazy" decoding="async" />
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="ls-section ls-faq" id="faqs" aria-labelledby="faq-title">
+      <div class="ls-wrap">
+        <header class="ls-parks-head">
+          <h2 id="faq-title">Questions about this {parkCount > 2 ? 'circuit' : 'trip'}</h2>
+        </header>
+        <p class="ls-parks-intro ls-inex-intro" set:html={faqIntro} />
+
+        <div class="ls-faq-list theme-aware">
+          <FaqAccordion faqs={faqs} schema headingLevel={3} />
+        </div>
+      </div>
+    </section>
+
+    <section class="ls-section ls-ask" id="enquire" aria-labelledby="ask-title" style={`--ls-ask-bg:url('${askBg.src}')`}>
+      <div class="ls-wrap ls-ask-grid">
+        <div class="ls-ask-intro">
+          <p class="ls-ask-eyebrow"><svg class="ls-ask-paw" viewBox="0 0 32 32" width="19" height="19" aria-hidden="true" focusable="false"><g fill="currentColor"><ellipse cx="9" cy="9.6" rx="3.1" ry="4"/><ellipse cx="16" cy="7.2" rx="3.2" ry="4.2"/><ellipse cx="23" cy="9.6" rx="3.1" ry="4"/><path d="M16 14.2c4.3 0 7.8 3.2 7.8 6.9 0 2.8-2.3 4.6-5.2 4.6-1 0-1.9-.3-2.6-.3s-1.6.3-2.6.3c-2.9 0-5.2-1.8-5.2-4.6 0-3.7 3.5-6.9 7.8-6.9Z"/></g></svg><span>Plan your wildlife safari in India</span></p>
+          <h2 id="ask-title">{askTitle}</h2>
+          <p class="ls-ask-lead">A safari specialist reads every enquiry and replies by email and on WhatsApp. Unlike an instant booking engine, every itinerary we send is built around your dates, the gates we can actually get for them, and what you came to see.</p>
+          <hr class="ls-ask-rule" />
+
+          <p class="ls-ask-talk">Prefer to talk it through?</p>
+          <p class="ls-ask-contact">
+            <span>WhatsApp or call</span> <a href="https://wa.me/917755958493">+91 77559 58493</a><br />
+            <a href="mailto:info@wildexcursions.in">info@wildexcursions.in</a>
+          </p>
+
+          <ul class="ls-ask-trust">
+            {trustBadges.map((badge) => {
+              const Tag = badge.href ? 'a' : 'span';
+              return (
+              <li>
+                <Tag class="ls-ask-badge" href={badge.href || undefined} target={badge.href ? '_blank' : undefined} rel={badge.href ? 'noopener' : undefined}>
+                  <span class="ls-ask-badge-top">
+                    {badge.image
+                      ? <img src={badge.image.src} width="26" height="26" alt="" loading="lazy" decoding="async" />
+                      : <Fragment set:html={GOOGLE_MARK} />}
+                    <em>{badge.label}</em>
+                  </span>
+                  <span class="ls-ask-stars" aria-hidden="true"><svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 1.6l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-3.9 5.6-.8z"/></svg><svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 1.6l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-3.9 5.6-.8z"/></svg><svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 1.6l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-3.9 5.6-.8z"/></svg><svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 1.6l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-3.9 5.6-.8z"/></svg><svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 1.6l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-3.9 5.6-.8z"/></svg></span>
+                  <b>{badge.rating}</b>
+                  <small>{badge.caption}</small>
+                </Tag>
+              </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <form class="ls-ask-form" method="post" data-crm-source={crmSource} aria-label={`Enquire about ${tour.name}`}>
+          <input name="website" class="ls-ask-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <input type="hidden" name="tour" value={`${tour.name} (${tour.duration})`} />
+          <input type="hidden" name="destination" value={list(parkNames)} />
+
+          <p class="ls-ask-field ls-ask-half">
+            <label for="ask-name">Name <b aria-hidden="true">*</b></label>
+            <input id="ask-name" type="text" name="name" autocomplete="name" placeholder="Eg: Jane Doe" required />
+          </p>
+          <p class="ls-ask-field ls-ask-half">
+            <label for="ask-email">Email <b aria-hidden="true">*</b></label>
+            <input id="ask-email" type="email" name="email" autocomplete="email" placeholder="Eg: jane@email.com" required />
+          </p>
+
+          <p class="ls-ask-field ls-ask-half">
+            <label for="ask-phone">Phone <b aria-hidden="true">*</b></label>
+            <span class="ls-ask-phone">
+              <PhoneCountrySelect class="ls-ask-code" id="ask-phone-code" />
+              <input id="ask-phone" type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="Eg: 98765 43210" required />
+            </span>
+          </p>
+          <p class="ls-ask-field ls-ask-half">
+            <label for="ask-date">Date of travel</label>
+            <input id="ask-date" type="date" name="checkin" min={earliestTravel} aria-describedby="ask-date-hint" />
+            <span id="ask-date-hint" class="ls-ask-hint">A tentative date is fine.</span>
+          </p>
+
+          <p class="ls-ask-field ls-ask-third">
+            <label for="ask-country">Country <b aria-hidden="true">*</b></label>
+            <select id="ask-country" name="nationality" required>
+              {askCountries.map((country) => <option value={country} selected={country === 'India'}>{country}</option>)}
+            </select>
+          </p>
+          <p class="ls-ask-field ls-ask-third">
+            <label for="ask-duration">Duration</label>
+            <select id="ask-duration" name="duration">
+              {askDurations.map((option) => <option value={option}>{option}</option>)}
+            </select>
+          </p>
+          <p class="ls-ask-field ls-ask-third">
+            <label for="ask-people">People travelling</label>
+            <select id="ask-people" name="adults">
+              {askPartySizes.map((size) => <option value={size} selected={size === '2'}>{size}</option>)}
+            </select>
+          </p>
+
+          <p class="ls-ask-field ls-ask-wide">
+            <label for="ask-message">Message</label>
+            <textarea id="ask-message" name="message" rows="4" placeholder="Tell us who is travelling, which reserves matter most, and any photography, lodge or access needs we should plan around."></textarea>
+          </p>
+
+          <fieldset class="ls-ask-note">
+            <legend>Important note <b aria-hidden="true">*</b></legend>
+            <label class="ls-ask-check">
+              <input type="checkbox" name="permitConsent" value="Confirmed" required />
+              <span>Park entry is by permit, so I understand Wild Excursions will need every traveller&rsquo;s full name and government ID exactly as printed before any zone is held. Nothing is charged at this stage.</span>
+            </label>
+          </fieldset>
+
+          <button type="submit" class="ls-ask-submit">Send Query</button>
+          <p class="ls-ask-fine">We reply by email and WhatsApp. No spam, and we never pass your details on.</p>
+
+          <p class="we-crm-message we-crm-success ls-ask-wide" role="status" data-crm-form-success>Enquiry sent. A safari specialist will be in touch shortly.</p>
+          <p class="we-crm-message we-crm-error ls-ask-wide" role="alert" data-crm-form-error>We could not send your enquiry. Please check your connection and try again.</p>
+        </form>
+      </div>
+    </section>
+
+  </div>
+</Layout>
+
+<script is:inline>
+  (() => {
+    const list = document.querySelector('.ls-parks-tabs');
+    if (!list) return;
+    const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+
+    const picker = document.querySelector('.ls-parks-picker');
+    const panelsBox = document.querySelector('.ls-parks-panels');
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
+    // The cap only makes sense while the list sits beside the panel; stacked, the panel shows in full.
+    const sideBySide = window.matchMedia('(min-width: 821px)');
+    let current = 0;
+
+    // Re-measure the list, then decide whether this panel's text is actually cut off. Only then
+    // is the toggle shown: a "See more" that reveals nothing is worse than none at all.
+    const refresh = () => {
+      if (sideBySide.matches) picker.style.setProperty('--ls-parks-h', `${list.offsetHeight}px`);
+      else picker.style.removeProperty('--ls-parks-h');
+
+      const panel = panels[current];
+      if (!panel) return;
+      const body = panel.querySelector('.ls-parks-body');
+      const more = panel.querySelector('.ls-parks-more');
+      const clipped = sideBySide.matches && body.scrollHeight - body.clientHeight > 4;
+      panel.classList.toggle('is-clipped', clipped);
+      more.hidden = !clipped && !panel.classList.contains('is-open');
+    };
+
+    const collapse = (panel) => {
+      const more = panel.querySelector('.ls-parks-more');
+      panel.classList.remove('is-open');
+      more.setAttribute('aria-expanded', 'false');
+      more.textContent = 'See more';
+    };
+
+    const select = (index, moveFocus) => {
+      current = index;
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.classList.toggle('is-active', on);
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+        // Roving tabindex: only the selected tab is in the tab order, so Tab leaves the
+        // group in one press and the arrow keys move within it.
+        tab.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(tab.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+      });
+      if (moveFocus) tabs[index].focus();
+      // Every reserve opens collapsed, so switching never changes the block's height.
+      panels.forEach((panel) => panel && collapse(panel));
+      refresh();
+    };
+
+    list.addEventListener('click', (event) => {
+      const tab = event.target.closest('[role="tab"]');
+      if (tab) select(tabs.indexOf(tab), false);
+    });
+
+    panelsBox.addEventListener('click', (event) => {
+      const button = event.target.closest('.ls-parks-more');
+      if (!button) return;
+      const panel = button.closest('.ls-parks-panel');
+      const open = panel.classList.toggle('is-open');
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      button.textContent = open ? 'See less' : 'See more';
+      if (!open) refresh();
+    });
+
+    // The cut-off point moves with the width of the column and the length of the text.
+    if ('ResizeObserver' in window) new ResizeObserver(refresh).observe(picker);
+    sideBySide.addEventListener('change', refresh);
+    refresh();
+
+    list.addEventListener('keydown', (event) => {
+      const current = tabs.indexOf(document.activeElement);
+      if (current < 0) return;
+      // Legacy key names ('Down', 'Up', ...) are kept alongside the modern ones so older
+      // browsers and some embedded webviews still drive the list.
+      const keys = {
+        ArrowDown: current + 1, Down: current + 1, ArrowRight: current + 1, Right: current + 1,
+        ArrowUp: current - 1, Up: current - 1, ArrowLeft: current - 1, Left: current - 1,
+        Home: 0, End: tabs.length - 1,
+      };
+      if (!(event.key in keys)) return;
+      event.preventDefault();
+      select((keys[event.key] + tabs.length) % tabs.length, true);
+    });
+  })();
+</script>
+
+
+<style is:inline>
+  .luxury-safari { --ls-navy:#213b52; --ls-deep:#16283a; --ls-gold:#a78700; --ls-cream:#fff8df; --ls-text:#444; color:var(--ls-text); background:#fff; font-family:Poppins,Arial,sans-serif; font-size:1rem; line-height:1.7; }
+  html.dark .luxury-safari { color:#e1dfd5; background:#0b0b0b; }
+  .luxury-safari .ls-wrap { width:min(100% - 2rem,1180px); margin-inline:auto; }
+  .luxury-safari .ls-section { scroll-margin-top:5.5rem; padding:clamp(3.5rem,7vw,5rem) 0; }
+
+
+  /* Hero: photograph, a scrim over it, then the page's one h1. The scrim is two gradients
+     rather than a flat tint — darkest bottom-left where the type sits, nearly clear top-right
+     so the tiger is still a photograph and not a grey wash. */
+  .ls-hero { position:relative; display:grid; overflow:hidden; align-items:center; background:var(--ls-deep); }
+  .ls-hero-image { display:block; width:100%; height:clamp(400px,76svh,820px); grid-area:1/1; object-fit:cover; object-position:center center; }
+  /* A single bottom-up fade, no side scrim: it carries the copy on the narrow crops,
+     where the text lands on the tiger's lit flank, and leaves the top of the frame clear. */
+  /* Two scrims, because the copy sits in the left column on a wide screen: a side fade
+     carries the text without flattening the right of the frame, where the animal usually
+     is. Measured over every hero photograph the eighteen circuits use — worst case for the
+     dek is 4.65:1, above the 4.5:1 AA floor, with no failing pixels. */
+  .ls-hero::after { position:absolute; z-index:1; inset:0; background:linear-gradient(90deg,rgb(8 10 7 / 66%) 0%,rgb(8 10 7 / 60%) 44%,rgb(8 10 7 / 22%) 70%,transparent 88%),linear-gradient(0deg,rgb(8 10 7 / 58%) 0%,rgb(8 10 7 / 54%) 45%,rgb(8 10 7 / 40%) 74%,transparent 95%); content:''; pointer-events:none; }
+  /* Under 900px the copy spans the full width, so a side fade cannot reach it: one
+     stronger bottom-up fade instead, which clears AA on all eighteen at 390px and 820px. */
+  @media (max-width:899px) {
+    .ls-hero::after { background:linear-gradient(0deg,rgb(8 10 7 / 90%) 0%,rgb(8 10 7 / 82%) 50%,rgb(8 10 7 / 58%) 80%,rgb(8 10 7 / 40%) 100%); }
+  }
+  /* Vertically centred in the frame, with the floating navbar's height added on top so the
+     block reads as centred to the eye rather than to the box. */
+  .ls-hero-inner { position:relative; z-index:2; width:100%; max-width:1180px; box-sizing:border-box; margin-inline:auto; padding:4.5rem 1rem 0; grid-area:1/1; align-self:center; }
+  .ls-hero h1 { max-width:15ch; margin:0 0 .85rem; color:#fff; font-size:clamp(1.85rem,4vw,3.05rem); font-weight:700; letter-spacing:-.03em; line-height:1.08; text-shadow:0 2px 24px rgb(0 0 0 / 45%); text-wrap:balance; }
+  .ls-hero-dek { max-width:50ch; margin:0 0 1.45rem; color:rgb(255 255 255 / 88%); font-size:clamp(.88rem,1.05vw,.97rem); line-height:1.62; text-shadow:0 1px 14px rgb(0 0 0 / 50%); }
+  .ls-hero-actions { display:flex; flex-wrap:wrap; gap:.65rem; }
+  .ls-hero-btn { display:inline-flex; align-items:center; padding:.76rem 1.4rem; border:1.5px solid #8a6413; border-radius:7px; background:#8a6413; color:#fff; font-size:.74rem; font-weight:700; letter-spacing:.085em; text-decoration:none; text-transform:uppercase; transition:background .2s ease,border-color .2s ease,transform .2s ease; }
+  .ls-hero-btn:hover { border-color:#6d4f0e; background:#6d4f0e; transform:translateY(-2px); }
+  .ls-hero-btn:focus-visible { outline:3px solid #fdcb08; outline-offset:3px; }
+  .ls-hero-btn.is-ghost { border-color:rgb(255 255 255 / 72%); background:transparent; }
+  .ls-hero-btn.is-ghost:hover { border-color:#fff; background:rgb(255 255 255 / 14%); }
+  @media (max-width:640px) {
+    .ls-hero-inner { padding-top:3.5rem; }
+    .ls-hero h1 { max-width:none; }
+    .ls-hero-btn { flex:1 1 100%; justify-content:center; }
+  }
+  @media (prefers-reduced-motion:reduce) { .ls-hero-btn { transition:none; } .ls-hero-btn:hover { transform:none; } }
+
+  /* The tour name is still the page's one h1 for search engines, but the band that showed it
+     was removed by request, so it is taken out of the visual flow rather than deleted. */
+
+  .ls-overview { background:#fff; }
+  html.dark .ls-overview { background:#0b0b0b; }
+  .ls-overview-grid { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:clamp(2rem,4vw,3.75rem); align-items:start; }
+  .ls-overview-copy { padding-left:clamp(1rem,2vw,1.75rem); border-left:2px solid #e6d49a; }
+  html.dark .ls-overview-copy { border-left-color:#4a3f17; }
+  .ls-overview-copy h2 { margin:0 0 1.1rem; color:#202020; font-size:clamp(1.85rem,3.4vw,2.8rem); font-weight:700; letter-spacing:-.025em; line-height:1.1; }
+  html.dark .ls-overview-copy h2 { color:#fffbeb; }
+  .ls-byline { margin:-.5rem 0 1.1rem; color:#6b5d3f; font-size:.84rem; line-height:1.6; }
+  .ls-byline a { color:#7a6200; font-weight:600; text-decoration:underline; text-underline-offset:2px; }
+  .ls-byline a:hover { color:#202020; }
+  html.dark .ls-byline { color:#c3b998; }
+  html.dark .ls-byline a { color:#fdcb08; }
+  .ls-overview-lede { margin:0 0 1.6rem; color:#4b463b; font-size:1.03rem; line-height:1.85; }
+  html.dark .ls-overview-lede { color:#d2cab1; }
+  .ls-overview-points { display:grid; gap:.9rem; margin:0; padding:0; list-style:none; }
+  .ls-overview-points li { position:relative; padding-left:1.7rem; color:#4b463b; font-size:.97rem; line-height:1.7; }
+  .ls-overview-points li::before { position:absolute; top:0; left:0; color:#cfa100; font-size:1rem; line-height:1.7; content:'✦'; }
+  .ls-overview-points strong { color:#202020; font-weight:600; }
+  html.dark .ls-overview-points li { color:#d2cab1; }
+  html.dark .ls-overview-points li::before { color:#fdcb08; }
+  html.dark .ls-overview-points strong { color:#fffbeb; }
+  /* Pinned to the top of its column and shorter than the copy, so it travels down with the
+     reader and releases at the end of the list. `align-self:start` is what gives the sticky
+     box room to move: a stretched grid item has nowhere to stick. `top` clears the fixed navbar. */
+  .ls-overview-figure { position:sticky; top:6rem; align-self:start; margin:0; }
+  .ls-overview-figure img { display:block; width:100%; height:clamp(460px,66vh,680px); object-fit:cover; border-radius:14px; background:#16283a; box-shadow:0 18px 40px rgb(32 32 32 / 14%); }
+  html.dark .ls-overview-figure img { box-shadow:0 18px 40px rgb(0 0 0 / 45%); }
+  .ls-parks { background:#fffbeb; }
+  html.dark .ls-parks { background:#111; }
+  .ls-parks-head { margin:0 0 1.9rem; text-align:center; }
+  .ls-parks-head h2 { position:relative; margin:0; padding-bottom:1.1rem; color:#202020; font-size:clamp(1.55rem,3vw,2.3rem); font-weight:700; letter-spacing:-.015em; line-height:1.2; }
+  .ls-parks-head h2::before,.ls-parks-head h2::after { position:absolute; bottom:0; left:50%; content:''; transform:translateX(-50%); }
+  .ls-parks-head h2::before { width:7.5rem; height:1px; background:#ddd1a6; }
+  .ls-parks-head h2::after { width:2.5rem; height:3px; background:#fdcb08; }
+  html.dark .ls-parks-head h2 { color:#fffbeb; }
+  html.dark .ls-parks-head h2::before { background:#4a3f17; }
+  .ls-parks-lead { margin:0 0 .35rem; color:#202020; font-size:1rem; font-weight:700; }
+  .ls-parks-intro,.ls-parks-foot { margin:0; color:#4b463b; font-size:1rem; line-height:1.7; }
+  .ls-parks-foot { margin-top:1.4rem; }
+  html.dark .ls-parks-lead { color:#fffbeb; }
+  html.dark :is(.ls-parks-intro,.ls-parks-foot) { color:#d2cab1; }
+
+  /* `stretch` (the default) rather than `start`, so the panel column matches the height of the
+     reserve list instead of ending at its own text. */
+  .ls-parks-picker { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:1.4rem; margin-top:1.1rem; }
+  /* a grid, so the one panel that is not [hidden] fills the column it is given */
+  .ls-parks-panels { display:grid; }
+  /* One framed list rather than five identical boxes: hairline dividers carry the grouping,
+     so the filled row is the only thing competing for attention. The leading number replaces
+     the decorative pin and tells the reader where the reserve falls in the route. */
+  .ls-parks-tabs { align-self:start; overflow:hidden; border:1px solid #e4d9b7; border-radius:12px; background:#fff; }
+  .ls-parks-tab { display:grid; width:100%; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.85rem; padding:.8rem 1rem; border:0; border-bottom:1px solid #f1e8ce; border-left:3px solid transparent; background:transparent; color:#3f3a31; font:inherit; text-align:left; cursor:pointer; transition:background .2s ease,border-color .2s ease,color .2s ease; }
+  .ls-parks-tab:last-child { border-bottom:0; }
+  .ls-parks-tab:hover { background:#fffaea; }
+  .ls-parks-tab:focus-visible { outline:3px solid #a17d00; outline-offset:-3px; }
+  .ls-parks-tab.is-active { border-left-color:#cfa100; background:#fff7dd; color:#202020; }
+
+  .ls-parks-num { display:grid; width:2rem; height:2rem; flex:0 0 auto; place-items:center; border:1px solid #e2cf8d; border-radius:50%; color:#a17d00; font-size:.74rem; font-weight:700; letter-spacing:-.01em; transition:background .2s ease,border-color .2s ease,color .2s ease; }
+  .ls-parks-tab.is-active .ls-parks-num { border-color:#cfa100; background:#fdcb08; color:#202020; }
+  .ls-parks-name strong { display:block; font-size:.94rem; font-weight:600; line-height:1.3; }
+  .ls-parks-name > span { display:block; color:#68635a; font-size:.72rem; font-weight:500; line-height:1.4; }
+  .ls-parks-tab.is-active .ls-parks-name > span { color:#8a6b00; }
+  .ls-parks-chev { color:#cfa100; opacity:0; transform:translateX(-5px); transition:opacity .2s ease,transform .2s ease; }
+  .ls-parks-tab.is-active .ls-parks-chev { opacity:1; transform:none; }
+
+  html.dark .ls-parks-tabs { border-color:#5e4e1b; background:#171717; }
+  html.dark .ls-parks-tab { border-bottom-color:#2e2718; color:#e1dfd5; }
+  html.dark .ls-parks-tab:hover { background:#1f1f1f; }
+  html.dark .ls-parks-tab.is-active { border-left-color:#fdcb08; background:#241f12; color:#fffbeb; }
+  html.dark .ls-parks-num { border-color:#6b5a22; color:#fdcb08; }
+  html.dark .ls-parks-tab.is-active .ls-parks-num { border-color:#fdcb08; background:#fdcb08; color:#202020; }
+  html.dark .ls-parks-name > span { color:#c8c2ae; }
+  html.dark .ls-parks-tab.is-active .ls-parks-name > span { color:#e8d98f; }
+  html.dark .ls-parks-chev { color:#fdcb08; }
+
+  /* Capped at the height of the reserve list (the custom property is measured in script, so
+     it follows the list rather than a guessed pixel value); the rest opens on See more. */
+  .ls-parks-panel { display:flex; max-height:var(--ls-parks-h,none); flex-direction:column; padding:1.4rem 1.5rem 1.4rem; border:1px solid #e9dfc0; border-radius:10px; background:#fffdf5; box-shadow:0 10px 24px rgb(32 32 32 / 6%); }
+  .ls-parks-panel.is-open { max-height:none; }
+  .ls-parks-body { position:relative; min-height:0; flex:1 1 auto; overflow:hidden; }
+  .ls-parks-panel.is-open .ls-parks-body { overflow:visible; }
+  .ls-parks-panel.is-clipped:not(.is-open) .ls-parks-body::after { position:absolute; right:0; bottom:0; left:0; height:3.4rem; background:linear-gradient(to bottom,rgb(255 253 245 / 0%),#fffdf5 88%); content:''; pointer-events:none; }
+  html.dark .ls-parks-panel.is-clipped:not(.is-open) .ls-parks-body::after { background:linear-gradient(to bottom,rgb(22 22 22 / 0%),#161616 88%); }
+  .ls-parks-more { flex:0 0 auto; align-self:flex-start; margin-top:.75rem; padding:.42rem .85rem; border:1px solid #d4c48f; border-radius:999px; background:#fff; color:#765b00; font:inherit; font-size:.8rem; font-weight:700; cursor:pointer; transition:background .2s ease,border-color .2s ease; }
+  .ls-parks-more:hover { border-color:#a17d00; background:#fff5d2; }
+  .ls-parks-more:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  html.dark .ls-parks-more { border-color:#77662e; background:transparent; color:#fdcb08; }
+  html.dark .ls-parks-more:hover { background:#322b18; }
+  .ls-parks-panel[hidden] { display:none; }
+  .ls-parks-panel:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  .ls-parks-panel h3 { margin:0 0 .3rem; color:#202020; font-size:1.15rem; font-weight:700; line-height:1.25; }
+  .ls-parks-where { margin:0 0 .75rem; color:#68635a; font-size:.76rem; font-weight:600; letter-spacing:.03em; }
+  .ls-parks-note { margin:0 0 1rem; color:#4b463b; font-size:.98rem; line-height:1.75; }
+  /* Label/value rows rather than prose: each fact is one scannable line, and the pairing is
+     carried by a <dl> so the label is programmatically tied to its value. */
+  .ls-parks-facts { display:grid; grid-template-columns:minmax(6.5rem,auto) minmax(0,1fr); gap:0; margin:0 0 1rem; border-top:1px solid #eee2c2; }
+  .ls-parks-facts dt { padding:.55rem .9rem .55rem 0; border-bottom:1px solid #eee2c2; color:#68635a; font-size:.7rem; font-weight:700; letter-spacing:.09em; line-height:1.5; text-transform:uppercase; }
+  .ls-parks-facts dd { margin:0; padding:.55rem 0; border-bottom:1px solid #eee2c2; color:#3f3a31; font-size:.86rem; line-height:1.55; }
+  .ls-parks-extra { margin:0 0 .1rem; color:#68635a; font-size:.82rem; font-style:italic; line-height:1.6; }
+  html.dark .ls-parks-facts { border-top-color:#2e2718; }
+  html.dark :is(.ls-parks-facts dt,.ls-parks-facts dd) { border-bottom-color:#2e2718; }
+  html.dark .ls-parks-facts dt { color:#c8c2ae; }
+  html.dark .ls-parks-facts dd { color:#e1dfd5; }
+  html.dark .ls-parks-extra { color:#c8c2ae; }
+  html.dark .ls-parks-panel { border-color:#5e4e1b; background:#161616; box-shadow:none; }
+  html.dark .ls-parks-panel h3 { color:#fffbeb; }
+  html.dark .ls-parks-where { color:#c8c2ae; }
+  html.dark .ls-parks-note { color:#d2cab1; }
+
+  @media (max-width:820px) {
+    .ls-parks-picker { grid-template-columns:1fr; gap:1rem; }
+    .ls-parks-panel { padding:1.15rem 1.15rem 1.25rem; }
+  }
+
+  .ls-map { background:#fffbeb; }
+  html.dark .ls-map { background:#111; }
+  /* Map and itinerary share one frame, as in the reference: the map holds its height and the
+     day list scrolls inside the same box rather than lengthening the page. */
+  .ls-map-frame { position:relative; z-index:0; display:grid; overflow:hidden; grid-template-columns:minmax(0,1fr); border:1px solid #e4d9b7; border-radius:12px; background:#fff; box-shadow:0 12px 28px rgb(32 32 32 / 8%); }
+  html.dark .ls-map-frame { border-color:#5e4e1b; background:#141414; box-shadow:none; }
+  .ls-map-pane { position:relative; min-width:0; }
+  .ls-map-canvas { width:100%; height:clamp(380px,62vh,620px); background:#eef1ea; }
+  html.dark .ls-map-canvas { background:#1a1a1a; }
+  .ls-map-canvas.leaflet-container { font-family:inherit; }
+  .ls-map-canvas .leaflet-bar a { color:#604a00; }
+  .ls-map-canvas .leaflet-bar a:hover { background:#fff7dd; }
+  /* Collapsed, the map is a preview that opens on a click anywhere in it, so it carries the
+     pointer cursor and drops the zoom buttons that would compete with that one action. */
+  .ls-map-frame:not(.is-expanded) .ls-map-canvas,
+  .ls-map-frame:not(.is-expanded) .ls-map-canvas .leaflet-marker-icon { cursor:pointer; }
+  .ls-map-frame:not(.is-expanded) .leaflet-control-zoom { display:none; }
+  .ls-map-pin { display:grid; width:26px; height:26px; place-items:center; border:2px solid #fff; border-radius:50%; background:#1f5137; box-shadow:0 2px 6px rgb(0 0 0 / 35%); color:#fff; font-family:Poppins,Arial,sans-serif; font-size:.68rem; font-weight:700; }
+  .ls-map-pin.is-end { background:#cfa100; color:#202020; }
+
+  .ls-map-legend { position:absolute; z-index:500; pointer-events:none; bottom:.7rem; left:.7rem; display:grid; gap:.25rem; padding:.5rem .7rem; border:1px solid #e4d9b7; border-radius:8px; background:rgb(255 255 255 / 92%); color:#3f3a31; font-size:.72rem; }
+  .ls-map-legend span { display:flex; align-items:center; gap:.45rem; }
+  .ls-map-key { width:14px; height:3px; border-radius:2px; }
+  .ls-map-key--safari { background:#a17d00; }
+  .ls-map-key--transfer { background:#1f5137; }
+  html.dark .ls-map-legend { border-color:#5e4e1b; background:rgb(20 20 20 / 92%); color:#e1dfd5; }
+
+  /* The day-by-day panel belongs to the full-screen view only: at the page's own width it
+     would be a column of 16 rows squeezed beside a small map. */
+  .ls-map-side { display:none; min-width:0; min-height:0; flex-direction:column; border-left:1px solid #e9dfc0; background:#fffdf5; }
+
+  .ls-map-expand { position:absolute; z-index:500; top:.7rem; right:.7rem; display:inline-flex; align-items:center; gap:.4rem; padding:.45rem .8rem; border:1px solid #e4d9b7; border-radius:999px; background:rgb(255 255 255 / 94%); color:#604a00; font:inherit; font-size:.78rem; font-weight:700; cursor:pointer; transition:background .18s ease,border-color .18s ease; }
+  .ls-map-expand:hover { border-color:#cfa100; background:#fff7dd; }
+  .ls-map-expand:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  html.dark .ls-map-expand { border-color:#5e4e1b; background:rgb(20 20 20 / 94%); color:#fdcb08; }
+  html.dark .ls-map-expand:hover { background:#322b18; }
+
+  /* The single row has to be capped at the viewport, or the day list sizes the row to its own
+     height, overflows the frame and is clipped by it instead of scrolling. */
+  .ls-map-frame.is-expanded { position:fixed; z-index:200; inset:0; grid-template-rows:minmax(0,1fr); grid-template-columns:minmax(0,1fr) minmax(0,23rem); border:0; border-radius:0; box-shadow:none; }
+  .ls-map-frame.is-expanded .ls-map-side { display:flex; }
+  .ls-map-frame.is-expanded .ls-map-pane { min-height:0; }
+  .ls-map-frame.is-expanded .ls-map-canvas { height:100%; }
+  @media (max-width:900px) {
+    .ls-map-frame.is-expanded { grid-template-rows:minmax(0,1fr) minmax(0,auto); grid-template-columns:1fr; }
+    .ls-map-frame.is-expanded .ls-map-canvas { height:100%; min-height:14rem; }
+    .ls-map-frame.is-expanded .ls-map-days { max-height:none; }
+  }
+  html.dark .ls-map-side { border-left-color:#2e2718; background:#161616; }
+  .ls-map-side-head { flex:0 0 auto; margin:0; padding:.8rem 1rem; border-bottom:1px solid #e9dfc0; color:#68635a; font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+  html.dark .ls-map-side-head { border-bottom-color:#2e2718; color:#c8c2ae; }
+  .ls-map-days { position:relative; min-height:0; flex:1 1 auto; margin:0; padding:.5rem 0; overflow-y:auto; list-style:none; overscroll-behavior:contain; }
+  /* rail behind the dots */
+  .ls-map-days::before { position:absolute; top:1.1rem; bottom:1.1rem; left:1.42rem; width:2px; background:#e6d49a; content:''; }
+  html.dark .ls-map-days::before { background:#4a3f17; }
+
+  .ls-map-day { position:relative; display:grid; width:100%; padding:.5rem 1rem .5rem 2.5rem; border:0; border-left:3px solid transparent; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; transition:background .18s ease,border-color .18s ease; }
+  .ls-map-day::before { position:absolute; top:.78rem; left:calc(1.42rem - 4px); width:10px; height:10px; border:2px solid #fffdf5; border-radius:50%; background:#1f5137; content:''; }
+  .ls-map-day.is-safari::before { background:#a17d00; }
+  html.dark .ls-map-day::before { border-color:#161616; }
+  .ls-map-day-at { color:#202020; font-size:.88rem; font-weight:600; line-height:1.35; }
+  .ls-map-day-title { color:#68635a; font-size:.76rem; line-height:1.45; }
+  .ls-map-day:hover { background:#fffaea; }
+  .ls-map-day.is-active { border-left-color:#cfa100; background:#fff7dd; }
+  .ls-map-day:focus-visible { outline:3px solid #a17d00; outline-offset:-3px; }
+  html.dark .ls-map-day-at { color:#fffbeb; }
+  html.dark .ls-map-day-title { color:#c8c2ae; }
+  html.dark .ls-map-day:hover { background:#1f1f1f; }
+  html.dark .ls-map-day.is-active { border-left-color:#fdcb08; background:#241f12; }
+
+  @media (max-width:900px) {
+    .ls-map-frame { grid-template-columns:1fr; }
+    .ls-map-canvas { height:clamp(300px,46vh,420px); }
+    .ls-map-side { border-top:1px solid #e9dfc0; border-left:0; }
+    html.dark .ls-map-side { border-top-color:#2e2718; }
+    .ls-map-days { max-height:19rem; }
+  }
+  @media (prefers-reduced-motion:reduce) { .ls-map-day { transition:none; } }
+
+  .ls-inex { background:#fffbeb; }
+  html.dark .ls-inex { background:#111; }
+  .ls-inex-intro,.ls-inex-foot { max-width:820px; margin-inline:auto; text-align:center; }
+  .ls-inex-foot { font-size:.9rem; }
+  .ls-inex-grid { display:grid; margin:2.2rem 0 0; gap:clamp(1.2rem,2.4vw,2rem); grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); }
+  .ls-inex-card { padding:clamp(1.5rem,2.6vw,2.2rem); border:1px solid #e4d9b7; border-radius:14px; background:#fff; }
+  /* The two cards are told apart by fill as well as by their headings, so the pair reads at a
+     glance without the colour carrying the meaning on its own. */
+  .ls-inex-card.is-ex { border-color:#eadfc2; background:#faf0dc; }
+  html.dark .ls-inex-card { border-color:#5e4e1b; background:#161616; }
+  html.dark .ls-inex-card.is-ex { border-color:#4a3f17; background:#1c1a14; }
+  .ls-inex-card h3 { display:flex; align-items:center; justify-content:center; gap:.6rem; margin:0 0 1.3rem; color:#202020; font-size:clamp(1.15rem,2vw,1.4rem); font-weight:700; letter-spacing:-.01em; line-height:1.25; text-align:center; }
+  html.dark .ls-inex-card h3 { color:#fffbeb; }
+  .ls-inex-paw { flex:0 0 auto; color:#a17d00; }
+  html.dark .ls-inex-paw { color:#fdcb08; }
+  .ls-inex-list { display:grid; gap:.85rem; margin:0; padding:0; list-style:none; }
+  .ls-inex-list li { position:relative; padding-left:1.85rem; color:#4b463b; font-size:.97rem; line-height:1.7; }
+  .ls-inex-list li::before { position:absolute; top:0; left:0; font-size:.95rem; font-weight:700; line-height:1.7; }
+  .ls-inex-card.is-in .ls-inex-list li::before { color:#7a6200; content:'✓'; }
+  .ls-inex-card.is-ex .ls-inex-list li::before { color:#6b5d3f; content:'✕'; }
+  html.dark .ls-inex-list li { color:#d2cab1; }
+  html.dark .ls-inex-card.is-in .ls-inex-list li::before { color:#fdcb08; }
+  html.dark .ls-inex-card.is-ex .ls-inex-list li::before { color:#a99b7c; }
+
+  .ls-book { background:#fff; }
+  html.dark .ls-book { background:#0b0b0b; }
+  .ls-book-grid { display:grid; margin-top:2.2rem; gap:clamp(1.6rem,3.2vw,3rem); grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); align-items:start; }
+  .ls-book-col h3 { margin:0 0 1.4rem; padding-bottom:.7rem; border-bottom:2px solid #e6d49a; color:#202020; font-size:clamp(1.15rem,2vw,1.4rem); font-weight:700; letter-spacing:-.01em; }
+  html.dark .ls-book-col h3 { border-bottom-color:#4a3f17; color:#fffbeb; }
+  /* The step number is the list counter rather than typed text, so the steps cannot be
+     renumbered wrongly when one is added or dropped. */
+  .ls-book-steps { display:grid; gap:1.3rem; margin:0; padding:0; list-style:none; counter-reset:ls-step; }
+  .ls-book-steps li { position:relative; padding-left:3rem; counter-increment:ls-step; }
+  .ls-book-steps li::before { position:absolute; top:0; left:0; display:flex; width:2rem; height:2rem; align-items:center; justify-content:center; border:1px solid #e4d9b7; border-radius:50%; background:#fffbeb; color:#7a6200; font-size:.85rem; font-weight:700; content:counter(ls-step,decimal-leading-zero); }
+  html.dark .ls-book-steps li::before { border-color:#5e4e1b; background:#1c1a14; color:#fdcb08; }
+  .ls-book-steps h4 { margin:.15rem 0 .35rem; color:#202020; font-size:1rem; font-weight:600; line-height:1.4; }
+  html.dark .ls-book-steps h4 { color:#fffbeb; }
+  .ls-book-steps p { margin:0; color:#4b463b; font-size:.95rem; line-height:1.7; }
+  html.dark .ls-book-steps p { color:#d2cab1; }
+
+  .ls-book-table { width:100%; border-collapse:collapse; margin:0 0 1.4rem; font-size:.95rem; }
+  .ls-book-table caption { padding-bottom:.7rem; color:#68635a; font-size:.82rem; line-height:1.5; text-align:left; }
+  html.dark .ls-book-table caption { color:#c8c2ae; }
+  .ls-book-table th,.ls-book-table td { padding:.65rem .8rem; border-bottom:1px solid #eadfc2; text-align:left; }
+  html.dark .ls-book-table th,html.dark .ls-book-table td { border-bottom-color:#2e2718; }
+  .ls-book-table thead th { background:#fffbeb; color:#68635a; font-size:.74rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  html.dark .ls-book-table thead th { background:#1c1a14; color:#c8c2ae; }
+  .ls-book-table tbody th { color:#4b463b; font-weight:500; }
+  .ls-book-table tbody td { color:#202020; font-weight:600; white-space:nowrap; }
+  html.dark .ls-book-table tbody th { color:#d2cab1; }
+  html.dark .ls-book-table tbody td { color:#fffbeb; }
+  .ls-book-notes { display:grid; gap:.8rem; margin:0; padding:0; list-style:none; }
+  .ls-book-notes li { position:relative; padding-left:1.7rem; color:#4b463b; font-size:.92rem; line-height:1.7; }
+  .ls-book-notes li::before { position:absolute; top:0; left:0; color:#cfa100; font-size:1rem; line-height:1.7; content:'✦'; }
+  .ls-book-notes a { color:#7a6200; text-decoration:underline; text-underline-offset:2px; }
+  .ls-book-notes a:hover { color:#202020; }
+  html.dark .ls-book-notes a { color:#fdcb08; }
+  html.dark .ls-book-notes li { color:#d2cab1; }
+  html.dark .ls-book-notes li::before { color:#fdcb08; }
+  .ls-book-foot { max-width:820px; margin-inline:auto; text-align:center; font-size:.9rem; }
+
+  .ls-more { background:#fffbeb; }
+  html.dark .ls-more { background:#111; }
+  /* A scroll-snap rail rather than a carousel library: it is a native scroller, so a touch
+     swipe, a trackpad, the arrow keys and the Tab key all move it without any script, and the
+     two buttons only page it along. */
+  /* The gutters are what the arrows sit in, so they stand outside the cards without ever
+     reaching past the section and starting a sideways scroll on a narrow screen. */
+  /* Shared by both sliders on the page. --ls-rail-cols is how many cards a view holds; each
+     section sets its own and the breakpoints step it down from there. */
+  .ls-rail-wrap { position:relative; margin-top:2.2rem; padding-inline:5.2rem; }
+  .ls-rail { --ls-rail-gap:clamp(1.1rem,2.2vw,1.6rem); --ls-rail-cols:4; display:grid; margin:0; padding:.25rem; gap:var(--ls-rail-gap); grid-auto-columns:calc((100% - (var(--ls-rail-cols) - 1) * var(--ls-rail-gap)) / var(--ls-rail-cols)); grid-auto-flow:column; overflow-x:auto; list-style:none; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .ls-rail::-webkit-scrollbar { display:none; }
+  .ls-rail:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  .ls-says-rail,.ls-more-rail { --ls-rail-cols:3; }
+  @media (max-width:1100px) { .ls-rail { --ls-rail-cols:3; } }
+  @media (max-width:860px) { .ls-rail { --ls-rail-cols:2; } }
+  @media (max-width:620px) { .ls-rail { grid-auto-columns:82%; } }
+  .ls-rail > li { scroll-snap-align:start; }
+  /* Centred on the card itself. A plain 50% would land below it, because the rail's height
+     also carries its padding and the horizontal scrollbar, and the scrollbar's height differs
+     by platform — so the script measures a card and sets --ls-arrow-top. */
+  .ls-rail-arrow { position:absolute; z-index:2; top:var(--ls-arrow-top,50%); display:flex; width:2.6rem; height:2.6rem; align-items:center; justify-content:center; border:1px solid #e4d9b7; border-radius:50%; background:#fff; color:#202020; box-shadow:0 6px 18px rgb(32 32 32 / 14%); cursor:pointer; transition:background .18s ease,opacity .18s ease; }
+  .ls-rail-arrow.is-prev { left:0; transform:translateY(-50%); }
+  .ls-rail-arrow.is-next { right:0; transform:translateY(-50%); }
+  .ls-rail-arrow:hover { background:#fffbeb; }
+  .ls-rail-arrow:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  html.dark .ls-rail-arrow { border-color:#5e4e1b; background:#161616; color:#fffbeb; box-shadow:none; }
+  html.dark .ls-rail-arrow:hover { background:#1c1a14; }
+  @media (max-width:820px) { .ls-rail-wrap { padding-inline:0; } .ls-rail-arrow { display:none; } }
+  .ls-more-card { display:flex; }
+  /* Centred on the card itself. A plain 50% would land below it, because the rail's height
+     also carries its padding and the horizontal scrollbar, and the scrollbar's height differs
+     by platform — so the script measures a card and sets --ls-arrow-top. */
+  .ls-more-arrow { position:absolute; z-index:2; top:var(--ls-arrow-top,50%); display:flex; width:2.6rem; height:2.6rem; align-items:center; justify-content:center; border:1px solid #e4d9b7; border-radius:50%; background:#fff; color:#202020; box-shadow:0 6px 18px rgb(32 32 32 / 14%); cursor:pointer; transition:background .18s ease,opacity .18s ease; }
+  .ls-more-arrow.is-prev { left:0; transform:translateY(-50%); }
+  .ls-more-arrow.is-next { right:0; transform:translateY(-50%); }
+  .ls-more-arrow:hover { background:#fffbeb; }
+  .ls-more-arrow:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  html.dark .ls-more-arrow { border-color:#5e4e1b; background:#161616; color:#fffbeb; box-shadow:none; }
+  html.dark .ls-more-arrow:hover { background:#1c1a14; }
+  @media (max-width:820px) { .ls-more-slider { padding-inline:0; } .ls-more-arrow { display:none; } }
+  /* The whole card is the link, so the target is the card and not just its title. */
+  .ls-more-card > a { display:flex; width:100%; flex-direction:column; overflow:hidden; border:1px solid #e4d9b7; border-radius:14px; background:#fff; color:inherit; text-decoration:none; transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }
+  .ls-more-card > a:hover { border-color:#cfa100; box-shadow:0 14px 30px rgb(32 32 32 / 12%); transform:translateY(-3px); }
+  .ls-more-card > a:focus-visible { outline:3px solid #a17d00; outline-offset:3px; }
+  html.dark .ls-more-card > a { border-color:#5e4e1b; background:#161616; }
+  html.dark .ls-more-card > a:hover { border-color:#fdcb08; box-shadow:0 14px 30px rgb(0 0 0 / 50%); }
+  .ls-more-card img { display:block; width:100%; height:clamp(170px,17vw,215px); object-fit:cover; background:#16283a; }
+  .ls-more-body { display:flex; flex:1 1 auto; flex-direction:column; padding:1.1rem 1.2rem 1.2rem; }
+  .ls-more-meta { margin:0 0 .4rem; color:#7a6200; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  html.dark .ls-more-meta { color:#fdcb08; }
+  .ls-more-body h3 { display:-webkit-box; overflow:hidden; margin:0 0 .4rem; -webkit-box-orient:vertical; -webkit-line-clamp:2; color:#202020; font-size:1.12rem; font-weight:700; letter-spacing:-.01em; line-height:1.3; }
+  html.dark .ls-more-body h3 { color:#fffbeb; }
+  .ls-more-text { display:-webkit-box; overflow:hidden; margin:0 0 .7rem; -webkit-box-orient:vertical; -webkit-line-clamp:3; color:#4b463b; font-size:.93rem; line-height:1.58; }
+  html.dark .ls-more-text { color:#d2cab1; }
+  .ls-more-cta { margin-top:auto; color:#7a6200; font-size:.88rem; font-weight:700; }
+  html.dark .ls-more-cta { color:#fdcb08; }
+  .ls-more-foot { max-width:760px; margin-inline:auto; text-align:center; font-size:.95rem; }
+  .ls-more-foot a { color:#7a6200; text-decoration:underline; text-underline-offset:2px; }
+  .ls-more-foot a:hover { color:#202020; }
+  html.dark .ls-more-foot a { color:#fdcb08; }
+  @media (prefers-reduced-motion:reduce) { .ls-more-card > a { transition:none; } .ls-more-card > a:hover { transform:none; } .ls-rail-arrow,.ls-ask-submit,.ls-ask-badge { transition:none; } .ls-ask-submit:hover,.ls-ask-badge:hover { transform:none; } }
+
+  .ls-why { background:#fff; }
+  html.dark .ls-why { background:#0b0b0b; }
+  .ls-why-grid { display:grid; gap:clamp(1.8rem,3.6vw,3.2rem); grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); align-items:start; }
+  /* The photo travels with the list the way the overview's does: pinned near the top, and
+     shorter than the column beside it so it has room to move. */
+  .ls-why-figure { position:sticky; top:6rem; margin:0; }
+  /* Taller than it is wide, and capped at the viewport less the sticky offset so the whole
+     photo is always in view while it travels down beside the list. */
+  .ls-why-stack { position:relative; height:clamp(430px,calc(100svh - 9rem),840px); overflow:hidden; border-radius:14px; background:#16283a; box-shadow:0 18px 40px rgb(32 32 32 / 14%); }
+  html.dark .ls-why-stack { box-shadow:0 18px 40px rgb(0 0 0 / 45%); }
+  .ls-why-shot { position:absolute; width:100%; height:100%; inset:0; object-fit:cover; opacity:0; transition:opacity .5s ease; }
+  .ls-why-shot.is-active { opacity:1; }
+  .ls-why-dots { display:flex; justify-content:center; gap:0; margin-top:.4rem; }
+  /* The button is a 44px hit area and the dot you see is the ::before inside it. The dot
+     used to BE the button at 9.6px square, well under the 24px WCAG 2.5.8 floor and far
+     under what a thumb can hit. Sizing the buttons this way makes the targets tile edge to
+     edge; simply laying a 44px overlay over a 9.6px dot would have made neighbouring
+     targets overlap, so taps would land on the wrong slide. */
+  .ls-why-dot { display:grid; width:2.75rem; height:2.75rem; padding:0; border:0; border-radius:50%; background:none; cursor:pointer; place-items:center; }
+  .ls-why-dot::before { width:.6rem; height:.6rem; border-radius:50%; background:#d9cfae; content:''; transition:background .2s ease,transform .2s ease; }
+  .ls-why-dot.is-active::before { background:#a17d00; transform:scale(1.25); }
+  .ls-why-dot:focus-visible { outline:3px solid #a17d00; outline-offset:-8px; }
+  html.dark .ls-why-dot::before { background:#4a3f17; }
+  html.dark .ls-why-dot.is-active::before { background:#fdcb08; }
+  .ls-why-copy h2 { margin:0 0 .9rem; color:#202020; font-size:clamp(1.55rem,3vw,2.3rem); font-weight:700; letter-spacing:-.015em; line-height:1.2; }
+  html.dark .ls-why-copy h2 { color:#fffbeb; }
+  .ls-why-lede { margin:0 0 1.6rem; color:#4b463b; font-size:1rem; line-height:1.8; }
+  html.dark .ls-why-lede { color:#d2cab1; }
+  .ls-why-list { display:grid; gap:.9rem; margin:0; padding:0; list-style:none; }
+  .ls-why-list li { padding:1.05rem 1.2rem; border:1px solid #f0e8d2; border-radius:12px; background:#fffbeb; }
+  html.dark .ls-why-list li { border-color:#2e2718; background:#141414; }
+  .ls-why-list h3 { display:flex; align-items:center; gap:.55rem; margin:0 0 .45rem; color:#202020; font-size:1.02rem; font-weight:700; letter-spacing:-.01em; line-height:1.35; }
+  html.dark .ls-why-list h3 { color:#fffbeb; }
+  .ls-why-list p { margin:0; color:#4b463b; font-size:.95rem; line-height:1.7; }
+  html.dark .ls-why-list p { color:#d2cab1; }
+  @media (max-width:900px) { .ls-why-grid { grid-template-columns:1fr; } .ls-why-figure { position:static; } .ls-why-stack { height:clamp(300px,58vw,460px); } }
+  @media (prefers-reduced-motion:reduce) { .ls-why-shot,.ls-why-dot::before { transition:none; } }
+
+  .ls-says { background:#fffbeb; }
+  html.dark .ls-says { background:#111; }
+  .ls-says-card { display:flex; flex-direction:column; height:100%; padding:clamp(1.3rem,2.2vw,1.7rem); border:1px solid #e4d9b7; border-radius:14px; background:#fff; }
+  html.dark .ls-says-card { border-color:#5e4e1b; background:#161616; }
+  .ls-says-stars { display:flex; align-items:center; gap:.5rem; margin:0 0 .9rem; color:#cfa100; font-size:1rem; letter-spacing:.1em; }
+  .ls-says-stars b { color:#4b463b; font-size:.82rem; font-weight:700; letter-spacing:0; }
+  html.dark .ls-says-stars { color:#fdcb08; }
+  html.dark .ls-says-stars b { color:#d2cab1; }
+  /* The reviews run from 200 to 900 characters. A long one is clipped to a readable depth so
+     the row of cards keeps its shape, and the button under it opens the rest in place rather
+     than hiding words behind an ellipsis for good. */
+  .ls-says-card blockquote { display:-webkit-box; overflow:hidden; margin:0 0 .6rem; color:#4b463b; font-size:.95rem; line-height:1.75; -webkit-box-orient:vertical; -webkit-line-clamp:6; }
+  .ls-says-card.is-open blockquote { display:block; }
+  .ls-says-more { margin:0 0 1.1rem; padding:0; border:0; background:none; color:#7a6200; font:inherit; font-size:.85rem; font-weight:700; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+  .ls-says-more:hover { color:#202020; }
+  .ls-says-more:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  html.dark .ls-says-more { color:#fdcb08; }
+  html.dark .ls-says-card blockquote { color:#d2cab1; }
+  .ls-says-by { display:flex; align-items:center; margin:auto 0 0; padding-top:1rem; border-top:1px solid #f0e8d2; gap:.8rem; }
+  html.dark .ls-says-by { border-top-color:#2e2718; }
+  .ls-says-by img { width:3rem; height:3rem; flex:0 0 auto; border-radius:50%; object-fit:cover; background:#f0e8d2; }
+  .ls-says-by figcaption { display:grid; gap:.1rem; min-width:0; }
+  .ls-says-by b { color:#202020; font-size:.95rem; font-weight:700; }
+  html.dark .ls-says-by b { color:#fffbeb; }
+  .ls-says-by span { color:#68635a; font-size:.78rem; line-height:1.5; }
+  html.dark .ls-says-by span { color:#c8c2ae; }
+  .ls-says-by a { color:#7a6200; text-decoration:underline; text-underline-offset:2px; }
+  .ls-says-by a:hover { color:#202020; }
+  html.dark .ls-says-by a { color:#fdcb08; }
+
+  .ls-gallery { background:#fff; }
+  html.dark .ls-gallery { background:#0b0b0b; }
+  /* A mosaic on a square cell: most take one cell, and in each run of seven the first
+     takes a 2x2, the second a wide one and the third a tall one — an order that leaves no hole
+     at six, four, three or two columns, so the block always ends square. --cell is the column width worked out from the
+     wrap, so the rows are as tall as the columns are wide and the rows line up exactly. */
+  .ls-gallery-grid { --g:.8rem; --cell:calc((min(100vw - 2rem,1180px) - 5 * var(--g)) / 6); display:grid; margin-top:2.2rem; gap:var(--g); grid-auto-flow:dense; grid-auto-rows:var(--cell); grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .ls-gallery-grid figure { height:100%; margin:0; }
+  .ls-gallery-grid figure:nth-child(7n+1) { grid-row:span 2; grid-column:span 2; }
+  .ls-gallery-grid figure:nth-child(7n+2) { grid-column:span 2; }
+  .ls-gallery-grid figure:nth-child(7n+3) { grid-row:span 2; }
+  .ls-gallery-grid img { display:block; width:100%; height:100%; border-radius:10px; background:#f0e8d2; object-fit:cover; }
+  html.dark .ls-gallery-grid img { background:#1c1a14; }
+  @media (max-width:1100px) { .ls-gallery-grid { --cell:calc((min(100vw - 2rem,1180px) - 3 * var(--g)) / 4); grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  @media (max-width:760px) { .ls-gallery-grid { --cell:calc((100vw - 2rem - 2 * var(--g)) / 3); grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media (max-width:520px) { .ls-gallery-grid { --cell:calc((100vw - 2rem - var(--g)) / 2); grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+  /* ---- At a glance ----------------------------------------------------------------
+     A real table, not a styled list: the facts most often asked for, in the form an
+     answer engine can lift whole. */
+  .ls-facts { width:100%; margin-top:1.8rem; border:1px solid #e8ddc3; border-radius:12px; border-collapse:separate; border-spacing:0; overflow:hidden; font-size:.92rem; }
+  .ls-facts caption { padding:0 0 .65rem; color:#6b5d3f; font-size:.78rem; font-weight:600; letter-spacing:.09em; text-align:left; text-transform:uppercase; }
+  .ls-facts th,.ls-facts td { padding:.7rem .9rem; border-bottom:1px solid #f0e8d6; text-align:left; vertical-align:top; }
+  .ls-facts tr:last-child th,.ls-facts tr:last-child td { border-bottom:0; }
+  .ls-facts th { width:11rem; color:#202020; font-weight:600; }
+  .ls-facts td { color:#4b463b; }
+  .ls-facts tr:nth-child(odd) th,.ls-facts tr:nth-child(odd) td { background:#fffbeb; }
+  html.dark .ls-facts { border-color:#4a3f17; }
+  html.dark .ls-facts caption { color:#c3b998; }
+  html.dark .ls-facts th { border-bottom-color:#2a2616; color:#fffbeb; }
+  html.dark .ls-facts td { border-bottom-color:#2a2616; color:#d2cab1; }
+  html.dark .ls-facts tr:nth-child(odd) th,html.dark .ls-facts tr:nth-child(odd) td { background:#17160f; }
+  @media (max-width:560px) {
+    .ls-facts tr,.ls-facts th,.ls-facts td { display:block; }
+    .ls-facts th { width:auto; padding-bottom:.1rem; border-bottom:0; }
+    .ls-facts tr:nth-child(odd) th { background:transparent; }
+    .ls-facts tr:nth-child(odd) td { background:transparent; }
+    .ls-facts tr:nth-child(odd) { background:#fffbeb; }
+    html.dark .ls-facts tr:nth-child(odd) { background:#17160f; }
+  }
+
+  /* ---- FAQs ----------------------------------------------------------------------- */
+  .ls-faq { background:#fff; }
+  html.dark .ls-faq { background:#0b0b0b; }
+  .ls-faq-list { max-width:62rem; margin:2.2rem auto 0; }
+  .ls-faq-list .faq-question-text { color:#202020; font-size:1.02rem; font-weight:600; line-height:1.45; }
+  html.dark .ls-faq-list .faq-question-text { color:#fffbeb; }
+  .ls-faq-list .faq-answer { max-width:none; color:#4b463b; font-size:.95rem; line-height:1.72; }
+  html.dark .ls-faq-list .faq-answer { color:#d2cab1; }
+  .ls-faq-list .faq-icon { border-color:#e0d4ad; color:#a17d00; }
+  html.dark .ls-faq-list .faq-icon { border-color:#4a3f17; color:#fdcb08; }
+  .ls-faq-list .faq-question:focus-visible { outline:3px solid #a17d00; outline-offset:3px; }
+
+  /* ---- Enquiry band ---------------------------------------------------------------
+     The case for asking on the left, the form on a raised white card: a six-column grid
+     so a row can hold two fields or three without a second grid. Everything is Poppins,
+     the page's one typeface; the warmth comes from the cream ground and the gold rule. */
+  .ls-ask { position:relative; isolation:isolate; background:#0b0d0a; color:#ded6c2; }
+  .ls-ask::before { position:absolute; z-index:-1; inset:0; background:linear-gradient(90deg,rgb(11 13 10 / 90%) 0%,rgb(11 13 10 / 80%) 42%,rgb(11 13 10 / 52%) 100%),var(--ls-ask-bg) center 52%/cover no-repeat; content:''; }
+  /* Single column below 980px: the copy runs the full width, so the scrim has to be even. */
+  @media (max-width:980px) { .ls-ask::before { background:linear-gradient(0deg,rgb(11 13 10 / 90%),rgb(11 13 10 / 82%)),var(--ls-ask-bg) center 52%/cover no-repeat; } }
+  /* The enquiry band is the last section and it is dark, so the footer's hairline reads as a
+     stray light rule rather than a separator. The width has to go, not just the colour: the
+     footer's own ivory background shows through a transparent border. */
+  .site-footer { border-top-width:0; }
+
+  .ls-ask-grid { display:grid; align-items:start; gap:clamp(2rem,3.4vw,3rem); grid-template-columns:minmax(0,.95fr) minmax(0,1fr); }
+  @media (max-width:980px) { .ls-ask-grid { grid-template-columns:1fr; } }
+
+  .ls-ask-intro { padding-top:.4rem; }
+  .ls-ask-eyebrow { display:flex; align-items:center; margin:0 0 .7rem; gap:.55rem; color:#c3b998; font-size:.95rem; letter-spacing:.005em; }
+  .ls-ask-paw { flex:0 0 auto; color:#fdcb08; }
+  .ls-ask-intro h2 { max-width:19ch; margin:0 0 1rem; color:#fffbeb; font-size:clamp(1.7rem,2.9vw,2.25rem); font-weight:700; letter-spacing:-.022em; line-height:1.22; text-wrap:balance; }
+  .ls-ask-lead { max-width:46ch; margin:0 0 1.5rem; color:#ded6c2; font-size:.97rem; line-height:1.72; }
+  .ls-ask-rule { height:1px; margin:.4rem 0 1.6rem; border:0; background:rgb(253 203 8 / 28%); }
+  .ls-ask-talk { margin:0 0 .55rem; color:#fffbeb; font-size:.97rem; font-weight:600; }
+  .ls-ask-contact { margin:0 0 1.6rem; font-size:.97rem; line-height:1.9; }
+  .ls-ask-contact span { color:#c3b998; }
+  .ls-ask-contact a { color:#fdcb08; font-weight:600; text-decoration:none; }
+  .ls-ask-contact a:hover { text-decoration:underline; text-underline-offset:3px; }
+
+  .ls-ask-trust { display:grid; max-width:24rem; margin:0; padding:0; gap:.85rem; grid-template-columns:repeat(2,minmax(0,1fr)); list-style:none; }
+  .ls-ask-badge { display:flex; height:100%; flex-direction:column; align-items:center; padding:1.05rem .8rem 1rem; border:1px solid #ece2cc; border-radius:14px; background:#fff; box-shadow:0 2px 10px rgb(32 32 32 / 5%); color:#1b1b1b; gap:.45rem; text-align:center; text-decoration:none; transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease; }
+  .ls-ask-badge:hover { border-color:#d9bf6f; box-shadow:0 10px 24px rgb(32 32 32 / 10%); transform:translateY(-2px); }
+  .ls-ask-badge:focus-visible { outline:3px solid #a17d00; outline-offset:3px; }
+  .ls-ask-badge-top { display:flex; align-items:center; gap:.4rem; }
+  .ls-ask-badge-top img,.ls-ask-badge-top .ls-ask-google { display:block; width:1.35rem; height:1.35rem; flex:0 0 auto; border-radius:4px; object-fit:contain; }
+  .ls-ask-badge-top em { color:#1b1b1b; font-size:.88rem; font-style:normal; font-weight:600; letter-spacing:-.01em; }
+  .ls-ask-stars { display:flex; color:#c07f00; gap:.1rem; line-height:0; }
+  .ls-ask-badge b { font-size:1.22rem; font-weight:700; letter-spacing:-.01em; line-height:1; }
+  .ls-ask-badge small { color:#6b5d3f; font-size:.73rem; }
+  html.dark .ls-ask-badge { border-color:#4a3f17; background:#171717; box-shadow:none; color:#fffbeb; }
+  html.dark .ls-ask-badge-top em { color:#fffbeb; }
+  html.dark .ls-ask-badge small { color:#c3b998; }
+  html.dark .ls-ask-stars { color:#fdcb08; }
+
+  .ls-ask-form { display:grid; padding:clamp(1.4rem,2.3vw,2.1rem); border:1px solid rgb(255 255 255 / 10%); border-radius:18px; background:#fff; box-shadow:0 24px 60px rgb(0 0 0 / 38%); gap:1.15rem 1.1rem; grid-template-columns:repeat(6,minmax(0,1fr)); }
+  html.dark .ls-ask-form { border-color:#4a3f17; background:#171717; box-shadow:none; }
+  .ls-ask-hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+  .ls-ask-field { margin:0; }
+  .ls-ask-half { grid-column:span 3; }
+  .ls-ask-third { grid-column:span 2; }
+  .ls-ask-wide,.ls-ask-note,.ls-ask-submit,.ls-ask-fine,.ls-ask-form .we-crm-message { grid-column:1 / -1; }
+  @media (max-width:620px) { .ls-ask-half,.ls-ask-third { grid-column:1 / -1; } }
+
+  .ls-ask-field label,.ls-ask-note legend { display:block; margin:0 0 .45rem; padding:0; color:#2e2a22; font-size:.7rem; font-weight:600; letter-spacing:.09em; line-height:1.3; text-transform:uppercase; }
+  .ls-ask-field label b,.ls-ask-note legend b { color:#b43a1c; font-weight:600; }
+  html.dark .ls-ask-field label,html.dark .ls-ask-note legend { color:#e7dfc8; }
+  html.dark .ls-ask-field label b,html.dark .ls-ask-note legend b { color:#f2a08a; }
+
+  .ls-ask-form input[type=text],.ls-ask-form input[type=email],.ls-ask-form input[type=tel],.ls-ask-form input[type=date],.ls-ask-form select,.ls-ask-form textarea { width:100%; height:2.95rem; padding:0 .85rem; border:1px solid #e3dac6; border-radius:8px; background-color:#fff; box-sizing:border-box; color:#1b1b1b; font:inherit; font-size:1rem; transition:border-color .18s ease,box-shadow .18s ease; }
+  .ls-ask-form select { padding-right:2.2rem; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%236b5d3f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m1 1.8 5 4.6 5-4.6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right .85rem center; background-size:.72rem .48rem; cursor:pointer; }
+  .ls-ask-form textarea { height:auto; min-height:7rem; padding:.75rem .85rem; line-height:1.6; resize:vertical; }
+  .ls-ask-form input::placeholder,.ls-ask-form textarea::placeholder { color:#7a7059; }
+  .ls-ask-form input:hover,.ls-ask-form select:hover,.ls-ask-form textarea:hover { border-color:#cbbb93; }
+  .ls-ask-form input:focus-visible,.ls-ask-form select:focus-visible,.ls-ask-form textarea:focus-visible { border-color:#a17d00; box-shadow:0 0 0 3px rgb(161 125 0 / 18%); outline:none; }
+  html.dark .ls-ask-form input[type=text],html.dark .ls-ask-form input[type=email],html.dark .ls-ask-form input[type=tel],html.dark .ls-ask-form input[type=date],html.dark .ls-ask-form select,html.dark .ls-ask-form textarea { border-color:#4a3f17; background-color:#101010; color:#fffbeb; }
+  html.dark .ls-ask-form input::placeholder,html.dark .ls-ask-form textarea::placeholder { color:#9a9079; }
+  html.dark .ls-ask-form select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23c3b998' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m1 1.8 5 4.6 5-4.6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right .85rem center; background-size:.72rem .48rem; }
+
+  .ls-ask-phone { display:flex; overflow:hidden; height:2.95rem; border:1px solid #e3dac6; border-radius:8px; background-color:#fff; transition:border-color .18s ease,box-shadow .18s ease; }
+  .ls-ask-phone:hover { border-color:#cbbb93; }
+  .ls-ask-phone:focus-within { border-color:#a17d00; box-shadow:0 0 0 3px rgb(161 125 0 / 18%); }
+  html.dark .ls-ask-phone { border-color:#4a3f17; background-color:#101010; }
+  .ls-ask-phone .ls-ask-code { width:5.6rem; max-width:5.6rem; height:100%; flex:0 0 auto; padding:0 .3rem 0 .6rem; border:0; border-right:1px solid #e3dac6; border-radius:0; background-position:right .35rem center; color:#2e2a22; font-size:.84rem; }
+  html.dark .ls-ask-phone .ls-ask-code { border-right-color:#4a3f17; background-position:right .35rem center; }
+  .ls-ask-phone input[type=tel] { height:100%; border:0; border-radius:0; }
+  .ls-ask-phone input[type=tel]:focus-visible,.ls-ask-phone .ls-ask-code:focus-visible { box-shadow:none; outline:none; }
+  .ls-ask-hint { display:block; margin-top:.35rem; color:#6b5d3f; font-size:.74rem; }
+  html.dark .ls-ask-hint { color:#c3b998; }
+
+  .ls-ask-note { margin:0; padding:0; border:0; }
+  .ls-ask-check { display:flex; align-items:flex-start; gap:.6rem; color:#5a5346; font-size:.83rem; line-height:1.6; cursor:pointer; }
+  /* Drawn rather than native: the platform checkbox ignores the band's palette, and this
+     one has to sit beside 13px type without looking like a stray black square. */
+  .ls-ask-check input { position:relative; width:1.1rem; height:1.1rem; flex:0 0 auto; margin:.12rem 0 0; border:1.5px solid #cbbb93; border-radius:5px; background:#fff; appearance:none; cursor:pointer; transition:border-color .16s ease,background .16s ease; }
+  .ls-ask-check input:hover { border-color:#a17d00; }
+  .ls-ask-check input:checked { border-color:#7a5a12; background:#7a5a12; }
+  .ls-ask-check input:checked::after { position:absolute; top:.08rem; left:.3rem; width:.26rem; height:.55rem; border:solid #fffbeb; border-width:0 2px 2px 0; content:''; transform:rotate(42deg); }
+  .ls-ask-check input:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  html.dark .ls-ask-check { color:#d2cab1; }
+  html.dark .ls-ask-check input { border-color:#5e4e1b; background:#101010; }
+  html.dark .ls-ask-check input:checked { border-color:#fdcb08; background:#fdcb08; }
+  html.dark .ls-ask-check input:checked::after { border-color:#202020; }
+
+  .ls-ask-submit { justify-self:start; min-width:11.5rem; padding:.88rem 2rem; border:0; border-radius:9px; background:#7a5a12; color:#fffbeb; font-size:.95rem; font-weight:600; letter-spacing:.01em; cursor:pointer; transition:background .2s ease,box-shadow .2s ease,transform .2s ease; }
+  .ls-ask-submit:hover { background:#5f4609; box-shadow:0 10px 22px rgb(122 90 18 / 28%); transform:translateY(-1px); }
+  .ls-ask-submit:focus-visible { outline:3px solid #202020; outline-offset:3px; }
+  html.dark .ls-ask-submit { background:#fdcb08; color:#202020; }
+  html.dark .ls-ask-submit:hover { background:#ffd942; box-shadow:none; }
+  .ls-ask-fine { margin:-.4rem 0 0; color:#6b5d3f; font-size:.78rem; line-height:1.6; }
+  html.dark .ls-ask-fine { color:#c3b998; }
+
+  .ls-itin { background:#fff; }
+  html.dark .ls-itin { background:#0b0b0b; }
+  .ls-itin-intro { max-width:760px; margin-bottom:2.2rem; }
+  .ls-itin-foot { max-width:760px; font-size:.9rem; }
+
+  /* One continuous rail behind every leg, so the trip reads as a single run of days rather
+     than six separate blocks. The paw markers sit on top of it. */
+  /* One size drives the paw, the rail's position and the text indent, so the rail stays
+     centred under the paw instead of three values having to agree by hand. */
+  .ls-itin-list { --ls-paw:22px; position:relative; display:grid; gap:2.2rem; margin:0; padding:0; list-style:none; }
+  .ls-itin-list::before { position:absolute; top:.6rem; bottom:.6rem; left:calc(var(--ls-paw) / 2 - 1px); width:2px; background:#e6d49a; content:''; }
+  html.dark .ls-itin-list::before { background:#4a3f17; }
+
+  .ls-itin-leg { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:1.6rem; align-items:stretch; }
+  .ls-itin-days { display:grid; align-content:start; }
+  .ls-itin-day { position:relative; padding:.25rem 0 1.05rem calc(var(--ls-paw) + .9rem); border-bottom:1px solid #f0e8d2; }
+  .ls-itin-day + .ls-itin-day { padding-top:1.05rem; }
+  .ls-itin-days .ls-itin-day:last-child { border-bottom:0; }
+  html.dark .ls-itin-day { border-bottom-color:#2a2418; }
+
+  .ls-itin-day h3 { display:flex; align-items:flex-start; gap:.75rem; margin:0 0 .4rem; color:#202020; font-size:1.02rem; font-weight:600; line-height:1.4; }
+  .ls-itin-day h3 b { font-weight:700; }
+  .ls-itin-paw { position:absolute; left:0; width:var(--ls-paw); height:var(--ls-paw); flex:0 0 auto; color:#a17d00; }
+  html.dark .ls-itin-paw { color:#fdcb08; }
+  html.dark .ls-itin-day h3 { color:#fffbeb; }
+  .ls-itin-day p { margin:0; color:#4b463b; font-size:.93rem; line-height:1.72; }
+  html.dark .ls-itin-day p { color:#d2cab1; }
+
+  .ls-itin-photo { margin:0; }
+  .ls-itin-photo img { display:block; width:100%; height:100%; min-height:240px; object-fit:cover; border-radius:12px; background:#16283a; box-shadow:0 14px 30px rgb(32 32 32 / 12%); }
+  html.dark .ls-itin-photo img { box-shadow:0 14px 30px rgb(0 0 0 / 45%); }
+
+  @media (max-width:900px) {
+    .ls-itin-leg { grid-template-columns:1fr; gap:1.1rem; }
+    .ls-itin-photo { order:-1; }
+    .ls-itin-photo img { height:auto; min-height:0; aspect-ratio:16/10; }
+    /* Stacked, the photo sits above its days, so the single full-length rail would run down
+       the side of each picture. Give each leg's day list its own rail instead. */
+    .ls-itin-list::before { display:none; }
+    .ls-itin-days { position:relative; }
+    .ls-itin-days::before { position:absolute; top:.6rem; bottom:.6rem; left:calc(var(--ls-paw) / 2 - 1px); width:2px; background:#e6d49a; content:''; }
+    html.dark .ls-itin-days::before { background:#4a3f17; }
+  }
+  @media (max-width:520px) { .ls-itin-list { --ls-paw:18px; } }
+
+  @media (max-width:900px) {
+    .ls-overview-grid { grid-template-columns:1fr; }
+    .ls-overview-figure { position:static; align-self:auto; order:-1; }
+    .ls-overview-figure img { height:auto; aspect-ratio:6/5; }
+  }
+
+  @media (max-width:639px) {
+    .luxury-safari .ls-wrap { width:calc(100% - 1.4rem); }
+    /* A landscape frame in a portrait box crops hard horizontally; the subject is
+       centred in these photographs, so the phone keeps the centre rather than biasing. */
+    .ls-hero-image { height:clamp(300px,58svh,460px); }
+    .ls-overview-copy { padding-left:.9rem; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .ls-parks-tab,.ls-parks-num,.ls-parks-chev,.ls-parks-more { transition:none; }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    // Only the reviews that are actually clipped get a button; one that reveals nothing is
+    // worse than none at all.
+    document.querySelectorAll('.ls-says-card').forEach((card) => {
+      const quote = card.querySelector('blockquote');
+      if (!quote || quote.scrollHeight - quote.clientHeight < 6) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ls-says-more';
+      button.textContent = 'Read the full review';
+      button.setAttribute('aria-expanded', 'false');
+      button.addEventListener('click', () => {
+        const open = card.classList.toggle('is-open');
+        button.textContent = open ? 'Show less' : 'Read the full review';
+        button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      quote.after(button);
+    });
+  })();
+</script>
+
+<script is:inline>
+  (() => {
+    const shots = Array.from(document.querySelectorAll('[data-why-shot]'));
+    const dots = Array.from(document.querySelectorAll('[data-why-dot]'));
+    if (shots.length < 2 || dots.length !== shots.length) return;
+
+    const show = (index) => {
+      shots.forEach((shot, i) => shot.classList.toggle('is-active', i === index));
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('is-active', i === index);
+        if (i === index) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    };
+
+    dots.forEach((dot, index) => dot.addEventListener('click', () => show(index)));
+  })();
+</script>
+
+<script is:inline>
+  (() => {
+    // One slider, used twice on this page: the tours strip and the reviews strip.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const DURATION = 900;
+    const AUTO_MS = 5000;
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    const initRail = (wrap) => {
+      const rail = wrap.querySelector('[data-rail]');
+      const prev = wrap.querySelector('[data-rail-prev]');
+      const next = wrap.querySelector('[data-rail-next]');
+      if (!rail || !prev || !next) return;
+
+      // One page is whatever is currently on screen, so the step follows the card count at this
+      // width instead of a number hard-coded per breakpoint.
+      const page = () => Math.max(rail.clientWidth - 24, 160);
+      let frame = 0;
+
+      // The browser's own smooth scroll is quick and fixed; this eases the same distance over
+      // nearly a second so the cards read as they pass. A new click replaces the running tween.
+      const glide = (to) => {
+        cancelAnimationFrame(frame);
+        const from = rail.scrollLeft;
+        const distance = to - from;
+        if (!distance) return;
+        // Mandatory snapping would re-snap on every frame and swallow the tween, so it is lifted
+        // for the duration and put back at the end, where it settles the rail on a card.
+        rail.style.scrollSnapType = 'none';
+        const started = performance.now();
+        const step = (now) => {
+          const progress = Math.min((now - started) / DURATION, 1);
+          rail.scrollLeft = from + distance * ease(progress);
+          if (progress < 1) {
+            frame = requestAnimationFrame(step);
+            return;
+          }
+          rail.style.scrollSnapType = '';
+        };
+        frame = requestAnimationFrame(step);
+      };
+
+      // The arrows are centred on a card, not on the rail: the rail's height also carries its
+      // padding, and a scrollbar where the platform draws one.
+      const card = rail.querySelector('li');
+      const sync = () => {
+        if (!card) return;
+        const middle = card.offsetTop + card.offsetHeight / 2 - rail.scrollTop;
+        wrap.style.setProperty('--ls-arrow-top', `${Math.round(middle)}px`);
+      };
+
+      // Both buttons stay live at the ends and wrap round instead of greying out, so the pair
+      // always looks and behaves the same. A wrap is a jump: gliding the whole rail would be a
+      // long blur rather than a transition.
+      const go = (direction) => {
+        const max = rail.scrollWidth - rail.clientWidth;
+        const atEnd = direction > 0 && rail.scrollLeft >= max - 4;
+        const atStart = direction < 0 && rail.scrollLeft <= 4;
+        if (atEnd || atStart) {
+          cancelAnimationFrame(frame);
+          rail.style.scrollSnapType = '';
+          rail.scrollLeft = atEnd ? 0 : max;
+          return;
+        }
+        const to = Math.max(0, Math.min(rail.scrollLeft + direction * page(), max));
+        if (reduced.matches) {
+          rail.scrollLeft = to;
+          return;
+        }
+        glide(to);
+      };
+
+      prev.addEventListener('click', () => go(-1));
+      next.addEventListener('click', () => go(1));
+      rail.addEventListener('scroll', sync, { passive: true });
+      window.addEventListener('resize', sync);
+      sync();
+
+      if (!wrap.hasAttribute('data-rail-auto')) return;
+
+      // Auto-advance. It runs only while the strip is on screen, the tab is in front and nobody
+      // is pointing at or tabbing through it, and never under prefers-reduced-motion. Taking
+      // hold of the strip yourself stops it for the rest of the visit.
+      let timer = 0;
+      let wanted = !reduced.matches;
+      let held = false;
+      let onScreen = false;
+
+      const stop = () => { clearInterval(timer); timer = 0; };
+      const restart = () => {
+        stop();
+        if (wanted && onScreen && !held && !document.hidden) timer = setInterval(() => go(1), AUTO_MS);
+      };
+
+      const stopForGood = () => { wanted = false; stop(); };
+      prev.addEventListener('click', stopForGood);
+      next.addEventListener('click', stopForGood);
+      rail.addEventListener('pointerdown', stopForGood);
+      rail.addEventListener('keydown', stopForGood);
+      rail.addEventListener('wheel', stopForGood, { passive: true });
+
+      const hold = (on) => { held = on; restart(); };
+      wrap.addEventListener('mouseenter', () => hold(true));
+      wrap.addEventListener('mouseleave', () => hold(false));
+      wrap.addEventListener('focusin', () => hold(true));
+      wrap.addEventListener('focusout', () => hold(false));
+      rail.addEventListener('pointerdown', () => hold(true));
+      window.addEventListener('pointerup', () => hold(false));
+      document.addEventListener('visibilitychange', restart);
+
+      new IntersectionObserver((entries) => {
+        onScreen = entries[0].isIntersecting;
+        restart();
+      }, { threshold: 0.25 }).observe(wrap);
+    };
+
+    document.querySelectorAll('[data-rail-wrap]').forEach(initRail);
+  })();
+</script>
+
+<script is:inline>
+  (() => {
+    const canvas = document.querySelector('[data-route-map]');
+    if (!canvas) return;
+
+    const LEAFLET = {
+      css: { href: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=' },
+      js: { src: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' },
+    };
+
+    const load = (tag, attrs) => new Promise((resolve, reject) => {
+      const el = Object.assign(document.createElement(tag), attrs);
+      el.crossOrigin = 'anonymous';
+      el.onload = resolve;
+      el.onerror = reject;
+      document.head.appendChild(el);
+    });
+
+    let started = false;
+    let mapInstance = null;
+    let fitRoute = null;
+    let syncInteraction = null;
+
+    // Own overlay rather than the Fullscreen API, which iOS Safari does not support for a
+    // plain element — this behaves the same everywhere.
+    const frame = canvas.closest('.ls-map-frame');
+    const expandButton = document.querySelector('[data-map-expand]');
+    const expandLabel = document.querySelector('[data-map-expand-label]');
+
+    const setExpanded = (open) => {
+      frame.classList.toggle('is-expanded', open);
+      expandButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+      expandLabel.textContent = open ? 'Close map' : 'Expand map';
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+      // Leaflet caches the container size, so it has to be told the box changed. The viewport
+      // is a different shape now, so the route is re-framed rather than left at the old centre.
+      if (syncInteraction) syncInteraction();
+      if (mapInstance) requestAnimationFrame(() => { mapInstance.invalidateSize(); if (fitRoute) fitRoute(); });
+      if (!open) expandButton.focus();
+    };
+
+    expandButton.addEventListener('click', () => setExpanded(!frame.classList.contains('is-expanded')));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && frame.classList.contains('is-expanded')) setExpanded(false);
+    });
+
+    const start = async () => {
+      if (started) return;
+      started = true;
+      try {
+        await load('link', { rel: 'stylesheet', ...LEAFLET.css });
+        await load('script', LEAFLET.js);
+      } catch {
+        // The route is listed in text under the map, so a failed map costs nothing.
+        return;
+      }
+
+      const stops = JSON.parse(canvas.dataset.stops);
+      const points = stops.map((stop) => [stop.lat, stop.lng]);
+      const map = L.map(canvas, { tap: false });
+
+      mapInstance = map;
+
+      // Collapsed, the map is a preview: a click anywhere in it opens the full view, and every
+      // pan and zoom is off, so no drag can be mistaken for that click and a finger or a wheel
+      // over the map still scrolls the page. Expanded it fills the screen, with nothing behind
+      // it left to scroll, so it becomes a map again.
+      const openIfCollapsed = () => { if (!frame.classList.contains('is-expanded')) setExpanded(true); };
+      syncInteraction = () => {
+        const open = frame.classList.contains('is-expanded');
+        ['dragging', 'doubleClickZoom', 'touchZoom', 'boxZoom', 'scrollWheelZoom'].forEach((handler) => {
+          map[handler][open ? 'enable' : 'disable']();
+        });
+      };
+      syncInteraction();
+      map.on('click', openIfCollapsed);
+
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 16,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(map);
+
+      L.polyline(points, { color: '#1f5137', weight: 3, opacity: 0.9 }).addTo(map);
+
+      stops.forEach((stop, i) => {
+        const last = i === stops.length - 1;
+        L.marker([stop.lat, stop.lng], {
+          icon: L.divIcon({
+            className: '',
+            html: `<span class="ls-map-pin${last ? ' is-end' : ''}">${stop.n}</span>`,
+            iconSize: [26, 26],
+            iconAnchor: [13, 13],
+          }),
+          keyboard: false,
+          // Khajuraho sits ~25 km from Panna and overlaps it at this zoom; the end pin is the
+          // one that should stay readable.
+          zIndexOffset: last ? 1000 : 0,
+        }).addTo(map)
+          .on('click', openIfCollapsed)
+          .bindTooltip(`${stop.label} · ${stop.note}`, { direction: 'top', offset: [0, -12] });
+      });
+
+      fitRoute = () => map.fitBounds(L.latLngBounds(points), { padding: [36, 36] });
+      fitRoute();
+
+      // The day list drives the map. Selecting a day moves to that reserve; selecting the day
+      // that is already open zooms back out to the whole route, so there is always a way back.
+      const list = document.querySelector('[data-map-days]');
+      if (list) {
+        const buttons = Array.from(list.querySelectorAll('.ls-map-day'));
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+        list.addEventListener('click', (event) => {
+          const button = event.target.closest('.ls-map-day');
+          if (!button) return;
+          const wasActive = button.classList.contains('is-active');
+          buttons.forEach((other) => other.classList.toggle('is-active', other === button));
+          const target = [Number(button.dataset.lat), Number(button.dataset.lng)];
+          if (wasActive) {
+            map.flyToBounds(L.latLngBounds(points), { padding: [36, 36], animate: !reduced.matches });
+          } else {
+            map.flyTo(target, 9, { animate: !reduced.matches });
+          }
+        });
+      }
+    };
+
+    // Nothing is fetched until the map is nearly on screen.
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) { io.disconnect(); start(); }
+      }, { rootMargin: '300px' });
+      io.observe(canvas);
+    } else {
+      start();
+    }
+  })();
+</script>

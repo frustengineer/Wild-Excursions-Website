@@ -1,0 +1,8 @@
+---
+// Thin wrapper: every circuit page is the same component, driven by its slug.
+// The trip lives in src/data/circuits.ts, the reserves in src/data/circuitParks.ts
+// and the copy and night split in src/data/circuitContent.ts.
+import CircuitPage from '../../components/CircuitPage.astro';
+---
+
+<CircuitPage slug="maharashtra-tiger-trail" />

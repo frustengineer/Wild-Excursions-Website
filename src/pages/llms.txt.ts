@@ -1,5 +1,7 @@
 import type { APIRoute } from 'astro';
 import { tours } from '../data/tours';
+import { circuits } from '../data/circuits';
+import { buildCircuitPlan, nightBreakdown, numberWord, safariBreakdown } from '../data/circuitContent';
 import { foreignerUplift } from '../data/pricing';
 import { generateDepartures } from '../utils/departures';
 
@@ -17,6 +19,16 @@ export const GET: APIRoute = ({ site }) => {
       days: `${days[0]}–${days[days.length - 1]} days`,
       customOnly: parkTours.every((t) => generateDepartures(t).length === 0),
     };
+  });
+  // One line per multi-park circuit, built from the same plan the detail pages render,
+  // so a corrected night split reaches this file without it being edited.
+  const circuitLines = circuits.map((circuit) => {
+    const plan = buildCircuitPlan(circuit);
+    const soft = [
+      plan.softActivities.includes('Panna') ? 'a Ken river boat ride at Panna' : '',
+      plan.softActivities.includes('Satpura') ? 'walking safaris and canoeing on the Denwa at Satpura' : '',
+    ].filter(Boolean);
+    return `- [${circuit.name}](${url(circuit.href)}): ${circuit.duration.toLowerCase()} across ${numberWord(plan.parks.length)} reserves in ${circuit.region} — ${plan.parks.map((p) => p.name).join(', ')} — ${plan.airports}. ${plan.totalSafaris} private jeep safaris (${safariBreakdown(plan)}), ${nightBreakdown(plan)}${plan.arrivalNight ? `, plus one night in ${plan.startCity} on arrival` : ''}. All forest permits, one naturalist throughout, full board at every park${soft.length ? `, and ${soft.join(' and ')} subject to season and water level` : ''}. Open season: ${plan.season}. Priced on a custom quote by lodge tier and season.`;
   });
   const lowest = Math.min(...parks.map((p) => p.from));
 
@@ -37,6 +49,10 @@ export const GET: APIRoute = ({ site }) => {
 ## Parks and tour packages
 
 ${parks.map((p) => `- [${p.jungleLabel} tour packages](${url(`/tours/${p.jungle}/`)}): ${p.region}. ${p.days}, from ${inr(p.from)} per person (Indian citizen; foreign nationals +${Math.round(foreignerUplift(p.region) * 100)}%).${p.customOnly ? ' Customised dates only.' : ''}`).join('\n')}
+
+## Multi-park tiger circuits
+
+${circuitLines.join('\n')}
 
 ## Safari booking guides
 
