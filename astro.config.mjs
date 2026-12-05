@@ -71,6 +71,13 @@ export default defineConfig({
     layout: 'constrained',
     responsiveStyles: true,
     breakpoints: [320, 480, 640, 960, 1280, 1920],
+    // The public Cloudflare R2 bucket we serve photographs from. Astro only optimizes
+    // remote images whose host is authorized here; anything else is passed through
+    // untouched, with no WebP conversion and no srcset. Narrow on purpose: the bucket
+    // id only, so a typo in a URL fails loudly instead of being silently proxied.
+    remotePatterns: [
+      { protocol: 'https', hostname: 'pub-3691e13341db4699b838a3352db4389c.r2.dev' },
+    ],
   },
   vite: {
     plugins: [tailwindcss(), netlifyFunctionsDev]
