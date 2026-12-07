@@ -21,6 +21,7 @@ const NOT_WILD = /\bzoo|zoological|captiv|\bcage|enclosure|circus|\bpet\b|nandan
 const inIndiaBox = (lat, lon) => lat > 6.5 && lat < 35.7 && lon > 68 && lon < 97.5;
 
 const cache = new Map(); // Pixabay requires API responses to be cached for 24h
+const thumbs = new Map(); // downloaded thumbnails, so a re-render never refetches them
 async function getJson(url, headers) {
   const hit = cache.get(url);
   if (hit && Date.now() - hit.t < 864e5) return hit.data;
@@ -61,6 +62,31 @@ async function commons(q) {
   });
 }
 
+
+// Openverse (openverse.org, no API key). Aggregates Wikimedia, Flickr and museum collections,
+// so it has far more Indian wildlife than Pixabay. Commercial-use licences only.
+async function openverse(q) {
+  // Anonymous requests are capped at page_size 20, so take the first few pages instead.
+  const base = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&license_type=commercial&size=large&page_size=20`;
+  const pages = await Promise.all([1, 2, 3, 4].map((p) => getJson(`${base}&page=${p}`, UA).catch(() => ({}))));
+  const results = pages.flatMap((p) => p.results ?? []);
+  return results.flatMap((r) => {
+    const text = `${r.title ?? ''} ${(r.tags ?? []).map((t) => t.name).join(' ')} ${r.source ?? ''}`;
+    if (!r.url || (r.width ?? 0) < 1200) return [];
+    if (!INDIA.test(text) || NOT_WILD.test(text)) return [];
+    return [{
+      provider: 'openverse', id: String(r.id), thumb: r.thumbnail ?? r.url, full: r.url,
+      title: strip(r.title) || 'Untitled', width: r.width, height: r.height,
+      credit: {
+        author: strip(r.creator) || 'Unknown',
+        license: `${String(r.license).toUpperCase()} ${r.license_version ?? ''}`.trim(),
+        licenseUrl: r.license_url ?? '',
+        source: r.foreign_landing_url ?? r.url,
+      },
+    }];
+  });
+}
+
 async function save({ name, alt, image }) {
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   if (!slug || !alt) throw new Error('File name and alt text are required');
@@ -96,8 +122,44 @@ http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/search') {
       const q = url.searchParams.get('q') ?? '';
-      const fn = url.searchParams.get('provider') === 'commons' ? commons : pixabay;
+      const prov = url.searchParams.get('provider');
+      const fn = prov === 'commons' ? commons : prov === 'openverse' ? openverse : pixabay;
       return json(res, 200, await fn(q));
+    }
+    // Pixabay answers 429 to hotlinked thumbnails once a grid loads them all at once, which
+    // leaves the picker showing empty boxes. Fetching them here instead keeps one cached copy
+    // per URL and sends a real User-Agent, so the grid fills reliably.
+    if (url.pathname === '/api/thumb') {
+      const allowed = (u) =>
+        /^https:\/\/(pixabay\.com|cdn\.pixabay\.com|[\w.-]*wikimedia\.org|[\w.-]*wikipedia\.org|[\w.-]*openverse\.org|live\.staticflickr\.com)\//.test(u);
+      const target = url.searchParams.get('u') ?? '';
+      // Openverse's own /thumb/ endpoint answers 424 for some files, so the grid also sends
+      // the original as `alt` and we fall back to it (downscaled below).
+      const fallback = url.searchParams.get('alt') ?? '';
+      if (!allowed(target)) return json(res, 400, { error: 'Thumbnail host not allowed' });
+      if (thumbs.has(target)) {
+        const hit = thumbs.get(target);
+        res.writeHead(200, { 'Content-Type': hit.type, 'Cache-Control': 'max-age=86400' });
+        return res.end(hit.body);
+      }
+      let r;
+      for (const candidate of [target, fallback]) {
+        if (!candidate || !allowed(candidate)) continue;
+        for (let attempt = 0; attempt < 4; attempt++) {
+          r = await fetch(candidate, { headers: UA });
+          if (r.status !== 429) break;
+          await new Promise((d) => setTimeout(d, 400 * 2 ** attempt));
+        }
+        if (r.ok) break;
+      }
+      if (!r?.ok) return json(res, 502, { error: `Thumbnail failed (${r?.status ?? 'no response'})` });
+      // Downscale here, so a grid of full-size originals still loads quickly.
+      const body = await sharp(Buffer.from(await r.arrayBuffer()))
+        .rotate().resize({ width: 500, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer();
+      const type = 'image/webp';
+      if (thumbs.size < 600) thumbs.set(target, { body, type });
+      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'max-age=86400' });
+      return res.end(body);
     }
     if (url.pathname === '/api/save' && req.method === 'POST') {
       let body = ''; for await (const c of req) body += c;

@@ -16,7 +16,6 @@ import ranthambore1 from '../../home_images/bengal-tiger-wildlife-16.webp';
 import ranthambore2 from '../../home_images/bengal-tiger-wildlife-34.webp';
 import ranthambore3 from '../../home_images/bengal-tiger-wildlife-21.webp';
 import ranthambore4 from '../../home_images/bengal-tiger-wildlife-07.webp';
-import tigerPanna from '../../tour_images/bengal-tiger-night-tour.webp';
 import pannaLeopard from '../../tour_images/bengal-tiger-night-tour.webp';
 import kazirangaImage from '../../tour_images/one-horned-rhinoceros-tour.webp';
 import jimCorbettImage from '../../tour_images/asian-elephant-grassland-tour.webp';
@@ -36,6 +35,73 @@ import jawaiBeraImage from '../../home_images/indian-leopard-wildlife-04.webp';
 import borImage from '../../home_images/bengal-tiger-wildlife-11.webp';
 import sanjayDubriImage from '../../home_images/bengal-tiger-wildlife-01.webp';
 import bandipurImage from '../../home_images/asian-elephant-wildlife-02.webp';
+
+// One photo per tour variant. Twenty-one parks previously repeated a single
+// image across all four of their packages, so every card in a park's slider
+// looked identical; these are the park-appropriate photos that fill the gaps.
+import asianElephantWildlife01 from '../../home_images/asian-elephant-wildlife-01.webp';
+import asianElephantWildlife04 from '../../home_images/asian-elephant-wildlife-04.webp';
+import asianElephantWildlife05 from '../../home_images/asian-elephant-wildlife-05.webp';
+import asianElephantWildlife06 from '../../home_images/asian-elephant-wildlife-06.webp';
+import asianElephantWildlife07 from '../../home_images/asian-elephant-wildlife-07.webp';
+import asianElephantWildlife08 from '../../home_images/asian-elephant-wildlife-08.webp';
+import asiaticLionCubWildlife01 from '../../home_images/asiatic-lion-cub-wildlife-01.webp';
+import asiaticLionCubWildlife02 from '../../home_images/asiatic-lion-cub-wildlife-02.webp';
+import bengalTigerFamilyTour from '../../tour_images/bengal-tiger-family-tour.webp';
+import bengalTigerWildlife03 from '../../home_images/bengal-tiger-wildlife-03.webp';
+import bengalTigerWildlife05 from '../../home_images/bengal-tiger-wildlife-05.webp';
+import bengalTigerWildlife09 from '../../home_images/bengal-tiger-wildlife-09.webp';
+import bengalTigerWildlife12 from '../../home_images/bengal-tiger-wildlife-12.webp';
+import bengalTigerWildlife13 from '../../home_images/bengal-tiger-wildlife-13.webp';
+import bengalTigerWildlife14 from '../../home_images/bengal-tiger-wildlife-14.webp';
+import bengalTigerWildlife18 from '../../home_images/bengal-tiger-wildlife-18.webp';
+import bengalTigerWildlife19 from '../../home_images/bengal-tiger-wildlife-19.webp';
+import bengalTigerWildlife20 from '../../home_images/bengal-tiger-wildlife-20.webp';
+import bengalTigerWildlife22 from '../../home_images/bengal-tiger-wildlife-22.webp';
+import bengalTigerWildlife25 from '../../home_images/bengal-tiger-wildlife-25.webp';
+import bengalTigerWildlife26 from '../../home_images/bengal-tiger-wildlife-26.webp';
+import bengalTigerWildlife27 from '../../home_images/bengal-tiger-wildlife-27.webp';
+import bengalTigerWildlife29 from '../../home_images/bengal-tiger-wildlife-29.webp';
+import bengalTigerWildlife30 from '../../home_images/bengal-tiger-wildlife-30.webp';
+import bengalTigerWildlife32 from '../../home_images/bengal-tiger-wildlife-32.webp';
+import bengalTigerWildlife33 from '../../home_images/bengal-tiger-wildlife-33.webp';
+import bengalTigerWildlife35 from '../../home_images/bengal-tiger-wildlife-35.webp';
+import bengalTigerWildlife38 from '../../home_images/bengal-tiger-wildlife-38.webp';
+import forestSafariRoad01 from '../../home_images/forest-safari-road-01.webp';
+import greenBeeEaterBird01 from '../../home_images/green-bee-eater-bird-01.webp';
+import honeyBadgerWildlife01 from '../../home_images/honey-badger-wildlife-01.webp';
+import indianEagleOwl01 from '../../home_images/indian-eagle-owl-01.webp';
+import indianGiantSquirrel01 from '../../home_images/indian-giant-squirrel-01.webp';
+import indianLeopardTreeTour02 from '../../tour_images/indian-leopard-tree-tour-02.webp';
+import indianLeopardWildlife01 from '../../home_images/indian-leopard-wildlife-01.webp';
+import indianLeopardWildlife02 from '../../home_images/indian-leopard-wildlife-02.webp';
+import indianLeopardWildlife03 from '../../home_images/indian-leopard-wildlife-03.webp';
+import indianLeopardWildlife06 from '../../home_images/indian-leopard-wildlife-06.webp';
+import indianLeopardWildlife07 from '../../home_images/indian-leopard-wildlife-07.webp';
+import indianPeacockWildlife01 from '../../home_images/indian-peacock-wildlife-01.webp';
+import indianPeacockWildlife02 from '../../home_images/indian-peacock-wildlife-02.webp';
+import indianWildDogDhole01 from '../../home_images/indian-wild-dog-dhole-01.webp';
+import indianWildDogDhole02 from '../../home_images/indian-wild-dog-dhole-02.webp';
+import malabarGreyHornbillThattekad from '../../home_images/malabar-grey-hornbill-thattekad.webp';
+import oneHornedRhinocerosWildlife02 from '../../home_images/one-horned-rhinoceros-wildlife-02.webp';
+import oneHornedRhinocerosWildlife03 from '../../home_images/one-horned-rhinoceros-wildlife-03.webp';
+import oneHornedRhinocerosWildlife04 from '../../home_images/one-horned-rhinoceros-wildlife-04.webp';
+import oneHornedRhinocerosWildlife05 from '../../home_images/one-horned-rhinoceros-wildlife-05.webp';
+import paintedStorkWetlandBird01 from '../../home_images/painted-stork-wetland-bird-01.webp';
+import rareGoldenBengalTiger01 from '../../home_images/rare-golden-bengal-tiger-01.webp';
+import rhesusMacaqueWildlife01 from '../../home_images/rhesus-macaque-wildlife-01.webp';
+import ruddyShelduckWaterbird01 from '../../home_images/ruddy-shelduck-waterbird-01.webp';
+import rufousTreepieBird01 from '../../home_images/rufous-treepie-bird-01.webp';
+import sambarDeerWildlife01 from '../../home_images/sambar-deer-wildlife-01.webp';
+import sarusCraneWildlife01 from '../../home_images/sarus-crane-wildlife-01.webp';
+import sarusCraneWildlife02 from '../../home_images/sarus-crane-wildlife-02.webp';
+import sarusCraneWildlife03 from '../../home_images/sarus-crane-wildlife-03.webp';
+import slothBearAndBengalTiger01 from '../../home_images/sloth-bear-and-bengal-tiger-01.webp';
+import spottedDeerForest01 from '../../home_images/spotted-deer-forest-01.webp';
+import spottedDeerWetland01 from '../../home_images/spotted-deer-wetland-01.webp';
+import spottedDeerWildlife01 from '../../home_images/spotted-deer-wildlife-01.webp';
+import wildBoarAndBengalTiger01 from '../../home_images/wild-boar-and-bengal-tiger-01.webp';
+import wildWaterBuffalo01 from '../../home_images/wild-water-buffalo-01.webp';
 
 export interface Tour {
   slug: string;
@@ -199,7 +265,7 @@ export const tours: Tour[] = [
     originalPrice: 26800,
     price: 20490,
     savings: 6310,
-    image: hero6,
+    image: bengalTigerWildlife03,
     shortDescription: 'The full Tipeshwar experience over a long weekend — four jeep safaris instead of two, with an extra day to actually settle in.',
     description:
       "This is the extended version of our Tipeshwar trip — an added day gives you two full days of drives instead of one, with the same low jeep density that makes this reserve feel calmer than its bigger neighbors. A good fit if you'd rather not rush a short reserve.",
@@ -223,7 +289,7 @@ export const tours: Tour[] = [
     originalPrice: 38300,
     price: 29390,
     savings: 8910,
-    image: hero6,
+    image: bengalTigerWildlife05,
     shortDescription: "Six jeep safaris across three full days at Tipeshwar — more time in a reserve that's already less crowded than its bigger neighbors.",
     description:
       "The third step up from our original Tipeshwar trip. Three full days and six drives give you real room to work this compact reserve without rushing, still with the low jeep density that makes it feel calmer than the bigger parks nearby.",
@@ -247,7 +313,7 @@ export const tours: Tour[] = [
     originalPrice: 51000,
     price: 39090,
     savings: 11910,
-    image: hero6,
+    image: indianWildDogDhole01,
     shortDescription: 'Our longest Tipeshwar trip — eight jeep safaris over five days and four nights in one of the quietest reserves on the circuit.',
     description:
       "Five days and four nights at Tipeshwar, eight drives total. It's more time than most travelers spend at a reserve this size, but that's the appeal — no rush between arrival and departure, and the same low jeep density throughout.",
@@ -295,7 +361,7 @@ export const tours: Tour[] = [
     originalPrice: 26500,
     price: 20700,
     savings: 5800,
-    image: hero7,
+    image: bengalTigerWildlife09,
     shortDescription: 'An extra day in Nagzira for a real shot at both tiger and leopard — four drives instead of two, in one of the greenest reserves after the rains.',
     description:
       "The longer version of our Nagzira trip. An extra day of drives means more time working the dense sal forest for leopard and sloth bear alongside the resident tigers, without feeling rushed between arrival and departure.",
@@ -319,7 +385,7 @@ export const tours: Tour[] = [
     originalPrice: 37900,
     price: 29600,
     savings: 8300,
-    image: hero7,
+    image: bengalTigerWildlife12,
     shortDescription: "Six jeep safaris across three full days in Nagzira's dense sal forest — more time for both tiger and leopard tracking.",
     description:
       'Three full days in Nagzira means six drives instead of four, more room to work the thicker cover here for leopard and sloth bear alongside the resident tigers. It stays open through the monsoon buffer season when many nearby parks are quieter.',
@@ -343,7 +409,7 @@ export const tours: Tour[] = [
     originalPrice: 50500,
     price: 39500,
     savings: 11000,
-    image: hero7,
+    image: indianPeacockWildlife02,
     shortDescription: "Our longest Nagzira itinerary — eight jeep safaris over five days and four nights in one of Central India's greenest reserves.",
     description:
       "Five days, four nights and eight drives in Nagzira's dense sal forest, enough time to properly work the thicker cover here for leopard and sloth bear without rushing between sightings.",
@@ -391,7 +457,7 @@ export const tours: Tour[] = [
     originalPrice: 31800,
     price: 24290,
     savings: 7510,
-    image: hero3,
+    image: bengalTigerWildlife13,
     shortDescription: 'Rolling sal-forest meadows and the reserve credited with bringing the barasingha back from the edge of extinction.',
     description:
       "Kanha's wide meadows ringed by sal forest make for some of the most scenic early mornings of any Central Indian park, and its conservation record is real: the hard-ground barasingha, once down to a few dozen animals here, was brought back through decades of dedicated work. This trip prioritizes early gate entry, when the meadows are most active.",
@@ -415,7 +481,7 @@ export const tours: Tour[] = [
     originalPrice: 46600,
     price: 35600,
     savings: 11000,
-    image: hero3,
+    image: bengalTigerWildlife14,
     shortDescription: "Six jeep safaris across three full days in Kanha's meadows — more time in prime barasingha habitat, timed for the earliest gate entry.",
     description:
       'Three full days in Kanha means six drives instead of four, more time in the wide meadows that made the barasingha comeback possible. Gate timings are built around the earliest entry each morning, when the meadows are most active.',
@@ -439,7 +505,7 @@ export const tours: Tour[] = [
     originalPrice: 62100,
     price: 47500,
     savings: 14600,
-    image: hero3,
+    image: spottedDeerForest01,
     shortDescription: 'Our longest Kanha trip — eight jeep safaris over five days and four nights in the reserve that brought the barasingha back.',
     description:
       "Five days, four nights and eight drives across Kanha's meadows and sal forest, enough time to properly rotate through zones and still catch the earliest gate entry most mornings.",
@@ -487,7 +553,7 @@ export const tours: Tour[] = [
     originalPrice: 31700,
     price: 24490,
     savings: 7210,
-    image: hero4,
+    image: bengalTigerWildlife18,
     shortDescription: 'One of the highest tiger densities of any Indian reserve, set beneath sandstone hills and an old hilltop fort.',
     description:
       "Bandhavgarh consistently records one of the highest tiger densities in the country, packed into a relatively compact core zone beneath sandstone escarpments and the ruins of a hilltop fort. This trip covers four drives across the zones with the most consistent recent activity.",
@@ -511,7 +577,7 @@ export const tours: Tour[] = [
     originalPrice: 45500,
     price: 35190,
     savings: 10310,
-    image: hero4,
+    image: bengalTigerWildlife19,
     shortDescription: "Six jeep safaris across three full days in Bandhavgarh — more time in one of India's highest tiger-density reserves.",
     description:
       'Three full days in Bandhavgarh means six drives instead of four, more room to work the zones with the most recent activity beneath the sandstone hills and hilltop fort.',
@@ -535,7 +601,7 @@ export const tours: Tour[] = [
     originalPrice: 61500,
     price: 47500,
     savings: 14000,
-    image: hero4,
+    image: bengalTigerFamilyTour,
     shortDescription: "Our longest Bandhavgarh trip — eight jeep safaris over five days and four nights in India's highest tiger-density reserve.",
     description:
       "Five days, four nights and eight drives across Bandhavgarh's compact core zone, enough time to rotate through multiple zones as sighting activity shifts, without rushing.",
@@ -612,7 +678,7 @@ export const tours: Tour[] = [
     originalPrice: 30500,
     price: 23290,
     savings: 7210,
-    image: hero2,
+    image: bengalTigerWildlife20,
     shortDescription: 'An extra day in Pench for four safaris instead of two — more time for both tiger tracking and the birding stops along the river.',
     description:
       "The extended version of our Pench trip. An added day means four drives instead of two, giving naturalists more room to split time between the core tiger zones and the birding-rich water bodies along the Pench River, without a rushed one-night turnaround.",
@@ -636,7 +702,7 @@ export const tours: Tour[] = [
     originalPrice: 42000,
     price: 32190,
     savings: 9810,
-    image: hero2,
+    image: bengalTigerWildlife22,
     shortDescription: 'Six jeep safaris across three full days in Pench — more time split between tiger tracking and the birding-rich water bodies.',
     description:
       'Three full days in Pench means six drives instead of four, more room to split time between the core tiger zones and the birding stops along the Pench River without a rushed turnaround.',
@@ -660,7 +726,7 @@ export const tours: Tour[] = [
     originalPrice: 58100,
     price: 44500,
     savings: 13600,
-    image: hero2,
+    image: indianWildDogDhole02,
     shortDescription: 'Our longest Pench trip — eight jeep safaris over five days and four nights across teak forest, grassland, and river habitat.',
     description:
       "Five days, four nights and eight drives across Pench's teak forest, grassland, and riverine habitat — enough time to properly work both the tiger zones and the birding-rich water bodies.",
@@ -804,7 +870,7 @@ export const tours: Tour[] = [
     originalPrice: 31400,
     price: 23700,
     savings: 7700,
-    image: tigerPanna,
+    image: bengalTigerWildlife27,
     shortDescription: "Home to one of Indian conservation's genuine comeback stories — tigers reintroduced after local extinction, now a thriving population.",
     description:
       "Panna's tigers were locally extinct by 2009. What followed was one of Indian conservation's most closely watched reintroduction programs, and the reserve now holds a healthy, growing population set along the dramatic gorges of the Ken River. Naturalists here are often especially engaged with the park's recovery story.",
@@ -828,7 +894,7 @@ export const tours: Tour[] = [
     originalPrice: 43200,
     price: 32600,
     savings: 10600,
-    image: pannaLeopard,
+    image: indianEagleOwl01,
     shortDescription: "Six jeep safaris across three full days in Panna — more time following one of Indian conservation's genuine comeback stories.",
     description:
       "Three full days in Panna means six drives instead of four, more time along the Ken River gorges where the reserve's reintroduced tiger population continues to grow.",
@@ -852,7 +918,7 @@ export const tours: Tour[] = [
     originalPrice: 60300,
     price: 45500,
     savings: 14800,
-    image: pannaLeopard,
+    image: ruddyShelduckWaterbird01,
     shortDescription: 'Our longest Panna trip — eight jeep safaris over five days and four nights along the Ken River gorges.',
     description:
       "Five days, four nights and eight drives through Panna's gorge country, enough time to properly follow the reintroduction story that brought tigers back to this landscape after local extinction.",
@@ -900,7 +966,7 @@ export const tours: Tour[] = [
     originalPrice: 33500,
     price: 20590,
     savings: 12910,
-    image: heroBg3,
+    image: bengalTigerWildlife25,
     shortDescription: 'An extra day at Umred Karhandla for four drives instead of two, in one of the quietest reserves on the Central India circuit.',
     description:
       "The longer version of our Umred Karhandla trip. An extra day means four drives instead of two, in a reserve that already sees a fraction of the traffic of its bigger neighbors — more time tracking without the jeep queues at every sighting.",
@@ -924,7 +990,7 @@ export const tours: Tour[] = [
     originalPrice: 47900,
     price: 29600,
     savings: 18300,
-    image: heroBg3,
+    image: bengalTigerWildlife26,
     shortDescription: 'Six jeep safaris across three full days at Umred Karhandla — more time in one of the quietest reserves on the Central India circuit.',
     description:
       'Three full days at Umred Karhandla means six drives instead of four, in a reserve that already sees a fraction of the traffic of its bigger neighbors. More time tracking, still without the jeep queues.',
@@ -948,7 +1014,7 @@ export const tours: Tour[] = [
     originalPrice: 63700,
     price: 39290,
     savings: 24410,
-    image: heroBg3,
+    image: slothBearAndBengalTiger01,
     shortDescription: "Our longest Umred Karhandla trip — eight jeep safaris over five days and four nights in one of Central India's quietest reserves.",
     description:
       'Five days, four nights and eight drives at Umred Karhandla, enough time to properly settle into a reserve that sees a fraction of the traffic of its larger neighbors.',
@@ -1086,7 +1152,7 @@ export const tours: Tour[] = [
     originalPrice: 32700,
     price: 24700,
     savings: 8000,
-    image: kazirangaImage,
+    image: oneHornedRhinocerosWildlife03,
     shortDescription: 'Four jeep safaris across the grasslands and wetlands of Kaziranga, home to the world’s largest population of one-horned rhinoceros.',
     description: 'Two full days in Kaziranga allow four drives across contrasting ranges, from tall elephant grass and open wetlands to woodland used by rhinos, elephants, wild buffalo, swamp deer and tigers.',
     highlights: ['Four guided jeep safaris', 'Multiple Kaziranga ranges', 'Rhinos, elephants, buffalo and exceptional birdlife', 'Park permits, vehicle and guide fees included'],
@@ -1104,7 +1170,7 @@ export const tours: Tour[] = [
     originalPrice: 43000,
     price: 32600,
     savings: 10400,
-    image: kazirangaImage,
+    image: wildWaterBuffalo01,
     shortDescription: 'Six guided drives across three days for a deeper exploration of Kaziranga’s wildlife ranges.',
     description: 'Three full safari days create more chances to explore Kaziranga’s eastern, central and western landscapes as wildlife activity changes with light, weather and water levels.',
     highlights: ['Six guided jeep safaris', 'Three full wildlife days', 'Broader range coverage', 'Park permits, vehicle and guide fees included'],
@@ -1122,7 +1188,7 @@ export const tours: Tour[] = [
     originalPrice: 57300,
     price: 43500,
     savings: 13800,
-    image: kazirangaImage,
+    image: asianElephantWildlife05,
     shortDescription: 'Our most complete Kaziranga journey, with eight drives across four full safari days.',
     description: 'Four full safari days and eight guided drives offer an unhurried exploration of Kaziranga’s grasslands, wetlands and woodland ranges, with time for both large mammals and its remarkable birdlife.',
     highlights: ['Eight guided jeep safaris', 'Four complete safari days', 'Maximum range and habitat coverage', 'Park permits, vehicle and guide fees included'],
@@ -1158,7 +1224,7 @@ export const tours: Tour[] = [
     originalPrice: 31000,
     price: 23700,
     savings: 7300,
-    image: jimCorbettImage,
+    image: bengalTigerWildlife33,
     shortDescription: 'Four guided safaris across two full days in Jim Corbett’s sal forests, grasslands and river valleys.',
     description: 'Two full safari days provide four drives across Jim Corbett’s varied landscapes, with opportunities to track tigers, observe wild elephants and explore one of northern India’s richest bird habitats.',
     highlights: ['Four guided jeep safaris', 'Multiple Corbett tourism zones', 'Tiger, elephant and bird sightings', 'Park permits, vehicle and guide fees included'],
@@ -1176,7 +1242,7 @@ export const tours: Tour[] = [
     originalPrice: 41200,
     price: 31600,
     savings: 9600,
-    image: jimCorbettImage,
+    image: asianElephantWildlife01,
     shortDescription: 'Six guided drives across three days for deeper coverage of Jim Corbett’s forest and river zones.',
     description: 'Three complete safari days create more opportunities to explore different Corbett zones as animal movement changes between morning and evening drives.',
     highlights: ['Six guided jeep safaris', 'Three complete safari days', 'Broader zone coverage', 'Park permits, vehicle and guide fees included'],
@@ -1194,7 +1260,7 @@ export const tours: Tour[] = [
     originalPrice: 58100,
     price: 43500,
     savings: 14600,
-    image: jimCorbettImage,
+    image: forestSafariRoad01,
     shortDescription: 'Our most complete Jim Corbett journey, with eight guided drives across four full safari days.',
     description: 'Four full safari days and eight guided drives offer an unhurried exploration of Corbett’s sal forest, grassland and riverine ecosystems, with maximum flexibility across available zones.',
     highlights: ['Eight guided jeep safaris', 'Four full wildlife days', 'Maximum zone and habitat coverage', 'Park permits, vehicle and guide fees included'],
@@ -1236,7 +1302,7 @@ export const tours: Tour[] = [
     originalPrice: 29500,
     price: 22290,
     savings: 7210,
-    image: dudhwaImage,
+    image: bengalTigerWildlife30,
     shortDescription: "The full Dudhwa experience over a long weekend — four jeep safaris across the reserve's grassland and sal-forest zones.",
     description:
       "Four safaris across two full days give enough time to properly work Dudhwa's mix of habitats — tall terai grassland for swamp deer and hog deer, denser sal forest for tiger and leopard, and the wetlands that draw wild elephant herds crossing over from Nepal.",
@@ -1260,7 +1326,7 @@ export const tours: Tour[] = [
     originalPrice: 40400,
     price: 30600,
     savings: 9800,
-    image: dudhwaImage,
+    image: sarusCraneWildlife01,
     shortDescription: "Six jeep safaris across three full days at Dudhwa — enough time to rotate between the grassland core and the quieter sal-forest ranges.",
     description:
       'Three complete safari days let you properly rotate zones as sightings shift — open terai grassland in the mornings when swamp deer herds are most active, denser sal forest for tiger and leopard as the day warms up.',
@@ -1279,7 +1345,7 @@ export const tours: Tour[] = [
     originalPrice: 55600,
     price: 42090,
     savings: 13510,
-    image: dudhwaImage,
+    image: oneHornedRhinocerosWildlife02,
     shortDescription: 'Our longest Dudhwa itinerary — eight jeep safaris over five days and four nights, built for travelers who want more than a weekend on the terai border.',
     description:
       "Four full safari days across the reserve's grassland, sal-forest, and wetland zones, with the most realistic shot at building a genuinely complete picture of what makes Dudhwa different from a standard Central India tiger reserve.",
@@ -1322,7 +1388,7 @@ export const tours: Tour[] = [
     originalPrice: 29100,
     price: 21990,
     savings: 7110,
-    image: kishanpurImage,
+    image: bengalTigerWildlife32,
     shortDescription: "The full Kishanpur experience over a long weekend — four jeep safaris across a compact, lightly-visited terai sanctuary.",
     description:
       'Four safaris across two full days in a reserve small enough to properly settle into, without sacrificing the grassland and wetland habitat variety that makes the wider Dudhwa complex special.',
@@ -1341,7 +1407,7 @@ export const tours: Tour[] = [
     originalPrice: 40800,
     price: 30890,
     savings: 9910,
-    image: kishanpurImage,
+    image: spottedDeerWetland01,
     shortDescription: 'Six jeep safaris across three full days at Kishanpur, for travelers who want a genuinely quiet terai reserve without rushing it.',
     description:
       'Three complete safari days in one of the least-visited parts of the Dudhwa Tiger Reserve complex, with enough time to properly rotate zones and track the same wildlife the main reserve is known for.',
@@ -1360,7 +1426,7 @@ export const tours: Tour[] = [
     originalPrice: 54800,
     price: 41500,
     savings: 13300,
-    image: kishanpurImage,
+    image: sarusCraneWildlife02,
     shortDescription: 'Our longest Kishanpur trip — eight jeep safaris over five days and four nights in one of the quietest reserves on the terai belt.',
     description:
       'Four full safari days in a sanctuary that rarely sees more than a handful of jeeps at a time, covering grassland, wetland, and sal-forest zones at an unhurried pace.',
@@ -1403,7 +1469,7 @@ export const tours: Tour[] = [
     originalPrice: 29700,
     price: 22490,
     savings: 7210,
-    image: pilibhitImage,
+    image: bengalTigerWildlife35,
     shortDescription: 'The full Pilibhit experience over a long weekend — four jeep safaris through grassland and sal forest right on the Nepal border.',
     description:
       "Four safaris across two full days in a reserve that's still quiet by tourist numbers but not by tiger numbers — grassland tracks in the golden hours, denser sal forest as the light changes.",
@@ -1422,7 +1488,7 @@ export const tours: Tour[] = [
     originalPrice: 41200,
     price: 31190,
     savings: 10010,
-    image: pilibhitImage,
+    image: spottedDeerWildlife01,
     shortDescription: 'Six jeep safaris across three full days at Pilibhit, with enough time to rotate zones as sighting reports shift.',
     description:
       "Three complete safari days in one of the country's newest and least-crowded tiger reserves, with time to properly explore both the grassland core and the sal-forest ranges around it.",
@@ -1441,7 +1507,7 @@ export const tours: Tour[] = [
     originalPrice: 55800,
     price: 42290,
     savings: 13510,
-    image: pilibhitImage,
+    image: sarusCraneWildlife03,
     shortDescription: 'Our longest Pilibhit itinerary — eight jeep safaris over five days and four nights for travelers who want to properly work a rising tiger reserve.',
     description:
       'Four full safari days across grassland, sal forest, and sugarcane-fringed buffer zones, with the most realistic shot at multiple tiger sightings in a reserve most travelers have not heard of yet.',
@@ -1484,7 +1550,7 @@ export const tours: Tour[] = [
     originalPrice: 30000,
     price: 22700,
     savings: 7300,
-    image: rajajiImage,
+    image: asianElephantWildlife07,
     shortDescription: 'The full Rajaji experience over a long weekend — four jeep safaris across foothill forest and the grasslands that draw its elephant herds.',
     description:
       'Four safaris across two full days give real time with Rajaji\'s wild elephant herds, plus a shot at its recovering tiger, leopard, and sambar populations across sal forest and open riverine grassland.',
@@ -1503,7 +1569,7 @@ export const tours: Tour[] = [
     originalPrice: 39800,
     price: 30190,
     savings: 9610,
-    image: rajajiImage,
+    image: asianElephantWildlife08,
     shortDescription: 'Six jeep safaris across three full days at Rajaji, with enough time to properly follow elephant herd movement across zones.',
     description:
       "Three complete safari days let you track how Rajaji's elephant herds and other wildlife move between the Chilla and Motichur ranges, with the Ganga as a backdrop through most of the reserve.",
@@ -1522,7 +1588,7 @@ export const tours: Tour[] = [
     originalPrice: 54800,
     price: 41500,
     savings: 13300,
-    image: rajajiImage,
+    image: indianLeopardTreeTour02,
     shortDescription: 'Our longest Rajaji itinerary — eight jeep safaris over five days and four nights in a Himalayan foothill reserve most travelers skip.',
     description:
       'Four full safari days across sal forest, riverine grassland, and the Ganga-side ranges, for the most complete picture of Rajaji\'s elephants, recovering tigers, and foothill birdlife.',
@@ -1565,7 +1631,7 @@ export const tours: Tour[] = [
     originalPrice: 32600,
     price: 24590,
     savings: 8010,
-    image: girImage,
+    image: asiaticLionCubWildlife01,
     shortDescription: "The full Gir experience over a long weekend — four jeep safaris through the world's only wild Asiatic lion habitat.",
     description:
       'Four safaris across two full days cover the dry teak and thorn forest that Gir\'s lion prides call home, with real chances at leopard, striped hyena, and the marsh crocodiles around Kamleshwar Dam along the way.',
@@ -1584,7 +1650,7 @@ export const tours: Tour[] = [
     originalPrice: 43100,
     price: 32600,
     savings: 10500,
-    image: girImage,
+    image: asiaticLionCubWildlife02,
     shortDescription: 'Six jeep safaris across three full days at Gir, with enough time to properly follow pride movement across zones.',
     description:
       "Three complete safari days across Gir's core and buffer zones, tracking how its lion prides move between territories as the dry season progresses — a genuinely different rhythm from tiger tracking anywhere else in India.",
@@ -1603,7 +1669,7 @@ export const tours: Tour[] = [
     originalPrice: 60200,
     price: 45500,
     savings: 14700,
-    image: girImage,
+    image: sambarDeerWildlife01,
     shortDescription: 'Our longest Gir itinerary — eight jeep safaris over five days and four nights for travelers who want more than a quick look at the last wild lions on Earth.',
     description:
       "Four full safari days across Gir's forest, scrub, and dam-side zones, for the most complete picture of its lion prides, leopards, and the antelope and bird life that share this one-of-a-kind forest.",
@@ -1646,7 +1712,7 @@ export const tours: Tour[] = [
     originalPrice: 30000,
     price: 22700,
     savings: 7300,
-    image: manasImage,
+    image: oneHornedRhinocerosWildlife04,
     shortDescription: 'The full Manas experience over a long weekend: four jeep safaris through grassland and riverine forest in one of the quietest UNESCO reserves.',
     description:
       'Four safaris across two full days cover the alluvial grassland and forest along the Manas river, with a real shot at rhino and elephant, and — for those paying close attention — the golden langur and pygmy hog that are found almost nowhere else on Earth.',
@@ -1665,7 +1731,7 @@ export const tours: Tour[] = [
     originalPrice: 41700,
     price: 31600,
     savings: 10100,
-    image: manasImage,
+    image: oneHornedRhinocerosWildlife05,
     shortDescription: 'Six jeep safaris across three full days at Manas, with enough time to properly cover its grassland, forest, and riverine zones.',
     description:
       "Three complete safari days across the Bansbari, Panbari, and Bhuiyapara ranges, following how rhino, elephant, and wild buffalo move between grassland and forest as the reserve's rivers rise and fall.",
@@ -1684,7 +1750,7 @@ export const tours: Tour[] = [
     originalPrice: 54200,
     price: 41090,
     savings: 13110,
-    image: manasImage,
+    image: asianElephantWildlife06,
     shortDescription: 'Our longest Manas itinerary — eight jeep safaris over five days and four nights in one of Northeast India\'s least-crowded UNESCO reserves.',
     description:
       "Four full safari days across all of Manas's major ranges, for the most complete picture of its rhino and elephant recovery story, its river systems, and the golden langurs that make the Bhutan foothills their home.",
@@ -1727,7 +1793,7 @@ export const tours: Tour[] = [
     originalPrice: 26000,
     price: 19700,
     savings: 6300,
-    image: sunderbanImage,
+    image: wildBoarAndBengalTiger01,
     shortDescription: 'The full Sunderbans experience over a long weekend — four guided boat safaris through mangrove creeks most travelers never get to see.',
     description:
       'Four boat safaris across two full days cover a wider stretch of the delta — core tiger habitat, crocodile-basking mudbanks, and the watchtowers used to spot wildlife across the creeks. A genuinely different rhythm from a jeep-based reserve.',
@@ -1746,7 +1812,7 @@ export const tours: Tour[] = [
     originalPrice: 33600,
     price: 25600,
     savings: 8000,
-    image: sunderbanImage,
+    image: paintedStorkWetlandBird01,
     shortDescription: 'Six guided boat safaris across three full days, deep into the mangrove creeks of the Sunderbans core zone.',
     description:
       'Three complete days on the water let you range further into the reserve than a standard weekend trip — more creeks, more watchtowers, and more time for the tidal patterns that determine where wildlife shows up.',
@@ -1765,7 +1831,7 @@ export const tours: Tour[] = [
     originalPrice: 52900,
     price: 40090,
     savings: 12810,
-    image: sunderbanImage,
+    image: greenBeeEaterBird01,
     shortDescription: "Our longest Sunderbans itinerary — eight guided boat safaris over five days and four nights through the world's largest mangrove forest.",
     description:
       'Five days and four nights on the water for the most complete picture of the delta — mangrove creeks, crocodile basking sites, and the tidal channels where the Sunderbans’ swimming tigers are occasionally sighted.',
@@ -1808,7 +1874,7 @@ export const tours: Tour[] = [
     originalPrice: 23300,
     price: 17700,
     savings: 5600,
-    image: jhalanaImage,
+    image: indianLeopardWildlife01,
     shortDescription: 'The full Jhalana experience over a long weekend — four jeep safaris through a leopard reserve small enough to properly learn.',
     description:
       "Four safaris across two full days give a naturalist enough repeat visits to start recognizing individual leopards by name, in a reserve compact enough that sightings are unusually consistent for this species.",
@@ -1827,7 +1893,7 @@ export const tours: Tour[] = [
     originalPrice: 34400,
     price: 26190,
     savings: 8210,
-    image: jhalanaImage,
+    image: indianLeopardWildlife02,
     shortDescription: 'Six jeep safaris across three full days at Jhalana, for travelers who want to properly work a small, leopard-dense reserve.',
     description:
       'Three complete safari days give real time to track how Jhalana’s leopards move between their rocky territories, alongside striped hyena, jackal, and the reserve’s resident chinkara.',
@@ -1846,7 +1912,7 @@ export const tours: Tour[] = [
     originalPrice: 49400,
     price: 37500,
     savings: 11900,
-    image: jhalanaImage,
+    image: indianLeopardWildlife03,
     shortDescription: 'Our longest Jhalana itinerary — eight jeep safaris over five days and four nights for travelers chasing consistent leopard sightings.',
     description:
       "Four full safari days across every zone of the reserve, for the most complete picture of Jhalana's leopard population and the smaller predators that share its rocky terrain.",
@@ -1889,7 +1955,7 @@ export const tours: Tour[] = [
     originalPrice: 23100,
     price: 17590,
     savings: 5510,
-    image: jawaiBeraImage,
+    image: indianLeopardWildlife06,
     shortDescription: 'The full Jawai experience over a long weekend — four jeep safaris across open granite hills and the dam that anchors the local ecosystem.',
     description:
       'Four safaris across two full days cover Jawai’s granite kopjes and the wetlands around Jawai Dam, with real chances at leopard, sloth bear, and marsh crocodile in a landscape that looks nothing like a typical Indian tiger reserve.',
@@ -1908,7 +1974,7 @@ export const tours: Tour[] = [
     originalPrice: 33600,
     price: 25600,
     savings: 8000,
-    image: jawaiBeraImage,
+    image: indianLeopardWildlife07,
     shortDescription: 'Six jeep safaris across three full days at Jawai, with enough time to properly follow individual leopards across their hillside territories.',
     description:
       "Three complete safari days across Jawai's granite outcrops, farmland, and dam-side wetlands, tracking how leopards, sloth bear, and the area's rich birdlife move through a working rural landscape.",
@@ -1927,7 +1993,7 @@ export const tours: Tour[] = [
     originalPrice: 49200,
     price: 37390,
     savings: 11810,
-    image: jawaiBeraImage,
+    image: honeyBadgerWildlife01,
     shortDescription: 'Our longest Jawai itinerary — eight jeep safaris over five days and four nights in one of the most unusual leopard landscapes in India.',
     description:
       'Four full safari days across granite hill country, farmland, and dam-side wetland, for the most complete picture of how Jawai’s leopards, sloth bears, and local communities share the same open landscape.',
@@ -1970,7 +2036,7 @@ export const tours: Tour[] = [
     originalPrice: 26800,
     price: 20290,
     savings: 6510,
-    image: borImage,
+    image: bengalTigerWildlife29,
     shortDescription: 'The full Bor experience over a long weekend — four jeep safaris through one of the quietest tiger reserves in Central India.',
     description:
       "Four safaris across two full days give real time in a reserve small enough to actually learn, with tiger, leopard, sloth bear, and wild dog all present in a compact, densely wooded core.",
@@ -1989,7 +2055,7 @@ export const tours: Tour[] = [
     originalPrice: 38600,
     price: 29290,
     savings: 9310,
-    image: borImage,
+    image: indianPeacockWildlife01,
     shortDescription: 'Six jeep safaris across three full days at Bor, for travelers who want a genuinely quiet Central India reserve without rushing it.',
     description:
       'Three complete safari days in one of the least-visited tiger reserves on the Nagpur circuit, with enough time to properly rotate zones and track its resident tiger and leopard population.',
@@ -2008,7 +2074,7 @@ export const tours: Tour[] = [
     originalPrice: 50700,
     price: 38500,
     savings: 12200,
-    image: borImage,
+    image: indianGiantSquirrel01,
     shortDescription: 'Our longest Bor itinerary — eight jeep safaris over five days and four nights in one of the quietest tiger reserves on the circuit.',
     description:
       'Four full safari days in a small reserve that rarely sees a crowded zone, covering its full core area at an unhurried pace with maximum time for tiger and leopard tracking.',
@@ -2051,7 +2117,7 @@ export const tours: Tour[] = [
     originalPrice: 32400,
     price: 24490,
     savings: 7910,
-    image: sanjayDubriImage,
+    image: rareGoldenBengalTiger01,
     shortDescription: 'The full Sanjay Dubri experience over a long weekend — four jeep safaris through a quiet, densely forested Central India reserve.',
     description:
       'Four safaris across two full days give real time in a reserve that\'s still building its visitor infrastructure but not its tiger population — a genuinely quiet alternative to its more famous neighbors.',
@@ -2070,7 +2136,7 @@ export const tours: Tour[] = [
     originalPrice: 44300,
     price: 33490,
     savings: 10810,
-    image: sanjayDubriImage,
+    image: bengalTigerWildlife38,
     shortDescription: 'Six jeep safaris across three full days at Sanjay Dubri, with enough time to properly rotate zones in a still-quiet reserve.',
     description:
       'Three complete safari days across the reserve\'s core and buffer zones, with the naturalist-led time to track tiger and leopard movement in a park most safari-goers still overlook.',
@@ -2089,7 +2155,7 @@ export const tours: Tour[] = [
     originalPrice: 61400,
     price: 46390,
     savings: 15010,
-    image: sanjayDubriImage,
+    image: rufousTreepieBird01,
     shortDescription: 'Our longest Sanjay Dubri itinerary — eight jeep safaris over five days and four nights in one of Central India\'s quietest rising reserves.',
     description:
       'Four full safari days across the reserve\'s full core and buffer area, for the most complete picture of a tiger landscape most travelers are only just discovering.',
@@ -2132,7 +2198,7 @@ export const tours: Tour[] = [
     originalPrice: 32400,
     price: 24490,
     savings: 7910,
-    image: bandipurImage,
+    image: asianElephantWildlife04,
     shortDescription: 'The full Bandipur experience over a long weekend — four jeep safaris through one of South India\'s richest wildlife corridors.',
     description:
       'Four safaris across two full days cover Bandipur\'s mixed deciduous and dry scrub forest, with strong daily elephant herd sightings and real chances at tiger, gaur, and dhole packs.',
@@ -2151,7 +2217,7 @@ export const tours: Tour[] = [
     originalPrice: 40400,
     price: 30600,
     savings: 9800,
-    image: bandipurImage,
+    image: malabarGreyHornbillThattekad,
     shortDescription: 'Six jeep safaris across three full days at Bandipur, with enough time to properly explore its part of the Nilgiri corridor.',
     description:
       'Three complete safari days across Bandipur\'s core and buffer zones, tracking elephant herd movement alongside tiger, gaur, and dhole in one of India\'s most ecologically connected landscapes.',
@@ -2170,7 +2236,7 @@ export const tours: Tour[] = [
     originalPrice: 56100,
     price: 42500,
     savings: 13600,
-    image: bandipurImage,
+    image: rhesusMacaqueWildlife01,
     shortDescription: 'Our longest Bandipur itinerary — eight jeep safaris over five days and four nights in one of Asia\'s richest elephant landscapes.',
     description:
       'Four full safari days across Bandipur\'s full range of habitats, for the most complete picture of its elephant herds, tigers, and the unbroken forest corridor that connects it to Mudumalai and Nagarhole.',

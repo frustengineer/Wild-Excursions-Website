@@ -2,6 +2,18 @@
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import { articles } from '../data/articles';
+import { parkDistances } from '../data/parkDistances';
+
+/**
+ * Newest first. Every article date is "Month D, YYYY", which Date.parse handles.
+ * Many posts share a publication date, so ties fall back to position in the array:
+ * later means more recently added, which is what you want to see at the top.
+ */
+const postedAt = (d: string) => Date.parse(d) || 0;
+const sortedArticles = articles
+  .map((article, index) => ({ article, index }))
+  .sort((a, b) => postedAt(b.article.date) - postedAt(a.article.date) || b.index - a.index)
+  .map((entry) => entry.article);
 ---
 
 <Layout breadcrumb="Blog"
@@ -26,11 +38,28 @@ import { articles } from '../data/articles';
           <a href="/family-wildlife-safari-india/"><span>02</span><strong>Best safaris for families &amp; kids</strong><small>Compare parks, pacing, access and comfort</small></a>
           <a href="/jungle-safari-safety-rules-india/"><span>03</span><strong>Safari safety &amp; etiquette</strong><small>Clear rules for vehicles, wildlife and photography</small></a>
           <a href="/best-wildlife-national-parks-india/"><span>04</span><strong>Which wildlife park should you choose?</strong><small>Match species, landscape and safari style</small></a>
+          <a href="/tiger-safari-tours/tadoba-luxury-safari/"><span>05</span><strong>Tadoba luxury safari, 4 nights</strong><small>Private Gypsy, a top lodge and what the permits really cost</small></a>
+        </div>
+      </section>
+
+      <section class="clarity-library mt-6" aria-labelledby="distance-library-title">
+        <div class="clarity-library-heading">
+          <p>Getting between parks</p>
+          <h2 id="distance-library-title">Park-to-park distances</h2>
+        </div>
+        <div class="clarity-library-grid">
+          {parkDistances.map((d, i) => (
+            <a href={`/${d.slug}/`}>
+              <span>{String(i + 1).padStart(2, '0')}</span>
+              <strong>{d.from} to {d.to}</strong>
+              <small>{d.km}, {d.drive.replace('about ', '')} &middot; route, where to break it and which gate</small>
+            </a>
+          ))}
         </div>
       </section>
 
       <div class="blog-list mt-12 lg:mt-16">
-        {articles.map((article) => (
+        {sortedArticles.map((article) => (
           <a href={`/blogs/${article.slug}/`} class="blog-list-item">
             <span class="blog-list-media">
               <Image src={article.image} alt={article.title} width={480} height={360} format="webp" quality={82} class="h-full w-full object-cover" loading="lazy" />

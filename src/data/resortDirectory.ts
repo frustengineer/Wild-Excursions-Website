@@ -160,7 +160,7 @@ export const parks: Park[] = [
   {
     slug: 'umred-karhandla', name: 'Umred-Karhandla', fullName: 'Umred-Pauni-Karhandla Wildlife Sanctuary', state: 'Maharashtra', airport: 'Nagpur',
     listingHref: '/resorts/#umred-karhandla', listingLabel: 'Resorts in Umred-Karhandla', hasDirectoryPage: false,
-    toursHref: '/tours/umred-karhandla/',
+    toursHref: '/tours/umred-karhandla/', bookingHref: '/blogs/umred-karhandla-safari-booking/',
     areas: [{ key: 'karhandla', label: 'Karhandla', phrase: 'at Karhandla, on the edge of' }],
     photo: { src: tigerDark, alt: 'Tiger stepping out of dark forest' },
   },

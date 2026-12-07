@@ -17,13 +17,13 @@ const rows = [
   { f: 'Main zones', p: 'Turia, Karmajhiri, Jamtara (+ Maharashtra gates)', b: 'Tala, Magdhi, Khitauli' },
   { f: 'Known for', p: 'Collarwali\'s dynasty, the Jungle Book, black leopard sightings', b: 'High tiger density, the BBC "Dynasties" tigress Raj Bhera' },
   { f: 'Gateway', p: 'Nagpur (about 2 hours)', b: 'Jabalpur or Umaria rail' },
-  { f: 'Distance apart', p: 'Roughly 400 km (7–8 hours) via Jabalpur', b: '' },
+  { f: 'Distance apart', p: 'About 370–380 km (7–8 hours) via Jabalpur', b: '' },
 ];
 
 const faqs = [
   { question: 'Which is better, Pench or Bandhavgarh?', answer: 'Bandhavgarh is famous for its high tiger density and dramatic hills, so it\'s the choice for tiger-focused travellers with time. Pench is much easier to reach from Nagpur and excellent at Turia, making it the better short trip.' },
   { question: 'How many tigers are in Bandhavgarh?', answer: 'The reserve recorded 135 tigers in 2022, one of the highest counts in India.' },
-  { question: 'How far is Bandhavgarh from Pench?', answer: 'Roughly 400 km by road via Jabalpur, about 7–8 hours.' },
+  { question: 'How far is Bandhavgarh from Pench?', answer: 'About 370–380 km by road via Seoni, Jabalpur and Umaria, which operators allow about 7.5 hours for. We suggest breaking it at Kanha rather than driving it in one go.' },
   { question: 'Can I combine Pench and Bandhavgarh?', answer: 'Yes, usually with Kanha in between. Nagpur → Pench → Kanha → Bandhavgarh → Jabalpur is a classic central India tiger circuit.' },
 ];
 ---
@@ -57,6 +57,7 @@ const faqs = [
     { href: '/pench-vs-kanha/', label: 'Pench vs Kanha', blurb: 'Meadows vs river country.' },
     { href: '/tours/bandhavgarh/', label: 'Bandhavgarh Tour Packages', blurb: 'Tala, Magdhi and Khitauli.' },
     { href: '/tours/pench/', label: 'Pench Tour Packages', blurb: 'Short, easy tiger trips.' },
+    { href: '/pench-to-bandhavgarh-distance/', label: 'Pench to Bandhavgarh distance', blurb: 'The drive: route, time, and why to add Kanha.' },
   ]}
   crmSource="pench_guide_vs_bandhavgarh"
   enquiryTitle="Pench or Bandhavgarh? Ask a naturalist"
@@ -70,7 +71,7 @@ const faqs = [
       <table class="tg-table">
         <thead><tr><th>Factor</th><th>Pench</th><th>Bandhavgarh</th></tr></thead>
         <tbody>{rows.filter((r) => r.b).map((r) => <tr><td><strong>{r.f}</strong></td><td>{r.p}</td><td>{r.b}</td></tr>)}</tbody>
-        <caption>Pench and Bandhavgarh are roughly 400 km (7–8 hours) apart by road via Jabalpur.</caption>
+        <caption>Pench and Bandhavgarh are about 370–380 km (7–8 hours) apart by road via Jabalpur.</caption>
       </table>
     </div>
   </section>

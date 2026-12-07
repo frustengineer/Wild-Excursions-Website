@@ -99,7 +99,7 @@ const articleContent = [
           "Safaris run in two slots each day, and the exact times shift through the year with sunrise and sunset:",
           "Morning safari — entry around sunrise, roughly 6:00 AM in summer and 6:30 AM in winter, running about four hours • Afternoon safari — entry in the early-to-mid afternoon, running until gate closing at dusk",
           "Morning drives are cooler and generally more active for predators. Afternoon drives in the hot months (April to June) are excellent for waterhole sightings, when tigers come to cool off.",
-          "The core zone stays closed to tourists during the monsoon, typically from the start of July until early October. Selected buffer routes often remain open through the monsoon, which is a beautiful and completely underrated time to visit — green forest, dramatic light, and almost no other vehicles."
+          "The core zone stays closed to tourists during the monsoon, from 1 July to 30 September, reopening on 1 October. Selected buffer routes often remain open through the monsoon, which is a beautiful and completely underrated time to visit — green forest, dramatic light, and almost no other vehicles."
         ]
       },
       {
@@ -167,7 +167,7 @@ const articleContent = [
       },
       {
         "question": "Is Tadoba open during the monsoon?",
-        "answer": "Core zones close roughly from July to early October. Selected buffer routes usually stay open and are beautifully green."
+        "answer": "Core zones close from 1 July to 30 September and reopen on 1 October. Selected buffer routes stay open through the monsoon and are beautifully green."
       }
     ]
   },
@@ -178,8 +178,27 @@ const articleContent = [
     "metaDescription": "Best time to visit Tadoba, month by month: weather, tiger sighting chances, crowds and costs, so you can pick the right season for your safari.",
     "category": "Tadoba",
     "date": "August 10, 2026",
-    "readTime": "6 min read",
+    "readTime": "9 min read",
+    "updatedDate": "December 8, 2026",
+    "theme": "light",
+    "hidePrices": true,
+    "author": { "name": "Hardik Patel", "role": "Founder" },
     "excerpt": "When is the best time to visit Tadoba? A month-by-month guide to weather, tiger sighting chances, crowds and costs — so you pick the right season for your safari.",
+    "quickAnswer": "Tadoba\u2019s <strong>core zones are open 1 October to 30 June</strong>, and selected <strong>buffer gates run all year</strong>, which makes Tadoba the only major Indian tiger reserve where a safari is possible in any month. <strong>November to February</strong> is the most comfortable. <strong>April to June</strong> gives the best tiger sightings, as the forest bares and animals are tied to shrinking water. <strong>February and March</strong> balance the two. Two closures catch people out: the <strong>core is closed every Tuesday</strong> and the <strong>buffer every Wednesday</strong>. <a href=\"/blogs/tadoba-in-december/\">Month-by-month guides</a> \u00b7 <a href=\"/tadoba-jungle-safari-booking/\">Book a safari</a> \u00b7 <a href=\"/best-safari-zone-in-tadoba/\">Which zone to ask for</a>",
+    "factTable": {
+      "caption": "Tadoba at a glance",
+      "head": ["What you are planning around", "The position"],
+      "rows": [
+        ["Core season", "1 October to 30 June"],
+        ["Buffer season", "All year, weather and road conditions permitting"],
+        ["Monsoon", "Core closed 1 July to 30 September; buffer gates stay open"],
+        ["Closed days", "Core gates every Tuesday; all buffer gates every Wednesday"],
+        ["Core gates", "Moharli, Khutwanda, Kolara, Navegaon, Pangdi and Zari"],
+        ["Getting there", "Nagpur, about 110 km to Kolara and 140\u2013150 km to Moharli"],
+        ["Tigers", "97 in the reserve, 2022 estimation; about 319 across the wider landscape"],
+        ["Night safaris", "Banned since November 2025"]
+      ]
+    },
     "sections": [
       {
         "paragraphs": [
@@ -231,7 +250,7 @@ const articleContent = [
       {
         "heading": "July to September: The Monsoon Secret",
         "paragraphs": [
-          "Core zones close for the monsoon breeding season, roughly from the start of July to early October. Many travellers write Tadoba off entirely for these months. That is a mistake.",
+          "Core zones close for the monsoon breeding season, from 1 July to 30 September. Many travellers write Tadoba off entirely for these months. That is a mistake.",
           "Selected buffer routes usually stay open, and the experience is completely different — emerald forest, waterfalls in the nullahs, dramatic skies, insects and reptiles everywhere, and hardly another vehicle in sight. Rates are at their lowest, resorts have space, and permits are easy.",
           "Tiger sightings are less frequent and less predictable. But if you enjoy forests rather than only tigers, this is the most beautiful Tadoba there is.",
           "Best for: budget travellers, landscape and macro photographers, and repeat visitors who have already ticked the tiger box."
@@ -250,7 +269,8 @@ const articleContent = [
           "April — Hot — Excellent — Moderate — Good",
           "May — Very hot — Excellent — Moderate — Good",
           "June — Very hot, humid — Excellent — Low — Excellent",
-          "July–Sept — Rainy, green — Low–moderate — Very low — Excellent"
+          "July–Sept — Rainy, green — Low–moderate — Very low — Excellent",
+          "Each month now has its own guide, with that month’s weather, forest conditions, crowd pattern and packing list: <a href=\"/blogs/tadoba-in-october/\">October</a> · <a href=\"/blogs/tadoba-in-november/\">November</a> · <a href=\"/blogs/tadoba-in-december/\">December</a> · <a href=\"/blogs/tadoba-in-january/\">January</a> · <a href=\"/blogs/tadoba-in-february/\">February</a> · <a href=\"/blogs/tadoba-in-march/\">March</a> · <a href=\"/blogs/tadoba-in-april/\">April</a> · <a href=\"/blogs/tadoba-in-may/\">May</a> · <a href=\"/blogs/tadoba-in-june/\">June</a> · <a href=\"/blogs/tadoba-in-monsoon/\">The monsoon</a>."
         ]
       },
       {
@@ -266,6 +286,44 @@ const articleContent = [
           "We book Tadoba safaris every week of the season and we will tell you honestly if your dates are weak — and what to do about it. Send us your travel window and we will suggest the zones, gates and resorts that give you the best chance.",
           "Browse our Tadoba tours or message us on WhatsApp."
         ]
+      },
+      {
+        "heading": "The two closed days that catch people out",
+        "paragraphs": [
+          "Tadoba does not follow the Madhya Pradesh pattern, and this is the single most common planning mistake here. In MP the reserves close an <em>afternoon</em> on Wednesdays. At Tadoba a whole day goes.",
+          "<strong>The core gates \u2014 Moharli, Khutwanda, Kolara, Navegaon, Pangdi and Zari \u2014 are closed every Tuesday.</strong> No morning drive, no afternoon drive.",
+          "<strong>All buffer gates are closed every Wednesday.</strong>",
+          "So a Tuesday\u2013Wednesday trip can lose both halves of itself if it is not planned around the two. The useful consequence is the reverse: a Tuesday is a perfectly good buffer day, and a Wednesday is a perfectly good core day. We build the gate plan around your arrival rather than the other way round.",
+          "The core also closes for the monsoon, <strong>1 July to 30 September</strong>, reopening on 1 October. Buffer gates stay open through the rains, weather and road conditions permitting \u2014 which is what makes a year-round Tadoba safari possible at all. See <a href=\"/blogs/tadoba-in-monsoon/\">Tadoba in the monsoon</a> before booking those dates, and <a href=\"/tadoba-safari-timings-rules/\">timings and rules</a> for the full seasonal gate times."
+        ]
+      },
+      {
+        "heading": "Night safaris and phones: what changed in November 2025",
+        "paragraphs": [
+          "On <strong>17 November 2025</strong> the Supreme Court of India banned night tourism in tiger reserves and prohibited vehicle movement from dusk to dawn on roads crossing core tiger habitat, except for emergency and ambulance services. <strong>Night safaris at Tadoba are over.</strong> You will still find pages selling them; they are out of date, and an operator still taking money for one is not paying attention.",
+          "The same judgment prohibited <strong>mobile phone use in the tourism zones of core habitat</strong>, and reserves are implementing it at different speeds \u2014 some gates provide secure storage before you board, others require phones switched off and bagged. The practical consequence: <strong>bring a dedicated camera.</strong> If your phone was going to be your camera, a gate that has implemented the rule leaves you with no way to photograph the sighting you travelled for. We confirm the current position for your gate when we book.",
+          "The nearest legitimate equivalent to a night drive is the last hour of the afternoon safari, which is when nocturnal animals start moving and when the best sightings of the day usually happen anyway. More on what the ruling changed: <a href=\"/night-safari-tadoba-pench/\">night safaris in Tadoba and Pench</a>."
+        ]
+      },
+      {
+        "heading": "Every month in Tadoba, in detail",
+        "paragraphs": [
+          "Each month has its own guide, covering that month\u2019s weather, forest conditions, crowd pattern, what you can expect to see and what to pack: <a href=\"/blogs/tadoba-in-october/\">October</a> \u00b7 <a href=\"/blogs/tadoba-in-november/\">November</a> \u00b7 <a href=\"/blogs/tadoba-in-december/\">December</a> \u00b7 <a href=\"/blogs/tadoba-in-january/\">January</a> \u00b7 <a href=\"/blogs/tadoba-in-february/\">February</a> \u00b7 <a href=\"/blogs/tadoba-in-march/\">March</a> \u00b7 <a href=\"/blogs/tadoba-in-april/\">April</a> \u00b7 <a href=\"/blogs/tadoba-in-may/\">May</a> \u00b7 <a href=\"/blogs/tadoba-in-june/\">June</a> \u00b7 <a href=\"/blogs/tadoba-in-monsoon/\">The monsoon</a>."
+        ]
+      },
+      {
+        "heading": "Plan the trip",
+        "paragraphs": [
+          "Three nights and six drives is our working minimum, and Tadoba rewards splitting them between core and buffer gates rather than repeating one zone. Compare Tadoba with the rest of India in <a href=\"/blogs/best-wildlife-safaris-in-india/\">the 7 best wildlife safaris in India</a>, or with its neighbours in <a href=\"/blogs/best-time-to-visit-pench/\">Pench</a> and <a href=\"/blogs/best-time-to-visit-kanha/\">Kanha</a>."
+        ],
+        "tourCards": ["tadoba-tiger-safari", "tadoba-short-safari", "tadoba-extended-safari", "tadoba-grand-safari"]
+      },
+      {
+        "heading": "Multi-park routes from Tadoba",
+        "paragraphs": [
+          "Tadoba is three hours from Pench and close to several quieter Maharashtra reserves, which makes it the natural anchor for a longer route."
+        ],
+        "circuitCards": ["tadoba-pench-tiger-safari", "tadoba-tipeshwar-tiger-safari", "tadoba-umred-pench-tiger-safari", "maharashtra-tiger-trail"]
       }
     ],
     "relatedLink": {
@@ -284,11 +342,31 @@ const articleContent = [
       },
       {
         "question": "Is Tadoba open in the monsoon?",
-        "answer": "Core zones close from roughly July to early October. Selected buffer routes generally stay open, at low rates and with almost no crowds."
+        "answer": "Core zones close from 1 July to 30 September and reopen on 1 October. Selected buffer routes stay open through the monsoon, at low rates and with almost no crowds."
       },
       {
         "question": "How many safaris should I book?",
         "answer": "At least four across two nights. Six across three nights is ideal."
+      },
+      {
+        "question": "Which days is Tadoba closed?",
+        "answer": "The core gates \u2014 Moharli, Khutwanda, Kolara, Navegaon, Pangdi and Zari \u2014 are closed every Tuesday, and all buffer gates are closed every Wednesday. Note that this is a whole day in each case, unlike the Madhya Pradesh reserves which close only the Wednesday afternoon. The core also closes 1 July to 30 September for the monsoon, while buffer gates stay open."
+      },
+      {
+        "question": "When does Tadoba open and close?",
+        "answer": "The core zones run 1 October to 30 June. Selected buffer gates stay open all year, weather and road conditions permitting, which makes Tadoba the only major Indian tiger reserve where a safari is possible in any month of the year."
+      },
+      {
+        "question": "Can I do a night safari at Tadoba?",
+        "answer": "No. The Supreme Court of India banned night tourism in tiger reserves on 17 November 2025, and prohibited vehicle movement from dusk to dawn on roads crossing core tiger habitat except for emergency and ambulance services. Pages still advertising a Tadoba night safari are out of date. The nearest legitimate equivalent is the last hour of the afternoon drive."
+      },
+      {
+        "question": "Can I take my phone on a Tadoba safari?",
+        "answer": "Increasingly not. The same 17 November 2025 judgment prohibited mobile phone use in the tourism zones of core tiger habitat, and gates are implementing it at different speeds \u2014 some provide secure storage before you board, others require phones switched off and bagged. Bring a dedicated camera, and we will confirm the rule for your gate when we book."
+      },
+      {
+        "question": "Is Tadoba better than Pench or Kanha?",
+        "answer": "For tiger sightings, yes \u2014 Tadoba\u2019s drier, more open teak and its lakes and waterholes give longer sightlines than Kanha\u2019s sal or Pench\u2019s meadows, and its buffer gates run year-round. Kanha is the more complete park, with the hard-ground barasingha and the better landscape, and Pench is the easiest first safari. The 2022 estimation recorded 97 tigers in Tadoba, 105 in Kanha and 77 on the Madhya Pradesh side of Pench."
       }
     ]
   },
@@ -502,7 +580,8 @@ const articleContent = [
         "heading": "Booking a UKTR Safari",
         "paragraphs": [
           "Permits are issued through the Maharashtra Forest Department system, with limited daily vehicles per gate. Original photo ID matching the booking is required at entry for every adult.",
-          "Weekend and holiday permits go quickly. Weekdays are far easier and, honestly, better — fewer vehicles means calmer sightings."
+          "Weekend and holiday permits go quickly. Weekdays are far easier and, honestly, better — fewer vehicles means calmer sightings.",
+          "Gate-by-gate detail — distances from Nagpur, weekly closures and current safari timings — is set out on our <a href=\"/blogs/umred-karhandla-safari-booking/\">Umred Karhandla safari booking</a> page, and we can file the permit for you."
         ]
       },
       {
@@ -2646,7 +2725,7 @@ const articleContent = [
   },
   {
     "slug": "black-panther-in-india",
-    "quickAnswer": "A black panther in India is a <strong>melanistic leopard</strong>: an ordinary leopard (Panthera pardus) with a gene variant that makes its coat almost black. The best-known places to see one are <strong>Kabini in Nagarhole</strong> (Karnataka), the <strong>Kali (Dandeli-Anshi) Tiger Reserve</strong>, and Central Indian reserves such as <strong>Pench</strong>, where a black cub named Bagheera was photographed in 2024, and <strong>Tadoba</strong>. Sightings are rare and never guaranteed. <a href=\"/best-places-to-see-leopards-in-india/\">Where to see leopards</a> · <a href=\"/blogs/black-panther-safari-tour/\">Join our black panther safari</a>",
+    "quickAnswer": "A black panther in India is a <strong>melanistic leopard</strong>: an ordinary leopard (Panthera pardus) with a gene variant that makes its coat almost black. The best-known places to see one are <strong>Kabini in Nagarhole</strong> (Karnataka), the <strong>Kali (Dandeli-Anshi) Tiger Reserve</strong>, and Central Indian reserves such as <strong>Pench</strong>, where a black cub named Bagheera was photographed in 2024, and <strong>Tadoba</strong>. Sightings are rare and never guaranteed. <a href=\"/best-places-to-see-leopards-in-india/\">Where to see leopards</a> · <a href=\"/blogs/black-leopard-in-pench-national-park/\">See Pench’s black leopard</a>",
     "title": "Black Panther in India: Where to See One, and What It Really Is",
     "metaTitle": "Black Panther in India: Where to See One (Pench, Kabini)",
     "metaDescription": "Black panther in India: what melanism is, where black leopards live (Kabini, Kali, Pench, Tadoba), Pench’s Bagheera cub, best season and how to plan.",

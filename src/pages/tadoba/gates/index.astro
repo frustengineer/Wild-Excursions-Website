@@ -34,13 +34,13 @@ const closestCore = 'Kolara (about 110 km from Nagpur)';
     'Every gate is booked on the official portal up to 120 days ahead, with Tatkal booking three days before.',
   ]}
   sections={[
-    { title: 'All Tadoba Safari Gates by Zone', paragraphs: ['The official Tadoba booking portal groups every gate into four tourism zones. Each entry below is a separate reporting point.'], table: { head: ['Gate', 'Type', 'Zone'], rows: allEntries, caption: 'Official zone master, Tadoba-Andhari Tiger Reserve portal, checked October 2026.' } },
+    { title: 'All Tadoba Safari Gates by Zone', paragraphs: ['The official Tadoba booking portal groups every gate into four tourism zones. Each entry below is a separate reporting point.', 'One wrinkle worth knowing before you count: the portal states “6 Core and 16 Buffer gates” and then names 17 in its own list, because it lists Devada and Adegaon separately where the gate operates as a single reporting point. That is why published buffer-gate totals for Tadoba vary. We follow the portal’s stated count of 16 and treat Devada-Adegaon as one entry.'], table: { head: ['Gate', 'Type', 'Zone'], rows: allEntries, caption: 'Official zone master, Tadoba-Andhari Tiger Reserve portal, checked October 2026.' } },
     { title: 'Tadoba Gate Distances from Nagpur and Chandrapur', paragraphs: ['Approximate road distances for the gates with detailed guides. Pre-dawn driving takes longer than map estimates.'], table: { head: ['Gate', 'Type', 'From Nagpur', 'Nearest town / distance'], rows: tadobaGates.map((g) => [g.name, g.type, tadobaGateDetail[g.slug].fromNagpur, tadobaGateDetail[g.slug].fromCity ?? '—']) } },
     { title: 'Which Tadoba Gate Is Best?', paragraphs: ['There is no permanent best gate, because tiger territories reshuffle every season.'], table: { head: ['If you want…', 'Choose'], rows: [
       ['A first trip with the best overall odds', 'Moharli or Khutwanda (Moharli zone)'],
       ['The shortest drive from Nagpur', 'Kolara or Navegaon'],
       ['Fewer vehicles', 'Pangdi, Zari or the Navegaon buffers'],
-      ['A safari in the monsoon (Jul–Sep)', 'Any buffer gate, e.g. Agarzari, Junona'],
+      ['A safari in the monsoon (Jul–Sep)', 'A buffer gate — Agarzari, Junona, Devada, Belara, Alizanza and Kolara Chauradeo were named in the 2025 notice'],
       ['A noon slot', 'Any buffer gate'],
       ['Leopards, including black leopards', 'The Pangdi and Kolsa side'],
     ] } },
@@ -51,6 +51,15 @@ const closestCore = 'Kolara (about 110 km from Nagpur)';
       ['Monsoon (Jul–Sep)', 'Closed', 'Open, weather permitting'],
       ['Vehicles', 'More competition for permits', 'Usually fewer'],
     ] } },
+    { title: 'The Pangdi & Zari Buffer Gates', paragraphs: [
+      'Four buffer entries on the Kolsa side of the reserve — Pangdi Aswal Chuha, Keslaghat, Zari Peth and Somnath — do not have their own guides yet, and we would rather say why than publish four pages of padding. No source we could find, the official portal included, publishes anything specific to these four: no village, no slot list, no distance beyond a single blog’s figure, no sightings record. What is known is below, and each will get its own page when we have measured it ourselves.',
+      'All four are buffer gates in the combined Pangdi & Zari zone, closed on Wednesdays, running morning and afternoon drives at the buffer rate, and open through the monsoon when the core is shut. They are the farthest gates from Nagpur, which is the main reason they stay quiet. The official portal spells them Pangadi Aswal Chuha, Kesla ghat, Peth-Zari and Somnath; most guide sites differ, so match the portal spelling when you book. Somnath is missing from several gate lists altogether.',
+    ], table: { head: ['Gate', 'Zone', 'From Nagpur (approx.)', 'Status here'], rows: [
+      ['Pangdi Aswal Chuha', 'Pangdi & Zari (buffer)', 'About 140 km', 'No page yet — nothing unique published'],
+      ['Keslaghat', 'Pangdi & Zari (buffer)', 'About 175 km', 'No page yet — nothing unique published'],
+      ['Zari Peth', 'Pangdi & Zari (buffer)', 'About 180 km', 'No page yet — nothing unique published'],
+      ['Somnath', 'Pangdi & Zari (buffer)', 'Not published', 'No page yet — absent from most gate lists'],
+    ], caption: 'Distances are from a single travel blog measuring from Nagpur airport; treat them as indicative only.' } },
     { title: 'Closures and Holidays', paragraphs: ['Plan your dates around these published closures.'], list: closures.map((c) => `${c.what}: ${c.when}.`) },
     { title: 'Before Booking a Stay', paragraphs: ['Ask the property for the measured road time to the full gate name on your permit, whether it arranges the Gypsy, and what time breakfast is packed for early drives. A lodge “near Tadoba” can be over an hour from the wrong gate.'] },
   ]}

@@ -28,10 +28,10 @@
 <body>
 <header>
   <input type="search" id="q" placeholder="Search e.g. bengal tiger, sal forest, safari jeep" autofocus>
-  <select id="provider"><option value="pixabay">Pixabay</option><option value="commons">Wikimedia Commons</option></select>
+  <select id="provider"><option value="openverse">Openverse (widest)</option><option value="commons">Wikimedia Commons</option><option value="pixabay">Pixabay</option></select>
   <button id="go">Search</button>
 </header>
-<p id="status">Shows only real photos taken in India. AI-generated, zoo, museum and outside-India images are filtered out. Commons usually has more results than Pixabay. Still check each photo before saving.</p>
+<p id="status">Shows only real photos taken in India. AI-generated, zoo, museum and outside-India images are filtered out. Openverse is widest (Wikimedia, Flickr, museums); Commons is next; Pixabay is thin for Indian wildlife. Still check each photo before saving.</p>
 <div id="grid"></div>
 
 <dialog id="dlg">
@@ -55,8 +55,8 @@ async function search() {
   const r = await fetch(`/api/search?provider=${$('provider').value}&q=${encodeURIComponent(q)}`).then(r => r.json());
   if (r.error) return $('status').textContent = r.error;
   results = r;
-  $('status').textContent = `${r.length} results${$('provider').value === 'pixabay' ? ' · images from Pixabay' : ' · freely licensed, 1200px+ wide'}`;
-  $('grid').innerHTML = r.map((x, i) => `<figure data-i="${i}"><img loading="lazy" src="${esc(x.thumb)}" alt=""><figcaption>${esc(x.title)} · ${x.width}×${x.height}</figcaption></figure>`).join('');
+  $('status').textContent = `${r.length} results${$('provider')' · freely licensed, 1200px+ wide'}`;
+  $('grid').innerHTML = r.map((x, i) => `<figure data-i="${i}"><img loading="lazy" src="/api/thumb?u=${encodeURIComponent(x.thumb)}&alt=${encodeURIComponent(x.full)}" alt=""><figcaption>${esc(x.title)} · ${x.width}×${x.height}</figcaption></figure>`).join('');
 }
 
 $('go').onclick = search;
@@ -64,7 +64,7 @@ $('q').addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
 $('grid').onclick = e => {
   const f = e.target.closest('figure'); if (!f) return;
   current = results[f.dataset.i];
-  $('preview').src = current.thumb;
+  $('preview').src = `/api/thumb?u=${encodeURIComponent(current.thumb)}&alt=${encodeURIComponent(current.full)}`;
   $('meta').innerHTML = `${esc(current.credit.author)} · ${esc(current.credit.license)} · <a href="${esc(current.credit.source)}" target="_blank" rel="noopener">source</a>`;
   $('name').value = ''; $('alt').value = '';
   $('dlg').showModal();
