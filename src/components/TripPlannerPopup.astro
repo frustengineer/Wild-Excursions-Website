@@ -1,7 +1,6 @@
 ---
 import { COUNTRY_CODES } from '../data/countryCodes';
 
-const isHome = Astro.url.pathname === '/';
 ---
 
 <dialog data-trip-planner-dialog class="trip-planner-dialog m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-3xl border-none bg-white p-0 text-brand-carbon shadow-2xl">
@@ -61,7 +60,7 @@ const isHome = Astro.url.pathname === '/';
   </div>
 </dialog>
 
-<script define:vars={{ isHome }}>
+<script is:inline>
   (function initTripPlannerPopup() {
     const dialog = document.querySelector('[data-trip-planner-dialog]');
     const closeBtn = document.querySelector('[data-trip-planner-close]');
@@ -75,10 +74,11 @@ const isHome = Astro.url.pathname === '/';
       dialog.close();
     });
 
-    const delay = isHome ? 7000 : 10000;
+    // 20 seconds everywhere, the home page included: long enough that the popup
+    // interrupts a reader who has settled in rather than one still arriving.
     window.setTimeout(() => {
       if (!dialog.open) dialog.showModal();
-    }, delay);
+    }, 20000);
   })();
 </script>
 
