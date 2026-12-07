@@ -832,6 +832,44 @@ const faqSchema = article.faqs?.length ? {
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
+      /* The sidebar is far taller than the viewport, and a sticky element taller
+         than the viewport cannot pin: it scrolls away with the page and never
+         comes back. Capping it to the viewport and letting its own contents
+         scroll keeps the contents list and the enquiry form beside the reader
+         for the whole article. Scroll chaining is deliberately left on, so
+         reaching the end of the sidebar carries on scrolling the page rather
+         than trapping the wheel. */
+      max-height: calc(100vh - 7.5rem);
+      overflow-y: auto;
+      overscroll-behavior-y: auto;
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 251, 235, 0.22) transparent;
+    }
+
+    /* dvh where supported; the calc(100vh) above stays as the fallback, which a
+       minifier would discard if both sat in one rule. */
+    @supports (height: 100dvh) {
+      .blog-post-sidebar {
+        max-height: calc(100dvh - 7.5rem);
+      }
+    }
+
+    .blog-post-sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .blog-post-sidebar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .blog-post-sidebar::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: rgba(255, 251, 235, 0.22);
+    }
+
+    .blog-post-sidebar::-webkit-scrollbar-thumb:hover {
+      background: rgba(253, 203, 8, 0.55);
     }
 
     .blog-post-sidebar-card {
@@ -962,7 +1000,10 @@ const faqSchema = article.faqs?.length ? {
       background: #ffffff;
       box-shadow: 0 10px 30px rgba(20, 16, 6, 0.07);
     }
-    .blog-post.is-light .blog-post-sidebar-label { color: #6f5500; }
+    .blog-post.is-light .blog-post-sidebar { scrollbar-color: rgba(29, 28, 26, 0.26) transparent; }
+  .blog-post.is-light .blog-post-sidebar::-webkit-scrollbar-thumb { background: rgba(29, 28, 26, 0.26); }
+  .blog-post.is-light .blog-post-sidebar::-webkit-scrollbar-thumb:hover { background: rgba(138, 106, 0, 0.6); }
+  .blog-post.is-light .blog-post-sidebar-label { color: #6f5500; }
     .blog-post.is-light .blog-post-toc li { color: var(--l-ink-soft); }
     .blog-post.is-light .blog-post-toc a:hover { color: var(--l-link); }
     .blog-post.is-light .blog-post-sidebar-cta { background: linear-gradient(160deg, rgba(253, 203, 8, 0.18) 0%, #ffffff 70%); }
