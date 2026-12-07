@@ -9,11 +9,22 @@ import tigerPanna from '../../bengal-tiger-under-tree-01.webp';
 import stockHero1 from '../../stock/baby-elephant-forest-path-portrait.webp';
 import stockHero2 from '../../stock/bengal-tiger-golden-hour-stretch-portrait.webp';
 import trackingTigerImage from '../../home_images/bengal-tiger-wildlife-38.webp';
+import tadobaHyderabadHero from '../assets/stock/tadoba-tigers-lake-edge.webp';
+import tadobaHyderabadJeep from '../../tour_images/bengal-tiger-safari-jeep-tour.webp';
+import tadobaHyderabadRoad from '../../home_images/forest-safari-road-01.webp';
 import { seoArticles } from './seoArticles';
 
 export interface ArticleSection {
   heading?: string;
   paragraphs: string[];
+  /** Stock photo slug in src/assets/stock, shown under the paragraphs with the credit its licence requires. */
+  image?: string;
+  /** Data table rendered under the paragraphs, in the same style as the quick-answer fact table. */
+  table?: { caption?: string; head: string[]; rows: string[][] };
+  /** Tour slugs from tours.ts, rendered as clickable tour cards under the paragraphs. */
+  tourCards?: string[];
+  /** Circuit slugs from circuits.ts, rendered as clickable multi-park cards under the paragraphs. */
+  circuitCards?: string[];
 }
 
 export interface Article {
@@ -31,6 +42,8 @@ export interface Article {
   updatedDate?: string;
   readTime: string;
   excerpt: string;
+  /** 'light' switches this post to the light editorial treatment: banner hero above the headline, light page. */
+  theme?: 'light' | 'dark';
   /** Named author for E-E-A-T — shown as a byline and used in the post's schema.org author field. Omit to fall back to the Wild Excursions organization. */
   author?: { name: string; role: string };
   image: ImageMetadata;
@@ -42,6 +55,258 @@ export interface Article {
 }
 
 export const articles: Article[] = [
+  {
+    slug: 'tadoba-package-from-hyderabad',
+    title: 'Tadoba Package from Hyderabad: Routes, Itineraries and Costs (2026–27)',
+    metaTitle: 'Tadoba Package from Hyderabad: Cost, Routes & Itinerary',
+    metaDescription: 'Tadoba tour packages from Hyderabad: train, road and flight routes, 2N/3D and 3N/4D itineraries, safari costs, the best gates and when to go. Plan your trip.',
+    category: 'Tadoba',
+    theme: 'light',
+    date: 'December 7, 2026',
+    readTime: '11 min read',
+    author: { name: 'Hardik Patel', role: 'Founder' },
+    excerpt:
+      'The overnight train from Secunderabad, the NH44 drive, two ready-made itineraries and what a Tadoba trip from Hyderabad actually costs — written for travellers arriving at Chandrapur, not Nagpur.',
+    quickAnswer:
+      'A Tadoba package from Hyderabad works best as a <strong>2-night, 3-day trip with four jeep safaris</strong>, starting on the overnight Dakshin Express from Secunderabad to Chandrapur. Our 2N/3D Tadoba trip starts at <strong>₹23,700 per person</strong> on twin sharing, excluding train fare. <a href="/tours/tadoba/tadoba-tiger-safari/">See the 2N/3D package</a> · <a href="/how-to-reach-tadoba/hyderabad-to-tadoba/">Full Hyderabad route guide</a>',
+    factTable: {
+      caption: 'Quick facts for a Tadoba trip starting in Hyderabad. Safari fees are per Gypsy for up to six guests.',
+      head: ['Quick fact', 'Detail'],
+      rows: [
+        ['Distance', 'About 430–450 km by road; roughly 380 km by rail to Chandrapur, then 20–45 km to the southern gates'],
+        ['Best route', 'Overnight train — 12721 Dakshin Express, Secunderabad 23:25 → Chandrapur 06:15'],
+        ['Ideal trip', '2 nights / 3 days / 4 safaris'],
+        ['Best time', 'October–February for comfort, March–June for tiger sightings'],
+        ['Core zone closed', 'Every Tuesday, and 1 July – 30 September'],
+        ['Safari cost', '₹5,800–₹12,800 per core Gypsy, ₹6,000–₹7,000 per buffer Gypsy'],
+      ],
+    },
+    image: tadobaHyderabadHero,
+    heroImages: [tadobaHyderabadHero, tadobaHyderabadJeep, tadobaHyderabadRoad],
+    relatedLink: {
+      label: 'Plan my Tadoba trip from Hyderabad',
+      href: '/customize-trip/',
+      text: 'Tell us your dates and we will file your permits the day the booking window opens, pick the gate that matches your train, and handle every transfer from Chandrapur station.',
+    },
+    sections: [
+      {
+        paragraphs: [
+          'A Tadoba package from Hyderabad works best as a <strong>2-night, 3-day trip with four jeep safaris</strong>, starting on the overnight Dakshin Express from Secunderabad to Chandrapur. Tadoba-Andhari Tiger Reserve is about 430–450 km from Hyderabad by road, and of Central India’s best-known tiger reserves — Tadoba, Pench, Kanha and Bandhavgarh — it is the closest one to Hyderabad. You do not need a flight to get there.',
+          'Most Tadoba packages online are written for travellers flying into Nagpur. From Hyderabad that adds cost and time for no real benefit: the reserve’s southern gates sit 20–45 km from Chandrapur railway station, while Nagpur airport is 140–150 km away on the far side of the park. This guide covers the three routes from Hyderabad, two ready-made itineraries, what the safaris cost, and which gates make sense when you arrive from the south.',
+          'We are based at Umred, about two hours from Tadoba’s gates, and run drives here through the season rather than once a year. Everything below is built around a Chandrapur arrival rather than a Nagpur one, because that is what the map supports when you start in Hyderabad.',
+        ],
+      },
+      {
+        heading: 'How to Reach Tadoba from Hyderabad',
+        paragraphs: [
+          'The overnight train is the best way from Hyderabad to Tadoba: you sleep on board, reach Chandrapur at breakfast time, and still make the first afternoon safari the same day. Driving suits families and groups of four or more who want their own vehicle for the whole trip. Flying via Nagpur only makes sense if your permits are at the northern Kolara or Navegaon gates, or if you are adding a second reserve such as Pench.',
+        ],
+        table: {
+          head: ['Route', 'Journey', 'Time to the gate', 'Best for'],
+          rows: [
+            ['Train to Chandrapur + cab', 'Secunderabad or Kacheguda → Chandrapur, about 380 km by rail, then a road transfer to the southern gates', '6–7 hours by train, plus 45–75 minutes by road', 'Couples and small groups; the most comfortable option'],
+            ['Road via NH44', 'Hyderabad → Nirmal → Adilabad → Chandrapur → Moharli, about 430–450 km', '8–9 hours with stops', 'Families and groups of four to six; flexible timings'],
+            ['Flight via Nagpur', 'Hyderabad → Nagpur by air, about 1 hour 15 minutes, then 140–150 km south to Moharli', 'Flight plus 3–3.5 hours by road', 'Short trips that add Pench, or permits at Kolara'],
+          ],
+        },
+      },
+      {
+        heading: 'Train to Tadoba from Hyderabad: Secunderabad to Chandrapur',
+        paragraphs: [
+          'Chandrapur (station code CD) is the railhead for Tadoba’s southern side, and it is the single reason Hyderabad is an easier starting point for Tadoba than Mumbai, Bengaluru or Chennai. The Delhi–Chennai trunk line runs straight through it, so there are direct overnight and daytime trains from the Hyderabad side rather than a change at Nagpur.',
+        ],
+        table: {
+          caption: 'Direct trains from the Hyderabad side to Chandrapur. Times checked December 2026 against public timetables.',
+          head: ['Train', 'Departs', 'Arrives Chandrapur', 'Fits the safari plan?'],
+          rows: [
+            ['12721 Dakshin SF Express', 'Secunderabad 23:25', '06:15', '<strong>Best.</strong> Rest at the resort, then the afternoon safari on day 1'],
+            ['12975 Mysuru–Jaipur Express', 'Kacheguda 01:40', '08:00', 'Good, but it does not run every day'],
+            ['12723 Telangana SF Express', 'Secunderabad 06:25', '12:15', 'Tight for a 2:00 pm winter safari; book the evening slot from day 2'],
+            ['12791 Secunderabad–Danapur SF Express', 'Secunderabad 09:25', '15:25', 'Too late for a same-day safari'],
+            ['20102 Vande Bharat (to Nagpur)', 'Secunderabad 13:00', '17:43', 'Fastest, daily except Tuesday; arrive the evening before your first safari'],
+          ],
+        },
+      },
+      {
+        paragraphs: [
+          'Confirm the exact halt time and the running days on IRCTC before you book — a few of these trains skip certain weekdays, and halt times at intermediate stations shift between timetable revisions.',
+          'From Chandrapur station, the Agarzari buffer gate is about 20–25 km away and the Moharli core gate about 30–45 km: a 45 to 75 minute transfer depending on which gate your permit names. That pickup is included in every package we run, so there is no haggling with a taxi at 6:15 in the morning.',
+        ],
+      },
+      {
+        heading: 'By Road: the NH44 Drive',
+        paragraphs: [
+          'The drive runs north on NH44 through Nirmal and Adilabad, crosses into Maharashtra, then turns east for Chandrapur and Moharli. It is four-lane highway for most of the way, which is why the 430–450 km takes 8–9 hours rather than the 11 or 12 the distance might suggest.',
+          'Leave Hyderabad by 5:00 am to clear the Outer Ring Road before traffic builds, and you will reach a Moharli resort in time for lunch and an afternoon safari the same day. Nirmal, roughly the halfway mark, is the natural breakfast stop. Try not to arrive after dark: the last stretch beyond Chandrapur runs along a forest edge where nilgai and cattle cross the road, and the lodges are hard to find at night.',
+          'If you are driving, your own car is also useful between safaris — for Irai Lake, the Chandrapur market, or simply reaching the gate without waiting on a transfer.',
+        ],
+      },
+      {
+        heading: 'By Air: via Nagpur',
+        paragraphs: [
+          'Tadoba has no airport. Nagpur’s Dr. Babasaheb Ambedkar International Airport is the nearest, about 140–150 km from Moharli and around 110 km from Kolara, with direct Hyderabad flights of roughly 1 hour 15 minutes. Once you add airport time and the drive south, you rarely save more than a couple of hours over the overnight train, and you spend a great deal more to do it.',
+          'Fly only when the trip genuinely needs Nagpur: permits at the Kolara or Navegaon gates on the northern side, or a second reserve such as Pench or Umred-Karhandla on the same trip. Our <a href="/tadoba/gates/">Tadoba gates guide</a> lists the distance from both Nagpur and Chandrapur for every gate.',
+        ],
+      },
+      {
+        heading: 'Tadoba Tour Packages from Hyderabad',
+        paragraphs: [
+          'Most Hyderabad travellers should book the 2N/3D package with four safaris. Choose the 3N/4D package if you want to compare a core gate against a buffer gate, or if a tiger is the point of the trip rather than a bonus. Two safaris are enough for a long weekend, but they leave you no second chance if the forest is quiet.',
+        ],
+        tourCards: ['tadoba-short-safari', 'tadoba-tiger-safari', 'tadoba-extended-safari', 'tadoba-grand-safari'],
+      },
+      {
+        paragraphs: [
+          '<strong>Every package includes</strong> a resort stay near your safari gate, all meals, private Gypsy safaris with a forest guide, permit booking, pickup and drop at Chandrapur railway station (or Nagpur airport), and someone on the phone before and during the trip.',
+          '<strong>Not included:</strong> train or air fare, the camera fee paid at the gate, tips and personal expenses. The rates on the cards are the starting price per person on twin sharing; weekend core permits, peak dates and premium lodges move them up.',
+        ],
+        image: 'tadoba-tiger-maya-stock-01',
+      },
+      {
+        heading: '2 Nights 3 Days Tadoba Itinerary: the Tuesday-Night Departure',
+        paragraphs: [
+          'This plan dodges the two things that quietly cost Hyderabad travellers money and safari time: the core zone’s Tuesday closure, and the weekend permit surcharge.',
+          '<strong>Day 0, Tuesday:</strong> board the 12721 Dakshin Express at Secunderabad at 23:25.',
+          '<strong>Day 1, Wednesday:</strong> arrive Chandrapur at 06:15. Transfer to your resort near Moharli for breakfast and a few hours’ rest. Afternoon safari, 2:00–6:00 pm on winter timings.',
+          '<strong>Day 2, Thursday:</strong> morning safari, 6:30–10:30 am. Lunch and rest through the hot middle of the day, then the afternoon safari.',
+          '<strong>Day 3, Friday:</strong> final morning safari, then breakfast and check-out. Drop at Chandrapur for the train back to Secunderabad.',
+          'Four safaris, two nights in the forest, and only two working days of leave.',
+        ],
+        image: 'tadoba-tiger-pond-stock-01',
+      },
+      {
+        heading: '3N/4D Itinerary: Core Plus Buffer',
+        paragraphs: [
+          'Six safaris split across a core gate (Moharli or Navegaon) and a buffer gate (Agarzari or Junona). Buffer gates also run a noon slot, so day 3 can hold more time in the forest than a core-only plan allows.',
+          '<strong>Day 1:</strong> arrive on the overnight train, check in, afternoon core safari.',
+          '<strong>Day 2:</strong> morning and afternoon core safaris.',
+          '<strong>Day 3:</strong> morning buffer safari. A village walk or Irai Lake in the afternoon, or a third drive if you would rather keep looking.',
+          '<strong>Day 4:</strong> morning safari, breakfast, then the drop at Chandrapur.',
+          'For families arriving from Hyderabad we usually recommend a Moharli-side resort: the transfer from Chandrapur is the shortest of any gate cluster, the kitchens are used to serving a 5:30 am breakfast before a drive, and if a permit shifts between Moharli, Khutwanda, Agarzari and Junona you are not suddenly an hour further away. See <a href="/resorts-near-moharli-gate-tadoba/">resorts near Moharli gate</a> and <a href="/best-resorts-in-tadoba/">the best resorts in Tadoba</a>.',
+        ],
+      },
+      {
+        heading: 'Multi-Park Tiger Safari Tours That Include Tadoba',
+        paragraphs: [
+          'If you can take a week or more, pair Tadoba with a second reserve. For Hyderabad travellers <strong>Tadoba and Tipeshwar</strong> fits best: Tipeshwar sits just off NH44 near Pandharkawda, on the way north, so the second park adds very little travel. The longer circuits start in Nagpur, which is a short flight or a Vande Bharat ride from Secunderabad.',
+        ],
+        circuitCards: ['tadoba-tipeshwar-tiger-safari', 'tadoba-pench-tiger-safari', 'maharashtra-tiger-trail', 'tadoba-umred-pench-tiger-safari', 'tigers-of-maharashtra-grand-tour', 'jungle-book-trail', 'tigers-of-central-india', 'tiger-heartland-grand-circuit'],
+      },
+      {
+        paragraphs: [
+          'Every circuit includes transfers, stays, meals and jeep safaris, and Hyderabad departures can be arranged on request. See <a href="/tiger-safari-tours/">all our tiger safari tours</a>.',
+        ],
+        image: 'tadoba-tigress-maya-cubs-lake-stock-01',
+      },
+      {
+        heading: 'Tadoba Safari Zones, Permits and Costs',
+        paragraphs: [
+          'For Hyderabad travellers the <strong>Moharli zone</strong> — the Moharli and Khutwanda core gates plus the Agarzari, Junona, Adegaon and Dewada buffer entries — is the natural base. It is the closest cluster to Chandrapur station, so transfers stay short and you lose no safari time on the road.',
+          'Core zones are the strictly protected heart of the reserve. They close every Tuesday and from 1 July to 30 September. Buffer zones ring the core, close on Wednesdays, stay open through the monsoon and add a noon slot. Buffer does not mean second-rate: tigers move freely across the boundary, and several of Tadoba’s best-known tigresses hold territory that sits largely in buffer forest. Our <a href="/blogs/tadoba-safari-zones-explained/">zones guide</a> and <a href="/blogs/tadoba-safari-gate-information/">gate guide</a> go gate by gate.',
+          'Each fee below covers the whole Gypsy for up to six guests, and includes the entry permit, the compulsory guide and the vehicle.',
+        ],
+        table: {
+          caption: 'Full-Gypsy fees for Indian visitors. Source: Tadoba-Andhari Tiger Reserve official portal, checked October 2026. Fees can change without notice.',
+          head: ['Zone and booking window', 'Mon–Fri', 'Sat–Sun'],
+          rows: [
+            ['Core, booked 1–59 days ahead', '₹5,800', '₹6,800'],
+            ['Core, booked 60–120 days ahead', '₹8,800', '₹12,800'],
+            ['Buffer, booked 1–120 days ahead', '₹6,000', '₹7,000'],
+          ],
+        },
+      },
+      {
+        paragraphs: [
+          'The full breakdown of entry, guide and vehicle charges, including full-day safaris and the cancellation table, is in our <a href="/blogs/tadoba-safari-booking-charges/">Tadoba safari charges guide</a>.',
+        ],
+        image: 'tadoba-tiger-wild-boar-stock-01',
+      },
+      {
+        heading: 'Safari Timings and How Permits Are Booked',
+        paragraphs: [
+          'Gate timings move with the season, so the train you pick has to match the slot you are trying to reach.',
+        ],
+        table: {
+          caption: 'Core zone timings. Buffer gates follow the same pattern and add a noon slot.',
+          head: ['Season', 'Morning', 'Afternoon'],
+          rows: [
+            ['1 Oct – 31 Oct', '6:00 – 10:00 am', '2:30 – 6:30 pm'],
+            ['1 Nov – end Feb', '6:30 – 10:30 am', '2:00 – 6:00 pm'],
+            ['1 Mar – 30 Apr', '6:00 – 10:00 am', '2:30 – 6:30 pm'],
+            ['1 May – 30 Jun', '5:30 – 9:30 am', '3:00 – 7:00 pm'],
+          ],
+        },
+      },
+      {
+        paragraphs: [
+          'Online booking opens at <strong>12:00 am IST, 120 days before</strong> the safari date on the official portal, <a href="https://mytadoba.mahaforest.gov.in" target="_blank" rel="noopener">mytadoba.mahaforest.gov.in</a>. Tatkal booking opens at 8:00 am IST three days before the date, at a premium and with no cancellation.',
+          'Every guest must carry the <strong>original ID</strong> used for the booking — photocopies and phone photos are refused at the gate, and the number on the permit has to match the card exactly. Up to two children under 8 ride free in each Gypsy. Bookings cannot be transferred and names cannot be swapped once confirmed.',
+          'Weekend core permits between October and May go within seconds of the window opening. When you book a package with us, our team files your permits on the day the window opens rather than the week you ask. Full timings, conduct rules and the cancellation table are on our <a href="/tadoba-safari-timings-rules/">Tadoba safari timings and rules</a> page.',
+        ],
+      },
+      {
+        heading: 'Best Time to Visit Tadoba from Hyderabad',
+        paragraphs: [
+          'Go between March and June for the best tiger sightings, or between October and February for comfortable weather. The core zone is shut from 1 July to 30 September, when only buffer gates run.',
+        ],
+        table: {
+          head: ['Months', 'Weather', 'Sightings', 'Who it suits'],
+          rows: [
+            ['Oct–Feb', 'Cool; open-jeep mornings are genuinely cold in December and January', 'Good; lush forest and strong birdlife', 'Families, first-timers, Diwali and Christmas breaks'],
+            ['Mar–Jun', 'Hot; afternoons often go past 40°C', 'Best; tigers come to the waterholes', 'Photographers and tiger seekers; summer holidays'],
+            ['Jul–Sep', 'Monsoon; core closed', 'Buffer gates only', 'Budget travellers and monsoon lovers'],
+          ],
+        },
+      },
+      {
+        paragraphs: [
+          'Telangana’s summer school holidays fall inside peak sighting season, which is the one clash Hyderabad families need to plan for. Permits open 120 days ahead, so April dates are booked in early December and May dates in early January. That is the whole trick: the sightings are better in summer, and so is the competition for seats.',
+        ],
+        image: 'tadoba-tigress-water-stock-01',
+      },
+      {
+        heading: 'Where to Stay',
+        paragraphs: [
+          'Pick the stay to match the gate printed on your permit, never the other way round. For travellers arriving at Chandrapur, the Moharli side is the easiest base: the resorts there are under an hour from the station and close to the Moharli, Khutwanda, Agarzari and Junona gates.',
+          '<strong>Comfortable and luxury</strong> — jungle lodges and resorts with pools near Moharli gate, the right call in April and May when the afternoon between drives is long and hot • <strong>Mid-range</strong> — eco-cottages and family resorts along the Chandrapur–Moharli road • <strong>Budget</strong> — homestays and simple lodges in Moharli village, a short hop from the gate',
+          'Compare them in our guides to <a href="/best-resorts-in-tadoba/">the best resorts in Tadoba</a> and <a href="/best-luxury-resorts-in-tadoba/">luxury Tadoba resorts</a>.',
+        ],
+      },
+      {
+        heading: 'What to Pack',
+        paragraphs: [
+          'The original photo ID used for your safari booking, for every guest • Neutral-coloured clothes in olive, khaki, brown or grey; avoid white and bright colours • Layers and a cap for winter mornings in an open Gypsy, plus a scarf or buff against the dust • Sunscreen, sunglasses and more water than you think you need in summer • Binoculars, and a camera with a zoom lens — the camera fee is paid at the gate, not in the package',
+          'Leave behind plastic you plan to discard, speakers, drones and any expectation of stepping out of the vehicle.',
+        ],
+      },
+      {
+        heading: 'Tips for a Better Tadoba Trip',
+        paragraphs: [
+          '<strong>Plan around Tuesday.</strong> The core zone is closed every Tuesday and the buffer every Wednesday, so never let your only core drive fall on a Tuesday.',
+          '<strong>Book weekdays.</strong> A weekday core Gypsy booked 1–59 days ahead costs ₹5,800, against ₹12,800 for a weekend Gypsy booked in the 60–120 day window. Travelling out on a Tuesday night rather than a Friday night is the single biggest saving available on this trip.',
+          '<strong>Take at least four safaris.</strong> No park guarantees a tiger. Each extra drive raises the odds, and four drives across two gates is where most guests stop feeling they gambled.',
+          '<strong>Fill the Gypsy.</strong> The fee is per vehicle, so six people pay a sixth each of what a couple pays per head. If there are four of you, driving up from Hyderabad and taking a full Gypsy is usually cheaper per person than two train tickets and a shared seat. More on this in <a href="/how-many-safaris-in-tadoba/">how many safaris you need in Tadoba</a>.',
+        ],
+        image: 'tadoba-leopard-waterhole-stock-01',
+      },
+      {
+        heading: 'Sources',
+        paragraphs: [
+          '<a href="https://mytadoba.mahaforest.gov.in/touristhub-wildlifesafaris" target="_blank" rel="noopener">Tadoba-Andhari Tiger Reserve official portal</a> for fees, timings, closures and booking rules, checked October 2026; public railway timetables for the Secunderabad–Chandrapur trains, checked December 2026. Hero photo: <a href="https://commons.wikimedia.org/wiki/File:TIGER_Fotor.jpg" target="_blank" rel="noopener">GypsyOnTheMove</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a>.',
+        ],
+      },
+    ],
+    faqs: [
+      { question: 'How far is Tadoba from Hyderabad?', answer: 'Tadoba’s Moharli gate is about 430–450 km from Hyderabad by road, a drive of 8–9 hours on NH44 via Adilabad and Chandrapur. By rail, Secunderabad to Chandrapur is roughly 380 km, and the gates are 20–45 km from Chandrapur station.' },
+      { question: 'Which is the best train from Hyderabad to Tadoba?', answer: 'The 12721 Dakshin Express. It leaves Secunderabad at 23:25 and reaches Chandrapur at about 06:15, so you sleep on the train and are ready for the first afternoon safari the same day.' },
+      { question: 'Is a weekend trip to Tadoba possible from Hyderabad?', answer: 'Yes. Take the Dakshin Express on Friday night, do safaris on Saturday afternoon and Sunday morning, then take an afternoon train home. Weekend core permits cost more, ₹6,800–₹12,800 per Gypsy, and sell out fastest.' },
+      { question: 'How many days are enough for Tadoba?', answer: 'Two nights and three days with four safaris is enough for most travellers. Photographers and anyone set on seeing a tiger should plan three nights and six safaris.' },
+      { question: 'How much does a Tadoba trip from Hyderabad cost?', answer: 'Our 2N/3D Tadoba package starts from ₹23,700 per person on twin sharing, excluding train fare. The safari alone costs ₹5,800–₹12,800 per core Gypsy, shared by up to six guests.' },
+      { question: 'Should I fly to Nagpur or take the train to Chandrapur?', answer: 'From Hyderabad, take the train to Chandrapur. It costs less and lands you closer to the Moharli-side gates. Fly to Nagpur only if you are booked at the Kolara or Navegaon gates, or are adding Pench.' },
+      { question: 'Is Tadoba open on Tuesdays?', answer: 'The core zone is closed every Tuesday and the buffer zone every Wednesday. The core also stays closed from 1 July to 30 September.' },
+      { question: 'Is a tiger sighting guaranteed in Tadoba?', answer: 'No park can guarantee a tiger. Tadoba has one of India’s highest sighting rates, and booking four or more safaris across core and buffer gates gives you the best odds.' },
+    ],
+  },
   ...seoArticles,
   {
     slug: 'tracking-tigers-first-timers-guide-tadoba',

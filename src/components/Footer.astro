@@ -8,9 +8,12 @@ import rupayLogo from '../../rupay_logo.png';
 
 interface Props {
   ctaOnly?: boolean;
+  /** Drop the top "let's plan your next wild encounter" band: for pages that end on
+   *  their own enquiry section, so the footer continues it instead of repeating it. */
+  hideCta?: boolean;
 }
 
-const { ctaOnly = false } = Astro.props;
+const { ctaOnly = false, hideCta = false } = Astro.props;
 
 const year = new Date().getFullYear();
 
@@ -239,6 +242,7 @@ const paymentBadges = [{ label: 'Visa', text: 'VISA', color: '#1a1f71' }];
 ---
 
 <footer class="site-footer border-t border-brand-carbon/10 bg-brand-ivory text-brand-carbon dark:border-brand-ivory/10 dark:bg-black dark:text-brand-ivory">
+  {!hideCta && (
   <div class="footer-cta relative overflow-hidden">
     <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
       <div class="footer-cta-grid">
@@ -266,6 +270,7 @@ const paymentBadges = [{ label: 'Visa', text: 'VISA', color: '#1a1f71' }];
       </div>
     </div>
   </div>
+  )}
 
   {!ctaOnly && (
   <div class="footer-region-block">
