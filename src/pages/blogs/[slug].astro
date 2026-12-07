@@ -682,7 +682,10 @@ const faqSchema = article.faqs?.length ? {
   .blog-post-tour-track:focus-visible { outline: 2px solid #fdcb08; outline-offset: 4px; border-radius: 1rem; }
 
   .blog-post-tour-slide {
-    flex: 0 0 min(78vw, 17rem);
+    flex: 0 0 auto;
+    width: min(78vw, 17rem);
+    min-width: 0;
+    max-width: min(78vw, 17rem);
     scroll-snap-align: start;
   }
 
@@ -1316,6 +1319,8 @@ const faqSchema = article.faqs?.length ? {
     position: relative;
     display: flex;
     flex-direction: column;
+    width: 100%;
+    min-width: 0;
     height: 100%;
     overflow: hidden;
     border: 1px solid var(--l-line, rgba(255, 251, 235, 0.14));
@@ -1338,6 +1343,8 @@ const faqSchema = article.faqs?.length ? {
   }
 
   .blog-post-pkg-photo {
+    flex: 0 0 auto;
+    width: 100%;
     aspect-ratio: 16 / 11;
     overflow: hidden;
     background: #111111;
@@ -1346,7 +1353,9 @@ const faqSchema = article.faqs?.length ? {
   .blog-post-pkg-photo img {
     display: block;
     width: 100%;
+    max-width: none;
     height: 100%;
+    aspect-ratio: auto;
     object-fit: cover;
     transition: transform 0.45s ease;
   }
@@ -1356,6 +1365,7 @@ const faqSchema = article.faqs?.length ? {
   .blog-post-pkg-body {
     display: flex;
     flex: 1;
+    min-width: 0;
     flex-direction: column;
     gap: 0.4rem;
     padding: 0.95rem 1rem 1.05rem;
@@ -1412,6 +1422,7 @@ const faqSchema = article.faqs?.length ? {
 
   .blog-post-pkg-foot {
     display: flex;
+    min-width: 0;
     align-items: baseline;
     justify-content: space-between;
     gap: 0.75rem;
