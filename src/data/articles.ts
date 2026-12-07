@@ -12,6 +12,9 @@ import trackingTigerImage from '../../home_images/bengal-tiger-wildlife-38.webp'
 import tadobaHyderabadHero from '../assets/stock/tadoba-tigers-lake-edge.webp';
 import tadobaHyderabadJeep from '../../tour_images/bengal-tiger-safari-jeep-tour.webp';
 import tadobaHyderabadRoad from '../../home_images/forest-safari-road-01.webp';
+import tadobaKolkataHero from '../assets/stock/tadoba-tiger-maya-stock-01.webp';
+import bandhavgarhKolkataHero from '../assets/stock/bandhavgarh-tiger-stock-01.webp';
+import bandhavgarhKolkataPark from '../../tour_jungle/bandhavgarh.webp';
 import { seoArticles } from './seoArticles';
 
 export interface ArticleSection {
@@ -55,6 +58,358 @@ export interface Article {
 }
 
 export const articles: Article[] = [
+  {
+    slug: 'tadoba-package-from-kolkata',
+    title: 'Tadoba Package from Kolkata: Routes, Itineraries and Costs (2026–27)',
+    metaTitle: 'Tadoba Package from Kolkata: Cost, Routes & Itinerary',
+    metaDescription: 'Tadoba tour packages from Kolkata: the Gitanjali Express to Nagpur, direct flights, 2N/3D and 3N/4D itineraries, safari costs and the best gates. Plan your trip.',
+    category: 'Tadoba',
+    theme: 'light',
+    date: 'December 7, 2026',
+    readTime: '10 min read',
+    author: { name: 'Hardik Patel', role: 'Founder' },
+    excerpt:
+      'The Gitanjali Express from Howrah, the direct Nagpur flight, two ready-made itineraries and what a Tadoba trip from Kolkata actually costs — written for travellers arriving at Nagpur and the northern Kolara gates.',
+    quickAnswer:
+      'A Tadoba package from Kolkata works best as a <strong>2-night, 3-day trip with four jeep safaris</strong>, reached either on the daily Gitanjali Express from Howrah or on a direct flight to Nagpur. Our 2N/3D Tadoba trip starts at <strong>₹23,700 per person</strong> on twin sharing, excluding travel to Nagpur. <a href="/tours/tadoba/tadoba-tiger-safari/">See the 2N/3D package</a> · <a href="/how-to-reach-tadoba/kolkata-to-tadoba/">Full Kolkata route guide</a>',
+    factTable: {
+      caption: 'Quick facts for a Tadoba trip starting in Kolkata. Safari fees are per Gypsy for up to six guests.',
+      head: ['Quick fact', 'Detail'],
+      rows: [
+        ['Distance', 'About 1,150–1,250 km by road; 1,130 km by rail to Nagpur, then about 110 km to the northern gates'],
+        ['Best route', 'Overnight train — 12860 Gitanjali Express, Howrah 13:40 → Nagpur 07:40, daily'],
+        ['Fastest route', 'Direct Kolkata–Nagpur flight, about 1 hour 45 minutes'],
+        ['Ideal trip', '2 nights / 3 days / 4 safaris'],
+        ['Best time', 'November–February for comfort, March–June for tiger sightings'],
+        ['Core zone closed', 'Every Tuesday, and 1 July – 30 September'],
+        ['Safari cost', '₹5,800–₹12,800 per core Gypsy, ₹6,000–₹7,000 per buffer Gypsy'],
+      ],
+    },
+    image: tadobaKolkataHero,
+    heroImages: [tadobaKolkataHero, tadobaHyderabadJeep, tadobaHyderabadRoad],
+    relatedLink: {
+      label: 'Plan my Tadoba trip from Kolkata',
+      href: '/customize-trip/',
+      text: 'Tell us your dates and we will file your permits the day the booking window opens, match the gate to your arrival time at Nagpur, and handle every transfer from the station or the airport.',
+    },
+    sections: [
+      {
+        paragraphs: [
+          'A Tadoba package from Kolkata works best as a <strong>2-night, 3-day trip with four jeep safaris</strong>, reached either on the daily Gitanjali Express from Howrah to Nagpur or on a direct Kolkata–Nagpur flight of about 1 hour 45 minutes. Tadoba-Andhari Tiger Reserve sits roughly 1,150–1,250 km from Kolkata, and every sensible route runs through Nagpur.',
+          'That single fact shapes the whole trip, and it is where most package pages will mislead you. Travellers from Hyderabad arrive by train at Chandrapur and use the southern Moharli gates. From Kolkata you arrive at Nagpur instead, which puts you about 110 km from <strong>Kolara and Navegaon</strong> on the reserve’s northern edge — a two to two-and-a-half hour drive — and 140–150 km from Moharli in the south. Booking a Moharli-side resort from Kolkata adds an hour of driving each way for nothing.',
+        ],
+      },
+      {
+        heading: 'How to Reach Tadoba from Kolkata',
+        paragraphs: [
+          'There is no airport and no railway station at the reserve itself. Nagpur is the gateway for Kolkata travellers: it is where the Howrah–Mumbai trunk line crosses the Delhi–Chennai line, and its airport takes direct flights from every Indian metro. Whichever way you travel, the last leg is by road.',
+          'Chandrapur station is physically closer to the reserve, but it is not on the Kolkata line in any useful way. Do not plan around it from Howrah.',
+        ],
+      },
+      {
+        heading: 'Train to Tadoba from Kolkata: Howrah to Nagpur',
+        paragraphs: [
+          'The <strong>12860 Gitanjali Express</strong> is the one to aim for. It leaves Howrah Junction at <strong>13:40</strong> and reaches Nagpur Junction at <strong>07:40</strong> the next morning, a run of 1,130 km, and it runs every day of the week. Nagpur is its fourteenth stop and the halt is five minutes, so be ready at the door.',
+          'A 07:40 arrival is what makes this train worth choosing. You clear the station by eight, reach a Kolara-side resort between ten and eleven, and you are in a Gypsy for that same afternoon’s safari. No wasted day, no extra hotel night at Nagpur.',
+          'Other trains cover the route but land at the wrong end of the day. The 12810 Howrah–CSMT Mail arrives early afternoon, and the 12262 Duronto, though the fastest at roughly 15 hours, pulls in around 20:50 and forces a night in Nagpur before you have seen anything. The return service is the <strong>12859</strong>, which runs daily in the reverse direction.',
+          'Confirm timings on IRCTC before you book. Aggregator sites disagree with each other by up to 25 minutes on this route, and the published departure has shifted in the past.',
+        ],
+        image: 'tadoba-tiger-maya-stock-01',
+      },
+      {
+        heading: 'By Air: the Direct Kolkata–Nagpur Flight',
+        paragraphs: [
+          'Direct Kolkata–Nagpur flights take about <strong>1 hour 45 minutes</strong>. Flying makes sense if you only have a long weekend, or if you want two full safari days without giving a night to the train.',
+          'From Nagpur’s Dr Babasaheb Ambedkar International Airport it is about 110 km and two to two-and-a-half hours to Kolara or Navegaon, and 140–150 km and three to three-and-a-half hours to Moharli. A morning flight gets you to a northern gate in time for the afternoon drive.',
+        ],
+      },
+      {
+        heading: 'By Road: Why Nobody Drives It',
+        paragraphs: [
+          'The road route runs through Jharkhand, Chhattisgarh and Raipur and is well over 1,100 km, which is more than 20 hours of driving and realistically a two-day trip each way. It is only worth considering as one leg of a longer central India road trip, not as a way of reaching Tadoba.',
+        ],
+      },
+      {
+        heading: 'Tadoba Tour Packages from Kolkata',
+        paragraphs: [
+          'Most Kolkata travellers should book the 2N/3D package with four safaris. Step up to 3N/4D if you want to compare a core gate against a buffer gate, or if a tiger sighting is the point of the trip rather than a bonus. Two safaris are enough for a long weekend but leave you no second chance if the forest is quiet.',
+          'Prices below are per person on twin sharing and exclude your travel to Nagpur, since that varies by whether you fly or take the train.',
+        ],
+        tourCards: ['tadoba-short-safari', 'tadoba-tiger-safari', 'tadoba-extended-safari', 'tadoba-grand-safari'],
+      },
+      {
+        heading: '2 Nights 3 Days Tadoba Itinerary from Kolkata',
+        paragraphs: [
+          '<strong>Day 0, evening before:</strong> board the 12860 Gitanjali Express at Howrah at 13:40.',
+          '<strong>Day 1:</strong> arrive Nagpur 07:40. Drive about 110 km to a Kolara-side resort, roughly two to two-and-a-half hours. Lunch, then the afternoon core safari.',
+          '<strong>Day 2:</strong> morning and afternoon safaris, ideally one core and one buffer so a Tuesday core closure cannot cost you a drive.',
+          '<strong>Day 3:</strong> final morning safari, breakfast, then the drive back to Nagpur for an afternoon flight or the 12859 home.',
+          'That is four safaris across three days. Avoid a Tuesday arrival if you can: the core zones close every Tuesday, and your first afternoon drive would have to be a buffer route.',
+        ],
+      },
+      {
+        heading: '3 Nights 4 Days Itinerary: Core Plus Buffer',
+        paragraphs: [
+          'The extra night buys two more drives and, more usefully, the freedom to return to a good sighting instead of hunting for a new one.',
+          '<strong>Day 1:</strong> arrive Nagpur, transfer, afternoon core safari. <strong>Days 2 and 3:</strong> two safaris each day, mixing Kolara and Navegaon core permits with a buffer route. <strong>Day 4:</strong> morning safari, then back to Nagpur.',
+          'Five or six drives is where tiger odds change meaningfully. On four drives a quiet forest can still send you home without a sighting.',
+        ],
+      },
+      {
+        heading: 'Multi-Park Tiger Safari Tours That Include Tadoba',
+        paragraphs: [
+          'Kolkata travellers often have the leave to do more than one reserve, and the flight to Nagpur is the expensive part of the trip either way. Adding Pench, Umred-Karhandla or Tipeshwar costs far less per day than coming back a second time.',
+        ],
+        circuitCards: ['tadoba-tipeshwar-tiger-safari', 'tadoba-pench-tiger-safari', 'maharashtra-tiger-trail', 'tadoba-umred-pench-tiger-safari', 'tigers-of-maharashtra-grand-tour', 'jungle-book-trail', 'tigers-of-central-india', 'tiger-heartland-grand-circuit'],
+      },
+      {
+        heading: 'Which Gate to Pick When You Arrive at Nagpur',
+        paragraphs: [
+          'The official portal groups Tadoba’s gates into four tourism zones. From Nagpur, two of them are the practical choice.',
+          '<strong>Kolara Zone</strong> sits on the northern Nagpur–Umred–Chimur road, about 110 km from the airport, and is the closest core gate to Nagpur. <strong>Navegaon Zone</strong> is north-west, a similar drive, and usually carries lighter vehicle pressure than Kolara. <strong>Moharli Zone</strong> is the best known and has the most resorts, but it is on the Chandrapur side, 140–150 km away. <strong>Pangdi and Zari</strong>, on the Sindewahi–Mul side, are quieter still and a longer drive again.',
+          'Tigers do not respect zone boundaries. A spread of permits across two gates beats paying a premium to sit in one.',
+        ],
+      },
+      {
+        heading: 'Tadoba Safari Zones, Permits and Costs',
+        paragraphs: [
+          'Tadoba prices a full Gypsy, not a seat, and one Gypsy carries up to six guests in the buffer. The fee below covers entry, the compulsory guide and the vehicle. Split across six people, a weekday core drive works out near ₹970 each.',
+          'Note the booking window in the first column: permits released 60 to 120 days ahead cost considerably more than those booked inside 59 days. This is the reserve’s own pricing, not an agency markup.',
+        ],
+        table: {
+          caption: 'Core and buffer Gypsy fees as published by the Tadoba-Andhari Tiger Reserve, checked October 2026. Figures are per vehicle in ₹.',
+          head: ['Permit', 'Entry', 'Guide', 'Gypsy', 'Total'],
+          rows: [
+            ['Core, 1–59 days ahead, Mon–Fri', '1,800', '700', '3,300', '5,800'],
+            ['Core, 1–59 days ahead, Sat–Sun', '2,800', '700', '3,300', '6,800'],
+            ['Core, 60–120 days ahead, Mon–Fri', '4,800', '700', '3,300', '8,800'],
+            ['Core, 60–120 days ahead, Sat–Sun', '8,800', '700', '3,300', '12,800'],
+            ['Buffer, Mon–Fri', '2,300', '700', '3,000', '6,000'],
+            ['Buffer, Sat–Sun', '3,300', '700', '3,000', '7,000'],
+          ],
+        },
+      },
+      {
+        heading: 'Safari Timings and How Permits Are Booked',
+        paragraphs: [
+          'Regular online booking opens at midnight IST, <strong>120 days</strong> before the safari date. A tatkal window opens at 8:00 am IST three days before. Popular gates on weekends and holidays go within minutes of the window opening, which is the single biggest reason to fix your dates early.',
+          'Up to two children under eight ride free per Gypsy and need not be named on the booking. Permits cannot be transferred and names cannot be swapped after booking, so send us correct passport or ID spellings the first time.',
+          'Cancellation is unforgiving: no refund inside three days, 20% back 4–15 days out, 50% back 16–59 days out, and nothing at all on permits bought in the 60–120 day window. Full-day safaris are non-refundable outright.',
+        ],
+      },
+      {
+        heading: 'Best Time to Visit Tadoba from Kolkata',
+        paragraphs: [
+          '<strong>November to February</strong> is the comfortable season and the easiest sell for a family trip. Mornings are cold in an open Gypsy, so carry more warm clothing than Kolkata’s winter would suggest.',
+          '<strong>March to June</strong> is when sightings peak. Water shrinks back to a few waterholes and tigers come to them in daylight. It is genuinely hot, often past 40°C, and that is the trade.',
+          'The core zones close from <strong>1 July to 30 September</strong> for the monsoon, and reopen on 1 October. Buffer zones stay open through the rains, subject to road conditions. Core zones also close <strong>every Tuesday</strong> year-round.',
+        ],
+        image: 'tadoba-leopard-waterhole-stock-01',
+      },
+      {
+        heading: 'Where to Stay',
+        paragraphs: [
+          'From Kolkata, stay on the Kolara or Navegaon side. It keeps the airport or station transfer to about two hours and puts you at the gate your permits are most likely to be for.',
+          'Moharli has the widest choice of resorts and the liveliest infrastructure, and it is the right answer if your permits are southern or you are continuing to Chandrapur. It is the wrong answer if you have only booked northern gates.',
+        ],
+      },
+      {
+        heading: 'What to Pack',
+        paragraphs: [
+          'Earth tones — olive, khaki, grey, brown. No bright colours, no white, no camouflage print. A fleece or light down layer for winter mornings, a wide-brimmed hat and sunscreen for the hot months, and binoculars, which matter more than a long lens for most people.',
+          'Carry any medication in hand baggage on the train. The drive from Nagpur passes few pharmacies once you leave the highway.',
+        ],
+      },
+      {
+        heading: 'Sources',
+        paragraphs: [
+          'Safari fees, timings, booking rules, cancellation slabs and zone groupings come from the <a href="https://mytadoba.mahaforest.gov.in/touristhub-wildlifesafaris" rel="nofollow noopener" target="_blank">Tadoba-Andhari Tiger Reserve official portal</a>, checked October 2026. Train timings were cross-checked across multiple rail aggregators; where they disagreed we have said so rather than picking one. Road distances and transfer times are our own, from running these transfers.',
+          'Fees and timings change. Confirm the current figures on the official portal, and train times on IRCTC, before you commit to dates.',
+        ],
+      },
+    ],
+    faqs: [
+      { question: 'How much does a Tadoba trip from Kolkata cost?', answer: 'Our 2N/3D Tadoba package starts from ₹23,700 per person on twin sharing, excluding travel to Nagpur. The safari alone costs ₹5,800–₹12,800 per core Gypsy, shared by up to six guests.' },
+      { question: 'Which train should I take from Kolkata to Tadoba?', answer: 'The 12860 Gitanjali Express, Howrah 13:40 to Nagpur 07:40, runs daily and is the best fit. Its morning arrival lets you transfer to a northern gate and still make that afternoon’s safari. Confirm timings on IRCTC.' },
+      { question: 'Is there a direct flight from Kolkata to Tadoba?', answer: 'No airport serves the reserve. Fly Kolkata to Nagpur — about 1 hour 45 minutes direct — then drive about 110 km to Kolara or Navegaon, two to two-and-a-half hours.' },
+      { question: 'Which Tadoba gate is best when travelling from Kolkata?', answer: 'Kolara or Navegaon. Both sit on the northern side, about 110 km from Nagpur, so you avoid the extra hour each way that a Moharli-side resort would add.' },
+      { question: 'How far is Tadoba from Kolkata?', answer: 'About 1,150–1,250 km by road, and 1,130 km by rail to Nagpur. Driving takes over 20 hours and is not worth it; fly or take the Gitanjali Express.' },
+      { question: 'How many days do I need for Tadoba from Kolkata?', answer: 'Three days and two nights, giving four safaris, is the sensible minimum. Four days and three nights gives five or six drives and noticeably better tiger odds.' },
+      { question: 'When should I book my Tadoba safari permits?', answer: 'Booking opens 120 days ahead at midnight IST and popular weekend slots sell out within minutes. Permits bought in the 60–120 day window cost more and are non-refundable, so weigh certainty against price.' },
+      { question: 'Is Tadoba open on Tuesdays?', answer: 'The core zones close every Tuesday and from 1 July to 30 September. Buffer zones stay open, so a Tuesday is not a lost day if you plan a buffer drive.' },
+    ],
+  },
+  {
+    slug: 'bandhavgarh-package-from-kolkata',
+    title: 'Bandhavgarh Package from Kolkata: Routes, Itineraries and Costs (2026–27)',
+    metaTitle: 'Bandhavgarh Package from Kolkata: Cost & Itinerary',
+    metaDescription: 'Bandhavgarh tour packages from Kolkata: the Howrah–Katni train, the Umaria railhead, 3N/4D itineraries, zone-by-zone permits and real costs. Plan your trip.',
+    category: 'Bandhavgarh',
+    theme: 'light',
+    date: 'December 7, 2026',
+    readTime: '10 min read',
+    author: { name: 'Hardik Patel', role: 'Founder' },
+    excerpt:
+      'The overnight Howrah–Katni train, the Umaria railhead, a 3N/4D itinerary built around Tala, Magadhi and Khitauli, and an honest account of what a Bandhavgarh trip from Kolkata costs.',
+    quickAnswer:
+      'A Bandhavgarh package from Kolkata works best as a <strong>3-night, 4-day trip with five or six jeep safaris</strong>, reached on the daily 12321 Howrah–Mumbai Mail to Katni and a two-hour drive to the Tala gate. Our 3N/4D Bandhavgarh trip starts at <strong>₹35,190 per person</strong> on twin sharing, permits included. <a href="/tours/bandhavgarh/bandhavgarh-tiger-safari/">See the packages</a> · <a href="/bandhavgarh-jungle-safari-booking/">Bandhavgarh safari booking</a>',
+    factTable: {
+      caption: 'Quick facts for a Bandhavgarh trip starting in Kolkata.',
+      head: ['Quick fact', 'Detail'],
+      rows: [
+        ['Best route', 'Overnight train — 12321 Howrah–Mumbai CSMT Mail, Howrah 23:40 → Katni 17:45, daily'],
+        ['Rail distance', '1,072 km to Katni, then 95–100 km by road to Tala'],
+        ['Nearest railhead', 'Umaria, 32–37 km from Tala, but poorly served from Kolkata'],
+        ['Nearest airport', 'Jabalpur, by road — no dependable direct flight from Kolkata'],
+        ['Ideal trip', '3 nights / 4 days / 5–6 safaris'],
+        ['Reserve area', '1,536.93 sq km total — 716.90 core, 820.03 buffer'],
+        ['Core zones', 'Tala, Magadhi and Khitauli — each a separate permit'],
+        ['Open season', '15 October – 30 June'],
+      ],
+    },
+    image: bandhavgarhKolkataHero,
+    heroImages: [bandhavgarhKolkataHero, tadobaHyderabadJeep, bandhavgarhKolkataPark],
+    relatedLink: {
+      label: 'Plan my Bandhavgarh trip from Kolkata',
+      href: '/customize-trip/',
+      text: 'Tell us your dates and we will file your Tala, Magadhi and Khitauli permits the morning the window opens, meet your train at Katni or Umaria, and handle the road legs at both ends.',
+    },
+    sections: [
+      {
+        paragraphs: [
+          'A Bandhavgarh package from Kolkata works best as a <strong>3-night, 4-day trip with five or six jeep safaris</strong>, reached on the daily 12321 Howrah–Mumbai CSMT Mail to Katni. Bandhavgarh Tiger Reserve covers 1,536.93 sq km in Madhya Pradesh — 716.90 sq km of core and 820.03 sq km of buffer — and has one of the highest tiger densities of any reserve in the world.',
+          'It is also the harder of the two central Indian reserves to reach from Kolkata, and you should know that before booking. There is no dependable direct flight, and the one good train puts you at the gate after dark. None of that is a reason to skip it; it is a reason to plan four days rather than three.',
+        ],
+      },
+      {
+        heading: 'How to Reach Bandhavgarh from Kolkata',
+        paragraphs: [
+          'Bandhavgarh has no airport and no station of its own. From Kolkata there are three ways in, and they are not equally good.',
+          '<strong>Katni Junction</strong> is the practical choice. It is 1,072 km from Howrah on the main line, takes superfast trains from Kolkata, and sits 95–100 km from the Tala gate — about two to two-and-a-half hours by road. <strong>Umaria</strong> is far closer at 32–37 km, roughly 45 minutes to an hour, but few trains from Kolkata serve it directly. <strong>Jabalpur</strong> is the nearest airport and a common road gateway, though the Kolkata air link is unreliable — see below.',
+        ],
+      },
+      {
+        heading: 'Train to Bandhavgarh from Kolkata: Howrah to Katni',
+        paragraphs: [
+          'The <strong>12321 Howrah–Mumbai CSMT Mail</strong>, routed via Gaya, is the workhorse. It leaves Howrah Junction at <strong>23:40</strong> and reaches Katni Junction at <strong>17:45</strong> the following day, a run of 1,072 km, and it runs daily.',
+          'Be realistic about that arrival. A 17:45 landing at Katni plus a two-hour road leg puts you at a Tala-side lodge around 20:00. You will not drive that evening. Treat the arrival day as a travel day and book your first safari for the next morning — which is exactly why this trip wants four days, not three.',
+          'If you can find a connection into <strong>Umaria</strong> instead, take it: the road leg drops to under an hour. Options from Kolkata are thin and change between timetables, so we check live availability for your dates rather than promising a particular train here.',
+          'Timings vary between rail aggregators on this route, and one listing we checked had an obvious day-count error. Confirm on IRCTC before booking.',
+        ],
+        image: 'bandhavgarh-tiger-stock-01',
+      },
+      {
+        heading: 'By Air: What the Flight Listings Get Wrong',
+        paragraphs: [
+          'Jabalpur is the nearest airport to Bandhavgarh and the usual road gateway. Getting to Jabalpur from Kolkata by air, however, is not the simple hop that booking sites imply.',
+          'The listings openly contradict each other. The airline’s own route page advertises a non-stop Kolkata–Jabalpur service, while Skyscanner and FlightConnections both report no direct flights on the route at all. One aggregator lists a “non-stop” taking 5 hours 30 minutes — for a sector of about 861 km, which is a connection wearing a non-stop label.',
+          'Our advice: do not build a Bandhavgarh itinerary around a direct Kolkata–Jabalpur flight until you have it confirmed on the airline’s own booking engine for your exact date. The train to Katni is slower but it actually runs, every day.',
+        ],
+      },
+      {
+        heading: 'Bandhavgarh Tour Packages from Kolkata',
+        paragraphs: [
+          'Given the arrival timings from Kolkata, the 4-day, 3-night package is the one that works. It absorbs the evening arrival and still gives you five or six drives.',
+          'Prices are per person on twin sharing and include every safari permit, so you are not quoted a headline figure and then billed for the forest department separately.',
+        ],
+        tourCards: ['bandhavgarh-short-safari', 'bandhavgarh-tiger-safari', 'bandhavgarh-extended-safari', 'bandhavgarh-grand-safari'],
+      },
+      {
+        heading: '3 Nights 4 Days Bandhavgarh Itinerary from Kolkata',
+        paragraphs: [
+          '<strong>Day 0:</strong> board the 12321 at Howrah at 23:40.',
+          '<strong>Day 1:</strong> arrive Katni 17:45. Drive 95–100 km to a Tala-side lodge, about two hours. Dinner and an early night — no safari today.',
+          '<strong>Day 2:</strong> morning and afternoon safaris. We aim for a Tala permit on at least one drive.',
+          '<strong>Day 3:</strong> two more drives, mixing Magadhi or Khitauli with a buffer route at Dhamokhar, Johila or Panpatha where it improves the schedule.',
+          '<strong>Day 4:</strong> final morning safari, then the road leg back to Katni or Umaria for the train home.',
+          'Five or six drives across three full days. Bandhavgarh is compact enough that an extra day is usually spent returning to a known sighting rather than searching fresh ground — which is a real advantage over larger reserves.',
+        ],
+      },
+      {
+        heading: 'Multi-Park Tours That Include Bandhavgarh',
+        paragraphs: [
+          'The long haul from Kolkata is the costly part of this trip whichever way you travel, so pairing Bandhavgarh with Kanha, Panna or Sanjay-Dubri costs far less per day than making the journey twice. Kanha in particular pairs naturally: both sit on the same side of Madhya Pradesh.',
+        ],
+        circuitCards: ['kanha-bandhavgarh-tiger-safari', 'bandhavgarh-panna-tiger-safari', 'bandhavgarh-sanjay-dubri-tiger-safari', 'madhya-pradesh-tiger-triangle', 'tigers-of-madhya-pradesh', 'jungle-book-trail', 'tigers-of-central-india', 'tiger-heartland-grand-circuit'],
+      },
+      {
+        heading: 'Bandhavgarh Zones: Tala, Magadhi and Khitauli',
+        paragraphs: [
+          'The reserve has three core zones and three buffer zones, and each core zone is a separate permit. <strong>Tala</strong> is the famous one: the highest tiger density here, meadows, and views up to the thousand-year-old Bandhavgarh fort. It also takes the most vehicle pressure. <strong>Magadhi</strong> and <strong>Khitauli</strong> are quieter with good sighting chances of their own. The buffer zones are <strong>Dhamokhar</strong>, <strong>Johila</strong> and <strong>Panpatha</strong>, usually with lighter traffic.',
+          'Tala permits are genuinely scarce. The forest department’s own brochure caps the Tala morning slot at 28 vehicles, of which 19 are released as online full-vehicle permits. That is the whole national supply for a morning, which is why Tala sells out months ahead.',
+          'Tiger ranges cross zone boundaries. A balanced mix of permits beats paying over the odds to chase one zone name.',
+        ],
+        table: {
+          caption: 'Zones as published in the Bandhavgarh Tiger Reserve eBrochure on the Madhya Pradesh Forest Department portal.',
+          head: ['Zone', 'Type', 'Notes'],
+          rows: [
+            ['Tala', 'Core', 'Highest tiger density, fort views, heaviest vehicle pressure. Morning slot capped at 28 vehicles, 19 online'],
+            ['Magadhi', 'Core', 'Quieter than Tala with strong sighting odds'],
+            ['Khitauli', 'Core', 'Quietest of the three core zones'],
+            ['Dhamokhar', 'Buffer', 'Lighter traffic, easier permits'],
+            ['Johila', 'Buffer', 'Lighter traffic, easier permits'],
+            ['Panpatha', 'Buffer', 'Lighter traffic, easier permits'],
+          ],
+        },
+      },
+      {
+        heading: 'What a Bandhavgarh Safari Actually Costs',
+        paragraphs: [
+          'Here we have to be straight with you, because most pages on this subject are not.',
+          'Madhya Pradesh does not publish its tiger-reserve tariff in any readable form. We checked the Forest Department portal, the MP Online permit portal, the Bandhavgarh eBrochure and the department’s own safari rule book; the rule book is a scanned document and the brochure’s fee section is empty. Agency sites quote the same weekday core jeep at anywhere between <strong>₹8,500 and ₹12,000</strong>, and contradict each other on whether weekends carry a surcharge.',
+          'So we will not print a precise permit figure we cannot source. What we can tell you is firm: <strong>every permit is included in our package price</strong>, quoted per person before you book, with no forest-department bill arriving afterwards. If you would rather book permits yourself, the official portal is <a href="https://forest.mponline.gov.in/" rel="nofollow noopener" target="_blank">forest.mponline.gov.in</a>, and that is the only figure worth trusting.',
+        ],
+      },
+      {
+        heading: 'Safari Timings and Booking Windows',
+        paragraphs: [
+          'The Forest Department portal published revised park entry and exit timings effective from 1 October 2026: 06:00–11:30 and 15:00–18:00 in October and November, 06:20–11:30 and 15:00–18:00 in December and January, 06:10–11:30 and 15:00–18:30 in February and March, and 05:30–11:00 and 15:30–19:00 from April to June. The published table is not labelled by park, so treat it as indicative for Bandhavgarh and confirm when your permits are issued.',
+          'The portal’s banner states that bookings for the next 120 days open at 11:00 am. The same banner carries stale notices from an earlier season, so we treat the 120-day window as the working assumption and watch the portal rather than relying on it.',
+          'For Tala, book as early as the window allows. Nineteen online permits per morning across the whole country is not many.',
+        ],
+      },
+      {
+        heading: 'Best Time to Visit Bandhavgarh from Kolkata',
+        paragraphs: [
+          'The reserve is open <strong>15 October to 30 June</strong> and closed through the monsoon. The Forest Department’s brochure gives the best window as 15 October to 15 June.',
+          '<strong>November to February</strong> is comfortable, and worth noting that a Bandhavgarh morning in December is considerably colder than Kolkata in the same week. Bring a proper layer for an open jeep at 06:20.',
+          '<strong>March to mid-June</strong> gives the best sighting odds as water shrinks back, at the cost of heat that regularly passes 40°C. If a tiger is the whole point of the journey from Kolkata, this is when to come.',
+        ],
+        image: 'kanha-barasingha-stock-01',
+      },
+      {
+        heading: 'Where to Stay',
+        paragraphs: [
+          'Stay on the <strong>Tala</strong> side. It has the widest choice of lodges, it is the gate your scarcest permits will be for, and it keeps the pre-dawn drive to the gate short — which matters when entry is at 06:00.',
+          'A Tala-side base also shortens the road leg from Katni or Umaria at both ends of the trip.',
+        ],
+      },
+      {
+        heading: 'What to Pack',
+        paragraphs: [
+          'Earth tones only — olive, khaki, grey, brown. No bright colours, no white, no camouflage print. A warm layer for winter mornings, a hat and sunscreen for the hot months, and binoculars.',
+          'Walking inside the reserve is not permitted, so all your time in the park is seated in a jeep. Something to cushion a long morning on rough tracks is worth more than extra camera gear.',
+        ],
+      },
+      {
+        heading: 'Sources',
+        paragraphs: [
+          'Reserve areas, zone names, the Tala vehicle quota, the open season and the 1 October 2026 timing table come from the <a href="https://forest.mponline.gov.in/" rel="nofollow noopener" target="_blank">Madhya Pradesh Forest Department permit portal</a> and its Bandhavgarh eBrochure. Train timings were cross-checked across multiple rail aggregators, and the disagreements are noted above rather than hidden. Road distances follow the range our transfers and the published guides agree on.',
+          'We have deliberately not published a per-jeep permit fee, because no official source states one. Confirm fees on the portal and train times on IRCTC before committing to dates.',
+        ],
+      },
+    ],
+    faqs: [
+      { question: 'How much does a Bandhavgarh trip from Kolkata cost?', answer: 'Our 3N/4D Bandhavgarh package starts from ₹35,190 per person on twin sharing, with every safari permit included. A 2N/3D trip starts from ₹24,490 and a 1N/2D short break from ₹12,800.' },
+      { question: 'Which train goes from Kolkata to Bandhavgarh?', answer: 'The 12321 Howrah–Mumbai CSMT Mail via Gaya runs daily, leaving Howrah at 23:40 and reaching Katni at 17:45. From Katni it is 95–100 km by road to the Tala gate, about two hours. Confirm timings on IRCTC.' },
+      { question: 'What is the nearest railway station to Bandhavgarh?', answer: 'Umaria, 32–37 km from the Tala gate, roughly 45 minutes to an hour by road. It has few direct trains from Kolkata, so most Kolkata travellers use Katni instead, 95–100 km away.' },
+      { question: 'Is there a direct flight from Kolkata to Bandhavgarh?', answer: 'No. Bandhavgarh has no airport, and the nearest, Jabalpur, has no dependable direct service from Kolkata — the airline advertises one while Skyscanner and FlightConnections report none. The daily train to Katni is the reliable route.' },
+      { question: 'How many days do I need for Bandhavgarh from Kolkata?', answer: 'Four days and three nights. The train reaches Katni at 17:45, so your arrival day is a travel day with no safari. Four days still gives you five or six drives.' },
+      { question: 'Which Bandhavgarh zone should I book?', answer: 'Tala has the highest tiger density and the fort views, but its morning slot is capped at 28 vehicles with only 19 online permits, so it sells out months ahead. Magadhi and Khitauli are quieter with good odds of their own; a mix beats chasing one zone.' },
+      { question: 'When is Bandhavgarh open?', answer: 'From 15 October to 30 June. It closes for the monsoon, and the Forest Department brochure gives the best visiting window as 15 October to 15 June.' },
+      { question: 'How far ahead should I book Bandhavgarh permits?', answer: 'As early as the window allows — the portal indicates 120 days. Tala in particular can sell out months before your date, so fix your travel dates before your flights or train.' },
+    ],
+  },
   {
     slug: 'tadoba-package-from-hyderabad',
     title: 'Tadoba Package from Hyderabad: Routes, Itineraries and Costs (2026–27)',
