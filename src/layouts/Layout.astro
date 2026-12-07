@@ -464,11 +464,14 @@ const WINTER_THEME = true;
   }
 
   /* Light pages (defaultTheme="light"): the ivory/pale-blue text above is unreadable
-     on a pale band, so repaint the strip in ink, deep gold and deep blue. */
+     on a pale band, so repaint the strip in ink, deep gold and deep blue. The gold
+     wash is dropped here -- over an ivory page it turned the whole masthead yellow,
+     so the strip takes the page's own background and carries the season in its
+     wording and accent colours instead. */
   :global(html:not(.dark)) .winter-strip {
     color: #423b32;
-    background: linear-gradient(90deg, rgba(253, 203, 8, 0.22), rgba(29, 111, 184, 0.08) 50%, rgba(253, 203, 8, 0.22));
-    border-bottom-color: rgba(253, 203, 8, 0.5);
+    background: transparent;
+    border-bottom-color: rgba(29, 28, 26, 0.12);
   }
 
   :global(html:not(.dark)) .winter-strip:hover { color: #1d1c1a; }

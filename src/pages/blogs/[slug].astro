@@ -346,8 +346,10 @@ const faqSchema = article.faqs?.length ? {
                     <PhoneCountrySelect class="blog-post-form-code" />
                     <input id="blog-enquiry-phone" type="tel" name="phone" autocomplete="tel" required />
                   </div>
+                  <label class="blog-post-form-label" for="blog-enquiry-email">Email</label>
+                  <input id="blog-enquiry-email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" />
                   <label class="blog-post-form-label" for="blog-enquiry-date">Travel date</label>
-                  <input id="blog-enquiry-date" type="date" name="travelDate" />
+                  <input id="blog-enquiry-date" type="date" name="travelDate" data-date-picker />
                   <button type="submit">Get my free plan</button>
                   <p class="blog-post-form-msg blog-post-form-ok" data-crm-form-success>Thank you, we have your enquiry. A specialist will call you shortly.</p>
                   <p class="blog-post-form-msg blog-post-form-err" data-crm-form-error>That didn't go through. Please check your connection and try again.</p>
@@ -947,6 +949,15 @@ const faqSchema = article.faqs?.length ? {
     --l-shadow: 0 10px 30px rgba(20, 16, 6, 0.07);
     --l-thumb: rgba(29, 28, 26, 0.26);
     --l-thumb-hover: rgba(138, 106, 0, 0.6);
+    --l-field: #ffffff;
+    --l-field-ink: #1d1c1a;
+    /* 3:1 against the field fill, so the input border is visible (WCAG 1.4.11). */
+    --l-field-line: #8d877d;
+    /* Tells the browser which palette to paint native widgets with -- the date
+       input's calendar icon and popup, the caret and the scrollbars. */
+    --l-scheme: light;
+    --l-ok: #0f7a53;
+    --l-err: #b3261e;
     background: var(--l-page);
     color: var(--l-ink);
   }
@@ -972,6 +983,13 @@ const faqSchema = article.faqs?.length ? {
     --l-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     --l-thumb: rgba(255, 251, 235, 0.26);
     --l-thumb-hover: rgba(253, 203, 8, 0.6);
+    /* Fields sit a shade above the card so they still read as inputs on black. */
+    --l-field: #1b1b1b;
+    --l-field-ink: #fffbeb;
+    --l-field-line: rgba(255, 251, 235, 0.38);
+    --l-scheme: dark;
+    --l-ok: #5ad1a0;
+    --l-err: #ff8a80;
   }
 
   /* Banner hero: the photo sits directly under the back link, above the headline. */
@@ -1117,18 +1135,29 @@ const faqSchema = article.faqs?.length ? {
     width: 100%;
     min-height: 2.75rem;
     margin-bottom: 0.5rem;
-    border: 1px solid var(--l-line, rgba(255, 251, 235, 0.2));
+    border: 1px solid var(--l-field-line, #8d877d);
     border-radius: 0.6rem;
-    background: #fff;
+    background: var(--l-field, #fff);
     padding: 0.5rem 0.7rem;
     font-size: 0.9rem;
-    color: var(--l-ink, #111);
+    color: var(--l-field-ink, #111);
+    color-scheme: var(--l-scheme, light);
   }
+
+  .blog-post-form input::placeholder {
+    color: var(--l-muted, #5f5a52);
+    opacity: 1;
+  }
+
+  /* The date field is a calendar button as much as a text field, so the whole
+     control is clickable, not just the browser's small indicator glyph. */
+  .blog-post-form input[type='date'] { cursor: pointer; }
+  .blog-post-form input[type='date']::-webkit-calendar-picker-indicator { cursor: pointer; }
 
   .blog-post-form input:focus-visible,
   .blog-post-form :global(select):focus-visible,
   .blog-post-form button:focus-visible {
-    outline: 2px solid #8a6a00;
+    outline: 2px solid var(--l-accent, #8a6a00);
     outline-offset: 2px;
   }
 
@@ -1151,8 +1180,8 @@ const faqSchema = article.faqs?.length ? {
 
   .blog-post-form-msg { display: none; margin-top: 0.6rem; font-size: 0.82rem; line-height: 1.45; }
   .blog-post-form-msg.is-visible { display: block; }
-  .blog-post-form-ok { color: #0f7a53; }
-  .blog-post-form-err { color: #b3261e; }
+  .blog-post-form-ok { color: var(--l-ok, #0f7a53); }
+  .blog-post-form-err { color: var(--l-err, #b3261e); }
 
   .blog-post-enquiry-trust {
     display: flex;
@@ -1419,6 +1448,32 @@ const faqSchema = article.faqs?.length ? {
     };
     slider.querySelector<HTMLButtonElement>('[data-tour-prev]')?.addEventListener('click', () => move(-1));
     slider.querySelector<HTMLButtonElement>('[data-tour-next]')?.addEventListener('click', () => move(1));
+  });
+
+  // Travel date: clicking anywhere in the field opens the native calendar, not
+  // just the indicator glyph. showPicker() throws if the browser blocks it
+  // (no user gesture, or unsupported), in which case the field still types.
+  document.querySelectorAll<HTMLInputElement>('[data-date-picker]').forEach((field) => {
+    const today = new Date();
+    field.min = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+      .toISOString()
+      .slice(0, 10);
+    const open = () => {
+      try {
+        field.showPicker();
+      } catch (e) {
+        /* keyboard entry still works */
+      }
+    };
+    field.addEventListener('click', open);
+    // Keyboard users land here by Tab; opening on focus would then trap the
+    // picker open, so only a deliberate Enter/Space/Down opens it.
+    field.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        open();
+      }
+    });
   });
 
   // Hero carousel — only present when an article defines multiple heroImages.
