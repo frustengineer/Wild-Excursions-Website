@@ -25,6 +25,13 @@ const parkTours = article.category
   ? tours.filter((t) => t.jungleLabel.toLowerCase() === article.category!.toLowerCase()).slice(0, 4)
   : [];
 
+// "View all" under a tour slider goes to that park's listing; if the cards do not
+// resolve to a park, the whole tiger-safari listing is the honest fallback.
+const tourListHref = (slugs: string[]) => {
+  const jungle = slugs.map((slug) => tours.find((t) => t.slug === slug)?.jungle).find(Boolean);
+  return jungle ? `/tours/${jungle}/` : '/tiger-safari-tours/';
+};
+
 // Multi-park circuits for the sidebar: those that take in this post's park come
 // first, so a Tadoba reader is offered Tadoba routes rather than a generic list.
 const isMultiPark = (c: (typeof circuits)[number]) => c.parks.length > 1;
@@ -258,6 +265,7 @@ const faqSchema = article.faqs?.length ? {
                         </div>
                       ))}
                   </div>
+                  <a href={tourListHref(section.tourCards)} class="blog-post-tour-all">View all {article.category ?? 'safari'} tours &rarr;</a>
                 </div>
               )}
               {section.circuitCards && section.circuitCards.length > 0 && (
@@ -289,6 +297,7 @@ const faqSchema = article.faqs?.length ? {
                         </div>
                       ))}
                   </div>
+                  <a href="/tiger-safari-tours/" class="blog-post-tour-all">View all multi-park tours &rarr;</a>
                 </div>
               )}
               {sectionPhoto(section.image) && (() => { const ph = sectionPhoto(section.image)!; return (
@@ -689,8 +698,36 @@ const faqSchema = article.faqs?.length ? {
     scroll-snap-align: start;
   }
 
+  .blog-post-tour-all {
+    display: flex;
+    width: fit-content;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    margin: 1.1rem auto 0;
+    padding: 0.6rem 1.5rem;
+    border: 1.5px solid var(--l-accent, #fdcb08);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--l-accent, #fdcb08);
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .blog-post-tour-all:hover {
+    background: var(--l-accent, #fdcb08);
+    color: var(--l-card, #111111);
+  }
+
+  .blog-post-tour-all:focus-visible {
+    outline: 2px solid var(--l-accent, #fdcb08);
+    outline-offset: 3px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .blog-post-tour-track { scroll-behavior: auto; }
+    .blog-post-tour-all { transition: none; }
   }
 
   .blog-post.is-light .blog-post-tour-controls button {
