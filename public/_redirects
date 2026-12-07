@@ -45,3 +45,4 @@ http://wildexcursions.in/*  https://wildexcursions.in/:splat  301!
 /resorts/panna/  /resorts/#panna  302
 /resorts/tipeshwar/  /resorts/#tipeshwar  302
 /resorts/umred-karhandla/  /resorts/#umred-karhandla  302
+/tadoba-packages-from-hyderabad/  /blogs/tadoba-package-from-hyderabad/  301
