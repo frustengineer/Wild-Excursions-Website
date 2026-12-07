@@ -1261,7 +1261,7 @@ const articleContent = [
         "heading": "What a Complete Package Costs",
         "paragraphs": [
           "Rather than pricing permits, vehicles and stays separately, most travellers book a complete Tadoba package — safaris, stay, transfers and naturalist time bundled into one transparent number. Our current packages range from a short two-safari break to an eight-safari deep dive, so the total scales with how much time you want in the forest.",
-          "See exact current pricing for every package length on the Tadoba Jungle Safari Booking page — the numbers there are the real prices we quote, not a starting-from estimate."
+          "See exact current pricing for every package length on the Tadoba Jungle Safari Booking page — the numbers there are the real prices we quote, not a starting-from estimate. Travelling from the south? Our <a href=\"/blogs/tadoba-package-from-hyderabad/\">Tadoba package from Hyderabad</a> guide prices the same trips around a Chandrapur arrival."
         ]
       },
       {

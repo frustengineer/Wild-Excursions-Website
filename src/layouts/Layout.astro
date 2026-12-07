@@ -26,8 +26,12 @@ interface Props {
   hideTripPlannerPopup?: boolean;
   hideFooter?: boolean;
   footerCtaOnly?: boolean;
+  /** hide the footer's own CTA band (for pages that end on their own enquiry form) */
+  hideFooterCta?: boolean;
   /** theme on load; the site default is dark */
   defaultTheme?: 'dark' | 'light';
+  /** Suppress the seasonal snowfall on pages where white flecks read as dirt (light editorial pages). */
+  hideSnow?: boolean;
   hreflangAlternates?: Array<{ hreflang: string; href: string }>;
   /** page language; translated pages pass their own */
   lang?: 'en' | 'de';
@@ -35,6 +39,10 @@ interface Props {
   breadcrumb?: string;
   /** YYYY-MM-DD content update date; defaults to the last git commit of the page source and its data */
   modified?: string;
+  /** 'article' for blog posts and guides, so social cards and crawlers see an article, not a site page. */
+  ogType?: 'website' | 'article';
+  /** ISO date the article was first published; only emitted when ogType is 'article'. */
+  publishedTime?: string;
   criticalImagePreloads?: Array<{
     href: string;
     srcset?: string;
@@ -44,7 +52,7 @@ interface Props {
   }>;
 }
 
-const { title, description, image = '/images/og-default.jpg', hideHeader = false, heroUnderHeader = false, hideFooterOnMobile = false, hideWhatsAppOnMobile = false, noindex = false, canonicalPath, rawTitle = false, hideTripPlannerPopup = false, hideFooter = false, footerCtaOnly = false, defaultTheme = 'dark', hreflangAlternates = [], criticalImagePreloads = [], breadcrumb, modified, lang = 'en' } = Astro.props;
+const { title, description, image = '/images/og-default.jpg', hideHeader = false, heroUnderHeader = false, hideFooterOnMobile = false, hideWhatsAppOnMobile = false, noindex = false, canonicalPath, rawTitle = false, hideTripPlannerPopup = false, hideFooter = false, footerCtaOnly = false, hideFooterCta = false, defaultTheme = 'dark', hideSnow = false, hreflangAlternates = [], criticalImagePreloads = [], breadcrumb, modified, ogType = 'website', publishedTime, lang = 'en' } = Astro.props;
 
 /** Search results show ~60 title and ~160 description characters, so keep every page inside those limits. */
 const fitTitle = (t: string) => {
@@ -123,13 +131,15 @@ const WINTER_THEME = true;
     <title>{fitTitle(rawTitle || title.length > 42 ? title : `${title} | Wild Excursions`)}</title>
     <meta name="description" content={fitDescription(description)} />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:site_name" content="Wild Excursions" />
     <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_IN'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageURL} />
+    {ogType === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {ogType === 'article' && modified && <meta property="article:modified_time" content={modified} />}
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={title} />
@@ -216,7 +226,7 @@ const WINTER_THEME = true;
     })}
     />
   </head>
-  <body data-winter-theme={WINTER_THEME && !heroUnderHeader ? 'true' : undefined} class={`relative isolate flex min-h-screen flex-col ${hideHeader ? 'bg-brand-ivory text-brand-carbon dark:bg-black dark:text-brand-ivory' : 'bg-brand-ivory text-brand-carbon dark:bg-black dark:text-brand-ivory'}`}>
+  <body data-winter-theme={WINTER_THEME && !heroUnderHeader && !hideSnow ? 'true' : undefined} class={`relative isolate flex min-h-screen flex-col ${hideHeader ? 'bg-brand-ivory text-brand-carbon dark:bg-black dark:text-brand-ivory' : 'bg-brand-ivory text-brand-carbon dark:bg-black dark:text-brand-ivory'}`}>
     <div class="page-progress-bar" aria-hidden="true"></div>
     {!hideHeader && <WildNavbar />}
     <main class={`flex-1 ${!hideHeader && !heroUnderHeader ? 'pt-[5.75rem] sm:pt-24' : ''}`}>
@@ -233,7 +243,7 @@ const WINTER_THEME = true;
     </main>
     {!hideFooter && (
       <div class:list={{ 'hidden sm:block': hideFooterOnMobile }}>
-        <Footer ctaOnly={footerCtaOnly} />
+        <Footer ctaOnly={footerCtaOnly} hideCta={hideFooterCta} />
       </div>
     )}
     <div class:list={{ 'hidden sm:block': hideWhatsAppOnMobile }}>
@@ -436,4 +446,17 @@ const WINTER_THEME = true;
     font-weight: 800;
     color: rgba(173, 216, 255, 0.95);
   }
+
+  /* Light pages (defaultTheme="light"): the ivory/pale-blue text above is unreadable
+     on a pale band, so repaint the strip in ink, deep gold and deep blue. */
+  :global(html:not(.dark)) .winter-strip {
+    color: #423b32;
+    background: linear-gradient(90deg, rgba(253, 203, 8, 0.22), rgba(29, 111, 184, 0.08) 50%, rgba(253, 203, 8, 0.22));
+    border-bottom-color: rgba(253, 203, 8, 0.5);
+  }
+
+  :global(html:not(.dark)) .winter-strip:hover { color: #1d1c1a; }
+  :global(html:not(.dark)) .winter-strip strong { color: #8a6a00; }
+  :global(html:not(.dark)) .winter-strip-dot { color: rgba(138, 106, 0, 0.55); }
+  :global(html:not(.dark)) .winter-strip-count { color: #1d6fb8; }
 </style>

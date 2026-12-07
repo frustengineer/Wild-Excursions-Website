@@ -1,8 +1,12 @@
 ---
-import { authorFor, personSchema } from '../../data/authors';
+import { authorFor, authorProfiles, personSchema } from '../../data/authors';
+import PhoneCountrySelect from '../../components/PhoneCountrySelect.astro';
 import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import TourCard from '../../components/TourCard.astro';
+import { tours } from '../../data/tours';
+import { circuits } from '../../data/circuits';
 import { articles } from '../../data/articles';
 import stockCredits from '../../data/stockCredits.json';
 
@@ -14,9 +18,19 @@ export function getStaticPaths() {
 }
 
 const { article } = Astro.props;
+const isLight = article.theme === 'light';
+const author = authorFor(article.author?.name);
+const authorProfile = authorProfiles[author.slug];
+// Sidebar tour list: the tours for the park this post is about, else nothing.
+const parkTours = article.category
+  ? tours.filter((t) => t.jungleLabel.toLowerCase() === article.category!.toLowerCase()).slice(0, 4)
+  : [];
 
-const isoDate = new Date(article.date).toISOString().slice(0, 10);
-const isoModifiedDate = new Date(article.updatedDate ?? article.date).toISOString().slice(0, 10);
+// Display dates like "December 7, 2026" parse as local midnight, which in IST lands on the
+// previous day once converted to UTC. Parsing as UTC keeps the schema date and the visible date equal.
+const isoDay = (value: string) => new Date(`${value} UTC`).toISOString().slice(0, 10);
+const isoDate = isoDay(article.date);
+const isoModifiedDate = isoDay(article.updatedDate ?? article.date);
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
 const imageURL = new URL(article.image.src, Astro.site).toString();
 const heroSlides = article.heroImages && article.heroImages.length > 1 ? article.heroImages : [article.image];
@@ -68,6 +82,12 @@ const relatedArticles = articles
   .slice(0, 3)
   .map(({ candidate }) => candidate);
 
+// Sidebar “featured articles”: the related posts first, then others, capped at six.
+const featuredArticles = [
+  ...relatedArticles,
+  ...articles.filter((a) => a.slug !== article.slug && !relatedArticles.includes(a)),
+].slice(0, 6);
+
 const postSchema = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -110,20 +130,37 @@ const faqSchema = article.faqs?.length ? {
 } : null;
 ---
 
-<Layout title={article.metaTitle ?? article.title} description={article.metaDescription ?? article.excerpt} image={article.image.src}>
+<Layout title={article.metaTitle ?? article.title} description={article.metaDescription ?? article.excerpt} image={article.image.src} defaultTheme={isLight ? 'light' : 'dark'} hideSnow={isLight} ogType="article" publishedTime={isoDate} modified={isoModifiedDate}>
+  {isLight && (
+    <link
+      rel="preload"
+      href="/fonts/playfair-display-600-800-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  )}
   <script type="application/ld+json" set:html={JSON.stringify(postSchema)} />
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
   {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
 
-  <article class="blog-post relative bg-black px-4 py-16 text-brand-ivory sm:px-6 lg:px-10 lg:py-20">
-    <div class="blog-post-snow" data-snowfall aria-hidden="true"></div>
-    <div class="mx-auto max-w-3xl lg:max-w-6xl">
-      <a href="/blogs/" class="blog-post-back">&larr; Back to Blogs</a>
+  <article class:list={['blog-post relative px-4 py-16 sm:px-6 lg:px-10 lg:py-20', isLight ? 'is-light theme-aware' : 'bg-black text-brand-ivory']}>
+    {!isLight && <div class="blog-post-snow" data-snowfall aria-hidden="true"></div>}
+    <div class="blog-post-inner mx-auto max-w-3xl lg:max-w-6xl">
+      <nav class="blog-post-crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">&rsaquo;</span>
+        <a href="/blogs/">Blogs</a>
+        <span aria-hidden="true">&rsaquo;</span>
+        <span class="blog-post-crumbs-current" aria-current="page">{article.title}</span>
+      </nav>
 
-      <p class="blog-post-meta mt-6">{article.updatedDate ? `Updated ${article.updatedDate}` : article.date} &middot; {article.readTime}</p>
-      {article.category && <p class="blog-post-category">{article.category}</p>}
-      <p class="blog-post-byline">By <a href={`/about/#${authorFor(article.author?.name).slug}`}>{authorFor(article.author?.name).name}</a>, {article.author?.role ?? authorFor(article.author?.name).role}</p>
-      <h1 class="blog-post-title mt-3 lg:max-w-4xl">{article.title}</h1>
+      <header class="blog-post-head">
+        <p class="blog-post-meta mt-6">{article.updatedDate ? `Updated ${article.updatedDate}` : article.date} &middot; {article.readTime}</p>
+        {article.category && <p class="blog-post-category">{article.category}</p>}
+        <p class="blog-post-byline">By <a href={`/about/#${author.slug}`}>{author.name}</a>, {article.author?.role ?? author.role}</p>
+        <h1 class="blog-post-title mt-3 lg:max-w-4xl">{article.title}</h1>
+      </header>
       <p class="blog-post-excerpt mt-4 lg:max-w-2xl lg:text-lg">{article.excerpt}</p>
 
       {article.quickAnswer && (
@@ -173,7 +210,60 @@ const faqSchema = article.faqs?.length ? {
               {section.paragraphs.map((paragraph) => (
                 <p set:html={paragraph} />
               ))}
-              {sectionPhoto((section as { image?: string }).image) && (() => { const ph = sectionPhoto((section as { image?: string }).image)!; return (
+              {section.table && (
+                <div class="blog-post-answer-table blog-post-section-table">
+                  <table>
+                    {section.table.caption && <caption>{section.table.caption}</caption>}
+                    <thead><tr>{section.table.head.map((h) => <th scope="col" set:html={h} />)}</tr></thead>
+                    <tbody>{section.table.rows.map((r) => <tr>{r.map((c, i) => (i === 0 ? <th scope="row" set:html={c} /> : <td set:html={c} />))}</tr>)}</tbody>
+                  </table>
+                </div>
+              )}
+              {section.tourCards && section.tourCards.length > 0 && (
+                <div class="blog-post-tour-slider" data-tour-slider>
+                  <div class="blog-post-tour-controls">
+                    <button type="button" data-tour-prev aria-label="Previous tours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5-5 5.5 5 5.5" /></svg></button>
+                    <button type="button" data-tour-next aria-label="More tours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6.5 5 5.5-5 5.5" /></svg></button>
+                  </div>
+                  <div class="blog-post-tour-track" data-tour-track tabindex="0" role="region" aria-label={`${article.category ?? 'Safari'} packages`}>
+                    {section.tourCards
+                      .map((slug) => tours.find((t) => t.slug === slug))
+                      .filter((tour) => tour !== undefined)
+                      .map((tour) => <div class="blog-post-tour-slide"><TourCard tour={tour!} /></div>)}
+                  </div>
+                </div>
+              )}
+              {section.circuitCards && section.circuitCards.length > 0 && (
+                <div class="blog-post-tour-slider" data-tour-slider>
+                  <div class="blog-post-tour-controls">
+                    <button type="button" data-tour-prev aria-label="Previous circuits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5-5 5.5 5 5.5" /></svg></button>
+                    <button type="button" data-tour-next aria-label="More circuits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6.5 5 5.5-5 5.5" /></svg></button>
+                  </div>
+                  <div class="blog-post-tour-track" data-tour-track tabindex="0" role="region" aria-label="Multi-park tiger safari circuits">
+                    {section.circuitCards
+                      .map((slug) => circuits.find((c) => c.slug === slug))
+                      .filter((circuit) => circuit !== undefined)
+                      .map((circuit) => (
+                        <div class="blog-post-tour-slide">
+                          <article class="blog-post-circuit-card">
+                            <a href={circuit!.href} class="blog-post-circuit-photo" aria-label={`View ${circuit!.name}`}>
+                              <Image src={circuit!.photo} alt={`Tiger safari circuit through ${circuit!.parks.join(', ')}`} width={420} height={540} format="webp" quality={78} loading="lazy" />
+                            </a>
+                            <span class="blog-post-circuit-scrim" aria-hidden="true"></span>
+                            <span class="blog-post-circuit-duration">{circuit!.duration}</span>
+                            <div class="blog-post-circuit-body">
+                              <a href={circuit!.href} class="blog-post-circuit-name">{circuit!.name}</a>
+                              <span class="blog-post-circuit-parks">{circuit!.parks.join(' · ')}</span>
+                              <span class="blog-post-circuit-route">{circuit!.route}</span>
+                              <a href={circuit!.href} class="blog-post-circuit-btn">View Tour</a>
+                            </div>
+                          </article>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              )}
+              {sectionPhoto(section.image) && (() => { const ph = sectionPhoto(section.image)!; return (
                 <figure class="blog-post-figure">
                   <Image src={ph.src} alt={ph.alt} widths={[480, 800, 1100]} sizes="(max-width: 900px) 100vw, 760px" format="webp" quality={80} loading="lazy" />
                   <figcaption>{ph.alt} · Photo: <a href={ph.credit.source} target="_blank" rel="noopener">{ph.credit.author}</a>, <a href={ph.credit.licenseUrl} target="_blank" rel="noopener">{ph.credit.license}</a></figcaption>
@@ -212,6 +302,17 @@ const faqSchema = article.faqs?.length ? {
             </section>
           )}
 
+          {isLight && authorProfile && (
+            <aside class="blog-post-author" aria-label={`About ${author.name}`}>
+              <Image src={authorProfile.photo} alt={`${author.name}, ${author.role} at Wild Excursions`} width={96} height={96} format="webp" quality={82} loading="lazy" class="blog-post-author-photo" />
+              <div>
+                <p class="blog-post-author-label">Written by</p>
+                <p class="blog-post-author-name"><a href={`/about/#${author.slug}`}>{author.name}</a> &middot; <span>{article.author?.role ?? author.role}, Wild Excursions</span></p>
+                <p class="blog-post-author-bio">{authorProfile.bio}</p>
+              </div>
+            </aside>
+          )}
+
           <div class="blog-post-cta mt-14 lg:hidden">
             <p class="blog-post-cta-text">Ready to see it for yourself?</p>
             <a href="/tours/" class="blog-post-cta-btn">Browse Safari Tours</a>
@@ -228,10 +329,71 @@ const faqSchema = article.faqs?.length ? {
             </ul>
           </div>
 
-          <div class="blog-post-sidebar-card blog-post-sidebar-cta">
-            <p class="blog-post-cta-text">Ready to see it for yourself?</p>
-            <a href="/tours/" class="blog-post-cta-btn">Browse Safari Tours</a>
-          </div>
+          {isLight ? (
+            <>
+              <div class="blog-post-sidebar-card blog-post-enquiry" id="plan">
+                <p class="blog-post-sidebar-label">Free planning call</p>
+                <p class="blog-post-enquiry-title">Plan this trip with us</p>
+                <p class="blog-post-enquiry-sub">Permits, gates, stays and transfers in one plan. We usually reply within an hour.</p>
+                <form class="blog-post-form" method="post" data-crm-source="blog_article_enquiry">
+                  <input name="website" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
+                  <input type="hidden" name="destination" value={article.category ?? 'India'} />
+                  <input type="hidden" name="interest" value={article.title} />
+                  <label class="blog-post-form-label" for="blog-enquiry-name">Your name</label>
+                  <input id="blog-enquiry-name" type="text" name="name" autocomplete="name" required />
+                  <label class="blog-post-form-label" for="blog-enquiry-phone">Mobile number</label>
+                  <div class="blog-post-form-phone">
+                    <PhoneCountrySelect class="blog-post-form-code" />
+                    <input id="blog-enquiry-phone" type="tel" name="phone" autocomplete="tel" required />
+                  </div>
+                  <label class="blog-post-form-label" for="blog-enquiry-date">Travel date</label>
+                  <input id="blog-enquiry-date" type="date" name="travelDate" />
+                  <button type="submit">Get my free plan</button>
+                  <p class="blog-post-form-msg blog-post-form-ok" data-crm-form-success>Thank you, we have your enquiry. A specialist will call you shortly.</p>
+                  <p class="blog-post-form-msg blog-post-form-err" data-crm-form-error>That didn't go through. Please check your connection and try again.</p>
+                </form>
+                <p class="blog-post-enquiry-trust"><span>4.9&#9733; on Google &amp; TripAdvisor</span><span>30,000+ travellers</span></p>
+              </div>
+
+              {parkTours.length > 0 && (
+                <div class="blog-post-sidebar-card">
+                  <p class="blog-post-sidebar-label">Popular {article.category} tours</p>
+                  <ul class="blog-post-sidebar-tours">
+                    {parkTours.map((tour) => (
+                      <li>
+                        <a href={`/tours/${tour.jungle}/${tour.slug}/`}>
+                          <strong>{tour.name}</strong>
+                          <span>{tour.duration} &middot; from &#8377;{tour.price.toLocaleString('en-IN')}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <a href="/tiger-safari-tours/" class="blog-post-sidebar-all">See all tiger safari tours &rarr;</a>
+                </div>
+              )}
+
+              {featuredArticles.length > 0 && (
+                <div class="blog-post-sidebar-card blog-post-featured">
+                  <p class="blog-post-sidebar-label">Featured articles</p>
+                  <ul class="blog-post-featured-list">
+                    {featuredArticles.map((item) => (
+                      <li>
+                        <a href={`/blogs/${item.slug}/`}>
+                          <Image src={item.image} alt="" width={120} height={90} format="webp" quality={72} loading="lazy" />
+                          <strong>{item.title}</strong>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          ) : (
+            <div class="blog-post-sidebar-card blog-post-sidebar-cta">
+              <p class="blog-post-cta-text">Ready to see it for yourself?</p>
+              <a href="/tours/" class="blog-post-cta-btn">Browse Safari Tours</a>
+            </div>
+          )}
         </aside>
       </div>
     </div>
@@ -239,16 +401,44 @@ const faqSchema = article.faqs?.length ? {
 </Layout>
 
 <style>
-  .blog-post-back {
-    display: inline-block;
-    font-size: 0.85rem;
+  @font-face {
+    font-family: 'Playfair Display';
+    src: url('/fonts/playfair-display-600-800-latin.woff2') format('woff2');
+    font-weight: 600 800;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  .blog-post-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: rgba(255, 251, 235, 0.55);
+  }
+
+  .blog-post-crumbs a {
+    color: inherit;
     transition: color 0.2s ease;
   }
 
-  .blog-post-back:hover {
+  .blog-post-crumbs a:hover {
     color: #fdcb08;
+  }
+
+  .blog-post-crumbs-current {
+    max-width: 18rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 640px) {
+    .blog-post-crumbs-current {
+      max-width: 32rem;
+    }
   }
 
   .blog-post-meta {
@@ -350,6 +540,79 @@ const faqSchema = article.faqs?.length ? {
   .blog-post-answer-table th, .blog-post-answer-table td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid rgba(255, 251, 235, 0.1); }
   .blog-post-answer-table thead th { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
   .blog-post-answer-table tbody tr:last-child > * { border-bottom: 0; }
+  .blog-post-section-table { margin-top: 1.5rem; max-width: 42rem; }
+
+  /* Tour cards inside the article body, as a scroll-snap slider.
+     Same idiom as the related-tours slider on the tour pages: native scrolling,
+     with buttons that only nudge it, so touch and keyboard both work. */
+  .blog-post-tour-slider { margin-top: 1.6rem; max-width: 42rem; }
+
+  .blog-post-tour-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .blog-post-tour-controls button {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border: 1px solid rgba(253, 203, 8, 0.65);
+    border-radius: 999px;
+    background: #080808;
+    padding: 0;
+    color: #fdcb08;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .blog-post-tour-controls button:hover { background: #1b1b1b; }
+  .blog-post-tour-controls button:focus-visible { outline: 2px solid #fdcb08; outline-offset: 2px; }
+
+  .blog-post-tour-controls svg {
+    display: block;
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .blog-post-tour-track {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .blog-post-tour-track::-webkit-scrollbar { display: none; }
+  .blog-post-tour-track:focus-visible { outline: 2px solid #fdcb08; outline-offset: 4px; border-radius: 1rem; }
+
+  .blog-post-tour-slide {
+    flex: 0 0 min(78vw, 17rem);
+    scroll-snap-align: start;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blog-post-tour-track { scroll-behavior: auto; }
+  }
+
+  .blog-post.is-light .blog-post-tour-controls button {
+    border-color: var(--l-line);
+    background: #ffffff;
+    color: #8a6a00;
+  }
+
+  .blog-post.is-light .blog-post-tour-controls button:hover { background: #f8f6f2; border-color: rgba(253, 203, 8, 0.8); }
+  .blog-post.is-light .blog-post-tour-controls button:focus-visible { outline-color: #8a6a00; }
+  .blog-post.is-light .blog-post-tour-track:focus-visible { outline-color: #8a6a00; }
 
   .blog-post-related-articles {
     margin-top: 3rem;
@@ -627,9 +890,465 @@ const faqSchema = article.faqs?.length ? {
   .blog-post-figure img { display: block; width: 100%; height: auto; max-height: 520px; object-fit: cover; border-radius: 14px; }
   .blog-post-figure figcaption { margin-top: .5rem; font-size: .8rem; line-height: 1.5; opacity: .7; }
   .blog-post-figure figcaption a { color: inherit; text-decoration: underline; }
+
+  /* ---- Light editorial treatment (article.theme === 'light') ----------------
+     Tokens match the Tadoba guide pages. Link gold is darkened to #8a6a00 so
+     body links clear 4.5:1 on white; brand #fdcb08 is kept for fills only. */
+  .blog-post.is-light {
+    --l-ink: #1d1c1a;
+    --l-ink-soft: #44403a;
+    --l-muted: #5f5a52;
+    --l-line: #e7e3dd;
+    --l-surface: #f8f6f2;
+    --l-link: #8a6a00;
+    background: #ffffff;
+    color: var(--l-ink);
+  }
+
+  /* Banner hero: the photo sits directly under the back link, above the headline. */
+  .blog-post.is-light .blog-post-inner { display: flex; flex-direction: column; }
+  .blog-post.is-light .blog-post-crumbs { order: -2; }
+  .blog-post.is-light .blog-post-hero { order: -1; margin-top: 1.25rem; }
+
+  .blog-post.is-light .blog-post-crumbs { color: var(--l-muted); }
+  .blog-post.is-light .blog-post-crumbs a:hover { color: var(--l-link); }
+  .blog-post.is-light .blog-post-meta { color: var(--l-link); }
+  .blog-post.is-light .blog-post-category { border-color: rgba(253, 203, 8, 0.75); background: rgba(253, 203, 8, 0.16); color: #6f5500; }
+  .blog-post.is-light .blog-post-byline { color: var(--l-muted); }
+  .blog-post.is-light .blog-post-byline a { color: var(--l-ink-soft); }
+  .blog-post.is-light .blog-post-title { color: var(--l-ink); }
+  .blog-post.is-light .blog-post-excerpt { color: var(--l-ink-soft); }
+
+  .blog-post.is-light .blog-post-answer {
+    border-color: rgba(253, 203, 8, 0.55);
+    border-left-color: #fdcb08;
+    background: linear-gradient(120deg, rgba(253, 203, 8, 0.16), rgba(253, 203, 8, 0.05));
+  }
+  .blog-post.is-light .blog-post-answer-label { color: #6f5500; }
+  .blog-post.is-light .blog-post-answer-text { color: var(--l-ink); }
+  .blog-post.is-light .blog-post-answer-text :global(a) { color: var(--l-link); }
+  .blog-post.is-light .blog-post-answer-table { border-color: var(--l-line); background: #ffffff; }
+  .blog-post.is-light .blog-post-answer-table th,
+  .blog-post.is-light .blog-post-answer-table td { border-bottom-color: var(--l-line); }
+  .blog-post.is-light .blog-post-answer-table thead th { color: var(--l-muted); opacity: 1; }
+  .blog-post.is-light .blog-post-answer-table caption { color: var(--l-muted); opacity: 1; }
+  .blog-post.is-light .blog-post-answer-table :global(a) { color: var(--l-link); }
+  .blog-post.is-light .blog-post-section-table { background: var(--l-surface); }
+
+  .blog-post.is-light .blog-post-body h2 { color: var(--l-ink); }
+  .blog-post.is-light .blog-post-body p { color: var(--l-ink-soft); }
+  .blog-post.is-light .blog-post-body p a { color: var(--l-link); }
+  .blog-post.is-light .blog-post-body p a:hover { color: var(--l-ink); }
+  .blog-post.is-light .blog-post-body :global(strong) { color: var(--l-ink); }
+
+  .blog-post.is-light .blog-post-figure figcaption { color: var(--l-muted); opacity: 1; }
+
+  .blog-post.is-light .blog-post-related-link { border-color: rgba(253, 203, 8, 0.5); background: rgba(253, 203, 8, 0.1); }
+  .blog-post.is-light .blog-post-related-link p { color: var(--l-ink-soft) !important; }
+  .blog-post.is-light .blog-post-related-link a { color: var(--l-link); }
+
+  .blog-post.is-light .blog-post-related-articles { border-top-color: var(--l-line); }
+  .blog-post.is-light .blog-post-related-articles a { border-color: var(--l-line); background: #ffffff; color: var(--l-ink); }
+  .blog-post.is-light .blog-post-related-articles a:hover { border-color: rgba(253, 203, 8, 0.8); }
+  .blog-post.is-light .blog-post-related-articles span { color: #6f5500; }
+
+  .blog-post.is-light .blog-post-cta { border-top-color: var(--l-line); }
+  .blog-post.is-light .blog-post-cta-text { color: var(--l-ink); }
+  .blog-post.is-light .blog-post-cta-btn { color: #1d1c1a; }
+
+  @media (min-width: 1024px) {
+    .blog-post.is-light .blog-post-sidebar-card {
+      border-color: var(--l-line);
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(20, 16, 6, 0.07);
+    }
+    .blog-post.is-light .blog-post-sidebar-label { color: #6f5500; }
+    .blog-post.is-light .blog-post-toc li { color: var(--l-ink-soft); }
+    .blog-post.is-light .blog-post-toc a:hover { color: var(--l-link); }
+    .blog-post.is-light .blog-post-sidebar-cta { background: linear-gradient(160deg, rgba(253, 203, 8, 0.18) 0%, #ffffff 70%); }
+  }
+
+  /* ---- Author box (light treatment) ---- */
+  .blog-post-author {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    align-items: start;
+    max-width: 42rem;
+    margin-top: 3rem;
+    border: 1px solid var(--l-line, rgba(255, 251, 235, 0.12));
+    border-radius: 1rem;
+    padding: 1.25rem;
+  }
+
+  .blog-post-author-photo {
+    height: 4rem;
+    width: 4rem;
+    border-radius: 999px;
+    object-fit: cover;
+  }
+
+  .blog-post-author-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6f5500;
+  }
+
+  .blog-post-author-name {
+    margin-top: 0.2rem;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--l-ink, #fff);
+  }
+
+  .blog-post-author-name a { text-decoration: underline; text-underline-offset: 3px; }
+  .blog-post-author-name span { font-weight: 600; color: var(--l-muted, rgba(255, 251, 235, 0.6)); }
+
+  .blog-post-author-bio {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--l-ink-soft, rgba(255, 251, 235, 0.7));
+  }
+
+  @media (max-width: 480px) {
+    .blog-post-author { grid-template-columns: 1fr; }
+  }
+
+  /* ---- Sidebar enquiry form + tour list (light treatment) ---- */
+  .blog-post-enquiry-title {
+    margin-top: 0.35rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--l-ink, #fff);
+  }
+
+  .blog-post-enquiry-sub {
+    margin-top: 0.3rem;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--l-muted, rgba(255, 251, 235, 0.6));
+  }
+
+  .blog-post-form { margin-top: 0.9rem; display: grid; gap: 0.25rem; }
+
+  .blog-post-form-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--l-muted, rgba(255, 251, 235, 0.6));
+  }
+
+  .blog-post-form input,
+  .blog-post-form :global(select) {
+    width: 100%;
+    min-height: 2.75rem;
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--l-line, rgba(255, 251, 235, 0.2));
+    border-radius: 0.6rem;
+    background: #fff;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.9rem;
+    color: var(--l-ink, #111);
+  }
+
+  .blog-post-form input:focus-visible,
+  .blog-post-form :global(select):focus-visible,
+  .blog-post-form button:focus-visible {
+    outline: 2px solid #8a6a00;
+    outline-offset: 2px;
+  }
+
+  .blog-post-form-phone { display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); gap: 0.4rem; }
+
+  .blog-post-form button {
+    min-height: 2.75rem;
+    margin-top: 0.2rem;
+    border: 0;
+    border-radius: 0.6rem;
+    background: #fdcb08;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #1d1c1a;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .blog-post-form button:hover { background: #e0b400; }
+
+  .blog-post-form-msg { display: none; margin-top: 0.6rem; font-size: 0.82rem; line-height: 1.45; }
+  .blog-post-form-msg.is-visible { display: block; }
+  .blog-post-form-ok { color: #0f7a53; }
+  .blog-post-form-err { color: #b3261e; }
+
+  .blog-post-enquiry-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.9rem;
+    margin-top: 0.8rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--l-muted, rgba(255, 251, 235, 0.6));
+  }
+
+  .blog-post-sidebar-tours { margin-top: 0.9rem; display: grid; gap: 0.55rem; }
+
+  .blog-post-sidebar-tours a {
+    display: grid;
+    gap: 0.15rem;
+    border: 1px solid var(--l-line, rgba(255, 251, 235, 0.12));
+    border-radius: 0.7rem;
+    padding: 0.7rem 0.8rem;
+    text-decoration: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .blog-post-sidebar-tours a:hover { border-color: rgba(253, 203, 8, 0.8); }
+  .blog-post-sidebar-tours strong { font-size: 0.86rem; font-weight: 700; line-height: 1.3; color: var(--l-ink, #fff); }
+  .blog-post-sidebar-tours span { font-size: 0.76rem; color: var(--l-muted, rgba(255, 251, 235, 0.6)); }
+
+  .blog-post-sidebar-all {
+    display: inline-block;
+    margin-top: 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #8a6a00;
+  }
+
+  .blog-post-sidebar-all:hover { text-decoration: underline; }
+
+  /* ---- Editorial header: headline above the hero, centred (light treatment) ----
+     The h1 takes a full row; the byline, date and category then flow as one
+     centred meta line beneath it, separated by hairline pipes. */
+  .blog-post.is-light .blog-post-head {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0 0.1rem;
+    max-width: 52rem;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .blog-post.is-light .blog-post-head .blog-post-title {
+    order: 1;
+    flex: 0 0 100%;
+    max-width: none;
+    margin-top: 0.75rem;
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .blog-post.is-light .blog-post-byline { order: 2; }
+  .blog-post.is-light .blog-post-meta { order: 3; }
+  .blog-post.is-light .blog-post-category { order: 4; }
+
+  .blog-post.is-light .blog-post-meta,
+  .blog-post.is-light .blog-post-byline {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--l-muted);
+  }
+
+  .blog-post.is-light .blog-post-meta::after,
+  .blog-post.is-light .blog-post-byline::after {
+    content: '|';
+    margin: 0 0.55rem;
+    color: var(--l-line);
+  }
+
+  .blog-post.is-light .blog-post-category {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0.85rem;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.66rem;
+  }
+
+  .blog-post.is-light .blog-post-excerpt {
+    max-width: 52rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .blog-post.is-light .blog-post-answer { max-width: 52rem; margin-inline: auto; }
+
+  /* Serif section headings and a longer-form reading size, as on an editorial post. */
+  .blog-post.is-light .blog-post-body h2 {
+    margin-top: 2.6rem;
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    font-size: 1.65rem;
+    letter-spacing: -0.01em;
+  }
+
+  .blog-post.is-light .blog-post-body p { font-size: 1.05rem; line-height: 1.75; }
+
+  @media (min-width: 1024px) {
+    .blog-post.is-light .blog-post-body p { font-size: 1.08rem; }
+    .blog-post.is-light .blog-post-body h2 { font-size: 1.9rem; }
+  }
+
+  /* ---- Featured articles sidebar module ---- */
+  .blog-post-featured-list { margin-top: 0.9rem; display: grid; gap: 0.6rem; }
+
+  .blog-post-featured-list a {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    border-radius: 0.7rem;
+    background: #efe8db;
+    padding: 0.55rem;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+
+  .blog-post-featured-list a:hover { background: #e6dcc9; }
+
+  .blog-post-featured-list img {
+    height: 3.4rem;
+    width: 100%;
+    border-radius: 0.45rem;
+    object-fit: cover;
+  }
+
+  .blog-post-featured-list strong {
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #2b2620;
+  }
+
+  /* ---- Multi-park circuit cards (same slider shell as the tour cards) ---- */
+  .blog-post-circuit-card {
+    position: relative;
+    height: 500px;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: #111111;
+  }
+
+  .blog-post-circuit-photo { position: absolute; inset: 0; display: block; }
+
+  .blog-post-circuit-photo img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .blog-post-circuit-card:hover .blog-post-circuit-photo img { transform: scale(1.05); }
+
+  .blog-post-circuit-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.8) 32%, rgba(0, 0, 0, 0.35) 58%, rgba(0, 0, 0, 0) 78%);
+  }
+
+  .blog-post-circuit-duration {
+    position: absolute;
+    z-index: 2;
+    left: 0.75rem;
+    top: 0.75rem;
+    border-radius: 999px;
+    background: #fdcb08;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #171717;
+  }
+
+  .blog-post-circuit-body {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.1rem;
+  }
+
+  .blog-post-circuit-name {
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #ffffff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    transition: color 0.2s ease;
+  }
+
+  .blog-post-circuit-name:hover { color: #fdcb08; }
+
+  .blog-post-circuit-parks {
+    align-self: flex-start;
+    max-width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 0.5rem;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(6px);
+    padding: 0.35rem 0.65rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .blog-post-circuit-route {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .blog-post-circuit-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    margin-top: 0.3rem;
+    border-radius: 0.75rem;
+    background: #fdcb08;
+    padding: 0.6rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #171717;
+    transition: background 0.2s ease;
+  }
+
+  .blog-post-circuit-btn:hover { background: #ffffff; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blog-post-circuit-card:hover .blog-post-circuit-photo img { transform: none; }
+  }
 </style>
 
 <script>
+  // Tour slider — buttons nudge a native scroll-snap track by one card.
+  document.querySelectorAll<HTMLElement>('[data-tour-slider]').forEach((slider) => {
+    const track = slider.querySelector<HTMLElement>('[data-tour-track]');
+    if (!track) return;
+    const move = (direction: number) => {
+      const slide = track.querySelector<HTMLElement>('.blog-post-tour-slide');
+      const gap = Number.parseFloat(getComputedStyle(track).gap) || 16;
+      track.scrollBy({ left: direction * ((slide?.offsetWidth ?? track.clientWidth * 0.8) + gap) });
+    };
+    slider.querySelector<HTMLButtonElement>('[data-tour-prev]')?.addEventListener('click', () => move(-1));
+    slider.querySelector<HTMLButtonElement>('[data-tour-next]')?.addEventListener('click', () => move(1));
+  });
+
   // Hero carousel — only present when an article defines multiple heroImages.
   const heroCar = document.querySelector<HTMLElement>('[data-hero-carousel]');
   if (heroCar) {
@@ -642,8 +1361,18 @@ const faqSchema = article.faqs?.length ? {
         slides.forEach((s, idx) => s.classList.toggle('is-active', idx === active));
         dots.forEach((d, idx) => d.classList.toggle('is-active', idx === active));
       };
-      dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
-      window.setInterval(() => show(active + 1), 4500);
+      // Auto-rotation stops for reduced motion, and pauses on hover, focus or a dot click.
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let timer = 0;
+      const stop = () => { window.clearInterval(timer); timer = 0; };
+      const start = () => { if (!timer && !reduceMotion.matches) timer = window.setInterval(() => show(active + 1), 4500); };
+      dots.forEach((dot, i) => dot.addEventListener('click', () => { stop(); show(i); }));
+      heroCar.addEventListener('mouseenter', stop);
+      heroCar.addEventListener('focusin', stop);
+      heroCar.addEventListener('mouseleave', start);
+      heroCar.addEventListener('focusout', start);
+      reduceMotion.addEventListener('change', () => { stop(); start(); });
+      start();
     }
   }
 </script>
