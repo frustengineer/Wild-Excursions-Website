@@ -30,6 +30,9 @@ interface Props {
   hideFooterCta?: boolean;
   /** theme on load; the site default is dark */
   defaultTheme?: 'dark' | 'light';
+  /** Let a light page honour the reader's saved theme choice, so the navbar toggle survives navigation.
+   *  Opt-in: most light pages have no dark styling and would break if flipped. */
+  respectSavedTheme?: boolean;
   /** Suppress the seasonal snowfall on pages where white flecks read as dirt (light editorial pages). */
   hideSnow?: boolean;
   hreflangAlternates?: Array<{ hreflang: string; href: string }>;
@@ -52,7 +55,7 @@ interface Props {
   }>;
 }
 
-const { title, description, image = '/images/og-default.jpg', hideHeader = false, heroUnderHeader = false, hideFooterOnMobile = false, hideWhatsAppOnMobile = false, noindex = false, canonicalPath, rawTitle = false, hideTripPlannerPopup = false, hideFooter = false, footerCtaOnly = false, hideFooterCta = false, defaultTheme = 'dark', hideSnow = false, hreflangAlternates = [], criticalImagePreloads = [], breadcrumb, modified, ogType = 'website', publishedTime, lang = 'en' } = Astro.props;
+const { title, description, image = '/images/og-default.jpg', hideHeader = false, heroUnderHeader = false, hideFooterOnMobile = false, hideWhatsAppOnMobile = false, noindex = false, canonicalPath, rawTitle = false, hideTripPlannerPopup = false, hideFooter = false, footerCtaOnly = false, hideFooterCta = false, defaultTheme = 'dark', respectSavedTheme = false, hideSnow = false, hreflangAlternates = [], criticalImagePreloads = [], breadcrumb, modified, ogType = 'website', publishedTime, lang = 'en' } = Astro.props;
 
 /** Search results show ~60 title and ~160 description characters, so keep every page inside those limits. */
 const fitTitle = (t: string) => {
@@ -157,6 +160,19 @@ const WINTER_THEME = true;
         (function () {
           try {
             document.documentElement.classList.add('dark');
+          } catch (e) {}
+        })();
+      </script>
+    )}
+
+    <!-- Light pages that opt in honour a saved dark choice, applied before paint so there is no flash. -->
+    {defaultTheme === 'light' && respectSavedTheme && (
+      <script is:inline>
+        (function () {
+          try {
+            if (localStorage.getItem('we_theme') === 'dark') {
+              document.documentElement.classList.add('dark');
+            }
           } catch (e) {}
         })();
       </script>
