@@ -670,7 +670,6 @@ const faqSchema = article.faqs?.length ? {
 
   .blog-post-tour-track {
     display: flex;
-    align-items: flex-start;
     gap: 1rem;
     overflow-x: auto;
     padding-bottom: 0.5rem;
@@ -1317,6 +1316,7 @@ const faqSchema = article.faqs?.length ? {
     position: relative;
     display: flex;
     flex-direction: column;
+    height: 100%;
     overflow: hidden;
     border: 1px solid var(--l-line, rgba(255, 251, 235, 0.14));
     border-radius: 0.9rem;
@@ -1415,7 +1415,7 @@ const faqSchema = article.faqs?.length ? {
     align-items: baseline;
     justify-content: space-between;
     gap: 0.75rem;
-    margin-top: 0.15rem;
+    margin-top: auto;
     padding-top: 0.7rem;
     border-top: 1px solid var(--l-line, rgba(255, 251, 235, 0.14));
     font-size: 0.82rem;
