@@ -162,7 +162,10 @@ const travelMonths = Array.from({ length: 14 }, (_, i) =>
     right: 0;
     top: 50%;
     transform: translateY(-50%);
-    z-index: 40;
+    /* Above the navbar (z-50) and the WhatsApp button (z-40): the tab sits at the
+       right edge mid-viewport, where neither of those reaches, and nothing else
+       on a page should be able to cover it. */
+    z-index: 60;
     display: flex;
     align-items: center;
     justify-content: center;
