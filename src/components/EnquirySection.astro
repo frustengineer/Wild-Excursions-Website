@@ -44,6 +44,10 @@ const travelMonths = Array.from({ length: 14 }, (_, i) =>
   monthLabel.format(new Date(monthNow.getFullYear(), monthNow.getMonth() + i, 1)));
 ---
 
+<a href={`#${id}`} class="ls-enquire-tab" data-enquire-tab>
+  <span>Enquire now</span>
+</a>
+
 <section class="ls-enquiry" id={id} aria-labelledby={`${id}-title`} style={`--ls-enquiry-bg:url('${enquiryBg.src}')`}>
   <div class="ls-enquiry-wrap ls-enquiry-inner">
     <div class="ls-enquiry-intro">
@@ -134,7 +138,58 @@ const travelMonths = Array.from({ length: 14 }, (_, i) =>
   </div>
 </section>
 
+<script>
+  // The href alone already jumps to the band; this only softens the jump and
+  // puts the cursor in the first field once it arrives.
+  const tab = document.querySelector<HTMLAnchorElement>('[data-enquire-tab]');
+  tab?.addEventListener('click', (event) => {
+    const band = document.querySelector<HTMLElement>(tab.getAttribute('href') ?? '#enquiry');
+    if (!band) return;
+    event.preventDefault();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    band.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    window.setTimeout(() => {
+      document.querySelector<HTMLInputElement>('#ls-name')?.focus({ preventScroll: true });
+    }, reduce ? 0 : 500);
+  });
+</script>
+
 <style is:global>
+  /* Right-edge enquiry tab, pinned to the middle of the viewport. 2.75rem wide
+     keeps it at the 44px minimum touch target while staying clear of the text. */
+  .ls-enquire-tab {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 9rem;
+    padding: 1.1rem 0.55rem;
+    border-radius: 0.75rem 0 0 0.75rem;
+    background: #fdcb08;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #1d1c1a;
+    box-shadow: -4px 0 18px rgb(0 0 0 / 30%);
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .ls-enquire-tab span { writing-mode: vertical-rl; transform: rotate(180deg); }
+  .ls-enquire-tab:hover { background: #ffd736; transform: translateY(-50%) translateX(-3px); }
+  .ls-enquire-tab:focus-visible { outline: 3px solid #1d1c1a; outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ls-enquire-tab { transition: none; }
+    .ls-enquire-tab:hover { transform: translateY(-50%); }
+  }
+
   /* ---- Enquiry band: the cream-and-gold treatment the circuit page uses, so the two
      pages read as one site. Cream ground, one raised white card, gold for accents only. ----
      Global rather than scoped because the phone-code <select> is rendered by a child

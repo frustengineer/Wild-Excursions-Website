@@ -4,8 +4,10 @@ import EnquirySection from '../components/EnquirySection.astro';
 import { getImage } from 'astro:assets';
 import heroGreenSource from '../../home_images/bengal-tiger-wildlife-37.webp';
 import heroKillSource from '../../tour_images/bengal-tiger-safari-jeep-tour.webp';
+import heroBreakfastSource from '../../home_images/safari-breakfast.webp';
+import heroCampSource from '../../home_images/kanha-jungle-camp.webp';
+import heroCottageSource from '../../home_images/luxury-cottage-exterior.webp';
 
-const R2 = 'https://pub-3691e13341db4699b838a3352db4389c.r2.dev';
 // The opening slide is the page's LCP image, so the original is stepped down into a
 // WebP srcset rather than shipped whole.
 const heroGreenSet = await Promise.all(
@@ -24,14 +26,31 @@ const heroKill = {
   srcset: heroKillSet.map((image) => `${image.src} ${image.attributes.width}w`).join(', '),
 };
 
+// Slides 2, 4 and 5 were loaded straight off the public R2 bucket. Those objects
+// are gone (404), and a hero that depends on an external bucket fails silently
+// the moment a key is renamed, so they are local imports now and go through the
+// same WebP srcset as the rest of the slides.
+const heroSet = async (source: ImageMetadata) => {
+  const set = await Promise.all(
+    [1024, 1600].map((width) => getImage({ src: source, width, format: 'webp', quality: 70 }))
+  );
+  return {
+    src: set.at(-1)!.src,
+    srcset: set.map((image) => `${image.src} ${image.attributes.width}w`).join(', '),
+  };
+};
+const heroBreakfast = await heroSet(heroBreakfastSource);
+const heroCamp = await heroSet(heroCampSource);
+const heroCottage = await heroSet(heroCottageSource);
+
 // `position` overrides the shared `object-position` where a slide's subject sits higher
 // than the default 72% focal point, which would otherwise crop the tigress's head.
 const heroSlides: Array<{ src: string; alt: string; srcset?: string; position?: string }> = [
   { src: heroGreen.src, srcset: heroGreen.srcset, position: 'center 42%', alt: 'A tiger walking straight towards the camera through dense green monsoon undergrowth' },
-  { src: `${R2}/safari%20breakfast.jpg`, alt: 'Breakfast in the forest on safari' },
+  { src: heroBreakfast.src, srcset: heroBreakfast.srcset, alt: 'Breakfast in the forest on safari' },
   { src: heroKill.src, srcset: heroKill.srcset, position: 'center 50%', alt: 'A tigress carrying a sambar kill across a forest track between two parked safari jeeps' },
-  { src: `${R2}/Kanha%20Jungle%20Camp%20%28138%29.png`, alt: 'Kanha Jungle Camp stay' },
-  { src: `${R2}/5.%20Luxury-Cottage-Exterior.jpg`, alt: 'Luxury safari cottage exterior' },
+  { src: heroCamp.src, srcset: heroCamp.srcset, alt: 'Kanha Jungle Camp stay' },
+  { src: heroCottage.src, srcset: heroCottage.srcset, alt: 'Luxury safari cottage exterior' },
 ];
 // Shared to social as the tiger, not the wine pour. Cut to 1200x630 because that is what
 // Layout declares in og:image:width/height, and social cards crop to it anyway.

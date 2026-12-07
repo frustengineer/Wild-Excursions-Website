@@ -427,14 +427,6 @@ const faqSchema = article.faqs?.length ? {
         </aside>
       </div>
     </div>
-
-    <!-- The href is the contact page, which works with no JavaScript and on
-         narrow screens where the sidebar form is not rendered. On a wide
-         screen the script below intercepts the click and sends the reader to
-         the form already on this page instead. -->
-    <a href="#enquiry" class="blog-post-enquire-tab" data-enquire-tab>
-      <span>Enquire now</span>
-    </a>
   </article>
 
   <EnquirySection source="blog_article_enquiry" interest={article.title} />
@@ -456,52 +448,6 @@ const faqSchema = article.faqs?.length ? {
      always carry html.dark, so this never touches them. */
   :global(html:not(.dark)) :global(body) {
     background-color: #ffffff;
-  }
-
-  /* Right-edge enquiry tab, pinned to the middle of the viewport. 2.75rem wide
-     keeps it at the 44px minimum touch target while staying out of the text. */
-  .blog-post-enquire-tab {
-    position: fixed;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 2.75rem;
-    min-height: 9rem;
-    padding: 1.1rem 0.55rem;
-    border-radius: 0.75rem 0 0 0.75rem;
-    background: #fdcb08;
-    font-size: 0.76rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    text-decoration: none;
-    color: #1d1c1a;
-    box-shadow: -4px 0 18px rgba(0, 0, 0, 0.3);
-    transition: background 0.2s ease, transform 0.2s ease;
-  }
-
-  .blog-post-enquire-tab span {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-  }
-
-  .blog-post-enquire-tab:hover {
-    background: #ffd736;
-    transform: translateY(-50%) translateX(-3px);
-  }
-
-  .blog-post-enquire-tab:focus-visible {
-    outline: 3px solid #1d1c1a;
-    outline-offset: 3px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .blog-post-enquire-tab { transition: none; }
-    .blog-post-enquire-tab:hover { transform: translateY(-50%); }
   }
 
   .blog-post-crumbs {
@@ -1507,20 +1453,6 @@ const faqSchema = article.faqs?.length ? {
     };
     slider.querySelector<HTMLButtonElement>('[data-tour-prev]')?.addEventListener('click', () => move(-1));
     slider.querySelector<HTMLButtonElement>('[data-tour-next]')?.addEventListener('click', () => move(1));
-  });
-
-  // Enquiry tab: the href already jumps to the band above the footer, so this only
-  // softens the jump and puts the cursor in the first field once it arrives.
-  const enquireTab = document.querySelector<HTMLAnchorElement>('[data-enquire-tab]');
-  enquireTab?.addEventListener('click', (event) => {
-    const band = document.querySelector<HTMLElement>('#enquiry');
-    if (!band) return;
-    event.preventDefault();
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    band.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    window.setTimeout(() => {
-      document.querySelector<HTMLInputElement>('#ls-name')?.focus({ preventScroll: true });
-    }, reduce ? 0 : 500);
   });
 
   // Hero carousel — only present when an article defines multiple heroImages.
