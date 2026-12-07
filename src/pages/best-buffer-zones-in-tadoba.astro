@@ -23,76 +23,78 @@ import monsoonImg from '../../tour_images/forest-safari-road-tour.webp';
 type Gate = {
   name: string; zone: string; tiger: number; beauty: number; crowd: string;
   img?: ImageMetadata; alt?: string; summary: string; landscape: string; wildlife: string; tip: string;
+  /** Slug under /tadoba/gates/ when the gate has its own guide. */
+  guideSlug?: string;
 };
 import type { ImageMetadata } from 'astro';
 
 const gates: Gate[] = [
   {
-    name: 'Agarzari', zone: 'Moharli', tiger: 5, beauty: 4, crowd: 'Moderate', img: gAgarzari, alt: 'Tiger walking through dry grass',
+    name: 'Agarzari', zone: 'Moharli', guideSlug: 'agarzari', tiger: 5, beauty: 4, crowd: 'Moderate', img: gAgarzari, alt: 'Tiger walking through dry grass',
     summary: 'The buffer gate most often named alongside the core for tigers. It sits right beside Moharli, so the same lake-side tiger families spill into it.',
     landscape: 'Rocky ground, dense bamboo and the Irai reservoir edge. The track climbs and dips, so every corner can reveal something.',
     wildlife: 'Tigers, leopards, sloth bear, gaur, sambar. Excellent for raptors over the reservoir.',
     tip: 'Our first choice when Moharli core permits are sold out. Morning slot first.',
   },
   {
-    name: 'Dewada & Adegaon', zone: 'Moharli', tiger: 4, beauty: 4, crowd: 'Low to moderate', img: gDewada, alt: 'Wild boar standing its ground as a Bengal tiger approaches across a meadow',
+    name: 'Dewada & Adegaon', zone: 'Moharli', guideSlug: 'devada-adegaon', tiger: 4, beauty: 4, crowd: 'Low to moderate', img: gDewada, alt: 'Wild boar standing its ground as a Bengal tiger approaches across a meadow',
     summary: 'Two neighbouring gates that share routes in the Moharli buffer. They are dependable for tigers and often better than the core for sloth bears and wild dogs.',
     landscape: 'Mixed teak and bamboo opening onto village-edge grassland, with small seasonal ponds that matter a lot in April and May.',
     wildlife: 'Tigers, sloth bear, dhole (Indian wild dog), jungle cat and strong birdlife.',
     tip: 'A smart second gate on a Moharli-based trip. Also one of the buffers that usually keeps running in the monsoon.',
   },
   {
-    name: 'Junona', zone: 'Moharli', tiger: 4, beauty: 4, crowd: 'Low to moderate', img: gJunona, alt: 'Painted stork at a waterhole',
+    name: 'Junona', zone: 'Moharli', guideSlug: 'junona', tiger: 4, beauty: 4, crowd: 'Low to moderate', img: gJunona, alt: 'Painted stork at a waterhole',
     summary: 'The buffer closest to Chandrapur city, with a fair density of tigers and leopards and a mix of open patches and forest that photographers like.',
     landscape: 'Several waterholes, open forest and good morning light. The waterholes make it a fine birding gate too.',
     wildlife: 'Tigers, leopards, waterbirds, and herds of chital and sambar at the water.',
     tip: 'Handy if you are staying in Chandrapur or near Moharli and want an easy noon or evening drive.',
   },
   {
-    name: 'Madnapur', zone: 'Kolara', tiger: 4, beauty: 4, crowd: 'Low', img: gMadnapur, alt: 'Tiger resting on a fallen tree',
+    name: 'Madnapur', zone: 'Kolara', guideSlug: 'madnapur', tiger: 4, beauty: 4, crowd: 'Low', img: gMadnapur, alt: 'Tiger resting on a fallen tree',
     summary: 'A corridor gate. Young tigers searching for territory pass through Madnapur constantly, which is why it surprises people so often. The Junabai tigress made this buffer famous.',
     landscape: 'Quiet forest roads, open meadows and the edge of the Kolara core. Fewer vehicles mean animals feel calmer.',
     wildlife: 'Tigers on the move, herbivore herds, superb birdlife. Nature camping runs on this side.',
     tip: 'Pair it with a Kolara core drive. If the core is quiet, Madnapur often is not.',
   },
   {
-    name: 'Alizanza', zone: 'Kolara', tiger: 4, beauty: 4, crowd: 'Low', img: gAlizanza, alt: 'Tiger walking through dense green undergrowth',
+    name: 'Alizanza', zone: 'Kolara', guideSlug: 'alizanza', tiger: 4, beauty: 4, crowd: 'Low', img: gAlizanza, alt: 'Tiger walking through dense green undergrowth',
     summary: 'Productive for tigers with far fewer jeeps than the core. This was part of the ground Chhota Matka patrolled, and the area is being reclaimed by new males this season.',
     landscape: 'Raw, untouched-looking forest with thick cover broken by clearings.',
     wildlife: 'Tigers, leopards, sloth bear, wild dogs.',
     tip: 'Good for patient groups who are happy to wait at one spot and listen for alarm calls.',
   },
   {
-    name: 'Nimdhela', zone: 'Navegaon', tiger: 4, beauty: 4, crowd: 'Low', img: gNimdhela, alt: 'Young tiger standing in green forest',
+    name: 'Nimdhela', zone: 'Navegaon', guideSlug: 'nimdela', tiger: 4, beauty: 4, crowd: 'Low', img: gNimdhela, alt: 'Young tiger standing in green forest',
     summary: 'Field reports through recent seasons have highlighted Nimdhela for tigresses with young cubs, and that makes it one of the most exciting buffers when a family is active.',
     landscape: 'Dense forest with hilly sections, close to the Navegaon core.',
     wildlife: 'Tigresses and cubs, leopards, dhole, and a rich understorey of birds.',
     tip: 'Ask us before booking. Nimdhela can be brilliant one month and quiet the next, depending on where the families are denning.',
   },
   {
-    name: 'Navegaon Ramdegi', zone: 'Navegaon', tiger: 4, beauty: 5, crowd: 'Low', img: gRamdegi, alt: 'Forest road winding through the Ramdegi hills',
+    name: 'Navegaon Ramdegi', zone: 'Navegaon', guideSlug: 'navegaon-ramdegi', tiger: 4, beauty: 5, crowd: 'Low', img: gRamdegi, alt: 'Forest road winding through the Ramdegi hills',
     summary: 'Possibly the prettiest buffer drive in Tadoba. The Ramdegi hills, an old temple and tribal heritage sites give it a character no other gate has.',
     landscape: 'Rolling hills, rocky outcrops, teak and bamboo slopes, and long views across the forest.',
     wildlife: 'Tigers (this is busy tiger country in the post–Chhota Matka shake-up), leopards, sloth bear, peafowl.',
     tip: 'Take the evening slot for the light on the hills. Bring a wide lens as well as the long one.',
   },
   {
-    name: 'Belara', zone: 'Kolara', tiger: 3, beauty: 5, crowd: 'Low', img: gBelara, alt: 'Waterbirds on a forest lake',
+    name: 'Belara', zone: 'Kolara', guideSlug: 'belara', tiger: 3, beauty: 5, crowd: 'Low', img: gBelara, alt: 'Waterbirds on a forest lake',
     summary: 'Open landscapes and generous light make Belara a photographer\'s buffer. Big males have used the Kolara–Madnapur–Belara belt in recent seasons.',
     landscape: 'Open grassland and scattered trees, unusual in Tadoba, plus the Gondmohali–Belara water where kayaking is offered.',
     wildlife: 'Large herbivore herds, which in turn draw predators. Excellent for wetland birds.',
     tip: 'Ideal as a scenic, relaxed drive, or for anyone who wants clean backgrounds for photos.',
   },
   {
-    name: 'Kolara Chauradeo', zone: 'Kolara', tiger: 3, beauty: 3, crowd: 'Low', summary: 'A buffer gate on the Kolara side that shares the area\'s tiger movement but sees few tourists.',
+    name: 'Kolara Chauradeo', zone: 'Kolara', guideSlug: 'kolara-chauradeo', tiger: 3, beauty: 3, crowd: 'Low', summary: 'A buffer gate on the Kolara side that shares the area\'s tiger movement but sees few tourists.',
     landscape: 'Mixed forest and village edges.', wildlife: 'Tigers in transit, herbivores, birds.', tip: 'A good fallback when Kolara core and Madnapur are both full.',
   },
   {
-    name: 'Shirkada', zone: 'Kolara', tiger: 2, beauty: 4, crowd: 'Very low', summary: 'Offbeat and serene. Big-cat sightings are occasional, but you will rarely see another vehicle.',
+    name: 'Shirkada', zone: 'Kolara', guideSlug: 'shirkada', tiger: 2, beauty: 4, crowd: 'Very low', summary: 'Offbeat and serene. Big-cat sightings are occasional, but you will rarely see another vehicle.',
     landscape: 'Quiet forest roads with a remote feel.', wildlife: 'Deer, wild boar, birds, and fresh big-cat tracks more often than the cats themselves.', tip: 'For people who want silence and birdsong more than a checklist.',
   },
   {
-    name: 'Palasgaon (noon slot)', zone: 'Kolara', tiger: 2, beauty: 4, crowd: 'Very low', summary: 'Runs a noon slot, so it fits between your morning and evening drives. Rugged and adventurous.',
+    name: 'Palasgaon (noon slot)', zone: 'Kolara', guideSlug: 'palasgaon', tiger: 2, beauty: 4, crowd: 'Very low', summary: 'Runs a noon slot, so it fits between your morning and evening drives. Rugged and adventurous.',
     landscape: 'Dense forest and rough tracks.', wildlife: 'Wild dogs and leopards are the realistic highlights. Tigers are a bonus.', tip: 'A good add-on for full days in the field, not a first-trip priority.',
   },
   {
@@ -101,7 +103,7 @@ const gates: Gate[] = [
     landscape: 'Thick teak and mixed forest with a wild, little-visited feel.', wildlife: 'Leopards, sloth bear, and a slim but real chance of the black leopard.', tip: 'Combine with a Pangdi or Zari core drive for a full day on the quiet side.',
   },
   {
-    name: 'Mamla', zone: 'Pangdi & Zari', tiger: 2, beauty: 4, crowd: 'Very low', img: gMamla, alt: 'Indian giant squirrel in a teak canopy',
+    name: 'Mamla', zone: 'Moharli', guideSlug: 'mamla', tiger: 2, beauty: 4, crowd: 'Very low', img: gMamla, alt: 'Indian giant squirrel in a teak canopy',
     summary: 'Distinctive for its tall teak canopy, with less bamboo than most of Tadoba.',
     landscape: 'Cathedral-like teak stands, especially beautiful after the monsoon.', wildlife: 'Birds and squirrels in the canopy, deer, occasional big cats.', tip: 'Choose it for forest atmosphere and birding.',
   },
@@ -253,6 +255,9 @@ const related = [
             <div><b>Landscape</b>{g.landscape}</div>
             <div><b>Wildlife</b>{g.wildlife}</div>
             <div><b>Our tip</b>{g.tip}</div>
+            {g.guideSlug && (
+              <div><b>Full guide</b><a href={`/tadoba/gates/${g.guideSlug}/`}>{g.name.replace(' (noon slot)', '')} gate: timings, fees and how to reach</a></div>
+            )}
           </div>
         </div>
       </div>

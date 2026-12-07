@@ -30,14 +30,16 @@ const faqs = [
   { question: 'How much does a luxury resort in Tadoba cost?', answer: 'Luxury lodges in Tadoba typically cost from about ₹15,000 to over ₹40,000 a night for a double room, often including meals. Rates are highest at weekends, on holidays and from March to June.' },
   { question: 'Do luxury resorts in Tadoba arrange safaris?', answer: 'Most do, and several have resident naturalists and their own vehicles. Safari permits are still issued only through the reserve\'s official portal, in each guest\'s name and against original ID, so book permits as early as possible, up to 120 days ahead.' },
   { question: 'Which luxury resorts in Tadoba have a swimming pool?', answer: 'Irai Safari Retreat, Tadoba Jungle Camp, Limban, Tadoba Van Vilas, tigress@ghosri, Svasara and WelcomHeritage Vanya Villas all list pools. Trees N Tigers has private plunge pools in its tents, and Red Earth has a wade pool.' },
+  { question: 'Which are the 5-star resorts in Tadoba?', answer: 'Tadoba has no officially classified 5-star hotels — India’s government star rating is built for city hotels and forest lodges rarely apply for it. What people mean by 5-star here is the luxury band on this page: private villas or suites, a pool or spa, a resident naturalist and food to match. The Bamboo Forest Safari Lodge, Svasara and WelcomHeritage Vanya Villas near Kolara, and Irai Safari Retreat, Tadoba Jungle Camp and Limban near Moharli, are the names that come up most.' },
+  { question: 'Do any Tadoba resorts carry an official star rating?', answer: 'Almost none. Any list calling a Tadoba lodge 5-star or 4-star is describing its comfort level, not quoting a certification. Our own grading comes from each property’s facilities and published room rates, applied to the stays on the reserve’s accommodation list and checked against the resort’s own site. For the tier below this one, see our 4-star hotels in Tadoba guide.' },
   { question: 'Is Moharli or Kolara better for a luxury stay?', answer: 'Both have excellent luxury lodges. Kolara is closer to Nagpur (about two hours) and has The Bamboo Forest Safari Lodge, Svasara and WelcomHeritage. Moharli has more choice overall and the reserve\'s most famous core routes. Choose the side where your permits are.' },
 ];
 ---
 
 <TadobaGuideLayout
-  title="Best Luxury Resorts in Tadoba by Gate (2026–27)"
-  description={`The ${luxury.length} best luxury resorts in Tadoba by safari gate: The Bamboo Forest Safari Lodge, Svasara, Irai Safari Retreat, Tadoba Jungle Camp and more.`}
-  h1="Best Luxury Resorts in Tadoba"
+  title="5-Star & Luxury Resorts in Tadoba by Gate (2026–27)"
+  description={`The ${luxury.length} best 5-star and luxury resorts in Tadoba by safari gate: The Bamboo Forest Safari Lodge, Svasara, Irai Safari Retreat, Tadoba Jungle Camp and more.`}
+  h1="Best 5-Star & Luxury Resorts in Tadoba"
   eyebrow="Luxury stays · Tadoba 2026–27"
   canonicalPath="/best-luxury-resorts-in-tadoba/"
   breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Best Resorts in Tadoba', href: '/best-resorts-in-tadoba/' }, { label: 'Luxury Resorts', href: '/best-luxury-resorts-in-tadoba/' }]}
@@ -66,8 +68,11 @@ const faqs = [
   faqs={faqs}
   related={[
     { href: '/best-resorts-in-tadoba/', label: 'All Resorts in Tadoba', blurb: 'Luxury, semi-luxury and deluxe, by gate.' },
+    { href: '/blogs/4-star-hotels-in-tadoba/', label: '4-Star Hotels in Tadoba', blurb: 'The comfortable mid-range tier, with measured gate distances.' },
+    { href: '/blogs/luxury-resorts-in-tadoba/', label: 'Choosing a Luxury Lodge in Tadoba', blurb: 'Why the gate decides more than the lodge does.' },
     { href: '/resorts-near-moharli-gate-tadoba/', label: 'Resorts Near Moharli Gate', blurb: 'Every stay on the Moharli side.' },
     { href: '/resorts-near-kolara-gate-tadoba/', label: 'Resorts Near Kolara Gate', blurb: 'Every stay on the Kolara side.' },
+    { href: '/tiger-safari-tours/tadoba-luxury-safari/', label: 'Tadoba Luxury Safari, 4 Nights', blurb: 'The all-inclusive version: lodge, six private drives and a naturalist.' },
     { href: '/moharli-vs-kolara-tadoba/', label: 'Moharli vs Kolara', blurb: 'Which side of Tadoba should you base yourself on?' },
   ]}
   crmSource="tadoba_guide_luxury_resorts"

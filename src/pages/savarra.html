@@ -65,15 +65,15 @@ img, video, canvas { display:block; max-width:100%; }
 
 /* label */
 .hero-label {
-  position:absolute; left:calc(52*var(--u)); top:calc(132*var(--u));
+  position:absolute; right:calc(52*var(--u)); top:calc(132*var(--u));
   font-family:var(--lbl); font-size:calc(22*var(--u)); letter-spacing:.09em;
-  color:var(--cream); z-index:4;
+  color:var(--cream); z-index:4; text-align:right;
 }
 
 /* wordmark canvas */
 .wordmark-w {
   position:absolute; left:50%; transform:translateX(-50%);
-  bottom:max(calc(176*var(--u)), 8px);
+  bottom: 0;
   width:calc(980*var(--u)); height:calc(182*var(--u));
   filter: drop-shadow(0 calc(3*var(--u)) calc(14*var(--u)) rgba(10,6,3,.55));
   z-index:3;
@@ -229,9 +229,8 @@ img, video, canvas { display:block; max-width:100%; }
           <a class="pill-cta magnetic" href="#prologue">CONSULTATION</a>
         </div>
       </nav>
-      <div class="hero-label">INVESTMENT PROJECT</div>
-      <div class="wordmark-w"><canvas aria-label="SAVARRA"></canvas></div>
-      <a class="badge magnetic" href="#prologue">INVEST IN<br>SAVARRA</a>
+      <div class="hero-label">TADOBA SAFARI PACKAGE<br>FROM HYDERABAD</div>
+      <div class="wordmark-w"><canvas aria-label="TADOBA"></canvas></div>
     </div>
   </div>
 </section>
@@ -937,7 +936,7 @@ img, video, canvas { display:block; max-width:100%; }
     tx.font = '700 300px Syncopate, Arial';
     tx.textBaseline = 'alphabetic';
     tx.fillStyle = '#fff';
-    const text = 'SAVARRA';
+    const text = 'TADOBA';
     const metrics = tx.measureText(text);
     const scaleX = (2400 * .98) / metrics.width;
     tx.setTransform(scaleX, 0, 0, 1.08, 0, 0);

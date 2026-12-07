@@ -204,7 +204,7 @@ export const headTermPages: SeoClusterPageData[] = [
     hero: 'stock/kaziranga-elephants-stock-01.webp', heroFocus: '52% 62%', heroTag: 'Elephant family · Kaziranga', promoJungle: 'kanha', heroStats: [{ value: '12', label: 'parks compared by species' }, { value: '891', label: 'wild Asiatic lions (2025)' }, { value: '2,613', label: 'rhinos in Kaziranga (2022)' }], heroAlt: 'Family of wild Asian elephants crossing grassland in Kaziranga National Park',
     commercial: false, schemaType: 'Article', published: '2026-10-17',
     authors: [HARDIK], bylineNote: 'Compared across the 24 reserves Wild Excursions plans in India.',
-    intro: 'The best jungle safari in India depends on the animal you want to see. Choose Tadoba or Bandhavgarh for tigers, Jhalana or Jawai for leopards, Gir for Asiatic lions, Kaziranga for one-horned rhinos and Corbett or Bandipur for elephants. Kanha and Pench are the best all-rounders for a first safari.',
+    intro: 'The best jungle safari in India depends on the animal you want to see. Choose Tadoba or Bandhavgarh for tigers, Jhalana or Jawai for leopards, Gir for Asiatic lions, Kaziranga for one-horned rhinos and Corbett or Bandipur for elephants. Kanha and Pench are the best all-rounders for a first safari. This page compares all 12 side by side; if you would rather read our ranked verdict with the reasoning, see <a href="/blogs/best-wildlife-safaris-in-india/">the 7 best wildlife safaris in India</a>.',
     ctaLabel: 'Find my best-fit safari', ctaHref: '/customize-trip/',
     closingHeading: 'Tell us the animal. We will find the forest.',
     closingText: 'Share the species you most want to see, your month and your starting city. We will compare the realistic parks, gates and drive counts for your dates. Share your dates for a free quote within 24 hours.',
@@ -224,7 +224,7 @@ export const headTermPages: SeoClusterPageData[] = [
           ['<a href="/tours/jawai-bera/">Jawai-Bera</a>', 'Rajasthan', 'Leopard on granite hills', 'Jeep (private land and village roads)', 'Oct–Mar best', 'Leopards in a rural landscape'],
           ['<a href="/tours/sunderban/">Sundarban</a>', 'West Bengal', 'Mangrove tiger, estuarine crocodile, birds', 'Boat', 'Oct–Mar', 'A water-based safari'],
         ] },
-        paragraphs: ['Season windows are typical and vary by zone and year. Always confirm with the current forest notification; we do this for every booking.'] },
+        paragraphs: ['Season windows are typical and vary by zone and year. Always confirm with the current forest notification; we do this for every booking.', 'For a ranked shortlist rather than a full comparison \u2014 with the 2022\u201325 population figures, the November 2025 Supreme Court safari rules and the three figures most articles on this topic get wrong \u2014 read <a href="/blogs/best-wildlife-safaris-in-india/">the 7 best wildlife safaris in India, ranked</a>.'] },
       { id: 'numbers', kicker: 'Official population figures', heading: 'India’s big animals by the numbers',
         table: { headers: ['Species', 'Estimated wild population', 'Survey', 'Where to go'], rows: [
           ['Tiger', '3,682', 'All-India Tiger Estimation 2022', '<a href="/best-places-to-see-tigers-in-india/">Best places to see tigers</a>'],
@@ -515,7 +515,7 @@ export const headTermPages: SeoClusterPageData[] = [
       { id: 'jhalana', kicker: '#1 · Jaipur', heading: 'Jhalana: a leopard safari inside a city',
         paragraphs: [
           'Jhalana is a dry, scrubby forest on the south-east edge of Jaipur, small enough that its resident leopards are seen regularly on morning and afternoon Gypsy drives. Leopards here are used to vehicles and are often seen on rocks or crossing tracks in the open. Hyena, jackal, nilgai and a good list of dry-country birds share the forest.',
-          'Because it is inside the city, you can do Jhalana as a half-day add-on to a Jaipur or Golden Triangle trip, with no long transfer. Two or three drives give a strong chance. ' + fromLine('jhalana', 'Jhalana') + '.',
+          'Because it is inside the city, you can do Jhalana as a half-day add-on to a Jaipur or Golden Triangle trip, with no long transfer. Two or three drives give a strong chance. Our <a href="/blogs/jhalana-leopard-safari-booking/">Jhalana safari booking guide</a> covers the seasonal timings, the routes and the permit. ' + fromLine('jhalana', 'Jhalana') + '.',
         ],
         image: { src: 'stock/jhalana-leopard-stock-01.webp', alt: 'Leopard resting among rocks in Jhalana, Jaipur', caption: 'A Jhalana leopard among the rocks.' } },
       { id: 'jawai', kicker: '#2 · Pali district', heading: 'Jawai-Bera: leopards among villages and temples',

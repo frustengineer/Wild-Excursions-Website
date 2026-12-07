@@ -1,0 +1,135 @@
+---
+/**
+ * One park-to-park distance guide, rendered from a parkDistances entry.
+ *
+ * Deliberately answers the travel question only. The "which park is better"
+ * question stays on the /<a>-vs-<b>/ comparison pages, which each entry links
+ * to in `related`.
+ */
+import { Image } from 'astro:assets';
+import TadobaGuideLayout from '../layouts/TadobaGuideLayout.astro';
+import { distanceFaqs, type ParkDistance } from '../data/parkDistances';
+import hero from '../../home_images/bengal-tiger-wildlife-24.webp';
+import tRoad from '../../home_images/forest-safari-road-01.webp';
+import tCab from '../../home_images/wild-excursions-transfer-cab.webp';
+import tVillage from '../../home_images/rural-village-lane-central-india.webp';
+import tGypsy from '../../tour_images/forest-safari-road-tour.webp';
+import routeImg from '../../home_images/rural-village-lane-central-india.webp';
+
+interface Props {
+  distance: ParkDistance;
+}
+const { distance: d } = Astro.props;
+const path = `/${d.slug}/`;
+
+/** Article + BreadcrumbList come from the layout; this adds the trip itself. */
+const extraSchema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Trip',
+    name: `${d.from} to ${d.to}`,
+    description: `Road transfer from ${d.fromGate} gate, ${d.from} to ${d.toGate} gate, ${d.to}: ${d.km}, ${d.drive}.`,
+    itinerary: {
+      '@type': 'ItemList',
+      itemListElement: d.route.map((stop, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: stop.split(/[—.]/)[0].trim(),
+      })),
+    },
+  },
+];
+---
+
+<TadobaGuideLayout
+  park={d.park}
+  parkFullName={d.parkFullName}
+  parkState={d.parkState}
+  title={d.title}
+  description={d.description}
+  h1={d.h1}
+  eyebrow={d.eyebrow}
+  canonicalPath={path}
+  breadcrumbs={[
+    { label: 'Home', href: '/' },
+    { label: d.from, href: `/tours/${d.from.toLowerCase()}/` },
+    { label: `${d.from} to ${d.to}`, href: path },
+  ]}
+  hero={[
+    { src: hero, alt: `Tiger on a forest road between ${d.from} and ${d.to}` },
+    { src: tRoad, alt: 'Forest road through teak', caption: 'The drive' },
+    { src: tCab, alt: 'Private transfer car', caption: 'Private transfer' },
+    { src: tVillage, alt: 'Village lane in central India', caption: 'Villages on the way' },
+    { src: tGypsy, alt: 'Open Gypsy on a safari track', caption: 'At the far end' },
+  ]}
+  quickAnswer={d.quickAnswer}
+  facts={d.facts}
+  toc={[
+    { id: 'at-a-glance', label: 'Distance at a glance' },
+    { id: 'route', label: 'The route, step by step' },
+    { id: 'same-day', label: 'Safaris in both on one day?' },
+    { id: 'break', label: 'Where to break the drive' },
+    { id: 'planning', label: 'Planning the trip' },
+    { id: 'faqs', label: 'FAQs' },
+  ]}
+  faqs={distanceFaqs(d)}
+  related={[...d.tours, ...d.related]}
+  crmSource={d.crmSource}
+  enquiryTitle={d.enquiryTitle}
+  enquiryInterest={`${d.from} + ${d.to}`}
+  readMins={5}
+  sources={d.sources}
+  extraSchema={extraSchema}
+>
+  <section class="tg-section" id="at-a-glance">
+    <h2>{d.from} to {d.to}: distance at a glance</h2>
+    {d.intro.map((p) => <p set:html={p} />)}
+    <div class="tg-table-wrap">
+      <table class="tg-table">
+        <thead><tr><th>What you are planning around</th><th>The position</th></tr></thead>
+        <tbody>{d.table.map((r) => <tr><td><strong>{r[0]}</strong></td><td>{r[1]}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tg-section" id="route">
+    <h2>The route from {d.from} to {d.to}, step by step</h2>
+    <div class="tg-split">
+      <ol class="pd-route">{d.route.map((stop) => <li set:html={stop} />)}</ol>
+      <Image src={routeImg} alt={`Road between ${d.from} and ${d.to}`} widths={[480, 800]} sizes="(max-width: 767px) 100vw, 360px" format="webp" quality={72} loading="lazy" />
+    </div>
+    {d.routeNote.map((p) => <p set:html={p} />)}
+  </section>
+
+  <section class="tg-section" id="same-day">
+    <h2>Can you do safaris in both parks on the same day?</h2>
+    {d.sameDay.map((p) => <p set:html={p} />)}
+  </section>
+
+  <section class="tg-section" id="break">
+    <h2>Where to break the drive</h2>
+    {d.breakDrive.map((p) => <p set:html={p} />)}
+  </section>
+
+  <section class="tg-section" id="planning">
+    <h2>Planning a {d.from} and {d.to} safari</h2>
+    {d.planning.map((p) => <p set:html={p} />)}
+    <ul class="pd-tours">
+      {d.tours.map((t) => (
+        <li><a href={t.href}><strong>{t.label}</strong></a> — {t.blurb}</li>
+      ))}
+    </ul>
+    <p>
+      Choosing between the two rather than combining them? Read <a href={d.related[0].href}>{d.related[0].label}</a>.
+      Every transfer is quoted as a private car with a driver, and we reconfirm the
+      drive time with him before the itinerary is priced — these roads change with the season.
+    </p>
+  </section>
+</TadobaGuideLayout>
+
+<style>
+  .pd-route { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.5rem; }
+  .pd-route li { line-height: 1.6; }
+  .pd-tours { margin: 1rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.55rem; }
+  .pd-tours li { line-height: 1.6; }
+</style>

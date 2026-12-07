@@ -6,6 +6,9 @@ import FaqAccordion from '../../components/FaqAccordion.astro';
 import EnquirySection from '../../components/EnquirySection.astro';
 import { tours } from '../../data/tours';
 import { circuits } from '../../data/circuits';
+import { resorts as tadobaGuideResorts } from '../../data/tadobaResorts';
+import { penchResorts as penchGuideResorts } from '../../data/penchResorts';
+import { profilePathForGuideName } from '../../data/resortDirectory';
 import { articles } from '../../data/articles';
 import stockCredits from '../../data/stockCredits.json';
 
@@ -34,6 +37,13 @@ const tourListHref = (slugs: string[]) => {
 
 // Multi-park circuits for the sidebar: those that take in this post's park come
 // first, so a Tadoba reader is offered Tadoba routes rather than a generic list.
+// Resort cards in a post are named by their entry in the park resort guides,
+// so the card always shows the graded, checked copy rather than a second
+// description that could drift away from it.
+const guideResortIndex = new Map(
+  [...tadobaGuideResorts, ...penchGuideResorts].map((r) => [r.name, r]),
+);
+
 const isMultiPark = (c: (typeof circuits)[number]) => c.parks.length > 1;
 const matchesPark = (c: (typeof circuits)[number]) =>
   Boolean(article.category) &&
@@ -236,6 +246,30 @@ const faqSchema = article.faqs?.length ? {
                   </table>
                 </div>
               )}
+              {section.resortCards && section.resortCards.length > 0 && (
+                <div class="blog-post-resort-grid">
+                  {section.resortCards
+                    .map((name) => guideResortIndex.get(name))
+                    .filter((r) => r !== undefined)
+                    .map((r) => {
+                      const profilePath = profilePathForGuideName(r!.name);
+                      return (
+                        <article class="blog-post-resort">
+                          <span class={`blog-post-resort-tag blog-post-resort-tag--${r!.category.toLowerCase().replace('-', '')}`}>{r!.category}</span>
+                          <h3 class="blog-post-resort-name">
+                            {profilePath ? <a href={profilePath}>{r!.name}</a> : r!.name}
+                          </h3>
+                          <p class="blog-post-resort-loc"><span aria-hidden="true">📍</span> {r!.location}</p>
+                          <p class="blog-post-resort-desc">{r!.highlights}</p>
+                          <div class="blog-post-resort-actions">
+                            <a class="blog-post-resort-btn blog-post-resort-btn--primary" href="#enquiry">Check availability</a>
+                            {profilePath && <a class="blog-post-resort-btn" href={profilePath}>Photos &amp; rooms</a>}
+                          </div>
+                        </article>
+                      );
+                    })}
+                </div>
+              )}
               {section.tourCards && section.tourCards.length > 0 && (
                 <div class="blog-post-tour-slider" data-tour-slider>
                   <div class="blog-post-tour-controls">
@@ -257,7 +291,7 @@ const faqSchema = article.faqs?.length ? {
                               <h3 class="blog-post-pkg-name"><a href={`/tours/${tour!.jungle}/${tour!.slug}/`}>{tour!.name}</a></h3>
                               <p class="blog-post-pkg-desc">{tour!.shortDescription}</p>
                               <p class="blog-post-pkg-foot">
-                                <span class="blog-post-pkg-price">from &#8377;{tour!.price.toLocaleString('en-IN')}</span>
+                                <span class="blog-post-pkg-price">{article.hidePrices ? 'Priced on request' : `from \u20b9${tour!.price.toLocaleString('en-IN')}`}</span>
                                 <span class="blog-post-pkg-go" aria-hidden="true">View tour &rarr;</span>
                               </p>
                             </div>
@@ -1298,6 +1332,126 @@ const faqSchema = article.faqs?.length ? {
   /* ---- Package cards in the sliders: photo on top, copy underneath, the way the
      tour listings read. Prices and copy sit on the page's own surface rather than
      over the photograph, which keeps them legible and the photo uncropped. ---- */
+
+  /* Resort cards. Same shape as the guide pages' cards, drawn with this post's
+     own light/dark tokens so they follow the reader's theme. */
+  .blog-post-resort-grid {
+    display: grid;
+    gap: 1rem;
+    margin: 1.5rem 0 0.5rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 720px) {
+    .blog-post-resort-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .blog-post-resort {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 1.1rem 1.15rem 1.15rem;
+    border: 1px solid var(--l-line, rgba(255, 251, 235, 0.14));
+    border-radius: 0.9rem;
+    background: var(--l-card, #111111);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+
+  .blog-post-resort:hover {
+    transform: translateY(-3px);
+    border-color: var(--l-accent, #fdcb08);
+    box-shadow: var(--l-shadow, 0 10px 30px rgba(0, 0, 0, 0.5));
+  }
+
+  .blog-post-resort-tag {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: #1d1c1a;
+    color: #fdcb08;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .blog-post-resort-tag--semiluxury { background: #2b2722; color: #f2d98a; }
+  .blog-post-resort-tag--deluxe { background: #2b2722; color: #e3dcd0; }
+
+  .blog-post-resort-name {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--l-ink, #fffbeb);
+  }
+
+  .blog-post.is-light .blog-post-resort-name {
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    font-size: 1.15rem;
+  }
+
+  .blog-post-resort-name a { color: inherit; text-decoration: none; }
+  .blog-post-resort-name a:hover { color: var(--l-accent, #fdcb08); }
+
+  .blog-post-resort-loc {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--l-accent-deep, #fdcb08);
+  }
+
+  .blog-post-resort-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--l-ink-soft, rgba(255, 251, 235, 0.82));
+  }
+
+  .blog-post-resort-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.6rem;
+  }
+
+  .blog-post-resort-btn {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--l-line, rgba(255, 251, 235, 0.22));
+    border-radius: 999px;
+    background: transparent;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--l-ink, #fffbeb);
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .blog-post-resort-btn:hover { border-color: var(--l-accent, #fdcb08); color: var(--l-accent, #fdcb08); }
+
+  .blog-post-resort-btn--primary {
+    border-color: #fdcb08;
+    background: #fdcb08;
+    color: #1d1c1a;
+  }
+
+  .blog-post-resort-btn--primary:hover { background: #e5b707; border-color: #e5b707; color: #1d1c1a; }
+
+  .blog-post-resort-btn:focus-visible {
+    outline: 2px solid var(--l-accent, #fdcb08);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blog-post-resort { transition: none; }
+    .blog-post-resort:hover { transform: none; }
+  }
+
   .blog-post-pkg {
     position: relative;
     display: flex;

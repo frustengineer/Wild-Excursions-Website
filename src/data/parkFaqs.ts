@@ -171,7 +171,7 @@ export const parkFaqsByJungle: Record<string, ParkFaq[]> = {
     {
       question: 'Does Pench offer a night safari?',
       answer:
-        'Yes — but only in the Wolf Sanctuary buffer zone (Rukhad and Khawasa), from 5:30 to 8:30 PM. Since it\'s a buffer zone, it stays open year-round, even through the monsoon.',
+        'No, and anyone still selling one is out of date. The Supreme Court banned night tourism in tiger reserves on 17 November 2025, and Madhya Pradesh stopped night safaris across all its tiger reserves from 1 December 2025, refunding bookings already taken. MP had already wound them down in 2022 after the National Tiger Conservation Authority raised concerns about lights and noise. Websites advertising a 5:30–8:30 PM Pench night drive are describing a product that no longer exists.',
     },
     {
       question: 'How many people can ride in a safari jeep at Pench?',
@@ -231,7 +231,7 @@ export const parkFaqsByJungle: Record<string, ParkFaq[]> = {
     {
       question: 'Does Panna offer a night safari?',
       answer:
-        "Yes — a rarity among Indian reserves. The Jhinna buffer zone runs night safaris where you can spot nocturnal wildlife like civets, honey badgers, and the rare rusty-spotted cat.",
+        "Not any more. Panna's Jhinna buffer was one of the very few places in India that ran night drives, but the Supreme Court banned night tourism in tiger reserves on 17 November 2025 and Madhya Pradesh stopped them across all its reserves from 1 December 2025. The civets, honey badgers and rusty-spotted cats are still out there — you just cannot go looking for them after dark.",
     },
     {
       question: 'Is Panna closed on any particular day?',
