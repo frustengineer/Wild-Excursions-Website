@@ -1,9 +1,9 @@
 ---
 import { authorFor, authorProfiles, personSchema } from '../../data/authors';
-import PhoneCountrySelect from '../../components/PhoneCountrySelect.astro';
 import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import EnquirySection from '../../components/EnquirySection.astro';
 import TourCard from '../../components/TourCard.astro';
 import { tours } from '../../data/tours';
 import { circuits } from '../../data/circuits';
@@ -25,6 +25,17 @@ const authorProfile = authorProfiles[author.slug];
 const parkTours = article.category
   ? tours.filter((t) => t.jungleLabel.toLowerCase() === article.category!.toLowerCase()).slice(0, 4)
   : [];
+
+// Multi-park circuits for the sidebar: those that take in this post's park come
+// first, so a Tadoba reader is offered Tadoba routes rather than a generic list.
+const isMultiPark = (c: (typeof circuits)[number]) => c.parks.length > 1;
+const matchesPark = (c: (typeof circuits)[number]) =>
+  Boolean(article.category) &&
+  c.parks.some((park) => park.toLowerCase() === article.category!.toLowerCase());
+const multiParkCircuits = [
+  ...circuits.filter((c) => isMultiPark(c) && matchesPark(c)),
+  ...circuits.filter((c) => isMultiPark(c) && !matchesPark(c)),
+].slice(0, 4);
 
 // Display dates like "December 7, 2026" parse as local midnight, which in IST lands on the
 // previous day once converted to UTC. Parsing as UTC keeps the schema date and the visible date equal.
@@ -185,7 +196,7 @@ const faqSchema = article.faqs?.length ? {
             src={img}
             alt={article.title}
             width={1600}
-            height={800}
+            height={900}
             format="webp"
             quality={85}
             loading={i === 0 ? 'eager' : 'lazy'}
@@ -331,31 +342,22 @@ const faqSchema = article.faqs?.length ? {
 
           {isLight ? (
             <>
-              <div class="blog-post-sidebar-card blog-post-enquiry" id="plan">
-                <p class="blog-post-sidebar-label">Free planning call</p>
-                <p class="blog-post-enquiry-title">Plan this trip with us</p>
-                <p class="blog-post-enquiry-sub">Permits, gates, stays and transfers in one plan. We usually reply within an hour.</p>
-                <form class="blog-post-form" method="post" data-crm-source="blog_article_enquiry">
-                  <input name="website" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
-                  <input type="hidden" name="destination" value={article.category ?? 'India'} />
-                  <input type="hidden" name="interest" value={article.title} />
-                  <label class="blog-post-form-label" for="blog-enquiry-name">Your name</label>
-                  <input id="blog-enquiry-name" type="text" name="name" autocomplete="name" required />
-                  <label class="blog-post-form-label" for="blog-enquiry-phone">Mobile number</label>
-                  <div class="blog-post-form-phone">
-                    <PhoneCountrySelect class="blog-post-form-code" />
-                    <input id="blog-enquiry-phone" type="tel" name="phone" autocomplete="tel" required />
-                  </div>
-                  <label class="blog-post-form-label" for="blog-enquiry-email">Email</label>
-                  <input id="blog-enquiry-email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" />
-                  <label class="blog-post-form-label" for="blog-enquiry-date">Travel date</label>
-                  <input id="blog-enquiry-date" type="date" name="travelDate" data-date-picker />
-                  <button type="submit">Get my free plan</button>
-                  <p class="blog-post-form-msg blog-post-form-ok" data-crm-form-success>Thank you, we have your enquiry. A specialist will call you shortly.</p>
-                  <p class="blog-post-form-msg blog-post-form-err" data-crm-form-error>That didn't go through. Please check your connection and try again.</p>
-                </form>
-                <p class="blog-post-enquiry-trust"><span>4.9&#9733; on Google &amp; TripAdvisor</span><span>30,000+ travellers</span></p>
-              </div>
+              {multiParkCircuits.length > 0 && (
+                <div class="blog-post-sidebar-card">
+                  <p class="blog-post-sidebar-label">Multi-park tiger safari tours</p>
+                  <ul class="blog-post-sidebar-tours">
+                    {multiParkCircuits.map((circuit) => (
+                      <li>
+                        <a href={circuit.href}>
+                          <strong>{circuit.name}</strong>
+                          <span>{circuit.duration} &middot; {circuit.parks.join(' → ')}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <a href="/tiger-safari-tours/" class="blog-post-sidebar-all">See all multi-park circuits &rarr;</a>
+                </div>
+              )}
 
               {parkTours.length > 0 && (
                 <div class="blog-post-sidebar-card">
@@ -399,7 +401,17 @@ const faqSchema = article.faqs?.length ? {
         </aside>
       </div>
     </div>
+
+    <!-- The href is the contact page, which works with no JavaScript and on
+         narrow screens where the sidebar form is not rendered. On a wide
+         screen the script below intercepts the click and sends the reader to
+         the form already on this page instead. -->
+    <a href="#enquiry" class="blog-post-enquire-tab" data-enquire-tab>
+      <span>Enquire now</span>
+    </a>
   </article>
+
+  <EnquirySection source="blog_article_enquiry" interest={article.title} />
 </Layout>
 
 <style>
@@ -409,6 +421,61 @@ const faqSchema = article.faqs?.length ? {
     font-weight: 600 800;
     font-style: normal;
     font-display: swap;
+  }
+
+  /* The band above the article -- the masthead and the winter strip -- is the
+     page body, not the article, so it kept the site's ivory (#fffbeb) while the
+     article below it is white, and the seam read as a yellow strip. Light posts
+     paint the body in the article's own page colour so the two agree. Dark posts
+     always carry html.dark, so this never touches them. */
+  :global(html:not(.dark)) :global(body) {
+    background-color: #ffffff;
+  }
+
+  /* Right-edge enquiry tab, pinned to the middle of the viewport. 2.75rem wide
+     keeps it at the 44px minimum touch target while staying out of the text. */
+  .blog-post-enquire-tab {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 9rem;
+    padding: 1.1rem 0.55rem;
+    border-radius: 0.75rem 0 0 0.75rem;
+    background: #fdcb08;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #1d1c1a;
+    box-shadow: -4px 0 18px rgba(0, 0, 0, 0.3);
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .blog-post-enquire-tab span {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  .blog-post-enquire-tab:hover {
+    background: #ffd736;
+    transform: translateY(-50%) translateX(-3px);
+  }
+
+  .blog-post-enquire-tab:focus-visible {
+    outline: 3px solid #1d1c1a;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blog-post-enquire-tab { transition: none; }
+    .blog-post-enquire-tab:hover { transform: translateY(-50%); }
   }
 
   .blog-post-crumbs {
@@ -742,12 +809,6 @@ const faqSchema = article.faqs?.length ? {
     width: 2.2rem;
   }
 
-  @media (min-width: 1024px) {
-    .blog-post-hero {
-      aspect-ratio: 21 / 8;
-    }
-  }
-
   .blog-post-body {
     max-width: 42rem;
   }
@@ -949,15 +1010,6 @@ const faqSchema = article.faqs?.length ? {
     --l-shadow: 0 10px 30px rgba(20, 16, 6, 0.07);
     --l-thumb: rgba(29, 28, 26, 0.26);
     --l-thumb-hover: rgba(138, 106, 0, 0.6);
-    --l-field: #ffffff;
-    --l-field-ink: #1d1c1a;
-    /* 3:1 against the field fill, so the input border is visible (WCAG 1.4.11). */
-    --l-field-line: #8d877d;
-    /* Tells the browser which palette to paint native widgets with -- the date
-       input's calendar icon and popup, the caret and the scrollbars. */
-    --l-scheme: light;
-    --l-ok: #0f7a53;
-    --l-err: #b3261e;
     background: var(--l-page);
     color: var(--l-ink);
   }
@@ -983,13 +1035,6 @@ const faqSchema = article.faqs?.length ? {
     --l-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     --l-thumb: rgba(255, 251, 235, 0.26);
     --l-thumb-hover: rgba(253, 203, 8, 0.6);
-    /* Fields sit a shade above the card so they still read as inputs on black. */
-    --l-field: #1b1b1b;
-    --l-field-ink: #fffbeb;
-    --l-field-line: rgba(255, 251, 235, 0.38);
-    --l-scheme: dark;
-    --l-ok: #5ad1a0;
-    --l-err: #ff8a80;
   }
 
   /* Banner hero: the photo sits directly under the back link, above the headline. */
@@ -1107,92 +1152,7 @@ const faqSchema = article.faqs?.length ? {
     .blog-post-author { grid-template-columns: 1fr; }
   }
 
-  /* ---- Sidebar enquiry form + tour list (light treatment) ---- */
-  .blog-post-enquiry-title {
-    margin-top: 0.35rem;
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: var(--l-ink, #fff);
-  }
-
-  .blog-post-enquiry-sub {
-    margin-top: 0.3rem;
-    font-size: 0.82rem;
-    line-height: 1.5;
-    color: var(--l-muted, rgba(255, 251, 235, 0.6));
-  }
-
-  .blog-post-form { margin-top: 0.9rem; display: grid; gap: 0.25rem; }
-
-  .blog-post-form-label {
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--l-muted, rgba(255, 251, 235, 0.6));
-  }
-
-  .blog-post-form input,
-  .blog-post-form :global(select) {
-    width: 100%;
-    min-height: 2.75rem;
-    margin-bottom: 0.5rem;
-    border: 1px solid var(--l-field-line, #8d877d);
-    border-radius: 0.6rem;
-    background: var(--l-field, #fff);
-    padding: 0.5rem 0.7rem;
-    font-size: 0.9rem;
-    color: var(--l-field-ink, #111);
-    color-scheme: var(--l-scheme, light);
-  }
-
-  .blog-post-form input::placeholder {
-    color: var(--l-muted, #5f5a52);
-    opacity: 1;
-  }
-
-  /* The date field is a calendar button as much as a text field, so the whole
-     control is clickable, not just the browser's small indicator glyph. */
-  .blog-post-form input[type='date'] { cursor: pointer; }
-  .blog-post-form input[type='date']::-webkit-calendar-picker-indicator { cursor: pointer; }
-
-  .blog-post-form input:focus-visible,
-  .blog-post-form :global(select):focus-visible,
-  .blog-post-form button:focus-visible {
-    outline: 2px solid var(--l-accent, #8a6a00);
-    outline-offset: 2px;
-  }
-
-  .blog-post-form-phone { display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); gap: 0.4rem; }
-
-  .blog-post-form button {
-    min-height: 2.75rem;
-    margin-top: 0.2rem;
-    border: 0;
-    border-radius: 0.6rem;
-    background: #fdcb08;
-    font-size: 0.9rem;
-    font-weight: 800;
-    color: #1d1c1a;
-    cursor: pointer;
-    transition: background 0.2s ease;
-  }
-
-  .blog-post-form button:hover { background: #e0b400; }
-
-  .blog-post-form-msg { display: none; margin-top: 0.6rem; font-size: 0.82rem; line-height: 1.45; }
-  .blog-post-form-msg.is-visible { display: block; }
-  .blog-post-form-ok { color: var(--l-ok, #0f7a53); }
-  .blog-post-form-err { color: var(--l-err, #b3261e); }
-
-  .blog-post-enquiry-trust {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem 0.9rem;
-    margin-top: 0.8rem;
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--l-muted, rgba(255, 251, 235, 0.6));
-  }
-
+  /* ---- Sidebar tour list (light treatment) ---- */
   .blog-post-sidebar-tours { margin-top: 0.9rem; display: grid; gap: 0.55rem; }
 
   .blog-post-sidebar-tours a {
@@ -1450,30 +1410,18 @@ const faqSchema = article.faqs?.length ? {
     slider.querySelector<HTMLButtonElement>('[data-tour-next]')?.addEventListener('click', () => move(1));
   });
 
-  // Travel date: clicking anywhere in the field opens the native calendar, not
-  // just the indicator glyph. showPicker() throws if the browser blocks it
-  // (no user gesture, or unsupported), in which case the field still types.
-  document.querySelectorAll<HTMLInputElement>('[data-date-picker]').forEach((field) => {
-    const today = new Date();
-    field.min = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
-      .toISOString()
-      .slice(0, 10);
-    const open = () => {
-      try {
-        field.showPicker();
-      } catch (e) {
-        /* keyboard entry still works */
-      }
-    };
-    field.addEventListener('click', open);
-    // Keyboard users land here by Tab; opening on focus would then trap the
-    // picker open, so only a deliberate Enter/Space/Down opens it.
-    field.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === 'ArrowDown') {
-        event.preventDefault();
-        open();
-      }
-    });
+  // Enquiry tab: the href already jumps to the band above the footer, so this only
+  // softens the jump and puts the cursor in the first field once it arrives.
+  const enquireTab = document.querySelector<HTMLAnchorElement>('[data-enquire-tab]');
+  enquireTab?.addEventListener('click', (event) => {
+    const band = document.querySelector<HTMLElement>('#enquiry');
+    if (!band) return;
+    event.preventDefault();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    band.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    window.setTimeout(() => {
+      document.querySelector<HTMLInputElement>('#ls-name')?.focus({ preventScroll: true });
+    }, reduce ? 0 : 500);
   });
 
   // Hero carousel — only present when an article defines multiple heroImages.

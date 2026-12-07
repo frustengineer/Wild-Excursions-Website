@@ -1,8 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PhoneCountrySelect from '../components/PhoneCountrySelect.astro';
+import EnquirySection from '../components/EnquirySection.astro';
 import { getImage } from 'astro:assets';
-import enquiryBgSource from '../../home_images/bengal-tiger-wildlife-06.webp';
 import heroGreenSource from '../../home_images/bengal-tiger-wildlife-37.webp';
 import heroKillSource from '../../tour_images/bengal-tiger-safari-jeep-tour.webp';
 
@@ -38,9 +37,6 @@ const heroSlides: Array<{ src: string; alt: string; srcset?: string; position?: 
 // Layout declares in og:image:width/height, and social cards crop to it anyway.
 const siteHeroTiger = await getImage({ src: heroGreenSource, width: 1200, height: 630, fit: 'cover', position: 'entropy', format: 'webp', quality: 82 });
 
-// Backdrop for the enquiry band. The frame is almost entirely black forest with one
-// side-lit tiger, so it carries a dark band well and needs only a light scrim.
-const enquiryBg = await getImage({ src: enquiryBgSource, width: 1800, format: 'webp', quality: 72 });
 import collageTiger from '../../home_images/bengal-tiger-wildlife-38.webp';
 import collageLeopard from '../../home_images/indian-leopard-wildlife-04.webp';
 import collageBear from '../assets/encyclopedia/species-sloth-bear.webp';
@@ -52,13 +48,6 @@ import collageEagle from '../assets/wildlife-gallery/crested-serpent-eagle-wildl
 // Corbett/Bandipur: elephant), so every card below gets its own verified tiger photo and
 // no photo is used twice on the page.
 import { circuits, circuitAnchor } from '../data/circuits';
-
-// Built at deploy time: 14 months so the list still has future options if a build goes stale.
-// "Nov 2026" is the shape CrmLeadCapture's monthToDate() parses into a real check-in date.
-const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' });
-const monthNow = new Date();
-const travelMonths = Array.from({ length: 14 }, (_, i) =>
-  monthLabel.format(new Date(monthNow.getFullYear(), monthNow.getMonth() + i, 1)));
 
 const inclusions = [
   { label: 'Transfers Included', icon: 'transfer' },
@@ -166,92 +155,7 @@ const tourListSchema = {
       </div>
     </section>
 
-    <section class="ls-enquiry" id="enquiry" aria-labelledby="enquiry-title" style={`--ls-enquiry-bg:url('${enquiryBg.src}')`}>
-      <div class="ls-wrap ls-enquiry-inner">
-        <div class="ls-enquiry-intro">
-          <p class="ls-eyebrow">A journey made around you</p>
-          <h2 id="enquiry-title">Tell us when you want to see a tiger</h2>
-          <p class="ls-enquiry-lede">Send us the rough shape of your trip. A safari specialist replies with a suggested route, permit availability for your dates and stay options at each reserve — no payment, no obligation.</p>
-
-          <ul class="ls-enquiry-points">
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 4.4 3.4 8.2 8 9 4.6-.8 8-4.6 8-9V7l-8-4Z" /><path d="m9 12 2 2 4-4" class="ls-tick" /></svg>
-              <span><b>Permits and jeeps handled.</b> We book core-zone safaris the day the window opens.</span>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4" /><path d="M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6" /></svg>
-              <span><b>Naturalist-led drives.</b> The same guides on every circuit, not a rotating pool.</span>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5.4l3.4 2" class="ls-tick" /></svg>
-              <span><b>A reply within 24 hours</b>, with a plan you can actually read.</span>
-            </li>
-          </ul>
-
-          <div class="ls-enquiry-contact">
-            <a href="tel:+917755958493">+91 77559 58493</a>
-            <a href="https://wa.me/917755958493" target="_blank" rel="noopener noreferrer">WhatsApp us</a>
-            <a href="mailto:info@wildexcursions.in">info@wildexcursions.in</a>
-          </div>
-        </div>
-
-        <div class="ls-enquiry-card">
-          <form class="ls-enquiry-form" method="post" data-crm-source="tiger_safari_enquiry">
-            <input name="website" class="ls-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-
-            <p class="ls-field">
-              <label for="ls-name">Your name</label>
-              <input id="ls-name" type="text" name="name" autocomplete="name" placeholder="Full name" required />
-            </p>
-
-            <p class="ls-field">
-              <label for="ls-phone">Mobile number</label>
-              <span class="ls-input ls-phone">
-                <PhoneCountrySelect class="ls-phone-code" id="ls-phone-code" />
-                <input id="ls-phone" type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="98765 43210" required />
-              </span>
-            </p>
-
-            <p class="ls-field ls-field--wide">
-              <label for="ls-email">Email</label>
-              <input id="ls-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required />
-            </p>
-
-            <p class="ls-field ls-field--wide">
-              <label for="ls-journey">Which journey interests you?</label>
-              <select id="ls-journey" name="destination">
-                <option value="" selected>Not sure yet — help me choose</option>
-                {circuits.map((circuit) => <option value={circuit.name}>{circuit.name} · {circuit.duration}</option>)}
-              </select>
-            </p>
-
-            <p class="ls-field">
-              <label for="ls-month">Travel month</label>
-              <select id="ls-month" name="travelMonth">
-                <option value="" selected>Flexible</option>
-                {travelMonths.map((month) => <option value={month}>{month}</option>)}
-              </select>
-            </p>
-
-            <p class="ls-field">
-              <label for="ls-adults">Travellers</label>
-              <input id="ls-adults" type="number" name="adults" min="1" max="40" inputmode="numeric" placeholder="2" />
-            </p>
-
-            <p class="ls-field ls-field--wide">
-              <label for="ls-message">Anything we should know? <span class="ls-optional">Optional</span></label>
-              <textarea id="ls-message" name="message" rows="3" placeholder="Children travelling, photography hides, lodge preference, dates you cannot move…"></textarea>
-            </p>
-
-            <button type="submit" class="ls-enquiry-submit">Send my enquiry</button>
-            <p class="ls-enquiry-fine">We reply by email and WhatsApp. No spam, and we never pass your details on.</p>
-
-            <p class="we-crm-message we-crm-success ls-field--wide" role="status" data-crm-form-success>Enquiry sent. A safari specialist will be in touch shortly.</p>
-            <p class="we-crm-message we-crm-error ls-field--wide" role="alert" data-crm-form-error>We could not send your enquiry. Please check your connection and try again.</p>
-          </form>
-        </div>
-      </div>
-    </section>
+    <EnquirySection source="tiger_safari_enquiry" />
   </div>
   <script is:inline>
     (() => {
@@ -418,69 +322,6 @@ const tourListSchema = {
   .ls-cost-note { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1.2rem; margin-top:1.4rem; padding:1.35rem 1.5rem; border-left:3px solid #a78700; background:white; } .ls-cost-note p { margin:.25rem 0 0; } .ls-text-link { color:var(--ls-navy); font-weight:700; text-decoration:none; } .ls-terms { margin:.85rem 0 0; font-size:.85rem; } .ls-terms a { color:var(--ls-muted); text-decoration:underline; text-underline-offset:3px; }
   .ls-faq-list { display:grid; gap:.75rem; } .ls-faq-item { padding:0 1.2rem; border-radius:7px; background:white; box-shadow:0 2px 12px rgb(33 59 82 / 8%); } .ls-faq-item summary { display:flex; justify-content:space-between; gap:1rem; padding:1.05rem 0; color:var(--ls-navy); font-family:Poppins,Arial,sans-serif; font-weight:600; cursor:pointer; list-style:none; } .ls-faq-item summary::-webkit-details-marker { display:none; } .ls-faq-item summary span { color:#a78700; font-size:1.4rem; transition:transform .2s; } .ls-faq-item[open] summary span { transform:rotate(45deg); } .ls-faq-item>p { margin:0; padding:0 0 1.15rem; color:#555; line-height:1.7; }
   .ls-related-grid { display:grid; grid-template-columns:1fr; gap:1.4rem; } .ls-related-card { overflow:hidden; color:inherit; background:#fff; text-decoration:none; box-shadow:0 6px 24px rgb(33 59 82 / 10%); } .ls-related-image { aspect-ratio:16/11; overflow:hidden; background:var(--ls-deep); } .ls-related-image img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .5s; } .ls-related-card:hover .ls-related-image img { transform:scale(1.04); } .ls-related-copy { padding:1.1rem 1.2rem 1.25rem; border-top:3px solid transparent; } .ls-related-copy>span:first-child { color:#a78700; font-size:.78rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; } .ls-related-copy h3 { margin:.4rem 0 .8rem; color:var(--ls-navy); font-family:Poppins,Arial,sans-serif; font-size:1.2rem; } .ls-related-link { color:#777; font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; } .ls-related-link b { color:#a78700; }
-  /* ---- Enquiry band: the cream-and-gold treatment the circuit page uses, so the two
-     pages read as one site. Cream ground, one raised white card, gold for accents only. ---- */
-  .ls-enquiry { position:relative; isolation:isolate; padding:clamp(3.4rem,7vw,5.5rem) 0 clamp(4.6rem,8vw,6.5rem); background:#0b0d0a; color:#ded6c2; }
-  .ls-enquiry::before { position:absolute; z-index:-1; inset:0; background:linear-gradient(90deg,rgb(11 13 10 / 90%) 0%,rgb(11 13 10 / 80%) 42%,rgb(11 13 10 / 52%) 100%),var(--ls-enquiry-bg) center 52%/cover no-repeat; content:''; }
-  /* Single column below 980px: the text runs the full width, so the scrim has to be even. */
-  @media (max-width:979px) { .ls-enquiry::before { background:linear-gradient(0deg,rgb(11 13 10 / 90%),rgb(11 13 10 / 82%)),var(--ls-enquiry-bg) center 52%/cover no-repeat; } }
-  /* The enquiry band is the last section and it is dark, so the footer's hairline reads as a
-     stray light rule rather than a separator. The width has to go, not just the colour: the
-     footer's own ivory background shows through a transparent border. */
-  .site-footer { border-top-width:0; }
-
-  .ls-enquiry-inner { display:grid; grid-template-columns:1fr; gap:clamp(2.2rem,5vw,3.6rem); align-items:start; }
-  .ls-enquiry .ls-eyebrow { color:#fdcb08; }
-  .ls-enquiry h2 { max-width:16ch; margin:0 0 .9rem; color:#fffbeb; font-family:Poppins,Arial,sans-serif; font-size:clamp(1.9rem,4vw,2.7rem); font-weight:700; letter-spacing:-.022em; line-height:1.14; }
-  .ls-enquiry-lede { max-width:46ch; margin:0 0 1.6rem; color:#ded6c2; font-size:.97rem; line-height:1.72; }
-  .ls-enquiry-points { display:grid; gap:.85rem; margin:0 0 1.8rem; padding:0; list-style:none; }
-  .ls-enquiry-points li { display:flex; gap:.75rem; align-items:flex-start; max-width:44ch; color:#ded6c2; font-size:.9rem; line-height:1.6; }
-  .ls-enquiry-points b { color:#fffbeb; font-weight:600; }
-  .ls-enquiry-points svg { flex:0 0 auto; width:1.3rem; height:1.3rem; margin-top:.1rem; fill:none; stroke:#fdcb08; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
-  .ls-enquiry-contact { display:flex; flex-wrap:wrap; gap:.55rem .95rem; padding-top:1.3rem; border-top:1px solid rgb(253 203 8 / 28%); }
-  .ls-enquiry-contact a { color:#fdcb08; font-size:.88rem; font-weight:600; text-decoration:none; text-underline-offset:4px; }
-  .ls-enquiry-contact a:hover { text-decoration:underline; }
-
-  .ls-enquiry-card { padding:clamp(1.4rem,3.4vw,2.1rem); border:1px solid rgb(255 255 255 / 10%); border-radius:18px; background:#fff; box-shadow:0 24px 60px rgb(0 0 0 / 38%); }
-  html.dark .ls-enquiry-card { border-color:#4a3f17; background:#171717; }
-  .ls-enquiry-form { display:grid; grid-template-columns:1fr; gap:1.15rem 1.1rem; margin:0; }
-  .ls-hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
-  .ls-field { display:grid; gap:.45rem; margin:0; min-width:0; }
-  .ls-field label { color:#2e2a22; font-size:.7rem; font-weight:600; letter-spacing:.09em; text-transform:uppercase; }
-  html.dark .ls-field label { color:#e7dfc8; }
-  .ls-optional { color:#6b5d3f; font-weight:600; letter-spacing:.04em; text-transform:none; }
-  html.dark .ls-optional { color:#c3b998; }
-  .ls-field :is(input,select,textarea),.ls-field .ls-input { box-sizing:border-box; width:100%; min-height:2.95rem; padding:.68rem .85rem; border:1px solid #e3dac6; border-radius:8px; background-color:#fff; color:#1b1b1b; font-family:inherit; font-size:.95rem; line-height:1.4; transition:border-color .18s ease,box-shadow .18s ease; }
-  html.dark .ls-field :is(input,select,textarea),html.dark .ls-field .ls-input { border-color:#4a3f17; background-color:#101010; color:#fffbeb; }
-  .ls-field textarea { min-height:6.5rem; resize:vertical; }
-  .ls-field > select { appearance:none; -webkit-appearance:none; padding-right:2.4rem; cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%236b5d3f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m1 1.8 5 4.6 5-4.6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right .85rem center; background-size:.72rem .48rem; }
-  html.dark .ls-field > select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23c3b998' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m1 1.8 5 4.6 5-4.6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right .85rem center; background-size:.72rem .48rem; }
-  .ls-field select option { color:#111; background:#fff; }
-  .ls-field ::placeholder { color:#7a7059; }
-  html.dark .ls-field ::placeholder { color:#9a9079; }
-  .ls-field :is(input,select,textarea):hover,.ls-field .ls-input:hover { border-color:#cbbb93; }
-  .ls-field :is(input,select,textarea):focus-visible,.ls-field .ls-input:focus-within { border-color:#a17d00; box-shadow:0 0 0 3px rgb(161 125 0 / 18%); outline:none; }
-  .ls-field .ls-phone { display:flex; align-items:stretch; gap:.45rem; padding:0 .8rem; overflow:hidden; }
-  .ls-field .ls-phone input { flex:1 1 auto; min-width:0; min-height:auto; padding:.68rem 0; border:0; background:transparent; outline:none; }
-  .ls-field .ls-phone input:focus-visible { outline:none; box-shadow:none; }
-  /* Scoped through .ls-phone so it outranks `.ls-field :is(input,select,textarea)` (0,1,1),
-     which would otherwise draw a second bordered box inside the phone field and - via its
-     `background` shorthand - erase this control's dropdown arrow.
-     Width: Windows renders no flag glyph, so the option reads "IN +91 - India"; this fits
-     "IN +91" in full and lets the country name ellipsis away. */
-  .ls-field .ls-phone .ls-phone-code { flex:0 0 auto; box-sizing:border-box; width:5.9rem; min-width:5.9rem; max-width:5.9rem; min-height:auto; margin:.5rem 0; padding:0 1.1rem 0 0; border:0; border-right:1px solid #e3dac6; border-radius:0; background-color:transparent; background-position:right .25rem center; color:#2e2a22; font:inherit; font-size:.88rem; line-height:1.4; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%236b5d3f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m1 1.8 5 4.6 5-4.6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right .25rem center; background-size:.72rem .48rem; }
-  html.dark .ls-field .ls-phone .ls-phone-code { border-right-color:#4a3f17; background-color:transparent; color:#fffbeb; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23c3b998' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m1 1.8 5 4.6 5-4.6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right .25rem center; background-size:.72rem .48rem; }
-  .ls-field .ls-phone .ls-phone-code:focus-visible { border-radius:6px; box-shadow:none; outline:2px solid #a17d00; outline-offset:-2px; }
-  .ls-phone-code option { color:#111; background:#fff; }
-  .ls-enquiry-submit { justify-self:start; min-height:3rem; min-width:11.5rem; margin-top:.3rem; padding:.85rem 1.9rem; border:0; border-radius:9px; background:#7a5a12; color:#fffbeb; font-family:Poppins,Arial,sans-serif; font-size:.8rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; transition:background .2s ease,transform .2s ease,box-shadow .2s ease; }
-  .ls-enquiry-submit:hover { background:#5f4609; transform:translateY(-2px); box-shadow:0 10px 22px rgb(122 90 18 / 26%); }
-  .ls-enquiry-submit:focus-visible { outline:3px solid #202020; outline-offset:3px; }
-  html.dark .ls-enquiry-submit { background:#fdcb08; color:#202020; }
-  html.dark .ls-enquiry-submit:hover { background:#ffd942; box-shadow:none; }
-  .ls-enquiry-fine { margin:0; color:#6b5d3f; font-size:.78rem; line-height:1.6; }
-  html.dark .ls-enquiry-fine { color:#c3b998; }
-  @media (min-width:640px) { .ls-enquiry-form { grid-template-columns:repeat(2,minmax(0,1fr)); } .ls-field--wide,.ls-enquiry-submit,.ls-enquiry-fine,.ls-enquiry-form .we-crm-message { grid-column:1 / -1; } }
-  @media (min-width:980px) { .ls-enquiry-inner { grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:4rem; align-items:center; } }
   @media (min-width:640px) { .ls-inclusion-grid,.ls-related-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .ls-reserve { padding:1.4rem; } }
   @media (min-width:900px) { .ls-overview-grid { grid-template-columns:1.05fr .95fr; gap:3rem; } .ls-reserve { grid-template-columns:minmax(0,1.5fr) minmax(17rem,.8fr); gap:1.6rem; padding:1.6rem; } .ls-days { padding:.35rem .5rem; } .ls-related-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
   /* ---------- Tablet: 1023px and down ---------- */
@@ -532,9 +373,6 @@ const tourListSchema = {
     .ls-tour-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; width:100%; }
     .ls-tour-button { min-height:2.75rem; padding:.55rem .5rem; font-size:.74rem; }
     .ls-tour-whatsapp { margin-top:.55rem; font-size:.8rem; }
-    .ls-enquiry-card { padding:1.15rem; border-radius:14px; }
-    .ls-enquiry-points { gap:.7rem; margin-bottom:1.4rem; }
-    .ls-enquiry-submit { width:100%; min-width:0; }
   }
   @keyframes ls-hero-copy-arrive { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
   .ls-hero-content > * { animation:ls-hero-copy-arrive .8s cubic-bezier(.2,.8,.2,1) both; }
@@ -549,5 +387,5 @@ const tourListSchema = {
   .ls-tour-button:hover { transform:translateY(-2px); }
   .ls-faq-item[open] > p { animation:ls-hero-copy-arrive .3s ease both; }
   @media (prefers-reduced-motion:reduce) { .ls-button,.ls-faq-item summary span,.ls-related-image img { transition:none; } }
-  @media (prefers-reduced-motion:reduce) { .ls-hero-content > *,.ls-faq-item[open] > p { animation:none; } .ls-reveal { opacity:1; transform:none; transition:none; } .ls-tour-card,.ls-wildlife-mosaic img,.ls-mosaic-info,.ls-tour-button,.ls-enquiry-submit,.ls-field :is(input,select,textarea) { transition:none; } .ls-tour-card:hover,.ls-tour-button:hover,.ls-enquiry-submit:hover { transform:none; } }
+  @media (prefers-reduced-motion:reduce) { .ls-hero-content > *,.ls-faq-item[open] > p { animation:none; } .ls-reveal { opacity:1; transform:none; transition:none; } .ls-tour-card,.ls-wildlife-mosaic img,.ls-mosaic-info,.ls-tour-button { transition:none; } .ls-tour-card:hover,.ls-tour-button:hover { transform:none; } }
 </style>
