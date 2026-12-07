@@ -130,7 +130,7 @@ const faqSchema = article.faqs?.length ? {
 } : null;
 ---
 
-<Layout title={article.metaTitle ?? article.title} description={article.metaDescription ?? article.excerpt} image={article.image.src} defaultTheme={isLight ? 'light' : 'dark'} hideSnow={isLight} ogType="article" publishedTime={isoDate} modified={isoModifiedDate}>
+<Layout title={article.metaTitle ?? article.title} description={article.metaDescription ?? article.excerpt} image={article.image.src} defaultTheme={isLight ? 'light' : 'dark'} hideSnow={isLight} respectSavedTheme={isLight} ogType="article" publishedTime={isoDate} modified={isoModifiedDate}>
   {isLight && (
     <link
       rel="preload"
@@ -606,13 +606,13 @@ const faqSchema = article.faqs?.length ? {
 
   .blog-post.is-light .blog-post-tour-controls button {
     border-color: var(--l-line);
-    background: #ffffff;
-    color: #8a6a00;
+    background: var(--l-card);
+    color: var(--l-accent);
   }
 
-  .blog-post.is-light .blog-post-tour-controls button:hover { background: #f8f6f2; border-color: rgba(253, 203, 8, 0.8); }
-  .blog-post.is-light .blog-post-tour-controls button:focus-visible { outline-color: #8a6a00; }
-  .blog-post.is-light .blog-post-tour-track:focus-visible { outline-color: #8a6a00; }
+  .blog-post.is-light .blog-post-tour-controls button:hover { background: var(--l-card-hover); border-color: rgba(253, 203, 8, 0.8); }
+  .blog-post.is-light .blog-post-tour-controls button:focus-visible { outline-color: var(--l-accent); }
+  .blog-post.is-light .blog-post-tour-track:focus-visible { outline-color: var(--l-accent); }
 
   .blog-post-related-articles {
     margin-top: 3rem;
@@ -832,6 +832,44 @@ const faqSchema = article.faqs?.length ? {
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
+      /* The sidebar is far taller than the viewport, and a sticky element taller
+         than the viewport cannot pin: it scrolls away with the page and never
+         comes back. Capping it to the viewport and letting its own contents
+         scroll keeps the contents list and the enquiry form beside the reader
+         for the whole article. Scroll chaining is deliberately left on, so
+         reaching the end of the sidebar carries on scrolling the page rather
+         than trapping the wheel. */
+      max-height: calc(100vh - 7.5rem);
+      overflow-y: auto;
+      overscroll-behavior-y: auto;
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 251, 235, 0.22) transparent;
+    }
+
+    /* dvh where supported; the calc(100vh) above stays as the fallback, which a
+       minifier would discard if both sat in one rule. */
+    @supports (height: 100dvh) {
+      .blog-post-sidebar {
+        max-height: calc(100dvh - 7.5rem);
+      }
+    }
+
+    .blog-post-sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .blog-post-sidebar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .blog-post-sidebar::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: rgba(255, 251, 235, 0.22);
+    }
+
+    .blog-post-sidebar::-webkit-scrollbar-thumb:hover {
+      background: rgba(253, 203, 8, 0.55);
     }
 
     .blog-post-sidebar-card {
@@ -901,8 +939,39 @@ const faqSchema = article.faqs?.length ? {
     --l-line: #e7e3dd;
     --l-surface: #f8f6f2;
     --l-link: #8a6a00;
-    background: #ffffff;
+    --l-page: #ffffff;
+    --l-card: #ffffff;
+    --l-card-hover: #f8f6f2;
+    --l-accent: #8a6a00;
+    --l-accent-deep: #6f5500;
+    --l-shadow: 0 10px 30px rgba(20, 16, 6, 0.07);
+    --l-thumb: rgba(29, 28, 26, 0.26);
+    --l-thumb-hover: rgba(138, 106, 0, 0.6);
+    background: var(--l-page);
     color: var(--l-ink);
+  }
+
+  /* Dark option for the editorial posts. The site's existing navbar toggle
+     already flips html.dark and saves the choice; these overrides are what make
+     that actually do something here, because every .is-light rule below used to
+     paint light regardless of the toggle, leaving a light article inside a dark
+     chrome. Only the palette flips -- the banner hero, centred header and serif
+     headings are layout, not colour, so they stay in both themes. */
+  :global(html.dark) .blog-post.is-light {
+    --l-ink: #fffbeb;
+    --l-ink-soft: rgba(255, 251, 235, 0.82);
+    --l-muted: rgba(255, 251, 235, 0.62);
+    --l-line: rgba(255, 251, 235, 0.14);
+    --l-surface: #141414;
+    --l-link: #fdcb08;
+    --l-page: #000000;
+    --l-card: #111111;
+    --l-card-hover: #1a1a1a;
+    --l-accent: #fdcb08;
+    --l-accent-deep: #fdcb08;
+    --l-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    --l-thumb: rgba(255, 251, 235, 0.26);
+    --l-thumb-hover: rgba(253, 203, 8, 0.6);
   }
 
   /* Banner hero: the photo sits directly under the back link, above the headline. */
@@ -913,7 +982,7 @@ const faqSchema = article.faqs?.length ? {
   .blog-post.is-light .blog-post-crumbs { color: var(--l-muted); }
   .blog-post.is-light .blog-post-crumbs a:hover { color: var(--l-link); }
   .blog-post.is-light .blog-post-meta { color: var(--l-link); }
-  .blog-post.is-light .blog-post-category { border-color: rgba(253, 203, 8, 0.75); background: rgba(253, 203, 8, 0.16); color: #6f5500; }
+  .blog-post.is-light .blog-post-category { border-color: rgba(253, 203, 8, 0.75); background: rgba(253, 203, 8, 0.16); color: var(--l-accent-deep); }
   .blog-post.is-light .blog-post-byline { color: var(--l-muted); }
   .blog-post.is-light .blog-post-byline a { color: var(--l-ink-soft); }
   .blog-post.is-light .blog-post-title { color: var(--l-ink); }
@@ -924,10 +993,10 @@ const faqSchema = article.faqs?.length ? {
     border-left-color: #fdcb08;
     background: linear-gradient(120deg, rgba(253, 203, 8, 0.16), rgba(253, 203, 8, 0.05));
   }
-  .blog-post.is-light .blog-post-answer-label { color: #6f5500; }
+  .blog-post.is-light .blog-post-answer-label { color: var(--l-accent-deep); }
   .blog-post.is-light .blog-post-answer-text { color: var(--l-ink); }
   .blog-post.is-light .blog-post-answer-text :global(a) { color: var(--l-link); }
-  .blog-post.is-light .blog-post-answer-table { border-color: var(--l-line); background: #ffffff; }
+  .blog-post.is-light .blog-post-answer-table { border-color: var(--l-line); background: var(--l-card); }
   .blog-post.is-light .blog-post-answer-table th,
   .blog-post.is-light .blog-post-answer-table td { border-bottom-color: var(--l-line); }
   .blog-post.is-light .blog-post-answer-table thead th { color: var(--l-muted); opacity: 1; }
@@ -948,9 +1017,9 @@ const faqSchema = article.faqs?.length ? {
   .blog-post.is-light .blog-post-related-link a { color: var(--l-link); }
 
   .blog-post.is-light .blog-post-related-articles { border-top-color: var(--l-line); }
-  .blog-post.is-light .blog-post-related-articles a { border-color: var(--l-line); background: #ffffff; color: var(--l-ink); }
+  .blog-post.is-light .blog-post-related-articles a { border-color: var(--l-line); background: var(--l-card); color: var(--l-ink); }
   .blog-post.is-light .blog-post-related-articles a:hover { border-color: rgba(253, 203, 8, 0.8); }
-  .blog-post.is-light .blog-post-related-articles span { color: #6f5500; }
+  .blog-post.is-light .blog-post-related-articles span { color: var(--l-accent-deep); }
 
   .blog-post.is-light .blog-post-cta { border-top-color: var(--l-line); }
   .blog-post.is-light .blog-post-cta-text { color: var(--l-ink); }
@@ -959,13 +1028,16 @@ const faqSchema = article.faqs?.length ? {
   @media (min-width: 1024px) {
     .blog-post.is-light .blog-post-sidebar-card {
       border-color: var(--l-line);
-      background: #ffffff;
-      box-shadow: 0 10px 30px rgba(20, 16, 6, 0.07);
+      background: var(--l-card);
+      box-shadow: var(--l-shadow);
     }
-    .blog-post.is-light .blog-post-sidebar-label { color: #6f5500; }
+    .blog-post.is-light .blog-post-sidebar { scrollbar-color: var(--l-thumb) transparent; }
+  .blog-post.is-light .blog-post-sidebar::-webkit-scrollbar-thumb { background: var(--l-thumb); }
+  .blog-post.is-light .blog-post-sidebar::-webkit-scrollbar-thumb:hover { background: var(--l-thumb-hover); }
+  .blog-post.is-light .blog-post-sidebar-label { color: var(--l-accent-deep); }
     .blog-post.is-light .blog-post-toc li { color: var(--l-ink-soft); }
     .blog-post.is-light .blog-post-toc a:hover { color: var(--l-link); }
-    .blog-post.is-light .blog-post-sidebar-cta { background: linear-gradient(160deg, rgba(253, 203, 8, 0.18) 0%, #ffffff 70%); }
+    .blog-post.is-light .blog-post-sidebar-cta { background: linear-gradient(160deg, rgba(253, 203, 8, 0.18) 0%, var(--l-card) 70%); }
   }
 
   /* ---- Author box (light treatment) ---- */
