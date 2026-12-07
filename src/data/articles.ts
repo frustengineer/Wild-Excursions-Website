@@ -15,6 +15,10 @@ import tadobaHyderabadRoad from '../../home_images/forest-safari-road-01.webp';
 import tadobaKolkataHero from '../assets/stock/tadoba-tiger-maya-stock-01.webp';
 import bandhavgarhKolkataHero from '../assets/stock/bandhavgarh-tiger-stock-01.webp';
 import bandhavgarhKolkataPark from '../../tour_jungle/bandhavgarh.webp';
+import blackPantherHero from '../assets/stock/nagarhole-black-leopard-branch-stock-01.webp';
+import blackPantherRest from '../assets/stock/kabini-black-leopard-resting-stock-01.webp';
+import blackPantherTrack from '../assets/stock/kabini-black-leopard-track-stock-01.webp';
+import blackPantherTadoba from '../assets/stock/tadoba-leopard-waterhole-stock-01.webp';
 import { seoArticles } from './seoArticles';
 
 export interface ArticleSection {
@@ -58,6 +62,211 @@ export interface Article {
 }
 
 export const articles: Article[] = [
+  {
+    slug: 'black-panther-safari-tour',
+    title: 'Black Panther Safari Tour: Tadoba & Pench',
+    metaTitle: 'Black Panther Safari Tour in India – Tadoba & Pench',
+    metaDescription:
+      "Track India's black panther on a 7-day Tadoba & Pench safari from Nagpur. Expert naturalists, buffer and core zones, permits handled. Plan your tour today.",
+    category: 'Tadoba',
+    date: 'December 7, 2026',
+    readTime: '11 min read',
+    theme: 'light',
+    author: { name: 'Hardik Patel', role: 'Founder' },
+    image: blackPantherHero,
+    heroImages: [blackPantherHero, blackPantherRest, blackPantherTadoba, blackPantherTrack],
+    excerpt:
+      'Central India is one of the few places on earth where you can look for a black panther and a Bengal tiger on the same trip. Here is where the melanistic leopards of Tadoba and Pench have actually been seen, what your odds really are, and how a seven-day safari from Nagpur is put together.',
+    quickAnswer:
+      'A black panther in India is not a separate species — it is an <a href="/wildlife/indian-leopard/">Indian leopard</a> (<em>Panthera pardus fusca</em>) carrying a recessive gene for melanism, which floods the coat with dark pigment. In good light you can still see the rosettes underneath. India’s most reliable place to see one is Kabini in Karnataka, but central India now has its own: melanistic leopards have been recorded and photographed in <strong>Pench</strong> (Madhya Pradesh) since 2020 and in <strong>Tadoba-Andhari</strong> (Maharashtra) since 2018, both within a few hours of Nagpur. No operator can promise a sighting — these are single, shy animals — but a trip built around both reserves gives you two chances at a panther and some of the best tiger odds in India alongside it.',
+    factTable: {
+      caption: 'Black panther safari — trip at a glance',
+      head: ['Detail', 'What to expect'],
+      rows: [
+        ['Duration', '6 nights / 7 days, with a shorter 4N/5D Pench-only option'],
+        ['Start and end', 'Nagpur airport or railway station'],
+        ['Reserves', 'Tadoba-Andhari Tiger Reserve (Maharashtra) and Pench Tiger Reserve (Madhya Pradesh)'],
+        ['Safaris', '10 jeep safaris across core and buffer zones'],
+        ['Best season', 'March to June for the clearest odds; October to February for cooler, greener drives'],
+        ['Monsoon', 'Core zones close roughly 1 July – 30 September; buffer gates stay open'],
+        ['Group', 'Private 6-seater Gypsy, 1–6 guests'],
+        ['Price', 'Quoted to your dates, lodges and group size — ask for a costing'],
+      ],
+    },
+    sections: [
+      {
+        heading: 'What a black panther actually is',
+        paragraphs: [
+          'A black panther is not a species. In India the name refers to an Indian leopard born with melanism, a recessive genetic trait that loads the coat with dark pigment. The animal is the same leopard in every other respect — same size, same diet, same behaviour — and the familiar rosettes are still there, visible as a darker pattern against the black when the light falls side-on.',
+          'Because the trait is recessive, two normally coloured leopards can produce a black cub. That is exactly what happened in Pench, where the black leopard that drew national attention was one of a litter born to an ordinary spotted mother.',
+          'Melanism is most often associated with the wet evergreen forests of the Western Ghats, where a dark coat is thought to help in low light. That is why central India’s records surprised people: Tadoba and Pench are dry deciduous forests of teak and bamboo, bright and open for much of the year. The animals are there regardless.',
+        ],
+        image: 'kabini-black-leopard-resting-stock-01',
+      },
+      {
+        heading: 'Where black panthers have been seen in central India',
+        paragraphs: [
+          'Two reserves carry nearly all of central India’s records, and a third sits close enough to add on. The table below is what is actually on the record — reported sightings and camera-trap evidence, not forecasts.',
+          'A note on reading it: a record is a sighting, not a schedule. None of these zones has a resident animal that appears to order.',
+        ],
+        table: {
+          caption: 'Recorded melanistic leopard sightings in central India',
+          head: ['Reserve', 'What was recorded', 'When'],
+          rows: [
+            ['Tadoba-Andhari (Maharashtra)', 'Camera trap in the Botezari area, on the Kolsa–Moharli boundary', '2014'],
+            ['Tadoba-Andhari', 'First tourist sighting — a visiting Belgian family, Kolsa zone near Shivanjhari waterhole', 'May 2018'],
+            ['Pench (Madhya Pradesh)', 'Sighted by tourists, then again in September; cub of a spotted mother', 'July 2020'],
+            ['Pench', 'Forest department released camera-trap photographs confirming the animal', 'November 2020'],
+            ['Navegaon-Nagzira (Maharashtra)', 'Black panther recorded in the reserve', '2021'],
+            ['Pench', 'Black leopard photographed alongside its mother', 'May 2024'],
+            ['Pench — Mogarkasa', 'Black leopard sighted near Mogarkasa gate', 'August 2025'],
+          ],
+        },
+        image: 'tadoba-leopard-waterhole-stock-01',
+      },
+      {
+        heading: 'Pench: the Jungle Book forest with a real Bagheera',
+        paragraphs: [
+          'Pench is the forest Kipling wrote about, and since 2020 it has had a black leopard of its own. The animal was seen by tourists in July that year and photographed again in September, and in November the forest department released camera-trap images confirming it — one of three cubs born to a normally coloured female. It has been seen since with its mother, and more recently near the Mogarkasa gate.',
+          'Pench matters for a second reason. Its buffer gates stay open through the monsoon, when the core zones of most central Indian reserves close from around 1 July to 30 September. That makes a monsoon black panther trip possible here when it is not possible almost anywhere else in the region. Gate lists and dates change year to year, so we confirm the open gates with the forest department before quoting monsoon dates.',
+          'For permits and gate detail, see our <a href="/pench-jungle-safari-booking/">Pench safari booking guide</a> and the <a href="/pench/gates/turia/">Turia gate</a> page.',
+        ],
+        image: 'pench-reservoir-trees-stock-01',
+        tourCards: ['pench-tiger-safari', 'pench-weekend-safari', 'pench-extended-safari', 'pench-grand-safari'],
+      },
+      {
+        heading: 'Tadoba: the best tiger odds in India, and a black leopard too',
+        paragraphs: [
+          'Tadoba-Andhari’s melanistic leopard was on camera long before it was on anyone’s photo gallery: a camera trap caught it in the Botezari area on the Kolsa–Moharli boundary in 2014. The first tourist sighting came in May 2018, when a visiting Belgian family on an evening drive in the Kolsa zone found it near the Shivanjhari waterhole while looking for a tigress.',
+          'What makes Tadoba worth the days regardless is the tiger density — 6.46 adult tigers per 100 sq km on 2023 Phase IV monitoring, among the highest of any Indian reserve — and terrain that is open enough to actually see them. A day the panther stays hidden is rarely an empty day here.',
+          'Permits, gates and zone choice are covered in our <a href="/tadoba-jungle-safari-booking/">Tadoba safari booking guide</a>, and the <a href="/tadoba/gates/pangdi/">Pangdi buffer gate</a> page covers one of the quieter entries we use.',
+        ],
+        image: 'tadoba-tiger-maya-stock-01',
+        tourCards: ['tadoba-short-safari', 'tadoba-tiger-safari', 'tadoba-extended-safari', 'tadoba-grand-safari'],
+      },
+      {
+        heading: 'Your seven days, day by day',
+        paragraphs: [
+          'The shape below is the trip we run most often. Zone choice on each day is made by your naturalist on the morning, from what the forest guides and trackers reported the previous evening — a fixed zone plan printed weeks ahead is worth very little on the ground.',
+        ],
+        table: {
+          caption: '6 nights / 7 days — Nagpur to Tadoba to Pench',
+          head: ['Day', 'Where', 'What happens'],
+          rows: [
+            ['Day 1', 'Nagpur → Tadoba', 'Pickup at the airport or station, drive to your lodge on the buffer edge, evening briefing on recent sightings'],
+            ['Day 2', 'Tadoba', 'Morning core-zone safari for tigers; afternoon in a buffer zone with leopard activity'],
+            ['Day 3', 'Tadoba', 'Two safaris, zones chosen on the day from fresh pugmarks and alarm calls'],
+            ['Day 4', 'Tadoba → Pench', 'Morning safari, then the road to Pench; overnight near Turia or Khawasa'],
+            ['Day 5', 'Pench buffer', 'Two safaris in the buffer, where the black leopard records have come from'],
+            ['Day 6', 'Pench core', 'Turia core zone for tigers, leopards and wild dogs'],
+            ['Day 7', 'Pench → Nagpur', 'Optional dawn safari, then the drive back for your flight or train'],
+          ],
+        },
+        image: 'pench-langur-teak-stock-01',
+      },
+      {
+        heading: 'What is included',
+        paragraphs: [
+          'Every jeep safari permit, booked the moment the forest department window opens — the popular gates sell out in seconds, and this is the part most trips get wrong. A private 6-seater Gypsy and a licensed forest guide on every drive. A Wild Excursions naturalist with you throughout, not just a driver. Six nights in lodges we have stayed in ourselves, all meals, and all transfers from and to Nagpur in a private air-conditioned vehicle. A daily sighting log, and your naturalist’s camera settings for the light you are actually in.',
+          'Not included: flights or trains to Nagpur, still and video camera fees where the reserve charges them, tips, personal expenses and travel insurance.',
+        ],
+      },
+      {
+        heading: 'Your real chances of seeing one',
+        paragraphs: [
+          'We will not pretend otherwise: nobody can promise you a black panther. Central India holds a small number of melanistic leopards, each one a single animal with a large range, and whether you see it depends on where it moved that week. Any operator quoting you a percentage on a black panther is making it up.',
+          'What can be influenced is the number of chances you get and where you spend them — more drives, in the zones with recent records, with a naturalist who talks to the forest guides every evening, and permits booked for the gates that matter rather than whatever was left.',
+          'The tiger side of the trip is a different matter. Across our safaris, 98.7% of guests have seen a tiger, and Tadoba and Pench are two of the reasons why.',
+        ],
+        image: 'kabini-black-leopard-track-stock-01',
+      },
+      {
+        heading: 'When to go',
+        paragraphs: [
+          'March to June gives the clearest odds. The forest sheds its leaves, the waterholes shrink to a handful, and animals come to them in the open. It is also genuinely hot — up to 45°C in May — so drives are early and late, with the middle of the day spent out of the sun.',
+          'October to February is cooler and greener, with good sightings that sharpen from mid-December as the undergrowth thins. It is the easier trip if you are travelling with children or parents.',
+          'July to September closes the core zones, but Pench’s buffer gates stay open, so a monsoon trip is possible — green, empty of crowds, and with the lowest odds of the year. We confirm each year’s open gates with the forest department before quoting these dates.',
+        ],
+        table: {
+          caption: 'Season by season',
+          head: ['Season', 'Conditions', 'Sighting odds'],
+          rows: [
+            ['March – June', 'Dry, bare forest, up to 45°C in May', 'Best — animals concentrate at shrinking water'],
+            ['October – February', 'Cool mornings, green cover thinning from December', 'Good, and the most comfortable drives'],
+            ['July – September', 'Monsoon; core zones closed, Pench buffer open', 'Lowest, but the forest is at its most beautiful'],
+          ],
+        },
+        image: 'pench-tiger-meadow-stock-01',
+      },
+      {
+        heading: 'Ways to change the trip',
+        paragraphs: [
+          'Short on time: a 4-night, 5-day Pench-only version keeps the buffer drives and drops the Tadoba leg. Travelling for photography: extra drives and, where the reserve allows it, full-day permits in Tadoba, which take you past the midday gate change most jeeps are bound by. Travelling comfortably: we can move the whole trip up to the luxury lodges at both reserves.',
+          'Wanting a third chance at a panther: Navegaon-Nagzira, around two hours from Nagpur, recorded one in 2021 and slots in as an extension. Wanting the best odds in the country: Kabini in Karnataka is where India’s most-photographed black leopards live, and we can build a separate leg there.',
+        ],
+      },
+      {
+        heading: 'Best wildlife experiences across central India',
+        paragraphs: [
+          'A black panther trip is one way into these forests. If you have longer, the multi-park circuits below link the same reserves with Kanha, Bandhavgarh and Panna on one route — more forests, more habitats, and far better odds of the full cast: tiger, leopard, dhole, sloth bear and gaur.',
+        ],
+        circuitCards: [
+          'tadoba-pench-tiger-safari',
+          'jungle-book-trail',
+          'madhya-pradesh-tiger-triangle',
+          'tigers-of-central-india',
+          'tiger-heartland-grand-circuit',
+          'maharashtra-tiger-trail',
+        ],
+      },
+      {
+        heading: 'Where to go next',
+        paragraphs: [
+          'Read the background: <a href="/blogs/black-panther-in-india/">black panther in India — facts and where to see one</a> covers the genetics and every site in the country, not just these two reserves.',
+          'Plan the practical side: <a href="/tadoba-jungle-safari-booking/">Tadoba safari booking</a> and <a href="/pench-jungle-safari-booking/">Pench safari booking</a> explain permits, gates and timings. <a href="/best-luxury-resorts-in-tadoba/">Luxury resorts in Tadoba</a> covers where to stay.',
+          'Go deeper on the animal: our <a href="/wildlife/indian-leopard/">Indian leopard</a> encyclopedia entry covers range, behaviour and how leopards share these forests with tigers.',
+        ],
+        image: 'collarwali-pench-forest-stock-01',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Where is the best place to see a black panther in India?',
+        answer:
+          'Kabini, in Nagarhole National Park, Karnataka, is the best-known and most reliable place in the country. In central India, Pench in Madhya Pradesh and Tadoba-Andhari in Maharashtra hold the records, with the advantage that you are also in two of India’s strongest tiger reserves.',
+      },
+      {
+        question: 'Is a black panther a different animal from a leopard?',
+        answer:
+          'No. A black panther in India is an Indian leopard with melanism, a recessive genetic trait that darkens the coat. It is the same species, and the rosettes are still visible in the right light.',
+      },
+      {
+        question: 'How many black panthers are there in India?',
+        answer:
+          'There is no official count. Melanistic leopards are not counted separately from leopards in national estimates. Records are concentrated in the Western Ghats, with scattered sightings in the Northeast and a small number in central Indian reserves.',
+      },
+      {
+        question: 'Can I see a black panther during the monsoon?',
+        answer:
+          'It is possible in Pench, where the buffer gates stay open while core zones close from around 1 July to 30 September. Odds are lower than in the dry season, and the gate list changes year to year, so we confirm it with the forest department before quoting monsoon dates.',
+      },
+      {
+        question: 'Can you guarantee a black panther sighting?',
+        answer:
+          'No, and we would not trust anyone who does. These are individual, shy animals with large ranges. What we can do is put you in the right zones for more drives, with a naturalist tracking the week’s reports.',
+      },
+      {
+        question: 'How do I book?',
+        answer:
+          'Send your dates and group size through the enquiry form or on WhatsApp. We confirm lodges first, then book every safari permit the moment the forest department booking window opens.',
+      },
+    ],
+    relatedLink: {
+      label: 'Black panther in India',
+      href: '/blogs/black-panther-in-india/',
+      text: 'the facts, the genetics and every place in the country you can look for one',
+    },
+  },
   {
     slug: 'tadoba-package-from-kolkata',
     title: 'Tadoba Package from Kolkata: Routes, Itineraries and Costs (2026–27)',

@@ -2646,7 +2646,7 @@ const articleContent = [
   },
   {
     "slug": "black-panther-in-india",
-    "quickAnswer": "A black panther in India is a <strong>melanistic leopard</strong>: an ordinary leopard (Panthera pardus) with a gene variant that makes its coat almost black. The best-known places to see one are <strong>Kabini in Nagarhole</strong> (Karnataka), the <strong>Kali (Dandeli-Anshi) Tiger Reserve</strong>, and Central Indian reserves such as <strong>Pench</strong>, where a black cub named Bagheera was photographed in 2024, and <strong>Tadoba</strong>. Sightings are rare and never guaranteed. <a href=\"/best-places-to-see-leopards-in-india/\">Where to see leopards</a>",
+    "quickAnswer": "A black panther in India is a <strong>melanistic leopard</strong>: an ordinary leopard (Panthera pardus) with a gene variant that makes its coat almost black. The best-known places to see one are <strong>Kabini in Nagarhole</strong> (Karnataka), the <strong>Kali (Dandeli-Anshi) Tiger Reserve</strong>, and Central Indian reserves such as <strong>Pench</strong>, where a black cub named Bagheera was photographed in 2024, and <strong>Tadoba</strong>. Sightings are rare and never guaranteed. <a href=\"/best-places-to-see-leopards-in-india/\">Where to see leopards</a> · <a href=\"/blogs/black-panther-safari-tour/\">Join our black panther safari</a>",
     "title": "Black Panther in India: Where to See One, and What It Really Is",
     "metaTitle": "Black Panther in India: Where to See One (Pench, Kabini)",
     "metaDescription": "Black panther in India: what melanism is, where black leopards live (Kabini, Kali, Pench, Tadoba), Pench’s Bagheera cub, best season and how to plan.",
