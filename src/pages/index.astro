@@ -7,6 +7,7 @@ import ReviewsSection from '../components/ReviewsSection.astro';
 import allFaqs from '../data/faqs.json';
 import { articles } from '../data/articles';
 import { tours } from '../data/tours';
+import { circuits } from '../data/circuits';
 import { testimonialsByJungle } from '../data/testimonials';
 import { getJungleHomeImages, getJungleWildlifePool } from '../utils/homeGallery';
 import logo from '../assets/logo.webp';
@@ -209,6 +210,28 @@ const flagshipTours = tours
     if (ai !== -1 || bi !== -1) return (ai === -1 ? junglePriority.length : ai) - (bi === -1 ? junglePriority.length : bi);
     return a.jungleLabel.localeCompare(b.jungleLabel);
   });
+
+/**
+ * Every multi-park circuit we run, for the rail below Featured Tours. Read
+ * straight from circuits.ts so the homepage cannot fall behind the catalogue.
+ */
+const circuitCards = await Promise.all(
+  circuits.map(async (entry) => ({
+    name: entry.name,
+    meta: `${entry.duration} · ${entry.region}`,
+    text: entry.summary,
+    href: entry.href,
+    image: await getImage({
+      src: entry.photo,
+      width: 520,
+      height: 390,
+      fit: 'cover',
+      position: 'entropy',
+      format: 'webp',
+      quality: 78,
+    }),
+  }))
+);
 
 const featuredJungleOrder = ['tadoba', 'pench', 'kanha', 'bandhavgarh', 'satpura', 'tipeshwar'];
 
@@ -540,11 +563,32 @@ const supportChatMessages = [
       <ul class="hidden items-center gap-5 text-[10px] font-bold uppercase tracking-[0.11em] lg:flex xl:gap-7">
         <li><a href="/" class="wild-nav-link">Home</a></li>
         <li><a href="/about/" class="wild-nav-link">About</a></li>
+    <li class="wild-nav-item wild-nav-item--tours">
+          <a href="/tiger-safari-tours/" class="wild-nav-link">Wildlife Experiences</a>
+          <div class="wild-tours-menu wild-tours-menu--experiences">
+            <span class="wild-tours-menu-arrow" aria-hidden="true"></span>
+            <p class="wild-tours-menu-heading" id="home-experiences">Ways to travel</p>
+            <div class="wild-tours-menu-grid" aria-labelledby="home-experiences">
+              <a href="/tiger-safari-tours/" class="wild-tours-menu-link">Tiger Safari Tours</a>
+
+                    <a href="/luxury-tiger-safaris/" class="wild-tours-menu-link">Luxury Tiger Safaris</a>
+              <a href="/tiger-safari-tours/tadoba-luxury-safari/" class="wild-tours-menu-link">Tadoba Luxury Safari</a>
+              <a href="/tiger-safari-tours/luxury-central-india-safari/" class="wild-tours-menu-link">Luxury Central India Safari</a>
+              <a href="/wildlife-photography-tours-india/" class="wild-tours-menu-link">Wildlife Photography Tours</a>
+              <a href="/tadoba-photography-safari/" class="wild-tours-menu-link">Tadoba Photography Safari</a>
+              <a href="/pench-photography-safari/" class="wild-tours-menu-link">Pench Photography Safari</a>
+              <a href="/tiger-safari-tours/birding-in-western-ghats/" class="wild-tours-menu-link">Birding in the Western Ghats</a>
+                  <a href="/customize-trip/" class="wild-tours-menu-link">Build your own trip</a>
+            </div>
+            <a href="/tiger-safari-tours/" class="wild-tours-menu-viewall">See every circuit &rarr;</a>
+          </div>
+        </li>
         <li class="wild-nav-item wild-nav-item--tours">
           <a href="/tours/" class="wild-nav-link">Tours</a>
           <div class="wild-tours-menu">
             <span class="wild-tours-menu-arrow" aria-hidden="true"></span>
-            <div class="wild-tours-menu-grid">
+            <p class="wild-tours-menu-heading" id="home-tours-parks">National Parks</p>
+            <div class="wild-tours-menu-grid" aria-labelledby="home-tours-parks">
               {flagshipTours.map((t) => (
                 <a href={`/tours/${t.jungle}/`} class="wild-tours-menu-link">{t.name}</a>
               ))}
@@ -1050,6 +1094,44 @@ const supportChatMessages = [
       </div>
     </div>
   </section>
+
+  <section class="home-circuits" aria-labelledby="home-circuits-title">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-10">
+      <div class="home-circuits-head">
+        <h2 id="home-circuits-title">Multi-park tiger safari circuits</h2>
+        <a href="/tiger-safari-tours/">See every circuit &rarr;</a>
+      </div>
+      <p class="home-circuits-intro">
+        One route through several reserves, on one permit chain and with the same naturalist throughout
+        &mdash; from a six-day pair of parks to a sixteen-day crossing of five.
+      </p>
+
+      <div class="home-circuits-wrap relative mt-8 sm:px-14 lg:px-16">
+        <button type="button" class="home-circuits-arrow is-prev" data-circuits-prev aria-label="Previous circuits">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+        <ul class="home-circuits-rail" data-circuits-rail tabindex="0" role="group" aria-label="Multi-park circuits, scroll sideways">
+          {circuitCards.map((c) => (
+            <li class="home-circuit-card">
+              <a href={c.href}>
+                <img src={c.image.src} width={c.image.attributes.width} height={c.image.attributes.height} alt={c.name} loading="lazy" decoding="async" />
+                <div class="home-circuit-body">
+                  <p class="home-circuit-meta">{c.meta}</p>
+                  <h3>{c.name}</h3>
+                  <p class="home-circuit-text">{c.text}</p>
+                  <span class="home-circuit-cta" aria-hidden="true">View tour &rarr;</span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <button type="button" class="home-circuits-arrow is-next" data-circuits-next aria-label="More circuits">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
 
   <script>
     import Swiper from 'swiper';
@@ -2478,7 +2560,54 @@ const supportChatMessages = [
     initScrollReveal();
   </script>
 
+  <script>
+    // Circuits rail: arrows, wrap-around at either end, and a slow auto-advance
+    // that pauses while the reader is interacting and is off entirely for
+    // anyone who asked for reduced motion.
+    (() => {
+      const rail = document.querySelector<HTMLElement>('[data-circuits-rail]');
+      const prev = document.querySelector<HTMLButtonElement>('[data-circuits-prev]');
+      const next = document.querySelector<HTMLButtonElement>('[data-circuits-next]');
+      if (!rail || !prev || !next) return;
+
+      const step = () => (rail.querySelector<HTMLElement>('li')?.offsetWidth ?? 320) + 24;
+      const atEnd = () => rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
+      const atStart = () => rail.scrollLeft <= 2;
+
+      // Wrapping is what makes it a loop rather than a dead end.
+      const goNext = () => (atEnd() ? rail.scrollTo({ left: 0 }) : rail.scrollBy({ left: step() }));
+      const goPrev = () =>
+        atStart() ? rail.scrollTo({ left: rail.scrollWidth }) : rail.scrollBy({ left: -step() });
+
+      next.addEventListener('click', goNext);
+      prev.addEventListener('click', goPrev);
+
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let timer: ReturnType<typeof setInterval> | null = null;
+      const stop = () => {
+        if (timer) clearInterval(timer);
+        timer = null;
+      };
+      const play = () => {
+        if (timer || still.matches || document.hidden) return;
+        timer = setInterval(goNext, 4000);
+      };
+
+      // Hovering, focusing or touching the rail means the reader is reading it.
+      ['pointerenter', 'focusin', 'touchstart'].forEach((e) => rail.addEventListener(e, stop, { passive: true }));
+      ['pointerleave', 'focusout'].forEach((e) => rail.addEventListener(e, play));
+      document.addEventListener('visibilitychange', () => (document.hidden ? stop() : play()));
+      still.addEventListener('change', () => (still.matches ? stop() : play()));
+
+      // Only run while the section is actually on screen.
+      new IntersectionObserver(
+        (entries) => entries.forEach((entry) => (entry.isIntersecting ? play() : stop())),
+        { threshold: 0.25 }
+      ).observe(rail);
+    })();
+  </script>
 </Layout>
+
 
 <style>
   .home-deferred-section {
@@ -2699,7 +2828,22 @@ const supportChatMessages = [
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
+    /* Closing waits 350ms so the pointer can cross the gap between the nav
+       item and the panel without the menu vanishing underneath it. Opening
+       stays immediate -- the delay is reset to 0 on the :hover rule below. */
+    transition: opacity 180ms ease 350ms, transform 180ms ease 350ms, visibility 0s linear 530ms;
+  }
+
+  /* Invisible bridge over that same gap, so the pointer never actually leaves
+     the nav item on the way down. */
+  .wild-nav-item--tours::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 12rem;
+    height: 1.4rem;
+    transform: translateX(-50%);
   }
 
   .wild-nav-item--tours:hover .wild-tours-menu,
@@ -2709,6 +2853,7 @@ const supportChatMessages = [
     visibility: visible;
     pointer-events: auto;
     transform: translate(-50%, 0);
+    transition-delay: 0s;
   }
 
   .wild-tours-menu-arrow {
@@ -2720,6 +2865,16 @@ const supportChatMessages = [
     transform: translateX(-50%) rotate(45deg);
     border-radius: 0.2rem 0 0 0;
     background: #ffffff;
+  }
+
+  .wild-tours-menu-heading {
+    margin: 0 0 0.6rem;
+    padding: 0 0.5rem;
+    color: #a78700;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
   }
 
   .wild-tours-menu-grid {
@@ -5963,256 +6118,81 @@ const supportChatMessages = [
       transition: none;
     }
   }
+  /* Multi-park circuits rail. Dark, to sit with the rest of the homepage;
+     the same card shape the circuit pages use, in the homepage palette. */
+  .home-circuits { padding: clamp(3rem, 6vw, 4.5rem) 0; background: #0b0b0b; color: #fffbeb; }
+
+  .home-circuits-head {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    justify-content: space-between; gap: 0.75rem;
+  }
+  .home-circuits-head h2 {
+    margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; letter-spacing: -0.015em;
+  }
+  .home-circuits-head a { color: #fdcb08; font-size: 0.88rem; font-weight: 600; text-decoration: none; }
+  .home-circuits-head a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .home-circuits-intro {
+    max-width: 46rem; margin: 0.6rem 0 0;
+    color: rgba(255, 251, 235, 0.62); font-size: 0.95rem; line-height: 1.65;
+  }
+
+  .home-circuits-wrap { position: relative; margin-top: 1.75rem; }
+
+  .home-circuits-rail {
+    display: flex; gap: 1.5rem; margin: 0; padding: 0.25rem 0 1rem; list-style: none;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+  .home-circuits-rail::-webkit-scrollbar { display: none; }
+  .home-circuits-rail:focus-visible { outline: 2px solid #fdcb08; outline-offset: 4px; }
+
+  .home-circuit-card {
+    flex: 0 0 calc(100% - 1rem); scroll-snap-align: start;
+    border: 1px solid rgba(255, 251, 235, 0.12); border-radius: 14px;
+    background: #151515; overflow: hidden;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.35s ease;
+  }
+  .home-circuit-card:hover { transform: translateY(-5px); border-color: rgba(253, 203, 8, 0.45); }
+  .home-circuit-card a { display: block; color: inherit; text-decoration: none; }
+  .home-circuit-card img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; }
+
+  .home-circuit-body { padding: 1rem 1.1rem 1.2rem; }
+  .home-circuit-meta {
+    margin: 0 0 0.35rem; color: #fdcb08; font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .home-circuit-body h3 { margin: 0 0 0.45rem; font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+  .home-circuit-text {
+    display: -webkit-box; overflow: hidden; margin: 0 0 0.8rem;
+    color: rgba(255, 251, 235, 0.66); font-size: 0.86rem; line-height: 1.55;
+    -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  }
+  .home-circuit-cta { color: #fdcb08; font-size: 0.84rem; font-weight: 700; }
+
+  .home-circuits-arrow {
+    position: absolute; top: 40%; z-index: 2; display: none;
+    width: 2.6rem; height: 2.6rem; place-items: center;
+    border: 1px solid rgba(255, 251, 235, 0.25); border-radius: 999px;
+    background: rgba(10, 10, 10, 0.75); color: #fffbeb; cursor: pointer;
+    transform: translateY(-50%); transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .home-circuits-arrow:hover { background: #fdcb08; border-color: #fdcb08; color: #171717; }
+  .home-circuits-arrow.is-prev { left: 0.5rem; }
+  .home-circuits-arrow.is-next { right: 0.5rem; }
+  @media (min-width: 640px) {
+    .home-circuit-card { flex-basis: calc((100% - 1.5rem) / 2); }
+  }
+
+  @media (min-width: 1024px) {
+    .home-circuit-card { flex-basis: calc((100% - 3rem) / 3); }
+  }
+
+  @media (min-width: 1024px) { .home-circuits-arrow { display: grid; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-circuits-rail { scroll-behavior: auto; }
+    .home-circuit-card { transition: none; }
+    .home-circuit-card:hover { transform: none; }
+  }
 </style>
-
-<script>
-  const searchDialog = document.querySelector<HTMLDialogElement>('[data-search-dialog]');
-  const searchOpenButtons = document.querySelectorAll<HTMLButtonElement>('[data-search-open]');
-  const searchClose = document.querySelector<HTMLButtonElement>('[data-search-close]');
-
-  searchOpenButtons.forEach((button) => button.addEventListener('click', () => searchDialog?.showModal()));
-  searchClose?.addEventListener('click', () => searchDialog?.close());
-  searchDialog?.addEventListener('click', (event) => {
-    if (event.target === searchDialog) searchDialog.close();
-  });
-
-  const journeySearchForm = document.querySelector<HTMLFormElement>('[data-journey-search-form]');
-  journeySearchForm?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const destination = journeySearchForm.querySelector<HTMLSelectElement>('[name="destination"]')?.value;
-    const month = journeySearchForm.querySelector<HTMLSelectElement>('[name="month"]')?.value;
-    if (!destination || !month) return;
-    window.location.assign(`/tours/${destination}?month=${encodeURIComponent(month)}#departures`);
-  });
-
-  const enquireForm = document.querySelector<HTMLFormElement>('.enquire-form');
-
-  function initEnquireDatePicker() {
-    const selector = enquireForm?.querySelector<HTMLElement>('[data-enquire-date-selector]');
-    const trigger = selector?.querySelector<HTMLButtonElement>('[data-enquire-date-trigger]');
-    const panel = selector?.querySelector<HTMLElement>('[data-enquire-date-panel]');
-    const summary = selector?.querySelector<HTMLElement>('[data-enquire-date-summary]');
-    const startInput = selector?.querySelector<HTMLInputElement>('[data-enquire-date-value]');
-    const endInput = selector?.querySelector<HTMLInputElement>('[data-enquire-date-end-value]');
-    const monthLabel = selector?.querySelector<HTMLElement>('[data-enquire-date-month-label]');
-    const grid = selector?.querySelector<HTMLElement>('[data-enquire-date-grid]');
-    const prevBtn = selector?.querySelector<HTMLButtonElement>('[data-enquire-date-prev]');
-    const nextBtn = selector?.querySelector<HTMLButtonElement>('[data-enquire-date-next]');
-    if (!selector || !trigger || !panel || !summary || !startInput || !endInput || !monthLabel || !grid || !prevBtn || !nextBtn) return;
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    let viewYear = today.getFullYear();
-    let viewMonth = today.getMonth();
-    let rangeStart: Date | null = null;
-    let rangeEnd: Date | null = null;
-
-    const toISO = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const formatLabel = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-    const formatRange = (start: Date, end: Date) => {
-      const sameMonthYear = start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear();
-      if (sameMonthYear) {
-        const monthYear = end.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
-        return `${start.getDate()} - ${end.getDate()} ${monthYear}`;
-      }
-      const sameYear = start.getFullYear() === end.getFullYear();
-      const startLabel = start.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: sameYear ? undefined : 'numeric' });
-      return `${startLabel} - ${formatLabel(end)}`;
-    };
-
-    const renderCalendar = () => {
-      monthLabel.textContent = new Date(viewYear, viewMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-      grid.innerHTML = '';
-      const firstWeekday = new Date(viewYear, viewMonth, 1).getDay();
-      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-
-      for (let i = 0; i < firstWeekday; i++) grid.appendChild(document.createElement('span'));
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const cellDate = new Date(viewYear, viewMonth, day);
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = String(day);
-        button.dataset.dateIso = toISO(cellDate);
-        if (cellDate < today) button.disabled = true;
-        if (rangeStart && toISO(cellDate) === toISO(rangeStart)) button.classList.add('is-range-start');
-        if (rangeEnd && toISO(cellDate) === toISO(rangeEnd)) button.classList.add('is-range-end');
-        if (rangeStart && rangeEnd && cellDate > rangeStart && cellDate < rangeEnd) button.classList.add('is-in-range');
-        grid.appendChild(button);
-      }
-    };
-
-    trigger.addEventListener('click', () => {
-      const open = trigger.getAttribute('aria-expanded') === 'true';
-      trigger.setAttribute('aria-expanded', String(!open));
-      panel.hidden = open;
-      if (!open) renderCalendar();
-    });
-
-    prevBtn.addEventListener('click', () => {
-      viewMonth -= 1;
-      if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
-      renderCalendar();
-    });
-
-    nextBtn.addEventListener('click', () => {
-      viewMonth += 1;
-      if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
-      renderCalendar();
-    });
-
-    grid.addEventListener('click', (event) => {
-      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-date-iso]');
-      if (!button || button.disabled) return;
-      const chosen = new Date(`${button.dataset.dateIso}T00:00:00`);
-      if (!rangeStart || rangeEnd || chosen < rangeStart) {
-        rangeStart = chosen;
-        rangeEnd = null;
-        startInput.value = button.dataset.dateIso ?? '';
-        endInput.value = '';
-        summary.textContent = `${formatLabel(rangeStart)} — Select end date`;
-      } else {
-        rangeEnd = chosen;
-        endInput.value = button.dataset.dateIso ?? '';
-        summary.textContent = formatRange(rangeStart, rangeEnd);
-      }
-      renderCalendar();
-      if (rangeEnd) {
-        panel.hidden = true;
-        trigger.setAttribute('aria-expanded', 'false');
-      }
-    });
-
-    document.addEventListener('click', (event) => {
-      if (event.composedPath().includes(selector)) return;
-      panel.hidden = true;
-      trigger.setAttribute('aria-expanded', 'false');
-    });
-  }
-
-  initEnquireDatePicker();
-
-  enquireForm?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    enquireForm.reset();
-    const summary = enquireForm.querySelector<HTMLElement>('[data-enquire-date-summary]');
-    if (summary) summary.textContent = 'Tentative travel dates';
-  });
-
-  const mobileMenuToggle = document.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
-  const mobileMenu = document.querySelector<HTMLElement>('[data-mobile-menu]');
-
-  const closeMobileMenu = () => {
-    mobileMenu?.classList.add('hidden');
-    mobileMenuToggle?.classList.remove('is-open');
-    mobileMenuToggle?.setAttribute('aria-expanded', 'false');
-    mobileMenuToggle?.setAttribute('aria-label', 'Open navigation menu');
-  };
-
-  mobileMenuToggle?.addEventListener('click', () => {
-    const willOpen = mobileMenu?.classList.contains('hidden');
-    mobileMenu?.classList.toggle('hidden', !willOpen);
-    mobileMenuToggle.classList.toggle('is-open', Boolean(willOpen));
-    mobileMenuToggle.setAttribute('aria-expanded', String(Boolean(willOpen)));
-    mobileMenuToggle.setAttribute('aria-label', willOpen ? 'Close navigation menu' : 'Open navigation menu');
-  });
-
-  mobileMenu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMobileMenu));
-
-  document.addEventListener('click', (event) => {
-    if (!mobileMenu || !mobileMenuToggle || mobileMenu.classList.contains('hidden')) return;
-    const target = event.target as Node;
-    if (!mobileMenu.contains(target) && !mobileMenuToggle.contains(target)) closeMobileMenu();
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeMobileMenu();
-  });
-
-  function initToursMegaMenu() {
-    const item = document.querySelector<HTMLElement>('.wild-nav-item--tours');
-    if (!item) return;
-
-    let closeTimer: ReturnType<typeof setTimeout> | null = null;
-
-    function open() {
-      if (closeTimer) {
-        clearTimeout(closeTimer);
-        closeTimer = null;
-      }
-      item!.classList.add('is-open');
-    }
-
-    function scheduleClose() {
-      if (closeTimer) clearTimeout(closeTimer);
-      closeTimer = setTimeout(() => {
-        item!.classList.remove('is-open');
-      }, 300);
-    }
-
-    item.addEventListener('mouseenter', open);
-    item.addEventListener('mouseleave', scheduleClose);
-    item.addEventListener('focusin', open);
-    item.addEventListener('focusout', (event) => {
-      if (!item!.contains(event.relatedTarget as Node)) scheduleClose();
-    });
-  }
-
-  initToursMegaMenu();
-
-  function initFeatureVideos() {
-    const videos = document.querySelectorAll<HTMLVideoElement>('[data-feature-video]');
-    if (!videos.length) return;
-
-    const loadObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const video = entry.target as HTMLVideoElement;
-          const source = video.dataset.src;
-          if (source && !video.src) video.src = source;
-          observer.unobserve(video);
-        });
-      },
-      { rootMargin: '400px 0px' }
-    );
-
-    const playObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const video = entry.target as HTMLVideoElement;
-          if (entry.isIntersecting) {
-            void video.play().catch(() => {});
-          } else {
-            video.pause();
-          }
-        });
-      },
-      { threshold: 0.2 }
-    );
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    videos.forEach((video) => {
-      loadObserver.observe(video);
-      if (!reduceMotion) playObserver.observe(video);
-    });
-  }
-
-  initFeatureVideos();
-
-  function initJourneySearch() {
-    const form = document.querySelector<HTMLFormElement>('[data-journey-search-form]');
-    if (!form) return;
-
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const destination = form.querySelector<HTMLSelectElement>('[name="destination"]')?.value;
-      const month = form.querySelector<HTMLSelectElement>('[name="month"]')?.value;
-      if (!destination || !month) return;
-      window.location.assign(`/tours/${destination}?month=${encodeURIComponent(month)}#departures`);
-    });
-  }
-
-  initJourneySearch();
-
-</script>

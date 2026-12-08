@@ -77,12 +77,32 @@ const flagshipTours = tours
     <li><a href="/" class="wild-nav-link">Home</a></li>
     <li><a href="/about/" class="wild-nav-link">About</a></li>
     <li><a href="/wildlife-tour-operator-india/" class="wild-nav-link">Why Us</a></li>
-    <li><a href="/wildlife-safari-india/" class="wild-nav-link">Guides</a></li>
+    <li class="wild-nav-item wild-nav-item--tours">
+      <a href="/tiger-safari-tours/" class="wild-nav-link">Wildlife Experiences</a>
+      <div class="wild-tours-menu wild-tours-menu--experiences">
+        <span class="wild-tours-menu-arrow" aria-hidden="true"></span>
+        <p class="wild-tours-menu-heading" id="nav-experiences">Ways to travel</p>
+        <div class="wild-tours-menu-grid" aria-labelledby="nav-experiences">
+          <a href="/tiger-safari-tours/" class="wild-tours-menu-link">Tiger Safari Tours</a>
+
+                    <a href="/luxury-tiger-safaris/" class="wild-tours-menu-link">Luxury Tiger Safaris</a>
+          <a href="/tiger-safari-tours/tadoba-luxury-safari/" class="wild-tours-menu-link">Tadoba Luxury Safari</a>
+          <a href="/tiger-safari-tours/luxury-central-india-safari/" class="wild-tours-menu-link">Luxury Central India Safari</a>
+          <a href="/wildlife-photography-tours-india/" class="wild-tours-menu-link">Wildlife Photography Tours</a>
+          <a href="/tadoba-photography-safari/" class="wild-tours-menu-link">Tadoba Photography Safari</a>
+          <a href="/pench-photography-safari/" class="wild-tours-menu-link">Pench Photography Safari</a>
+          <a href="/tiger-safari-tours/birding-in-western-ghats/" class="wild-tours-menu-link">Birding in the Western Ghats</a>
+          <a href="/customize-trip/" class="wild-tours-menu-link">Build your own trip</a>
+        </div>
+        <a href="/tiger-safari-tours/" class="wild-tours-menu-viewall">See every circuit &rarr;</a>
+      </div>
+    </li>
     <li class="wild-nav-item wild-nav-item--tours">
       <a href="/tours/" class="wild-nav-link">Tours</a>
       <div class="wild-tours-menu">
         <span class="wild-tours-menu-arrow" aria-hidden="true"></span>
-        <div class="wild-tours-menu-grid">
+        <p class="wild-tours-menu-heading" id="wild-tours-parks">National Parks</p>
+        <div class="wild-tours-menu-grid" aria-labelledby="wild-tours-parks">
           {flagshipTours.map((t) => (
             <a href={`/tours/${t.jungle}/`} class="wild-tours-menu-link">{t.name}</a>
           ))}
@@ -149,7 +169,7 @@ const flagshipTours = tours
       <a href="/" class="mobile-menu-link">Home</a>
       <a href="/about/" class="mobile-menu-link">About</a>
       <a href="/wildlife-tour-operator-india/" class="mobile-menu-link">Why Us</a>
-      <a href="/wildlife-safari-india/" class="mobile-menu-link">Safari Guide</a>
+      <a href="/tiger-safari-tours/" class="mobile-menu-link">Wildlife Experiences</a>
       <a href="/tours/" class="mobile-menu-link">Tours</a>
       <a href="/blogs/" class="mobile-menu-link">Blogs</a>
       <a href="/contact/" class="mobile-menu-link">Contact</a>
@@ -550,7 +570,22 @@ const flagshipTours = tours
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
+    /* Closing waits 350ms so the pointer can cross the gap between the nav
+       item and the panel without the menu vanishing underneath it. Opening
+       stays immediate -- the delay is reset to 0 on the :hover rule below. */
+    transition: opacity 180ms ease 350ms, transform 180ms ease 350ms, visibility 0s linear 530ms;
+  }
+
+  /* Invisible bridge over that same gap, so the pointer never actually leaves
+     the nav item on the way down. */
+  .wild-nav-item--tours::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 12rem;
+    height: 1.4rem;
+    transform: translateX(-50%);
   }
 
   .wild-nav-item--tours:hover .wild-tours-menu,
@@ -560,6 +595,7 @@ const flagshipTours = tours
     visibility: visible;
     pointer-events: auto;
     transform: translate(-50%, 0);
+    transition-delay: 0s;
   }
 
   .wild-tours-menu-arrow {
@@ -571,6 +607,16 @@ const flagshipTours = tours
     transform: translateX(-50%) rotate(45deg);
     border-radius: 0.2rem 0 0 0;
     background: #ffffff;
+  }
+
+  .wild-tours-menu-heading {
+    margin: 0 0 0.6rem;
+    padding: 0 0.5rem;
+    color: #a78700;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
   }
 
   .wild-tours-menu-grid {
