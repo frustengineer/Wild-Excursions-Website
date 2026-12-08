@@ -2178,7 +2178,7 @@ const articleContent = [
     "slug": "tigers-and-golden-triangle-tour-guide",
     "title": "Tigers and Golden Triangle Tour: The Complete 12-Night Guide to India's Wild Heart and Its Icons",
     "metaTitle": "Tigers & Golden Triangle Tour: 12-Night India Itinerary",
-    "metaDescription": "Combine India's best tiger reserves with the Taj Mahal, Delhi & Jaipur on a 12-night Tigers & Golden Triangle tour. See the route, best season & how to book.",
+    "metaDescription": "Combine India's best tiger reserves with the Taj Mahal, Delhi and Jaipur on a 12-night Golden Triangle tour. Route, best season and how to book.",
     "category": "Itinerary Guides",
     "date": "September 16, 2026",
     "readTime": "10 min read",

@@ -6,6 +6,7 @@ import TripPlannerModal from '../../../../components/TripPlannerModal.astro';
 import PhoneCountrySelect from '../../../../components/PhoneCountrySelect.astro';
 import FaqAccordion from '../../../../components/FaqAccordion.astro';
 import TourCard from '../../../../components/TourCard.astro';
+import { CIRCUIT_PARKS } from '../../../../data/circuitParks';
 import PriceSwitch from '../../../../components/PriceSwitch.astro';
 import { foreignerUplift } from '../../../../data/pricing';
 import ReviewsSection from '../../../../components/ReviewsSection.astro';
@@ -376,6 +377,25 @@ const breadcrumbSchema = {
     { '@type': 'ListItem', position: 5, name: departure.dateLabel, item: Astro.url.toString() },
   ],
 };
+/**
+ * Marquee copy, written for the reserve rather than a coupon. The hook is the
+ * researched one-phrase `knownFor` from circuitParks.ts; the scarcity is real
+ * (the forest department caps vehicles per gate and shift, and Central India's
+ * core zones shut on 1 July, so June is the last bookable month). Deliberately
+ * no claim about how many permits are "left" -- there is no live inventory to
+ * stand that up.
+ */
+const promoPark = CIRCUIT_PARKS[tour.jungleLabel];
+const promoGateway = promoPark?.facts.find(([label]) => label === 'Gateway')?.[1]
+  ?.split(',')[0]
+  .replace(/ by (road|air|rail)$/, '');
+const promoLine = [
+  promoPark ? `Known for ${promoPark.knownFor}` : 'Small groups, naturalist-led, permits held for your dates',
+  promoGateway ? `Gateway ${promoGateway}` : null,
+  'January–June dates open now · permits are capped per shift, and the core shuts 1 July',
+]
+  .filter(Boolean)
+  .join('  ·  ');
 ---
 
 <Layout
@@ -383,14 +403,17 @@ const breadcrumbSchema = {
   description={`${tour.shortDescription} Fixed departure: ${departure.dateLabel}.`}
   noindex
   canonicalPath={`/tours/${tour.jungle}/${tour.slug}/`}
+  hideSnow
+  defaultTheme="light"
+  respectSavedTheme
 >
   <script type="application/ld+json" set:html={JSON.stringify(productSchema)} />
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
 
   <div class="tours-promo-bar fixed inset-x-3 z-50 mx-auto flex w-auto max-w-[1640px] sm:inset-x-6">
     <div class="tours-promo-marquee" aria-hidden="false">
-      <p>Limited Time: Save &#8377;2,000 on your first booking &mdash; use code <strong>WILD2000</strong> &#127942;</p>
-      <p aria-hidden="true">Limited Time: Save &#8377;2,000 on your first booking &mdash; use code <strong>WILD2000</strong> &#127942;</p>
+      <p>{promoLine}</p>
+      <p aria-hidden="true">{promoLine}</p>
     </div>
   </div>
 
@@ -863,7 +886,7 @@ const breadcrumbSchema = {
   <div class="tour-post-sticky-bar lg:hidden">
     <div>
       <span class="tour-post-sticky-price" data-price-display data-inr={displayPrice}>&#8377;{displayPrice.toLocaleString('en-IN')}</span>
-      <span class="tour-post-sticky-note">per adult · min. 4 PAX</span>
+      <span class="tour-post-sticky-note">per person · min. 4 PAX</span>
     </div>
     {departure.soldOut ? (
       <button type="button" class="tour-post-cta-btn tour-post-cta-btn--sold-out" disabled>Sold Out</button>
@@ -877,7 +900,7 @@ const breadcrumbSchema = {
     <button type="button" class="tour-post-enquiry-close" data-close-itinerary-enquiry aria-label="Close enquiry form">×</button>
     <h2>Connect with a Travel Expert</h2>
     <p>Share your trip preferences and our safari expert will contact you.</p>
-    <div class="tour-post-enquiry-summary"><strong>{tour.name}</strong><span><b data-inr={displayPrice}>&#8377;{displayPrice.toLocaleString('en-IN')}</b> per adult · min. group of 4</span></div>
+    <div class="tour-post-enquiry-summary"><strong>{tour.name}</strong><span><b data-inr={displayPrice}>&#8377;{displayPrice.toLocaleString('en-IN')}</b> per person · min. group of 4</span></div>
     <form method="post" data-itinerary-enquiry-form>
       <input name="website" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <input name="name" type="text" placeholder="Full Name *" required />

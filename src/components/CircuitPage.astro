@@ -376,11 +376,16 @@ const GUEST_CELLS = [
 
 // Ordered to the cell pattern: the widest frames take the wide cells, the portrait ones the
 // tall cells. `attention` beats `entropy` here because it weights faces, not texture.
-const GUEST_PICKS: Array<[string, string]> = [
+//
+// Third element overrides sharp's crop position for the odd frame where
+// `attention` reads the wrong thing -- it scores on salience, not on "keep both
+// people in shot", so a bright wall can pull the window off the subjects.
+const GUEST_PICKS: Array<[string, string, string?]> = [
   ['traveller-03-lodge-group.webp', 'Overseas guests and their Wild Excursions guides on the steps of a forest lodge'],
   ['traveller-16.webp', 'A small group of guests beside their safari jeeps at the end of a morning drive'],
   ['traveller-30.webp', 'Guests in a safari jeep watching a tiger walking along the track ahead of them'],
-  ['traveller-13.webp', 'A guest sitting with a village potter at his wheel on a village visit'],
+  // attention locked onto the sunlit right-hand wall, pushing the pair off-centre.
+  ['traveller-13.webp', 'A guest sitting with a village potter at his wheel on a village visit', 'centre'],
   ['traveller-10.webp', 'Guests and their naturalist outside the park interpretation centre'],
   ['traveller-20-safari-friends.webp', 'Four guests in the back of a safari jeep on a forest track'],
   ['traveller-17.webp', 'Guests in warm layers beside a jeep before an early winter morning drive'],
@@ -394,13 +399,13 @@ const GUEST_PICKS: Array<[string, string]> = [
 ];
 
 const guestGallery = await Promise.all(
-  GUEST_PICKS.map(async ([file, alt], i) => {
+  GUEST_PICKS.map(async ([file, alt, position], i) => {
     const source = guestPhotoModules[`../../travellers_images/${file}`] as ImageMetadata | undefined;
     if (!source) throw new Error(`Guest gallery: travellers_images/${file} is missing.`);
     const cell = GUEST_CELLS[i % GUEST_CELLS.length];
     return {
       alt,
-      image: await getImage({ src: source, width: cell.w, height: cell.h, fit: 'cover', position: 'attention', format: 'webp', quality: 76 }),
+      image: await getImage({ src: source, width: cell.w, height: cell.h, fit: 'cover', position: position ?? 'attention', format: 'webp', quality: 76 }),
     };
   })
 );
@@ -492,6 +497,7 @@ const schema = {
   heroUnderHeader
   criticalImagePreloads={[{ href: hero.src, srcset: hero.srcset, sizes: '100vw', type: 'image/webp' }]}
   defaultTheme="light"
+  respectSavedTheme
 >
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

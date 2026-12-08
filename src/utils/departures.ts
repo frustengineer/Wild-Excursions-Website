@@ -78,12 +78,12 @@ const DURATION_PATTERN: Record<string, { startDay: number; nights: number }> = {
   '5 days & 4 nights': { startDay: 3, nights: 4 },
 };
 
-// The booking window: October 2026 through March 2027.
+// The booking window: October 2026 through June 2027.
 const RANGE_MONTHS: { year: number; month: number }[] = (() => {
   const months: { year: number; month: number }[] = [];
   let year = 2026;
   let month = 9; // October (0-indexed)
-  for (let i = 0; i < 6; i += 1) {
+  for (let i = 0; i < 9; i += 1) {
     months.push({ year, month });
     month += 1;
     if (month > 11) {
@@ -131,6 +131,26 @@ function seededShuffle<T>(items: T[], seed: string): T[] {
   return shuffled;
 }
 
+/**
+ * Last day of the season, by reserve.
+ *
+ * Central India's core zones shut for the monsoon on 1 July, so no departure
+ * may end after 30 June. Gir closes earlier, on 16 June. Without this the
+ * April–June window would generate dates the forest department will not issue
+ * permits for.
+ *
+ * Sources already cited on the site: Madhya Pradesh core zones shut 1 July –
+ * 30 September; Gir National Park closed 16 June – 15 October.
+ */
+const SEASON_END_2027 = new Date(2027, 5, 30); // 30 June 2027
+const SEASON_END_BY_JUNGLE: Record<string, Date> = {
+  gir: new Date(2027, 5, 15), // 15 June 2027, the day before Gir closes
+};
+
+function withinSeason(jungle: string, end: Date): boolean {
+  return end <= (SEASON_END_BY_JUNGLE[jungle] ?? SEASON_END_2027);
+}
+
 // These jungles are sold as customized trips only — no fixed departure dates.
 const CUSTOM_ONLY_JUNGLES = ['dudhwa', 'pilibhit', 'bandipur', 'jawai-bera', 'jhalana', 'kishanpur', 'manas', 'rajaji', 'sunderban'];
 
@@ -165,6 +185,9 @@ function buildAllDepartures(tour: Tour): Departure[] {
     if (isFar && year === 2026 && month === 10) {
       candidates = candidates.filter((date) => date.getDate() > 15);
     }
+
+    // A trip must finish before the reserve closes, not merely start before it.
+    candidates = candidates.filter((start) => withinSeason(tour.jungle, addDays(start, pattern.nights)));
 
     if (isWeekendHeavy) {
       for (const start of candidates) {

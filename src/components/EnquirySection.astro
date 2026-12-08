@@ -10,6 +10,7 @@ import { getImage } from 'astro:assets';
 import PhoneCountrySelect from './PhoneCountrySelect.astro';
 import enquiryBgSource from '../../home_images/bengal-tiger-wildlife-06.webp';
 import { circuits } from '../data/circuits';
+import { tours } from '../data/tours';
 
 interface Props {
   /** CRM source tag, so leads can be told apart by the page they came from. */
@@ -18,10 +19,17 @@ interface Props {
   id?: string;
   /** Extra context sent with the lead, e.g. the article the reader was on. */
   interest?: string;
-  /** Preselects the journey dropdown when the page already knows the circuit. */
+  /** Preselects the destination when the page already knows it. */
   destination?: string;
   /** Headline, when a page wants its own wording. */
   heading?: string;
+  /**
+   * What the destination field offers. 'parks' (the default) lets the reader
+   * tick as many jungles as they like, which is how people actually describe
+   * a trip. 'circuits' swaps in the itinerary dropdown, for a page where the
+   * reader is already choosing between fixed journeys.
+   */
+  options?: 'circuits' | 'parks';
 }
 
 const {
@@ -30,7 +38,31 @@ const {
   interest,
   destination,
   heading = 'Tell us when you want to see a tiger',
+  options = 'parks',
 } = Astro.props;
+
+/**
+ * The nine reserves we actually build trips around: the Maharashtra core and the
+ * Madhya Pradesh big five. They are the first nine in tours.ts, which is the
+ * order the catalogue itself is written in. The other fifteen are a long tail,
+ * and offering all twenty-four turns a two-second choice into a scroll.
+ * Anyone wanting one of the rest says so in the message box.
+ *
+ * Checkboxes rather than a select, all sharing one name: CrmLeadCapture joins
+ * repeated fields with ", ", so three ticks arrive as "Tadoba, Pench, Kanha" in
+ * the same `destination` string the CRM already takes. No backend change.
+ */
+/**
+ * The parks offered as a tick, in one flat run. Checked against tours.ts, so a
+ * park we stop running drops out of the form on the next build rather than
+ * lingering as a dead option that generates leads we cannot fulfil.
+ * Anything not listed goes through the Other chip.
+ */
+const topParks = [
+  'Tadoba', 'Pench', 'Kanha', 'Bandhavgarh', 'Satpura', 'Panna',
+  'Tipeshwar', 'Nagzira', 'Umred Karhandla',
+  'Ranthambore', 'Jim Corbett', 'Kaziranga', 'Gir', 'Sunderban', 'Bandipur',
+].filter((label) => tours.some((tour) => tour.jungleLabel === label));
 
 // Backdrop for the enquiry band. The frame is almost entirely black forest with one
 // side-lit tiger, so it carries a dark band well and needs only a light scrim.
@@ -100,15 +132,49 @@ const travelMonths = Array.from({ length: 14 }, (_, i) =>
           <input id="ls-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required />
         </p>
 
-        <p class="ls-field ls-field--wide">
-          <label for="ls-journey">Which journey interests you?</label>
-          <select id="ls-journey" name="destination">
-            <option value="" selected={!destination}>Not sure yet — help me choose</option>
-            {circuits.map((circuit) => (
-              <option value={circuit.name} selected={destination === circuit.name}>{circuit.name} · {circuit.duration}</option>
-            ))}
-          </select>
-        </p>
+        {options === 'parks' ? (
+          <fieldset class="ls-field ls-field--wide ls-parks" data-parks>
+            <legend>Which jungles interest you?</legend>
+            <span class="ls-parks-hint">Pick as many as you like, or leave it blank and we will suggest a route.</span>
+            <span class="ls-parks-grid">
+              {topParks.map((park) => (
+                <label class="ls-park-chip">
+                  <input type="checkbox" name="destination" value={park} checked={destination === park} />
+                  <span><i aria-hidden="true"></i>{park}</span>
+                </label>
+              ))}
+              <label class="ls-park-chip ls-park-chip--other">
+                <input type="checkbox" data-parks-other-toggle aria-controls="ls-park-other" />
+                <span><i aria-hidden="true"></i>Other</span>
+              </label>
+            </span>
+            {/* Shares the destination name, so whatever is typed joins the ticked
+                jungles in one string. Disabled until shown, or an empty value would
+                arrive as a trailing comma. */}
+            <input
+              id="ls-park-other"
+              class="ls-parks-other"
+              type="text"
+              name="destination"
+              placeholder="Which jungle did you have in mind?"
+              maxlength="80"
+              hidden
+              disabled
+              data-parks-other
+            />
+            <output class="ls-parks-count" data-parks-count aria-live="polite"></output>
+          </fieldset>
+        ) : (
+          <p class="ls-field ls-field--wide">
+            <label for="ls-journey">Which journey interests you?</label>
+            <select id="ls-journey" name="destination">
+              <option value="" selected={!destination}>Not sure yet — help me choose</option>
+              {circuits.map((circuit) => (
+                <option value={circuit.name} selected={destination === circuit.name}>{circuit.name} · {circuit.duration}</option>
+              ))}
+            </select>
+          </p>
+        )}
 
         <p class="ls-field">
           <label for="ls-month">Travel month</label>
@@ -141,6 +207,30 @@ const travelMonths = Array.from({ length: 14 }, (_, i) =>
 <script>
   // The href alone already jumps to the band; this only softens the jump and
   // puts the cursor in the first field once it arrives.
+  document.querySelectorAll<HTMLFieldSetElement>('[data-parks]').forEach((group) => {
+    const out = group.querySelector<HTMLOutputElement>('[data-parks-count]');
+    if (!out) return;
+    const boxes = Array.from(group.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    const otherToggle = group.querySelector<HTMLInputElement>('[data-parks-other-toggle]');
+    const otherField = group.querySelector<HTMLInputElement>('[data-parks-other]');
+    const render = () => {
+      const picked = boxes.filter((b) => b.checked).length;
+      out.textContent = picked === 0 ? '' : picked === 1 ? '1 jungle selected' : `${picked} jungles selected`;
+    };
+    const syncOther = (focus: boolean) => {
+      if (!otherToggle || !otherField) return;
+      const on = otherToggle.checked;
+      otherField.hidden = !on;
+      otherField.disabled = !on;
+      if (!on) otherField.value = '';
+      else if (focus) otherField.focus();
+    };
+    boxes.forEach((b) => b.addEventListener('change', render));
+    otherToggle?.addEventListener('change', () => syncOther(true));
+    render();
+    syncOther(false);
+  });
+
   const tab = document.querySelector<HTMLAnchorElement>('[data-enquire-tab]');
   tab?.addEventListener('click', (event) => {
     const band = document.querySelector<HTMLElement>(tab.getAttribute('href') ?? '#enquiry');
@@ -235,7 +325,52 @@ const travelMonths = Array.from({ length: 14 }, (_, i) =>
   .ls-field textarea { min-height:6.5rem; resize:vertical; }
   .ls-field > select { appearance:none; -webkit-appearance:none; padding-right:2.4rem; cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%236b5d3f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m1 1.8 5 4.6 5-4.6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right .85rem center; background-size:.72rem .48rem; }
   html.dark .ls-field > select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23c3b998' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m1 1.8 5 4.6 5-4.6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right .85rem center; background-size:.72rem .48rem; }
+  /* The native popup is drawn by the browser, so it needs telling twice: the
+     option colours, and color-scheme for the parts we cannot paint - the
+     scrollbar, the hover highlight and the popup's own frame. */
+  /* Multi-select parks. Real checkboxes, so keyboard and screen readers get the
+     right semantics and the browser remembers state; the native box is taken out
+     of the paint but left in the a11y tree and focusable. */
+  .ls-parks { display:grid; gap:.5rem; margin:0; padding:0; border:0; min-width:0; }
+  .ls-parks legend { padding:0; color:#2e2a22; font-size:.7rem; font-weight:600; letter-spacing:.09em; text-transform:uppercase; }
+  html.dark .ls-parks legend { color:#e9e2cd; }
+  .ls-parks-hint { display:block; margin:-.1rem 0 .35rem; max-width:34rem; color:#6b5d3f; font-size:.78rem; line-height:1.5; }
+  html.dark .ls-parks-hint { color:#a79c80; }
+
+  .ls-parks-grid { display:flex; flex-wrap:wrap; gap:.45rem; }
+  .ls-park-chip { position:relative; display:inline-flex; cursor:pointer; }
+  .ls-park-chip input { position:absolute; width:1px; height:1px; margin:0; opacity:0; pointer-events:none; }
+  .ls-park-chip > span { display:inline-flex; align-items:center; gap:.5rem; min-height:2.5rem; padding:.5rem .9rem .5rem .75rem; border:1px solid #d8cba7; border-radius:.6rem; color:#3b372e; font-size:.9rem; font-weight:500; line-height:1.2; background:#fff; transition:background-color .18s, border-color .18s, color .18s; }
+  /* A real tick box, so the control looks like what it is and the state is
+     carried by a mark as well as by colour. */
+  .ls-park-chip i { display:grid; place-items:center; flex:0 0 auto; width:1.05rem; height:1.05rem; border:1px solid #c3b183; border-radius:.3rem; background:#fff; transition:background-color .18s, border-color .18s; }
+  .ls-park-chip i::before { content:''; width:.5rem; height:.28rem; border:0 solid #fff; border-width:0 0 2px 2px; transform:rotate(-45deg) translate(1px, -1px); opacity:0; }
+  .ls-park-chip input:checked + span { border-color:#a17d00; background:#fdf8e8; color:#2e2a22; font-weight:600; }
+  .ls-park-chip input:checked + span i { border-color:#a17d00; background:#a17d00; }
+  .ls-park-chip input:checked + span i::before { opacity:1; }
+  .ls-park-chip:hover > span { border-color:#a17d00; }
+  .ls-park-chip input:focus-visible + span { outline:2px solid #a17d00; outline-offset:2px; }
+
+  .ls-parks-other { margin-top:.5rem; }
+  .ls-parks-count { min-height:1.1rem; margin-top:.3rem; color:#8a6413; font-size:.76rem; font-weight:600; }
+  html.dark .ls-parks-count { color:#fdcb08; }
+
+  html.dark .ls-park-chip > span { border-color:#4e4835; background:rgb(255 255 255 / 4%); color:#e9e2cd; }
+  html.dark .ls-park-chip i { border-color:#6b6349; background:transparent; }
+  html.dark .ls-park-chip input:checked + span { border-color:#fdcb08; background:rgb(253 203 8 / 12%); color:#fffbeb; }
+  html.dark .ls-park-chip input:checked + span i { border-color:#fdcb08; background:#fdcb08; }
+  html.dark .ls-park-chip input:checked + span i::before { border-color:#1d1c1a; }
+  html.dark .ls-park-chip:hover > span { border-color:#fdcb08; }
+  html.dark .ls-park-chip input:focus-visible + span { outline-color:#fdcb08; }
+
+  @media (prefers-reduced-motion: reduce) { .ls-park-chip > span, .ls-park-chip i { transition:none; } }
+
+  .ls-field select { color-scheme: light; }
   .ls-field select option { color:#111; background:#fff; }
+  .ls-field select optgroup { color:#6b5d3f; background:#fff; font-weight:700; }
+  html.dark .ls-field select { color-scheme: dark; }
+  html.dark .ls-field select option { color:#fffbeb; background:#141414; }
+  html.dark .ls-field select optgroup { color:#fdcb08; background:#141414; font-weight:700; }
   .ls-field ::placeholder { color:#7a7059; }
   html.dark .ls-field ::placeholder { color:#9a9079; }
   .ls-field :is(input,select,textarea):hover,.ls-field .ls-input:hover { border-color:#cbbb93; }
