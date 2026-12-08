@@ -646,6 +646,44 @@ const supportChatMessages = [
       </div>
     </nav>
 
+  <script>
+    const toggle = document.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
+    const menu = document.querySelector<HTMLElement>('[data-mobile-menu]');
+    const search = document.querySelector<HTMLDialogElement>('[data-search-dialog]');
+
+    function setMenuOpen(open: boolean) {
+      menu?.classList.toggle('hidden', !open);
+      toggle?.classList.toggle('is-open', open);
+      toggle?.setAttribute('aria-expanded', String(open));
+      toggle?.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+    }
+
+    toggle?.addEventListener('click', () => setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('click', (event) => {
+      if (toggle?.getAttribute('aria-expanded') !== 'true' || !(event.target instanceof Element)) return;
+      if (!toggle.contains(event.target) && (!menu?.contains(event.target) || event.target.closest('a'))) {
+        setMenuOpen(false);
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+        setMenuOpen(false);
+        toggle.focus();
+      }
+    });
+
+    document.querySelectorAll('[data-search-open]').forEach((button) => {
+      button.addEventListener('click', () => {
+        setMenuOpen(false);
+        search?.showModal();
+      });
+    });
+    search?.querySelector('[data-search-close]')?.addEventListener('click', () => search.close());
+    search?.addEventListener('click', (event) => {
+      if (event.target === search) search.close();
+    });
+  </script>
+
     <dialog data-search-dialog class="search-dialog m-auto w-[calc(100%-2rem)] max-w-4xl overflow-hidden rounded-[2rem] border border-brand-amber/40 bg-[#0c0c0c] p-0 text-white shadow-2xl">
       <div class="search-dialog-grid relative grid md:grid-cols-[0.85fr_1.15fr]">
         <button type="button" data-search-close class="absolute right-5 top-5 z-20 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-black/25 text-white/80 backdrop-blur transition-all hover:rotate-90 hover:border-brand-amber hover:text-brand-amber" aria-label="Close search">

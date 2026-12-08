@@ -397,8 +397,18 @@ const travelMonths = Array.from({ length: 14 }, (_, i) =>
   @media (min-width:640px) { .ls-enquiry-form { grid-template-columns:repeat(2,minmax(0,1fr)); } .ls-field--wide,.ls-enquiry-submit,.ls-enquiry-fine,.ls-enquiry-form .we-crm-message { grid-column:1 / -1; } }
   @media (min-width:980px) { .ls-enquiry-inner { grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:4rem; align-items:center; } }
   @media (max-width:639px) {
-    .ls-enquiry-card { padding:1.15rem; border-radius:14px; }
-    .ls-enquiry-points { gap:.7rem; margin-bottom:1.4rem; }
+    .ls-enquiry-intro { display:none; }
+    .ls-enquiry-inner { grid-template-columns:minmax(0,1fr); }
+    .ls-enquiry-card { width:100%; padding:1rem; border-radius:14px; }
+    .ls-enquiry-form { grid-template-columns:minmax(0,1fr); gap:.9rem; }
+    .ls-field,.ls-field--wide,.ls-enquiry-submit,.ls-enquiry-fine,
+    .ls-enquiry-form .we-crm-message { min-width:0; grid-column:1 / -1; }
+    .ls-field :is(input,select,textarea) { min-height:48px; font-size:16px; }
+    .ls-field textarea { min-height:112px; }
+    .ls-phone { min-height:48px; }
+    .ls-phone input { min-width:0; }
+    .ls-parks-grid { gap:.5rem; }
+    .ls-park-chip > span { min-height:40px; }
     .ls-enquiry-submit { width:100%; min-width:0; }
   }
   @media (prefers-reduced-motion:reduce) {
