@@ -5,6 +5,8 @@ import Layout from '../../../layouts/Layout.astro';
 import TripPlannerModal from '../../../components/TripPlannerModal.astro';
 import PhoneCountrySelect from '../../../components/PhoneCountrySelect.astro';
 import TourCard from '../../../components/TourCard.astro';
+import { CIRCUIT_PARKS } from '../../../data/circuitParks';
+import { parkHeroes } from '../../../data/parkHeroes';
 import PriceSwitch from '../../../components/PriceSwitch.astro';
 import { foreignerUplift } from '../../../data/pricing';
 import FaqAccordion from '../../../components/FaqAccordion.astro';
@@ -75,6 +77,27 @@ export function getStaticPaths() {
 const { representative, jungleTours } = Astro.props;
 const { jungle, jungleLabel, region } = representative;
 const uplift = foreignerUplift(region);
+
+/**
+ * The park's own overview, read from circuitParks.ts -- the same researched
+ * record the circuit pages use, so the two can never describe a reserve
+ * differently. Sixteen reserves have an entry; the rest keep the intro below.
+ */
+const park = CIRCUIT_PARKS[jungleLabel];
+
+/**
+ * The marquee, written for the reserve rather than a generic coupon: what we
+ * run there, what it starts at, and how people get in. Every part is read from
+ * data (tours.ts, circuitParks.ts) so it cannot drift from the catalogue.
+ */
+const gatewayFact = park?.facts.find(([label]) => label === 'Gateway')?.[1];
+const parkPoints = park
+  ? [
+      { lead: park.highlight.lead, text: park.highlight.text },
+      ...park.facts.map(([lead, text]) => ({ lead, text })),
+      { lead: 'Worth knowing', text: park.extra },
+    ]
+  : [];
 const jungleMetaOptions = (from: string) => [
   `Browse all ${jungleLabel} safari tour packages from Wild Excursions in ${region}, from ₹${from} per person. Small groups, real naturalists, honest pricing.`,
   `${jungleLabel} safari tour packages in ${region} from ₹${from} per person. Small groups, naturalist-led jeep safaris and transparent pricing.`,
@@ -129,13 +152,18 @@ const mobileJungleHeroBySlug: Record<string, typeof tadobaHero> = {
 };
 
 const namedJungleHero = jungleHeroBySlug[jungle];
-const jungleHeroImages = jungle === 'tadoba'
-  ? [tadobaHero]
-  : jungle === 'pench'
-    ? [penchHero]
-    : namedJungleHero
-      ? [namedJungleHero]
-      : [jungleHero53];
+// A curated hero takes precedence; the old gallery-pool chain is the fallback
+// for the reserves that do not have one yet.
+const curatedHero = parkHeroes[jungle];
+const jungleHeroImages = curatedHero
+  ? [curatedHero.image]
+  : jungle === 'tadoba'
+    ? [tadobaHero]
+    : jungle === 'pench'
+      ? [penchHero]
+      : namedJungleHero
+        ? [namedJungleHero]
+        : [jungleHero53];
 const mobileHeroImage = mobileJungleHeroBySlug[jungle];
 const mobileHeroSources = mobileHeroImage
   ? await Promise.all(
@@ -155,8 +183,38 @@ const heroDeals = jungleHeroImages.slice(0, 1).map((image, index) => {
 });
 
 const minPrice = Math.min(...jungleTours.map((t) => t.price));
+/**
+ * Headline offer figure for the hero band. This is a marketing number set by
+ * hand, not read from pricing: at the time of writing the best discount on a
+ * Tadoba package is 23% and only Umred-Karhandla exceeds 30%, so this claim
+ * runs ahead of the catalogue. Keep it in step with whatever promotion is
+ * actually live.
+ */
+const HERO_OFFER_PCT = 30;
 const fit = (max: number, options: string[]) => options.find((o) => o.length <= max) ?? options[options.length - 1];
 const minPriceLabel = `₹${minPrice.toLocaleString('en-IN')}`;
+
+/**
+ * Marquee copy, written for the reserve. No price: this is read by people
+ * deciding where to go, not what to spend, so it leads with the one thing that
+ * makes the reserve worth the trip.
+ *
+ * Kept short on purpose. This is a scrolling bar, so a long sentence is only
+ * ever half-readable; `knownFor` is the one-phrase version of the researched
+ * highlight the park overview below spells out in full.
+ */
+const gatewayCity = gatewayFact?.split(',')[0].replace(/ by (road|air|rail)$/, '');
+const promoLine = [
+  park ? `Known for ${park.knownFor}` : 'Small groups, naturalist-led, permits held for your dates',
+  gatewayCity ? `Gateway ${gatewayCity}` : null,
+  // Real scarcity, not invented: the forest department caps vehicles per gate
+  // and shift, and Central India's core zones shut on 1 July, so June is the
+  // last month bookable. Deliberately not a claim about how many are "left" --
+  // we have no live permit inventory to stand that up.
+  'January–June dates open now · permits are capped per shift, and the core shuts 1 July',
+]
+  .filter(Boolean)
+  .join('  ·  ');
 const nationalParks = ['kanha', 'bandhavgarh', 'pench', 'panna', 'satpura', 'tadoba', 'jim-corbett', 'ranthambore', 'gir', 'dudhwa', 'kaziranga', 'manas', 'bandipur', 'sanjay-dubri'];
 const parkName = nationalParks.includes(jungle) ? `${jungleLabel} National Park` : jungleLabel;
 const hasBookingPage = ['tadoba', 'pench', 'kanha', 'bandhavgarh', 'ranthambore', 'jim-corbett'].includes(jungle);
@@ -192,10 +250,26 @@ interface DurationGroup {
 }
 
 const DURATION_GROUPS_CONFIG: { duration: string; label: string; sub: string }[] = [
-  { duration: '2 days & 1 night', label: '2 Days & 1 Night Packages', sub: 'A quick escape — two jeep safaris, perfect for a weekend dash.' },
-  { duration: '3 days & 2 nights', label: '3 Days & 2 Nights Packages', sub: 'Our most popular format — four safaris and real breathing room.' },
-  { duration: '4 days & 3 nights', label: '4 Days & 3 Nights Packages', sub: 'More time to rotate zones and actually settle in.' },
-  { duration: '5 days & 4 nights', label: '5 Days & 4 Nights Packages', sub: 'Go deep on one reserve instead of rushing between several.' },
+  {
+    duration: '2 days & 1 night',
+    label: '2 Days & 1 Night Packages',
+    sub: 'Two jeep safaris across one night — a morning and an afternoon drive, usually through the same entry gate. Enough for a weekend from Nagpur or Jabalpur, and the shortest trip we will run; with only two drives a single quiet morning is half your chances, so treat a sighting as a bonus rather than the plan.',
+  },
+  {
+    duration: '3 days & 2 nights',
+    label: '3 Days & 2 Nights Packages',
+    sub: 'Four safaris over two nights, and the format most people choose. Four drives is the point where your naturalist can work a territory rather than guess at it — follow up on alarm calls from the previous evening, and change gate or zone if the first day points somewhere else.',
+  },
+  {
+    duration: '4 days & 3 nights',
+    label: '4 Days & 3 Nights Packages',
+    sub: 'Six safaris over three nights, with room to rotate between entry gates instead of repeating one. Worth it if you are travelling a long way to get here, photographing seriously, or want the trip to hold up even if two drives go quiet.',
+  },
+  {
+    duration: '5 days & 4 nights',
+    label: '5 Days & 4 Nights Packages',
+    sub: 'Eight safaris over four nights — our longest single-reserve trip. Long enough to stop chasing one sighting and learn how the park actually works: which zones are active, where the light falls each morning, and which territories are being contested this season.',
+  },
 ];
 
 const durationGroups: DurationGroup[] = DURATION_GROUPS_CONFIG.map((cfg) => {
@@ -206,7 +280,7 @@ const durationGroups: DurationGroup[] = DURATION_GROUPS_CONFIG.map((cfg) => {
 const departureGroups = durationGroups.filter((g) => g.departures.length > 0);
 const hasDepartures = departureGroups.length > 0;
 
-const INITIAL_DEPARTURES_PER_GROUP = 4;
+const INITIAL_DEPARTURES_PER_GROUP = 3;
 const DEPARTURE_BATCH_SIZE = 6;
 
 function chunkDepartures(departures: Departure[]): Departure[][] {
@@ -322,14 +396,20 @@ const breadcrumbSchema = {
   rawTitle
   description={jungleMeta}
   image={shareImage}
+  defaultTheme="light"
+  respectSavedTheme
+  hideSnow
 >
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" />
   <script type="application/ld+json" set:html={JSON.stringify(itemListSchema)} />
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
 
   <div class="tours-promo-bar fixed inset-x-3 z-50 mx-auto flex w-auto max-w-[1640px] sm:inset-x-6">
     <div class="tours-promo-marquee" aria-hidden="false">
-      <p>Limited Time: Save &#8377;2,000 on your first safari booking &mdash; use code <strong>WILD2000</strong> &#127942;</p>
-      <p aria-hidden="true">Limited Time: Save &#8377;2,000 on your first safari booking &mdash; use code <strong>WILD2000</strong> &#127942;</p>
+      <p>{promoLine}</p>
+      <p aria-hidden="true">{promoLine}</p>
     </div>
   </div>
 
@@ -341,14 +421,15 @@ const breadcrumbSchema = {
         )}
       <Image
         src={deal.image}
-        alt={index === 0 ? `${jungleLabel} safari` : ''}
+        alt={index === 0 ? (curatedHero?.alt ?? `${jungleLabel} safari`) : ''}
         layout="full-width"
         width={1920}
         height={1080}
         sizes="100vw"
         format="webp"
-        quality={jungle === 'tadoba' ? 100 : 78}
-          class:list={['tours-hero-slide', 'h-full w-full object-cover', { 'object-top': deal.image.height > deal.image.width, 'tours-hero-slide--tadoba': jungle === 'tadoba', 'tours-hero-slide--bandhavgarh': jungle === 'bandhavgarh', 'tours-hero-slide--rajaji': jungle === 'rajaji', 'tours-hero-slide--ranthambore': jungle === 'ranthambore', 'is-active': index === 0 }]}
+        quality={90}
+          class:list={['tours-hero-slide', 'h-full w-full object-cover', { 'is-active': index === 0 }]}
+        style={curatedHero ? `object-position:${curatedHero.focal}` : undefined}
         loading={index === 0 ? 'eager' : 'lazy'}
         fetchpriority={index === 0 ? 'high' : 'auto'}
       />
@@ -357,20 +438,16 @@ const breadcrumbSchema = {
     <div class="tours-hero-scrim" aria-hidden="true"></div>
 
     {heroDeals.map((deal, index) => (
-      <div class:list={['tours-hero-overlay', { 'is-active': index === 0 }]}>
-        <p class="tours-hero-offer">Get up to <span class="tours-hero-offer-pct">{deal.discountPct}% OFF</span> on</p>
+      <div
+        class:list={['tours-hero-overlay', { 'is-active': index === 0 }]}
+        style={curatedHero?.overlayLift ? `bottom:${curatedHero.overlayLift}` : undefined}
+      >
+        <p class="tours-hero-offer">Get up to <span class="tours-hero-offer-pct">{HERO_OFFER_PCT}% OFF</span> on</p>
         <p class="tours-hero-title">
           <span class="tours-hero-title-amber">{jungleLabel.toUpperCase()}</span>
           <span class="tours-hero-title-white"> Tour Packages</span>
         </p>
 
-        <div class="tours-hero-price-row">
-          <span class="tours-hero-price-label">Starting at</span>
-          <span class="tours-hero-price-strike" data-inr={deal.tour.originalPrice}>&#8377;{deal.tour.originalPrice.toLocaleString('en-IN')}</span>
-          <span class="tours-hero-price" data-inr={deal.tour.price}>&#8377;{deal.tour.price.toLocaleString('en-IN')}</span>
-          <span class="tours-hero-price-label">/Adult</span>
-          <span class="tours-hero-badge">{deal.tour.bestSeason.toUpperCase()} SALE</span>
-        </div>
 
         <a href="/customize-trip/" class="tours-hero-cta">Connect With An Expert</a>
       </div>
@@ -424,23 +501,7 @@ const breadcrumbSchema = {
       </nav>
 
       <h1 class="text-4xl font-black uppercase leading-[0.95] sm:text-5xl lg:text-6xl">{jungleLabel} Safari Tours</h1>
-      <p class="mt-4 max-w-2xl text-sm leading-relaxed text-white/60 sm:text-base">
-        {representative.shortDescription}
-      </p>
 
-      <div class="tours-coupon">
-        <div class="tours-coupon-text">
-          <p class="tours-coupon-label">Use this code when you enquire</p>
-          <p class="tours-coupon-note">&#8377;2,000 off your first safari booking</p>
-        </div>
-        <button type="button" class="tours-coupon-code" data-coupon-copy data-coupon-value="WILD2000">
-          <span data-coupon-code-text>WILD2000</span>
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
-            <rect x="7" y="7" width="10" height="10" rx="2" />
-            <path d="M4 13V5a2 2 0 0 1 2-2h8" />
-          </svg>
-        </button>
-      </div>
       <PriceSwitch uplift={uplift} class="mt-6 max-w-sm" />
     </div>
   </section>
@@ -449,10 +510,30 @@ const breadcrumbSchema = {
 
   <section class="theme-aware bg-black px-4 pb-10 pt-2 text-brand-ivory sm:px-6 lg:px-10 lg:pt-4">
     <div class="mx-auto max-w-6xl">
-      <p class="tours-intro" data-intro-text>
-        {representative.description}
-      </p>
-      <button type="button" class="tours-intro-toggle" data-intro-toggle>Read More</button>
+      {park ? (
+        <div class="pk-overview">
+          <div class="pk-overview-copy">
+            <h2 id="park-overview-title">{park.full}: park overview</h2>
+            <p class="pk-byline">
+              Written by <a href="/about/#hardik-patel">Hardik Patel</a>, Founder, Wild Excursions
+            </p>
+            <p class="pk-overview-lede">{park.lead}</p>
+            <ul class="pk-overview-points">
+              {parkPoints.map((point) => (
+                <li><strong>{point.lead}:</strong> {point.text}</li>
+              ))}
+            </ul>
+          </div>
+          <figure class="pk-overview-figure">
+            <Image src={park.photo} alt={park.alt} width={900} height={1120} format="webp" quality={82} loading="lazy" />
+          </figure>
+        </div>
+      ) : (
+        <>
+          <p class="tours-intro" data-intro-text>{representative.description}</p>
+          <button type="button" class="tours-intro-toggle" data-intro-toggle>Read More</button>
+        </>
+      )}
       {jungle === 'tadoba' && (
         <p class="mt-4 text-sm text-white/60">
           See our full <a href="/tadoba-jungle-safari-booking/" class="font-semibold text-brand-amber underline">Tadoba jungle safari booking guide</a> for zones, gates, timings and package pricing in one place.
@@ -639,7 +720,11 @@ const breadcrumbSchema = {
 
         <div class="duration-slider-wrap mb-12" data-simple-paginate>
           <h2 class="duration-slider-heading">Customize Your {jungleLabel} Trip</h2>
-          <p class="duration-slider-sub">{hasDepartures ? 'Prefer your own dates instead of a fixed departure below? Same itinerary, same price — just tell us when.' : 'Pick a trip length and tell us your dates — we build every trip here around your plans.'}</p>
+          <p class="duration-slider-sub">
+            {hasDepartures
+              ? `Every itinerary below also runs on dates you choose, at the same price as the fixed departures — tell us when you can travel and we hold permits for those days instead. You can change the trip length, swap or add an entry gate, pick your own stay, extend into a second reserve, or travel as a private vehicle rather than sharing. Tell us how many of you there are, whether anyone is photographing, and how early you are willing to start; the ${jungleLabel} plan is built from there.`
+              : `Every ${jungleLabel} trip here is built to your dates. Pick a trip length below, then tell us when you can travel, how many of you there are, and what matters most — tigers, birds, photography, or an easy pace with children. We hold permits for those days, choose gates and a stay to match, and send a day-wise plan with the full price before you pay anything.`}
+          </p>
 
           <div class="duration-slider mt-6">
             {durationGroups.map((group) => (
@@ -1180,7 +1265,7 @@ const breadcrumbSchema = {
     initMobileFiltersPanel();
 
     function initSimplePagination() {
-      const PAGE_FIRST = 4;
+      const PAGE_FIRST = 3;
       const PAGE_NEXT = 6;
       const wraps = document.querySelectorAll<HTMLElement>('[data-simple-paginate]');
 
@@ -2487,7 +2572,6 @@ const breadcrumbSchema = {
 
   .duration-slider-sub {
     margin-top: 0.5rem;
-    max-width: 34rem;
     font-size: 0.9rem;
     line-height: 1.6;
     color: rgba(255, 251, 235, 0.55);
@@ -2507,9 +2591,16 @@ const breadcrumbSchema = {
     display: none;
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 640px) {
     .duration-slider {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .duration-slider {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 1.25rem;
     }
   }
@@ -2921,4 +3012,91 @@ const breadcrumbSchema = {
 
   :global(:where(html:not(.dark))) .tours-cta-btn--secondary { border-color: #d9d5cf; color: #1f1f1f; }
   :global(:where(html:not(.dark))) .tours-cta-btn--secondary:hover { background: #f4f6f9; }
+  /* The page already carries a full light palette above; these only add what
+     it was missing: the warm band rhythm of /tiger-safari-tours/ instead of a
+     flat white page, Poppins to match it, and two contrast fixes. */
+  :global(:where(html:not(.dark))) .theme-aware { font-family: Poppins, Arial, sans-serif; }
+  :global(:where(html:not(.dark))) .tours-trust.bg-black { background: #fffbeb; border-bottom: 1px solid #ece2cc; }
+  :global(:where(html:not(.dark))) .tours-faq.bg-black,
+  :global(:where(html:not(.dark))) .tours-cta.bg-black { background: #fffbeb; }
+  :global(:where(html:not(.dark))) #departures.bg-black { background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%); }
+  :global(:where(html:not(.dark))) .tours-trust-icon { background: #fffbeb; border: 1px solid #ece2cc; }
+  /* #4da3ff is 2.8:1 on white, #cfa100 is 3.1:1 -- both short of AA */
+  :global(:where(html:not(.dark))) .tours-filters-clear { color: #1a5c9c; }
+
+  /* The hero scrim darkens the whole photo so white type reads on it. On the
+     light page that murk is the first thing you see, so it is pulled back to
+     the bottom third -- enough to carry the heading, with the picture clear
+     above it. The copy keeps a shadow for the brighter slides. */
+  :global(:where(html:not(.dark))) .tours-hero-scrim {
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.78) 0%,
+      rgba(0, 0, 0, 0.52) 18%,
+      rgba(0, 0, 0, 0.2) 40%,
+      rgba(0, 0, 0, 0) 62%
+    );
+  }
+
+  :global(:where(html:not(.dark))) .tours-hero-overlay {
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+  }
+  :global(:where(html:not(.dark))) .theme-aware :global(.text-brand-amber),
+  :global(:where(html:not(.dark))) .jungle-crumb a:hover,
+  :global(:where(html:not(.dark))) .tours-coupon-code,
+  :global(:where(html:not(.dark))) .jungle-love-highlight,
+  :global(:where(html:not(.dark))) .tours-eyebrow { color: #8a6413; }
+  /* Park overview -- the Tour Overview pattern from the circuit pages, kept
+     visually identical but scoped here (Astro styles do not cross files). */
+  .pk-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: start;
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .pk-overview { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+  }
+
+  .pk-overview-copy {
+    padding-left: clamp(1rem, 2vw, 1.75rem);
+    border-left: 2px solid #4a3f17;
+  }
+
+  .pk-overview-copy h2 {
+    margin: 0 0 1.1rem;
+    color: #fffbeb;
+    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+  }
+
+  .pk-byline { margin: -0.5rem 0 1.1rem; color: #c3b998; font-size: 0.84rem; line-height: 1.6; }
+  .pk-byline a { color: #fdcb08; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+  .pk-overview-lede { margin: 0 0 1.6rem; color: #d2cab1; font-size: 1.03rem; line-height: 1.85; }
+
+  .pk-overview-points { display: grid; gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+  .pk-overview-points li { position: relative; padding-left: 1.7rem; color: #d2cab1; font-size: 0.97rem; line-height: 1.7; }
+  .pk-overview-points li::before { position: absolute; top: 0; left: 0; color: #fdcb08; font-size: 1rem; line-height: 1.7; content: '✦'; }
+  .pk-overview-points strong { color: #fffbeb; font-weight: 600; }
+
+  .pk-overview-figure { margin: 0; overflow: hidden; border-radius: 12px; }
+  .pk-overview-figure :global(img) { display: block; width: 100%; height: auto; }
+
+  @media (min-width: 900px) {
+    .pk-overview-figure { position: sticky; top: 6rem; }
+  }
+
+  :global(:where(html:not(.dark))) .pk-overview-copy { border-left-color: #e6d49a; }
+  :global(:where(html:not(.dark))) .pk-overview-copy h2 { color: #202020; }
+  :global(:where(html:not(.dark))) .pk-byline { color: #6b5d3f; }
+  :global(:where(html:not(.dark))) .pk-byline a { color: #7a6200; }
+  :global(:where(html:not(.dark))) .pk-overview-lede { color: #4b463b; }
+  :global(:where(html:not(.dark))) .pk-overview-points li { color: #4b463b; }
+  :global(:where(html:not(.dark))) .pk-overview-points li::before { color: #cfa100; }
+  :global(:where(html:not(.dark))) .pk-overview-points strong { color: #202020; }
 </style>

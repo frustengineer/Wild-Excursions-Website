@@ -3,12 +3,23 @@ import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import { articles } from '../data/articles';
 import { parkDistances } from '../data/parkDistances';
+import EnquirySection from '../components/EnquirySection.astro';
+import heroImg from '../../home_images/bengal-tiger-wildlife-37.webp';
 
 /**
  * Newest first. Every article date is "Month D, YYYY", which Date.parse handles.
  * Many posts share a publication date, so ties fall back to position in the array:
  * later means more recently added, which is what you want to see at the top.
  */
+/** The planning index. Order is the reading order, not a ranking. */
+const planningLinks = [
+  { href: '/top-wildlife-tour-operators-india/', title: 'How to choose a wildlife operator', blurb: 'Permits, zones, inclusions, ethics and red flags' },
+  { href: '/family-wildlife-safari-india/', title: 'Best safaris for families & kids', blurb: 'Compare parks, pacing, access and comfort' },
+  { href: '/jungle-safari-safety-rules-india/', title: 'Safari safety & etiquette', blurb: 'Clear rules for vehicles, wildlife and photography' },
+  { href: '/best-wildlife-national-parks-india/', title: 'Which wildlife park should you choose?', blurb: 'Match species, landscape and safari style' },
+  { href: '/tiger-safari-tours/tadoba-luxury-safari/', title: 'Tadoba luxury safari, 4 nights', blurb: 'Private Gypsy, a top lodge and what the permits really cost' },
+];
+
 const postedAt = (d: string) => Date.parse(d) || 0;
 const sortedArticles = articles
   .map((article, index) => ({ article, index }))
@@ -19,170 +30,458 @@ const sortedArticles = articles
 <Layout breadcrumb="Blog"
   title="Wildlife Safari Blog & Tiger Guides"
   description="Stories, guides, and safari notes from Wild Excursions — tiger tracking tips, seasonal sighting advice, and life in India's jungles."
+  image={heroImg.src}
+  heroUnderHeader
+  defaultTheme="light"
+  respectSavedTheme
+  hideFooterCta
+  hideEnquiryBand
+  criticalImagePreloads={[{ href: heroImg.src, srcset: heroImg.srcset, sizes: '100vw', type: 'image/webp' }]}
 >
-  <section class="blogs-page bg-black px-4 py-16 text-brand-ivory sm:px-6 lg:px-10 lg:py-24">
-    <div class="mx-auto max-w-4xl">
-      <p class="text-[10px] font-bold uppercase tracking-[0.3em] text-brand-amber">From the field</p>
-      <h1 class="mt-3 text-4xl font-black uppercase leading-[0.95] sm:text-5xl">Blogs</h1>
-      <p class="mt-4 max-w-xl text-sm leading-relaxed text-white/55">
-        Notes from our naturalists and travelers — tracking tips, seasonal sighting advice, and life on safari.
-      </p>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" />
 
-      <section class="clarity-library mt-10" aria-labelledby="planning-library-title">
-        <div class="clarity-library-heading">
-          <p>Safari planning library</p>
+  <div class="bl">
+    <section class="bl-hero">
+      <Image
+        src={heroImg}
+        alt="A tiger standing in dense green undergrowth, facing the camera"
+        widths={[768, 1280, 1920]}
+        sizes="100vw"
+        format="webp"
+        quality={78}
+        class="bl-hero-img"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <div class="bl-hero-scrim" aria-hidden="true"></div>
+    </section>
+
+    <div class="bl-section bl-section--title">
+      <div class="bl-wrap">
+        <header class="bl-head">
+          <p class="bl-eyebrow">From the wildlife</p>
+          <h1>Blogs</h1>
+        </header>
+      </div>
+    </div>
+
+    <section class="bl-section bl-section--cream" aria-labelledby="planning-library-title">
+      <div class="bl-wrap">
+        <header class="bl-head bl-head--left">
+          <p class="bl-eyebrow">Safari planning library</p>
           <h2 id="planning-library-title">Start with a straight answer</h2>
-        </div>
-        <div class="clarity-library-grid">
-          <a href="/top-wildlife-tour-operators-india/"><span>01</span><strong>How to choose a wildlife operator</strong><small>Permits, zones, inclusions, ethics and red flags</small></a>
-          <a href="/family-wildlife-safari-india/"><span>02</span><strong>Best safaris for families &amp; kids</strong><small>Compare parks, pacing, access and comfort</small></a>
-          <a href="/jungle-safari-safety-rules-india/"><span>03</span><strong>Safari safety &amp; etiquette</strong><small>Clear rules for vehicles, wildlife and photography</small></a>
-          <a href="/best-wildlife-national-parks-india/"><span>04</span><strong>Which wildlife park should you choose?</strong><small>Match species, landscape and safari style</small></a>
-          <a href="/tiger-safari-tours/tadoba-luxury-safari/"><span>05</span><strong>Tadoba luxury safari, 4 nights</strong><small>Private Gypsy, a top lodge and what the permits really cost</small></a>
-        </div>
-      </section>
+        </header>
+        <ol class="idx-list">
+          {planningLinks.map((l, i) => (
+            <li>
+              <a href={l.href}>
+                <span class="idx-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="idx-body">
+                  <strong>{l.title}</strong>
+                  <small>{l.blurb}</small>
+                </span>
+                <span class="idx-go" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
 
-      <section class="clarity-library mt-6" aria-labelledby="distance-library-title">
-        <div class="clarity-library-heading">
-          <p>Getting between parks</p>
+    <section class="bl-section" aria-labelledby="distance-library-title">
+      <div class="bl-wrap">
+        <header class="bl-head bl-head--left">
+          <p class="bl-eyebrow">Getting between parks</p>
           <h2 id="distance-library-title">Park-to-park distances</h2>
-        </div>
-        <div class="clarity-library-grid">
-          {parkDistances.map((d, i) => (
-            <a href={`/${d.slug}/`}>
-              <span>{String(i + 1).padStart(2, '0')}</span>
-              <strong>{d.from} to {d.to}</strong>
-              <small>{d.km}, {d.drive.replace('about ', '')} &middot; route, where to break it and which gate</small>
+        </header>
+        <ul class="rt-list">
+          {parkDistances.map((d) => (
+            <li>
+              <a href={`/${d.slug}/`}>
+                <span class="rt-leg">
+                  <b>{d.from}</b>
+                  <span class="rt-line" aria-hidden="true"></span>
+                  <b>{d.to}</b>
+                </span>
+                <span class="rt-meta">
+                  <em>{d.km}</em>
+                  <i aria-hidden="true"></i>
+                  <em>{d.drive.replace('about ', '')}</em>
+                  <small>Route, where to break it and which gate</small>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="bl-section bl-section--grid" aria-labelledby="all-posts-title">
+      <div class="bl-wrap">
+        <header class="bl-head">
+          <p class="bl-eyebrow">Newest first</p>
+          <h2 id="all-posts-title">Every safari guide</h2>
+        </header>
+        <div class="bl-grid">
+          {sortedArticles.map((article) => (
+            <a href={`/blogs/${article.slug}/`} class="bl-card">
+              <span class="bl-card-img">
+                <Image src={article.image} alt={article.title} width={480} height={330} format="webp" quality={82} loading="lazy" />
+              </span>
+              <span class="bl-card-copy">
+                <span class="bl-card-meta">{article.date} &middot; {article.readTime}</span>
+                <h3>{article.title}</h3>
+                <span class="bl-card-sum">{article.excerpt}</span>
+                <span class="bl-card-link">Read more <b aria-hidden="true">&rarr;</b></span>
+              </span>
             </a>
           ))}
         </div>
-      </section>
-
-      <div class="blog-list mt-12 lg:mt-16">
-        {sortedArticles.map((article) => (
-          <a href={`/blogs/${article.slug}/`} class="blog-list-item">
-            <span class="blog-list-media">
-              <Image src={article.image} alt={article.title} width={480} height={360} format="webp" quality={82} class="h-full w-full object-cover" loading="lazy" />
-            </span>
-            <span class="blog-list-content">
-              <span class="blog-list-date">{article.date} &middot; {article.readTime}</span>
-              <span class="blog-list-title">{article.title}</span>
-              <span class="blog-list-excerpt">{article.excerpt}</span>
-              <span class="blog-list-readmore">Read more &rarr;</span>
-            </span>
-          </a>
-        ))}
       </div>
-    </div>
-  </section>
+    </section>
+
+    <EnquirySection source="blog_index_enquiry" options="parks" heading="Tell us when you want to see a tiger" />
+  </div>
 </Layout>
 
 <style>
-  .clarity-library{border:1px solid rgba(253,203,8,.28);border-radius:1.25rem;background:linear-gradient(145deg,rgba(253,203,8,.1),rgba(255,255,255,.025));padding:1.25rem}.clarity-library-heading p{color:#fdcb08;font-size:.68rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase}.clarity-library-heading h2{margin-top:.35rem;font-size:clamp(1.5rem,4vw,2.2rem);font-weight:900;letter-spacing:-.03em}.clarity-library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-top:1.25rem}.clarity-library-grid a{display:grid;grid-template-columns:auto 1fr;column-gap:.75rem;align-items:start;border:1px solid rgba(255,255,255,.1);border-radius:.9rem;background:rgba(0,0,0,.28);padding:1rem;transition:border-color .2s,transform .2s}.clarity-library-grid a:hover{border-color:rgba(253,203,8,.55);transform:translateY(-2px)}.clarity-library-grid span{grid-row:1/3;color:#fdcb08;font-size:.7rem;font-weight:900}.clarity-library-grid strong{color:#fffbed;font-size:.9rem;line-height:1.25}.clarity-library-grid small{margin-top:.3rem;color:rgba(255,251,235,.48);font-size:.73rem;line-height:1.4}@media(max-width:640px){.clarity-library-grid{grid-template-columns:1fr}}
+  /* The page runs in the same light register as /tiger-safari-tours/: Poppins,
+     warm neutrals on white, gold rather than amber for small type, because gold
+     holds its contrast on a white ground where #fdcb08 does not. Astro scopes
+     styles per file, so these are declared here rather than reused from there. */
+  .bl {
+    --navy: #202020;
+    --gold: #a78700;
+    --text: #4b463b;
+    --muted: #5a5346;
+    --line: #e8ddc3;
+    --page: #fff;
+    --surface: #fff;
+    --band-soft: #fffbeb;
+    --band-grid: #f8f7f2;
+    --sum: #555;
+    --link: #6b6b6b;
+    --rule-soft: #ddd;
+    --wash: rgba(167, 135, 0, 0.09);
+    --card-shadow: 0 6px 24px rgb(33 59 82 / 10%);
+    --card-shadow-hover: 0 18px 38px rgb(32 32 32 / 12%);
+    background: var(--page);
+    color: var(--text);
+    font-family: Poppins, Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
 
-  .blog-list {
+  /* ---- Banner ---- */
+  .bl-hero {
+    position: relative;
+    min-height: clamp(28rem, 76vh, 47rem);
+    overflow: hidden;
+    background: #202020;
+  }
+  .bl-hero-img {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: center 42%;
+  }
+  /* A top shade only, so the floating navbar keeps its contrast. The photo
+     meets the page on a clean edge rather than fading out into it. */
+  .bl-hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 34%);
+  }
+
+  /* ---- Shared section furniture ---- */
+  .bl-section { padding: clamp(3.5rem, 7vw, 5rem) 0; }
+  .bl-section--title { padding: clamp(2.5rem, 5vw, 3.25rem) 0 0; }
+  .bl-section--cream { background: linear-gradient(180deg, var(--page) 0%, var(--band-soft) 100%); }
+  .bl-section--grid { background: var(--band-grid); }
+  .bl-wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+
+  .bl-head { max-width: 1080px; margin: 0 auto 2rem; text-align: center; }
+  .bl-eyebrow {
+    display: block;
+    margin: 0 0 0.5rem;
+    color: var(--gold);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .bl-head h1,
+  .bl-head h2 {
+    position: relative;
+    margin: 0;
+    padding-bottom: 1.15rem;
+    color: var(--navy);
+    font-size: clamp(1.65rem, 3.4vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+  .bl-head h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -0.02em; }
+  .bl-head h1::before, .bl-head h1::after,
+  .bl-head h2::before, .bl-head h2::after {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    content: '';
+    transform: translateX(-50%);
+  }
+  .bl-head h1::before, .bl-head h2::before { width: 7.5rem; height: 1px; background: var(--rule-soft); }
+  .bl-head h1::after, .bl-head h2::after { width: 2.5rem; height: 3px; background: var(--gold); }
+  .bl-head--left { margin-left: 0; text-align: left; }
+  .bl-head--left h2::before, .bl-head--left h2::after { left: 0; transform: none; }
+
+  /* ---- Index + routes -------------------------------------------------
+     Two lists, each shaped by what it holds rather than by one card recipe.
+     The planning set reads as a contents page: hairline rules, a ghost numeral
+     in the margin, one column so a fifth item never orphans in a 2-up grid.
+     The distances draw the thing they describe - origin, line, destination. */
+  .idx-list, .rt-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .idx-list li, .rt-list li { border-bottom: 1px solid var(--line); }
+
+  .idx-list a, .rt-list a {
+    display: grid;
+    align-items: center;
+    padding: 1.15rem 0.9rem 1.15rem 0.6rem;
+    text-decoration: none;
+    transition: background-color 0.25s ease, padding-left 0.25s ease;
+  }
+  .idx-list a { grid-template-columns: 3.1rem 1fr auto; column-gap: 0.9rem; }
+
+  /* The wash reads left-to-right, the direction the row is pointing. */
+  .idx-list a:hover, .rt-list a:hover,
+  .idx-list a:focus-visible, .rt-list a:focus-visible {
+    background: linear-gradient(90deg, var(--wash), transparent 72%);
+  }
+  .idx-list a:hover, .idx-list a:focus-visible { padding-left: 1.1rem; }
+  .idx-list a:focus-visible, .rt-list a:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+  }
+
+  /* Outlined numeral: present, but it never competes with the title. */
+  .idx-num {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--gold);
+    transition: color 0.25s ease;
+  }
+  .idx-list a:hover .idx-num,
+  .idx-list a:focus-visible .idx-num { color: var(--gold); }
+
+  .idx-body { display: block; min-width: 0; }
+  .idx-body strong {
+    display: block;
+    color: var(--navy);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .idx-body small {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--muted);
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+
+  .idx-go {
+    color: var(--gold);
+    font-size: 1.05rem;
+    transition: transform 0.25s ease;
+  }
+  .idx-list a:hover .idx-go,
+  .idx-list a:focus-visible .idx-go { transform: translateX(4px); }
+
+  /* ---- Routes ---- */
+  .rt-list a { gap: 0.55rem; }
+  .rt-leg { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+  .rt-leg b {
+    color: var(--navy);
+    font-size: clamp(1rem, 2.6vw, 1.25rem);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* The leg itself: a dot, a dashed run, an arrowhead. */
+  .rt-line {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 1.5rem;
+    height: 1px;
+    background-image: linear-gradient(90deg, var(--gold) 55%, transparent 55%);
+    background-size: 7px 1px;
+    background-repeat: repeat-x;
+  }
+  .rt-line::before, .rt-line::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .rt-line::before {
+    left: -1px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  .rt-line::after {
+    right: -1px;
+    border-left: 6px solid var(--gold);
+    border-top: 3.5px solid transparent;
+    border-bottom: 3.5px solid transparent;
+  }
+
+  .rt-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+  .rt-meta em {
+    font-style: normal;
+    color: var(--gold);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .rt-meta i { width: 3px; height: 3px; border-radius: 50%; background: var(--gold); opacity: 0.55; }
+  .rt-meta small { color: var(--muted); font-size: 0.82rem; }
+
+  /* ---- Post cards: the related-card proportions from /tiger-safari-tours/ ---- */
+  .bl-grid { display: grid; grid-template-columns: 1fr; gap: 1.4rem; }
+
+  .bl-card {
     display: flex;
     flex-direction: column;
-    border-top: 1px solid rgba(255, 251, 235, 0.1);
+    overflow: hidden;
+    color: inherit;
+    background: var(--surface);
+    text-decoration: none;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
   }
+  .bl-card:hover { transform: translateY(-4px); box-shadow: var(--card-shadow-hover); }
+  .bl-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
-  .blog-list-item {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1.75rem 0;
-    border-bottom: 1px solid rgba(255, 251, 235, 0.1);
-    transition: opacity 0.2s ease;
+  .bl-card-img {
+    display: block;
+    aspect-ratio: 16 / 11;
+    overflow: hidden;
+    background: #16283a;
   }
-
-  .blog-list-item:hover {
-    opacity: 0.85;
-  }
-
-  .blog-list-media {
+  .bl-card-img :global(img) {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    border-radius: 0.85rem;
-    flex-shrink: 0;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
   }
+  .bl-card:hover .bl-card-img :global(img) { transform: scale(1.04); }
 
-  .blog-list-content {
+  .bl-card-copy {
     display: flex;
     flex-direction: column;
-    min-width: 0;
+    flex: 1 1 auto;
+    padding: 1.1rem 1.2rem 1.25rem;
+    border-top: 3px solid transparent;
   }
+  .bl-card:hover .bl-card-copy { border-top-color: var(--gold); }
 
-  .blog-list-date {
-    font-size: 0.75rem;
+  .bl-card-meta {
+    color: var(--gold);
+    font-size: 0.78rem;
     font-weight: 700;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: rgba(253, 203, 8, 0.85);
   }
-
-  .blog-list-title {
-    margin-top: 0.5rem;
+  .bl-card h3 {
+    margin: 0.4rem 0 0.6rem;
+    color: var(--navy);
     font-size: 1.2rem;
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1.3;
-    color: #ffffff;
   }
-
-  .blog-list-excerpt {
-    margin-top: 0.6rem;
+  /* Excerpts vary in length; clamping keeps a row of cards on one baseline. */
+  .bl-card-sum {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 0.9rem;
+    color: var(--sum);
     font-size: 0.9rem;
-    line-height: 1.65;
-    color: rgba(255, 251, 235, 0.55);
+    line-height: 1.6;
   }
-
-  .blog-list-readmore {
-    margin-top: 0.85rem;
-    font-size: 0.85rem;
+  .bl-card-link {
+    margin-top: auto;
+    color: var(--link);
+    font-size: 0.78rem;
     font-weight: 700;
-    color: #fdcb08;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
+  .bl-card-link b { color: var(--gold); }
+
+  /* Dark option. The navbar toggle already flips html.dark and saves the
+     choice; this is what makes it mean something here. Only tokens change --
+     the banner, the centred headers and the card proportions are layout, not
+     colour, so they hold in both themes. Gold goes back to the brand amber,
+     which needs a dark ground to be legible and gets one here. */
+  :global(html.dark) .bl {
+    --navy: #fffbeb;
+    --gold: #fdcb08;
+    --text: rgba(255, 251, 235, 0.82);
+    --muted: rgba(255, 251, 235, 0.68);
+    --line: rgba(255, 251, 235, 0.14);
+    --page: #000;
+    --surface: #101010;
+    --band-soft: #0a0a0a;
+    --band-grid: #0b0b0b;
+    --sum: rgba(255, 251, 235, 0.65);
+    --link: rgba(255, 251, 235, 0.6);
+    --rule-soft: rgba(255, 251, 235, 0.2);
+    --wash: rgba(253, 203, 8, 0.13);
+    --card-shadow: 0 1px 0 rgba(255, 251, 235, 0.08);
+    --card-shadow-hover: 0 18px 38px rgb(0 0 0 / 55%);
+  }
+  :global(html.dark) .bl-card { border: 1px solid rgba(255, 251, 235, 0.1); }
+  :global(html.dark) .bl-card:hover { border-color: rgba(253, 203, 8, 0.4); }
 
   @media (min-width: 640px) {
-    .blog-list-item {
-      flex-direction: row;
-      align-items: center;
-      gap: 2rem;
-      padding: 2rem 0;
-    }
-
-    .blog-list-media {
-      width: 14rem;
-      aspect-ratio: 4 / 3;
-    }
-
-    .blog-list-title {
-      font-size: 1.35rem;
-    }
-
-    .blog-list-excerpt {
-      max-width: 34rem;
-    }
+    .bl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 900px) {
+    .bl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 
-  @media (min-width: 1024px) {
-    .blog-list-item {
-      gap: 2.5rem;
-      padding: 2.25rem 0;
-    }
+  @media (max-width: 640px) {
+    .idx-list a { grid-template-columns: 2.4rem 1fr auto; column-gap: 0.7rem; }
+    .idx-num { font-size: 1.3rem; }
+    .rt-meta small { flex-basis: 100%; }
+  }
 
-    .blog-list-media {
-      width: 17rem;
-    }
-
-    .blog-list-title {
-      font-size: 1.5rem;
-    }
-
-    .blog-list-excerpt {
-      font-size: 0.95rem;
-      max-width: 40rem;
-    }
+  @media (prefers-reduced-motion: reduce) {
+    .idx-list a, .rt-list a, .idx-num, .idx-go, .bl-card, .bl-card-img :global(img) { transition: none; }
+    .idx-list a:hover, .idx-list a:focus-visible { padding-left: 0.6rem; }
+    .idx-list a:hover .idx-go, .idx-list a:focus-visible .idx-go { transform: none; }
+    .bl-card:hover { transform: none; }
+    .bl-card:hover .bl-card-img :global(img) { transform: none; }
   }
 </style>

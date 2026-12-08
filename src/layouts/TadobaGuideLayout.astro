@@ -84,7 +84,7 @@ const schemas: Record<string, unknown>[] = [
 ];
 ---
 
-<Layout title={title} description={description} canonicalPath={canonicalPath} image={ogImage} rawTitle defaultTheme="light" hideTripPlannerPopup hideWhatsAppOnMobile>
+<Layout title={title} description={description} canonicalPath={canonicalPath} image={ogImage} rawTitle defaultTheme="light" respectSavedTheme hideTripPlannerPopup hideWhatsAppOnMobile>
   {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

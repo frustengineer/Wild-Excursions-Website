@@ -7,12 +7,11 @@ import TripPlannerModal from '../../components/TripPlannerModal.astro';
 import PriceSwitch from '../../components/PriceSwitch.astro';
 import { foreignerUplift } from '../../data/pricing';
 import { tours } from '../../data/tours';
+import { CIRCUIT_PARKS } from '../../data/circuitParks';
+import { parkHeroes } from '../../data/parkHeroes';
 import { testimonialsByJungle } from '../../data/testimonials';
 import allFaqs from '../../data/faqs.json';
-import tourHero46 from '../../../tour_jungle/dhole-grassland-itinerary.webp';
-import tourHero48 from '../../../tour_jungle/Firefly (1) (1).webp';
-import tourHero50 from '../../../tour_jungle/Firefly (1) (2).webp';
-import tourHero51 from '../../../tour_jungle/sunlit-forest-itinerar.webp';
+import heroTigerJeeps from '../../../tour_images/bengal-tiger-safari-jeep-tour.webp';
 import tripAdvisorLogo from '../../../trip_advisor.webp';
 import wildExcursionsLogo from '../../../we.logo.webp';
 import curatedWhyIcon from '../../../curated.webp';
@@ -47,8 +46,10 @@ const jungleFullNames: Record<string, string> = {
   sunderban: 'Sundarban Tiger Reserve',
 };
 
-const heroDealSlugs = ['tadoba-tiger-safari', 'pench-tiger-safari', 'kanha-tiger-safari', 'bandhavgarh-tiger-safari'];
-const heroDealImages = [tourHero46, tourHero48, tourHero51, tourHero50];
+// One still hero rather than a rotating set: a carousel costs several full-size
+// downloads and keeps moving the largest element on the page.
+const heroDealSlugs = ['tadoba-tiger-safari'];
+const heroDealImages = [heroTigerJeeps];
 const heroDeals = heroDealSlugs.map((slug, index) => {
   const tour = tours.find((t) => t.slug === slug)!;
   const discountPct = Math.round(((tour.originalPrice - tour.price) / tour.originalPrice) * 100);
@@ -57,13 +58,37 @@ const heroDeals = heroDealSlugs.map((slug, index) => {
 
 const junglePriority = ['tadoba', 'pench', 'kanha', 'bandhavgarh', 'panna', 'satpura', 'umred-karhandla', 'tipeshwar', 'sanjay-dubri', 'nagzira', 'jim-corbett', 'ranthambore', 'gir', 'dudhwa', 'pilibhit'];
 
+/**
+ * One line of character per reserve, for the cards below.
+ *
+ * Sixteen reserves already have a researched `knownFor` line in circuitParks.ts,
+ * which the circuit pages use -- reused here so the two cannot drift. The rest
+ * are written from copy already published elsewhere on this site (the leopard
+ * and "other than tigers" sections, and the Sundarban tour's own description).
+ */
+const extraBlurbs: Record<string, string> = {
+  Gir: 'the only wild population of Asiatic lions left on earth',
+  Kaziranga: 'floodplain grassland and the stronghold of the one-horned rhino',
+  Ranthambore: 'tigers against fort ruins and lakes, and the hardest permits in India',
+  Sunderban: "the world's largest mangrove forest, where tigers swim between islands",
+  Jhalana: 'leopards at close range in a small reserve on the edge of Jaipur',
+  'Jawai Bera': 'leopards living openly in granite hill country',
+  Manas: 'grassland and riverine forest on the Bhutan border, with tigers returning',
+  Bandipur: 'teak and bamboo forest on the Nilgiri plateau, with large elephant herds',
+};
+
 const uniqueJungles = Array.from(new Map(tours.map((t) => [t.jungle, t])).values()).map((representative) => {
   const jungleTours = tours.filter((t) => t.jungle === representative.jungle);
+  const label = representative.jungleLabel;
   return {
     jungle: representative.jungle,
-    jungleLabel: representative.jungleLabel,
+    jungleLabel: label,
     region: representative.region,
-    image: representative.image,
+    image: parkHeroes[representative.jungle]?.image ?? representative.image,
+    imageAlt: parkHeroes[representative.jungle]?.alt ?? `${label} — ${representative.region}`,
+    imageFocal: parkHeroes[representative.jungle]?.focal ?? '50% 50%',
+    blurb: CIRCUIT_PARKS[label]?.knownFor ?? extraBlurbs[label] ?? '',
+    topTours: jungleTours.slice(0, 3).map((t) => ({ name: t.name, href: `/tours/${t.jungle}/${t.slug}/` })),
     tourCount: jungleTours.length,
     minPrice: Math.min(...jungleTours.map((t) => t.price)),
     avgRating: Math.round((jungleTours.reduce((sum, t) => sum + t.rating, 0) / jungleTours.length) * 10) / 10,
@@ -116,6 +141,32 @@ const avgRating = 4.9;
 const totalReviews = tours.reduce((sum, t) => sum + t.reviews, 0);
 
 const minPrice = Math.min(...tours.map((t) => t.price));
+const tourCount = tours.length;
+const guideReserves = uniqueJungles.slice(0, 8).map((j) => {
+  const park = CIRCUIT_PARKS[j.jungleLabel];
+  return {
+    ...j,
+    lead: park?.lead ?? '',
+    gateway: park?.facts.find(([label]) => label === 'Gateway')?.[1] ?? '',
+    landscape: park?.facts.find(([label]) => label === 'Landscape')?.[1] ?? '',
+    alsoResident: park?.facts.find(([label]) => label === 'Also resident')?.[1] ?? '',
+  };
+});
+const stateCount = new Set(tours.map((t) => t.region)).size;
+const shortestNights = Math.min(...tours.map((t) => Number(t.duration.match(/(\d+)\s*night/)?.[1] ?? 99)));
+const longestNights = Math.max(...tours.map((t) => Number(t.duration.match(/(\d+)\s*night/)?.[1] ?? 0)));
+
+// The page lists these FAQs but never marked them up, so they were invisible to
+// search and answer engines. Same questions, same answers, now machine-readable.
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: allFaqs.map((faq: { question: string; answer: string }) => ({
+    '@type': 'Question',
+    name: faq.question,
+    acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+  })),
+};
 
 const itemListSchema = {
   '@context': 'https://schema.org',
@@ -142,14 +193,21 @@ const breadcrumbSchema = {
   title={`Tiger Safari Packages in India 2026: ${uniqueJungles.length} Parks from ₹${minPrice.toLocaleString('en-IN')}`}
   rawTitle
   description={`Compare tiger safari packages in ${uniqueJungles.length} Indian parks: Tadoba, Kanha, Bandhavgarh, Pench, Ranthambore and more, from ₹${minPrice.toLocaleString('en-IN')} per person. Free quote in 24 hrs.`}
+  defaultTheme="light"
+  respectSavedTheme
+  hideSnow
 >
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" />
   <script type="application/ld+json" set:html={JSON.stringify(itemListSchema)} />
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
   <div class="tours-promo-bar fixed inset-x-3 z-50 mx-auto flex w-auto max-w-[1640px] sm:inset-x-6">
     <div class="tours-promo-marquee" aria-hidden="false">
-      <p>Limited Time: Save &#8377;2,000 on your first booking &mdash; use code <strong>WILD2000</strong> &#127942;</p>
-      <p aria-hidden="true">Limited Time: Save &#8377;2,000 on your first booking &mdash; use code <strong>WILD2000</strong> &#127942;</p>
+      <p>Plan your safari early &mdash; core permits open <strong>120 days ahead</strong>, and the best weekend shifts go within minutes</p>
+      <p aria-hidden="true">Plan your safari early &mdash; core permits open <strong>120 days ahead</strong>, and the best weekend shifts go within minutes</p>
     </div>
   </div>
 
@@ -157,49 +215,37 @@ const breadcrumbSchema = {
     {heroDeals.map((deal, index) => (
       <Image
         src={deal.image}
-        alt={index === 0 ? 'Wild Excursions safari' : ''}
+        alt={index === 0 ? 'A tiger carrying a chital kill along the track past parked safari jeeps' : ''}
         width={1920}
         height={1080}
         format="webp"
-        quality={100}
-        class:list={['tours-hero-slide', 'h-full w-full object-cover', { 'tours-hero-slide-bottom': index === 1 || index === 2, 'is-active': index === 0 }]}
-        loading="lazy"
+        quality={90}
+        class:list={['tours-hero-slide', 'h-full w-full object-cover', { 'is-active': index === 0 }]}
+        loading={index === 0 ? 'eager' : 'lazy'}
+        fetchpriority={index === 0 ? 'high' : 'auto'}
       />
     ))}
-    <div class="tours-hero-scrim" aria-hidden="true"></div>
 
+    {heroDeals.length > 1 && (<>
     <button type="button" class="tours-hero-arrow tours-hero-arrow-left" data-hero-prev aria-label="Previous slide">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
     </button>
     <button type="button" class="tours-hero-arrow tours-hero-arrow-right" data-hero-next aria-label="Next slide">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
     </button>
+    </>)}
 
-    {heroDeals.map((deal, index) => (
-      <div class:list={['tours-hero-overlay', { 'is-active': index === 0 }]}>
-        <p class="tours-hero-offer">Get up to <span class="tours-hero-offer-pct">{deal.discountPct}% OFF</span> on</p>
-        <p class="tours-hero-title"><span class="tours-hero-title-amber">{deal.tour.jungleLabel}</span> Safari Packages</p>
 
-        <div class="tours-hero-price-row">
-          <span class="tours-hero-price-label">Starting at</span>
-          <span class="tours-hero-price-strike" data-inr={deal.tour.originalPrice} data-uplift={foreignerUplift(deal.tour.region)}>&#8377;{deal.tour.originalPrice.toLocaleString('en-IN')}</span>
-          <span class="tours-hero-price" data-inr={deal.tour.price} data-uplift={foreignerUplift(deal.tour.region)}>&#8377;{deal.tour.price.toLocaleString('en-IN')}</span>
-          <span class="tours-hero-price-label">/ Person</span>
-          <span class="tours-hero-badge">{deal.tour.bestSeason.toUpperCase()} SALE</span>
-        </div>
-
-        <a href="/contact/" class="tours-hero-cta">Connect With A Safari Expert</a>
+    {heroDeals.length > 1 && (
+      <div class="tours-hero-dots" data-hero-dots>
+        {heroDeals.map((_, index) => (
+          <span class:list={[{ 'is-active': index === 0 }]} data-dot-index={index}></span>
+        ))}
       </div>
-    ))}
-
-    <div class="tours-hero-dots" data-hero-dots>
-      {heroDeals.map((_, index) => (
-        <span class:list={[{ 'is-active': index === 0 }]} data-dot-index={index}></span>
-      ))}
-    </div>
+    )}
   </section>
 
-  <section class="tours-trust bg-black px-4 py-6 sm:px-6 lg:px-10">
+  <section class="theme-aware tours-trust bg-black px-4 py-6 sm:px-6 lg:px-10">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-4">
       <div class="tours-trust-badge">
         <span class="tours-trust-icon">
@@ -238,47 +284,31 @@ const breadcrumbSchema = {
     </div>
   </section>
 
-  <section class="tours-hero bg-black px-4 pb-8 pt-16 text-brand-ivory sm:px-6 lg:px-10 lg:pb-10 lg:pt-24">
-    <div class="relative mx-auto max-w-6xl">
-      <h1 class="text-4xl font-black uppercase leading-[0.95] sm:text-5xl lg:text-6xl">Choose Your Reserve</h1>
-      <p class="mt-4 text-sm leading-relaxed text-white/60 sm:text-base lg:whitespace-nowrap">
-        Small-group tiger safaris across Central India's best reserves — real naturalists, transparent pricing, and a day-wise plan before you pay a rupee.
-      </p>
-
-      <div class="tours-coupon">
-        <div class="tours-coupon-text">
-          <p class="tours-coupon-label">Use this code when you enquire</p>
-          <p class="tours-coupon-note">&#8377;2,000 off your first safari booking</p>
-        </div>
-        <button type="button" class="tours-coupon-code" data-coupon-copy data-coupon-value="WILD2000">
-          <span data-coupon-code-text>WILD2000</span>
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
-            <rect x="7" y="7" width="10" height="10" rx="2" />
-            <path d="M4 13V5a2 2 0 0 1 2-2h8" />
-          </svg>
-        </button>
-      </div>
-      <PriceSwitch class="mt-6 max-w-sm" />
-    </div>
-  </section>
-
   <PriceSwitch part="sheet" />
 
-  <section class="bg-black px-4 pb-10 pt-2 text-brand-ivory sm:px-6 lg:px-10 lg:pt-4">
+  <section class="theme-aware jungle-band jungle-band--top px-4 pb-6 pt-10 sm:px-6 lg:px-10">
     <div class="mx-auto max-w-6xl">
-      <p class="tours-intro" data-intro-text>
-        Central India holds some of the last great tiger landscapes left anywhere — from the dry, open forests of{' '}
-        <strong>Tadoba</strong> in Maharashtra to the sal-forest meadows of <strong>Kanha</strong>, the high-density
-        core zones of <strong>Bandhavgarh</strong>, and the fort-studded lakes of <strong>Ranthambore</strong> in
-        Rajasthan. Pick a reserve below to see every tour we run there — each one built by naturalists who work
-        that specific zone season after season, in groups capped small enough that you're tracking, not just riding along.
+      <p class="tours-lede-eyebrow">Wildlife safaris in India</p>
+      <h1 class="tours-page-title">Tiger Safari Packages in India</h1>
+      <p class="tours-lede">
+        India carries <strong>more big cats than any other country on earth</strong>. It holds
+        <strong>3,682 wild tigers</strong> &mdash; roughly 70% of the world's remaining population &mdash;
+        along with 13,874 leopards, the only wild Asiatic lions left anywhere at 891 in Gujarat, and
+        Kaziranga's 2,613 greater one-horned rhino, the largest population of that species on the planet.
+        They range across 58 tiger reserves and a wider network of national parks, which is why a safari
+        here offers better odds of a wild sighting than anywhere else.
       </p>
-      <button type="button" class="tours-intro-toggle" data-intro-toggle>Read More</button>
-    </div>
-  </section>
+      <p class="tours-wildlife-note">
+        Figures from the NTCA's 2022 All India Tiger Estimation, Status of Leopards in India 2022, the 16th
+        Asiatic Lion Census of May 2025 and the 2022 Kaziranga count. See also our guide to the
+        <a href="/blogs/big-five-of-india/">Big Five of India</a>.
+      </p>
 
-  <section class="bg-black px-4 pb-6 text-brand-ivory sm:px-6 lg:px-10">
-    <div class="mx-auto max-w-6xl">
+      <div class="tours-band-head">
+        <h2 class="tours-band-title">Choose Your Reserve</h2>
+        <PriceSwitch class="tours-band-switch" />
+      </div>
+
       <div class="tours-filter-group">
         <p class="tours-filter-label">Region</p>
         <div class="tours-filter-row" data-region-filters>
@@ -290,64 +320,114 @@ const breadcrumbSchema = {
     </div>
   </section>
 
-  <section class="bg-black px-4 pb-16 text-brand-ivory sm:px-6 lg:px-10 lg:pb-24">
+  <section class="theme-aware jungle-band jungle-band--bottom px-4 pb-16 sm:px-6 lg:px-10 lg:pb-24">
     <div class="mx-auto max-w-6xl">
       <p class="tours-results-count" data-results-count>Showing {uniqueJungles.length} of {uniqueJungles.length} reserves</p>
 
       <div class="jungle-grid mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3" data-jungle-grid>
         {uniqueJungles.map((j) => (
-          <div class="jungle-card group" data-region={j.region}>
+          <article class="jungle-card group" data-region={j.region}>
             <div class="jungle-card-media">
-              <a href={`/tours/${j.jungle}/`} class="absolute inset-0 block">
-                <Image src={j.image} alt={`${j.jungleLabel} — ${j.region}`} width={1200} height={900} format="webp" quality={92} class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+              <a href={`/tours/${j.jungle}/`} class="absolute inset-0 block" aria-label={`${jungleFullNames[j.jungle] ?? j.jungleLabel} safari tours`}>
+                <Image src={j.image} alt={j.imageAlt} width={1200} height={900} format="webp" quality={88} class="h-full w-full object-cover" style={`object-position:${j.imageFocal}`} loading="lazy" />
               </a>
-              <div class="jungle-card-scrim" aria-hidden="true"></div>
-              <span class="jungle-card-region">{j.region}</span>
             </div>
 
             <div class="jungle-card-content">
-              <div class="jungle-card-toprow">
-                <span class="jungle-card-tours-pill">{j.tourCount} {j.tourCount === 1 ? 'Tour' : 'Tours'}</span>
+              <h3 class="jungle-card-heading">
+                <a href={`/tours/${j.jungle}/`} class="jungle-card-name">{jungleFullNames[j.jungle] ?? j.jungleLabel}</a>
+              </h3>
+              <p class="jungle-card-region">{j.region}</p>
+
+              {j.blurb && <p class="jungle-card-blurb">Known for {j.blurb}.</p>}
+
+              <a href={`/tours/${j.jungle}/`} class="jungle-card-more">
+                See all {j.tourCount} {j.jungleLabel} {j.tourCount === 1 ? 'tour' : 'tours'}
+                <span aria-hidden="true">&#8594;</span>
+              </a>
+
+              <ul class="jungle-card-tours">
+                {j.topTours.map((t) => (
+                  <li><a href={t.href} class="jungle-card-tour-link">{t.name}</a></li>
+                ))}
+              </ul>
+
+              <div class="jungle-card-foot">
                 <span class="jungle-card-rating">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="#fdcb08" class="h-3.5 w-3.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="#a17d00" class="h-3.5 w-3.5" aria-hidden="true">
                     <path d="M10 1.5l2.6 5.3 5.9.9-4.25 4.1 1 5.9L10 14.9l-5.25 2.8 1-5.9L1.5 7.7l5.9-.9L10 1.5z" />
                   </svg>
                   {j.avgRating} <span class="jungle-card-review-count">({j.reviewCount})</span>
                 </span>
-              </div>
-
-              <a href={`/tours/${j.jungle}/`} class="jungle-card-name">{jungleFullNames[j.jungle] ?? j.jungleLabel}</a>
-
-              <div class="jungle-card-details">
-                <span><strong>{j.region}</strong></span>
-                <span class="jungle-card-details-dot">•</span>
-                <span><strong>{j.tourCount}</strong> safari {j.tourCount === 1 ? 'plan' : 'plans'}</span>
-              </div>
-
-              <span class="jungle-card-offer">GUIDED SMALL-GROUP SAFARIS</span>
-
-              <div class="jungle-card-price-row">
-                <span class="jungle-card-price" data-inr={j.minPrice} data-uplift={foreignerUplift(j.region)}>&#8377;{j.minPrice.toLocaleString('en-IN')}</span>
-                <span class="jungle-card-price-note">/ person onwards</span>
-              </div>
-
-              <div class="jungle-card-cta-row">
-                <a href="tel:+917755958493" class="jungle-card-call" aria-label="Call Wild Excursions">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" class="h-4 w-4" aria-hidden="true">
-                    <path d="M164.9 24.6c-7.7-18.6-28-28.5-47.4-23.2l-88 24C12.1 30.2 0 46 0 64C0 311.4 200.6 512 448 512c18 0 33.8-12.1 38.6-29.5l24-88c5.3-19.4-4.6-39.7-23.2-47.4l-96-40c-16.3-6.8-35.2-2.1-46.3 11.6L304.7 368C234.3 334.7 177.3 277.7 144 207.3L184.6 167c13.7-11.1 18.4-30 11.6-46.3l-40-96z"></path>
-                  </svg>
-                </a>
-                <a href={`/tours/${j.jungle}/`} class="jungle-card-view">Explore Tours</a>
+                <span class="jungle-card-price-wrap">
+                  from <span class="jungle-card-price" data-inr={j.minPrice} data-uplift={foreignerUplift(j.region)}>&#8377;{j.minPrice.toLocaleString('en-IN')}</span> per person
+                </span>
               </div>
             </div>
-          </div>
+          </article>
         ))}
       </div>
       <p class="tours-empty hidden" data-empty-state>No reserves match that filter yet — try clearing it.</p>
+
+      <section class="tours-guide" aria-labelledby="tours-guide-title">
+        <h2 id="tours-guide-title">Planning a tiger safari in India</h2>
+
+        <h3>Which reserve should you pick?</h3>
+        <p>
+          They are not interchangeable. Sighting odds, vehicle pressure, landscape and travel time all differ, and
+          the reserve that suits a first tiger is rarely the one that suits a photographer or a family with young
+          children. The short version:
+        </p>
+        <dl class="tours-guide-list">
+          {guideReserves.map((j) => (
+            <div>
+              <dt>
+                <a href={`/tours/${j.jungle}/`}>{jungleFullNames[j.jungle] ?? j.jungleLabel}</a>
+                <span>{j.region}</span>
+              </dt>
+              <dd>
+                <p>{j.lead || `Known for ${j.blurb}.`}</p>
+                <ul class="tours-guide-facts">
+                  {j.landscape && <li><span>Landscape</span> {j.landscape}</li>}
+                  {j.gateway && <li><span>Gateway</span> {j.gateway}</li>}
+                  {j.alsoResident && <li><span>Also resident</span> {j.alsoResident}</li>}
+                  <li><span>Tours we run</span> {j.tourCount}</li>
+                </ul>
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <h3>How our tours work</h3>
+        <p>
+          We run {tourCount} tours across {uniqueJungles.length} reserves in {stateCount} states, from
+          {' '}&#8377;{minPrice.toLocaleString('en-IN')} per person, over {shortestNights} to {longestNights} nights.
+          Every one is a small-group jeep safari led by a naturalist who works that reserve season after season.
+          You get a day-wise plan and the full price &mdash; permits, jeeps, stay, meals and park fees &mdash;
+          before you pay anything.
+        </p>
+        <p>
+          Fixed departures carry set dates and run with a minimum of four travellers. If those dates do not suit,
+          the same itinerary runs on dates you choose at the same price. Prices show per person in rupees, with a
+          separate rate for foreign nationals &mdash; use the Indian Citizen / Foreign National toggle above to
+          switch between the two.
+        </p>
+
+        <h3>About these reserves</h3>
+        <p class="tours-intro" data-intro-text>
+          Central India holds some of the last great tiger landscapes left anywhere &mdash; from the dry, open
+          forests of <strong>Tadoba</strong> in Maharashtra to the sal-forest meadows of <strong>Kanha</strong>,
+          the high-density core zones of <strong>Bandhavgarh</strong>, and the fort-studded lakes of
+          <strong>Ranthambore</strong> in Rajasthan. Pick a reserve above to see every tour we run there &mdash;
+          each one built by naturalists who work that specific zone season after season, in groups capped small
+          enough that you're tracking, not just riding along.
+        </p>
+        <button type="button" class="tours-intro-toggle" data-intro-toggle>Read More</button>
+      </section>
     </div>
   </section>
 
-  <section class="bg-black px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
+  <section class="theme-aware bg-black px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
     <div class="tours-diwali-card mx-auto max-w-5xl">
       <div class="tours-diwali-left">
         <div class="tours-diwali-heading-row">
@@ -380,7 +460,7 @@ const breadcrumbSchema = {
     </div>
   </section>
 
-  <section class="bg-black px-4 py-10 sm:px-6 lg:px-10">
+  <section class="theme-aware bg-black px-4 py-10 sm:px-6 lg:px-10">
     <div class="why-section relative">
       <div class="why-eyebrow flex items-center gap-3">
         <span class="why-eyebrow-line" aria-hidden="true"></span>
@@ -405,7 +485,7 @@ const breadcrumbSchema = {
     </div>
   </section>
 
-  <section class="bg-black px-4 py-16 text-brand-ivory sm:px-6 lg:px-10 lg:py-20">
+  <section class="theme-aware bg-black px-4 py-16 text-brand-ivory sm:px-6 lg:px-10 lg:py-20">
     <div class="mx-auto max-w-6xl">
       <div class="tours-eyebrow flex items-center gap-3">
         <span class="tours-eyebrow-line" aria-hidden="true"></span>
@@ -417,7 +497,7 @@ const breadcrumbSchema = {
     </div>
   </section>
 
-  <section class="tours-faq bg-black px-4 py-16 text-brand-ivory sm:px-6 lg:px-10 lg:py-20">
+  <section class="theme-aware tours-faq bg-black px-4 py-16 text-brand-ivory sm:px-6 lg:px-10 lg:py-20">
     <div class="mx-auto max-w-3xl">
       <div class="tours-eyebrow flex items-center gap-3">
         <span class="tours-eyebrow-line" aria-hidden="true"></span>
@@ -431,7 +511,7 @@ const breadcrumbSchema = {
     </div>
   </section>
 
-  <section class="tours-cta bg-black px-4 pb-16 text-center text-brand-ivory sm:px-6 lg:px-10 lg:pb-24">
+  <section class="theme-aware tours-cta bg-black px-4 pb-16 text-center text-brand-ivory sm:px-6 lg:px-10 lg:pb-24">
     <div class="mx-auto max-w-2xl">
       <h2 class="tours-cta-heading">Not sure which reserve is right for you?</h2>
       <p class="mt-3 text-sm text-white/55">Tell us your dates and priorities, and we'll build a route around them.</p>
@@ -520,7 +600,7 @@ const breadcrumbSchema = {
       const dots = Array.from(root.querySelectorAll<HTMLElement>('[data-hero-dots] span'));
       const prevBtn = root.querySelector<HTMLButtonElement>('[data-hero-prev]');
       const nextBtn = root.querySelector<HTMLButtonElement>('[data-hero-next]');
-      if (!slides.length) return;
+      if (slides.length < 2) return;
 
       let active = 0;
       let timer: ReturnType<typeof setInterval> | null = null;
@@ -1322,8 +1402,8 @@ const breadcrumbSchema = {
     font-size: 0.7rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: rgba(255, 251, 235, 0.4);
+    letter-spacing: 0.15em;
+    color: #8a6413;
   }
 
   .tours-filter-row {
@@ -1359,28 +1439,29 @@ const breadcrumbSchema = {
   .tours-chip {
     flex-shrink: 0;
     border-radius: 999px;
-    border: 1px solid rgba(255, 251, 235, 0.18);
+    border: 1px solid #e0d4ad;
+    background: #ffffff;
     padding: 0.45rem 1rem;
     font-size: 0.78rem;
     font-weight: 600;
-    color: rgba(255, 251, 235, 0.7);
+    color: #5a5346;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   }
 
   .tours-chip[aria-pressed="true"] {
-    background: #fdcb08;
-    border-color: #fdcb08;
-    color: #171717;
+    background: #8a6413;
+    border-color: #8a6413;
+    color: #ffffff;
   }
 
   .tours-chip:not([aria-pressed="true"]):hover {
-    border-color: rgba(253, 203, 8, 0.5);
-    color: #ffffff;
+    border-color: #a17d00;
+    color: #202020;
   }
 
   .tours-results-count {
     font-size: 0.8rem;
-    color: rgba(255, 251, 235, 0.45);
+    color: #6b5d3f;
   }
 
   .tours-filters-card {
@@ -1486,222 +1567,401 @@ const breadcrumbSchema = {
     }
   }
 
-  .jungle-card {
+  /* Reserve cards, in the /tiger-safari-tours/ visual language: a white card
+     with a warm hairline border, the photo on top and the copy below it, so
+     nothing sits over the image and the type can carry the page. */
+  .jungle-band {
+    background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+    font-family: Poppins, Arial, sans-serif;
+    color: #4b463b;
+  }
+
+  .jungle-band--top {
+    border-top: 1px solid #ece2cc;
+  }
+
+  .tours-lede-eyebrow {
+    margin: 0 0 0.5rem;
+    color: #8a6413;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .tours-page-title {
+    margin: 0 0 0.85rem;
+    color: #202020;
+    font-size: clamp(1.9rem, 4.4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .tours-lede {
+    margin: 0 0 1.3rem;
+    color: #4b463b;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  .tours-lede strong {
+    color: #202020;
+    font-weight: 700;
+  }
+
+  .tours-wildlife {
+    width: 100%;
+    max-width: 56rem;
+    margin: 0 0 0.8rem;
+    border: 1px solid #ece2cc;
+    border-radius: 12px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #ffffff;
     overflow: hidden;
-    border-radius: 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: #151515;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+    font-size: 0.88rem;
+    text-align: left;
+  }
+
+  .tours-wildlife caption {
+    padding: 0 0 0.5rem;
+    color: #6b5d3f;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .tours-wildlife th,
+  .tours-wildlife td {
+    padding: 0.7rem 0.95rem;
+    border-top: 1px solid #f0eadb;
+    vertical-align: top;
+  }
+
+  .tours-wildlife thead th {
+    border-top: 0;
+    background: #fffbeb;
+    color: #6b5d3f;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .tours-wildlife tbody th {
+    color: #202020;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .tours-wildlife td strong {
+    color: #202020;
+    font-size: 1.02rem;
+    font-weight: 800;
+  }
+
+  .tours-wildlife td span {
+    display: block;
+    margin-top: 0.1rem;
+    color: #6b5d3f;
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .tours-wildlife tbody tr td:last-child {
+    color: #6b5d3f;
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  .tours-wildlife-note {
+    margin: 0 0 2.1rem;
+    color: #6b5d3f;
+    font-size: 0.8rem;
+    line-height: 1.6;
+  }
+
+  .tours-wildlife-note a { color: #8a6413; font-weight: 600; }
+
+  @media (max-width: 639px) {
+    .tours-wildlife { font-size: 0.82rem; }
+    .tours-wildlife th,
+    .tours-wildlife td { padding: 0.6rem 0.7rem; }
+    .tours-wildlife thead { display: none; }
+  }
+
+  .tours-band-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.6rem;
+  }
+
+  .tours-band-title {
+    margin: 0;
+    color: #202020;
+    font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .tours-band-switch {
+    max-width: 22rem;
+  }
+
+  .tours-guide {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid #ece2cc;
+    color: #4b463b;
+  }
+
+  .tours-guide h2 {
+    margin: 0 0 1rem;
+    color: #202020;
+    font-size: clamp(1.35rem, 2.8vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+
+  .tours-guide h3 {
+    margin: 2rem 0 0.6rem;
+    color: #202020;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .tours-guide p {
+    margin: 0 0 0.9rem;
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .tours-guide-lede strong { color: #202020; }
+
+  .tours-guide-source {
+    margin-bottom: 0.4rem !important;
+    color: #6b5d3f;
+    font-size: 0.78rem !important;
+    line-height: 1.6 !important;
+  }
+
+  .tours-guide-list { margin: 0.9rem 0 0; padding: 0; }
+
+  .tours-guide-list > div {
+    padding: 0.7rem 0;
+    border-top: 1px solid #f0eadb;
+  }
+
+  .tours-guide-list dt { font-size: 0.95rem; font-weight: 700; }
+  .tours-guide-list dt a { color: #202020; text-decoration: none; }
+  .tours-guide-list dt a:hover { color: #8a6413; text-decoration: underline; text-underline-offset: 3px; }
+  .tours-guide-list dt span { margin-left: 0.5rem; color: #6b5d3f; font-size: 0.78rem; font-weight: 500; }
+  .tours-guide-list dd { margin: 0.3rem 0 0; font-size: 0.88rem; line-height: 1.6; }
+  .tours-guide-list dd p { margin: 0 0 0.5rem; font-size: 0.88rem; line-height: 1.65; }
+
+  .tours-guide-facts {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tours-guide-facts li {
+    color: #4b463b;
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+
+  .tours-guide-facts li span {
+    display: inline-block;
+    min-width: 7.5rem;
+    color: #6b5d3f;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 640px) {
+    .tours-guide-facts li { display: flex; gap: 0.6rem; }
+    .tours-guide-facts li span { flex-shrink: 0; }
+  }
+
+  .jungle-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #ece2cc;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 10px 30px rgb(32 32 32 / 7%);
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  }
+
+  .jungle-card:hover {
+    transform: translateY(-5px);
+    border-color: #d9bf6f;
+    box-shadow: 0 20px 40px rgb(32 32 32 / 11%);
   }
 
   .jungle-card-media {
     position: relative;
-    height: 300px;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
+    background: #202020;
   }
 
-  @media (max-width: 639px) {
-    .jungle-card-media {
-      height: auto;
-      aspect-ratio: 4 / 3;
-    }
-  }
-
-  .jungle-card-media :global(a),
   .jungle-card-media :global(img) {
-    display: block;
     width: 100%;
-    height: 100% !important;
-  }
-
-  .jungle-card-media :global(img) {
+    height: 100%;
     object-fit: cover;
-    object-position: center;
+    transition: transform 0.5s ease;
   }
 
-  .jungle-card-scrim {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.28) 0%,
-      rgba(0, 0, 0, 0) 45%
-    );
-  }
-
-  .jungle-card-region {
-    position: absolute;
-    z-index: 2;
-    right: 0.75rem;
-    top: 0.75rem;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(4px);
-    padding: 0.25rem 0.65rem;
-    font-size: 0.65rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #ffffff;
+  .jungle-card:hover .jungle-card-media :global(img) {
+    transform: scale(1.035);
   }
 
   .jungle-card-content {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    gap: 0.55rem;
-    min-height: 260px;
-    padding: 1.25rem;
+    padding: 1.15rem 1.25rem 1.3rem;
   }
 
-  .jungle-card-toprow {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .jungle-card-tours-pill {
-    display: inline-block;
-    border-radius: 0.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.08);
-    padding: 0.3rem 0.6rem;
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: rgba(255, 251, 235, 0.78);
-  }
-
-  .jungle-card-rating {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: 0.8rem;
-    font-weight: 800;
-    color: #fffbea;
-  }
-
-  .jungle-card-review-count {
-    font-weight: 500;
-    color: rgba(255, 251, 235, 0.5);
+  .jungle-card-heading {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 700;
+    line-height: 1.3;
   }
 
   .jungle-card-name {
-    display: block;
-    font-size: 1.2rem;
-    font-weight: 800;
-    line-height: 1.25;
-    color: #fffbea;
+    color: #202020;
+    text-decoration: none;
     transition: color 0.2s ease;
   }
 
   .jungle-card-name:hover {
-    color: #fdcb08;
+    color: #8a6413;
   }
 
-  .jungle-card-details {
+  .jungle-card-region {
+    margin: 0.22rem 0 0;
+    color: #6b5d3f;
+    font-size: 0.82rem;
+  }
+
+  .jungle-card-blurb {
+    margin: 0.7rem 0 0;
+    color: #4b463b;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .jungle-card-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.85rem;
+    color: #8a6413;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .jungle-card-more span {
+    transition: transform 0.2s ease;
+  }
+
+  .jungle-card-more:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .jungle-card-more:hover span {
+    transform: translateX(3px);
+  }
+
+  .jungle-card-tours {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    padding: 1rem 0 0;
+    border-top: 1px solid #ece2cc;
+    list-style: none;
+  }
+
+  .jungle-card-tour-link {
+    display: flex;
+    gap: 0.5rem;
+    color: #4b463b;
+    font-size: 0.84rem;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .jungle-card-tour-link::before {
+    flex-shrink: 0;
+    color: #8a6413;
+    font-weight: 700;
+    content: '›';
+  }
+
+  .jungle-card-tour-link:hover {
+    color: #8a6413;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .jungle-card-foot {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem;
-    margin-top: 0.3rem;
-    border-radius: 0.6rem;
-    border: 1px solid rgba(253, 203, 8, 0.14);
-    background: rgba(253, 203, 8, 0.06);
-    padding: 0.7rem 0.75rem;
-    font-size: 0.76rem;
-    color: rgba(255, 251, 235, 0.65);
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding-top: 1.1rem;
+    color: #6b5d3f;
+    font-size: 0.82rem;
   }
 
-  .jungle-card-details strong {
-    color: #fffbea;
+  .jungle-card-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-weight: 700;
+    color: #4b463b;
   }
 
-  .jungle-card-details-dot {
-    color: #fdcb08;
-  }
-
-  .jungle-card-offer {
-    align-self: flex-start;
-    border-radius: 0.25rem;
-    background: #0e7490;
-    padding: 0.22rem 0.55rem;
-    font-size: 0.58rem;
-    font-weight: 800;
-    letter-spacing: 0.035em;
-    color: #ffffff;
-  }
-
-  .jungle-card-price-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.4rem;
-    margin-top: 0.1rem;
+  .jungle-card-review-count {
+    font-weight: 500;
+    color: #6b5d3f;
   }
 
   .jungle-card-price {
-    font-size: 1.3rem;
-    font-weight: 900;
-    color: #ffffff;
-  }
-
-  .jungle-card-price-note {
-    font-size: 0.7rem;
-    color: rgba(255, 251, 235, 0.58);
-  }
-
-  .jungle-card-cta-row {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-top: auto;
-    padding-top: 0.35rem;
-  }
-
-  .jungle-card-call {
-    display: grid;
-    flex-shrink: 0;
-    height: 2.75rem;
-    width: 2.75rem;
-    place-items: center;
-    border-radius: 0.75rem;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    background: rgba(255, 255, 255, 0.04);
-    color: #fffbea;
-    transition: border-color 0.2s ease, background 0.2s ease;
-  }
-
-  .jungle-card-call:hover {
-    border-color: #fdcb08;
-    background: rgba(253, 203, 8, 0.18);
-  }
-
-  .jungle-card-view {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.75rem;
-    background: #fdcb08;
-    padding: 0.75rem 1rem;
-    font-size: 0.85rem;
+    color: #202020;
+    font-size: 1rem;
     font-weight: 800;
-    color: #171717;
-    transition: background 0.2s ease;
-  }
-
-  .jungle-card-view:hover {
-    background: #ffffff;
   }
 
   .tours-empty {
     margin-top: 2rem;
     text-align: center;
     font-size: 0.9rem;
-    color: rgba(255, 251, 235, 0.5);
+    color: #6b5d3f;
   }
 
   .tours-eyebrow {
@@ -1866,4 +2126,99 @@ const breadcrumbSchema = {
   .tours-cta-btn:hover {
     background: #cfa100;
   }
+  /* ---------------------------------------------------------------------
+     Light theme. The rules above stay the default, so html.dark renders the
+     page exactly as it did before. Palette is /tiger-safari-tours/: cream
+     bands, white cards, #202020 headings, #4b463b body, #8a6413 links.
+     --------------------------------------------------------------------- */
+  :global(:where(html:not(.dark))) .theme-aware { font-family: Poppins, Arial, sans-serif; }
+  :global(:where(html:not(.dark))) .theme-aware.bg-black { background: #ffffff; }
+  :global(:where(html:not(.dark))) .theme-aware.text-brand-ivory { color: #4b463b; }
+  :global(:where(html:not(.dark))) .tours-trust.bg-black { background: #fffbeb; border-bottom: 1px solid #ece2cc; }
+  :global(:where(html:not(.dark))) .tours-faq.bg-black,
+  :global(:where(html:not(.dark))) .tours-cta.bg-black { background: #fffbeb; }
+  :global(:where(html:not(.dark))) .theme-aware :global(h1),
+  :global(:where(html:not(.dark))) .theme-aware :global(h2),
+  :global(:where(html:not(.dark))) .tours-coupon-note,
+  :global(:where(html:not(.dark))) .tours-trust-rating,
+  :global(:where(html:not(.dark))) .tours-intro strong,
+  :global(:where(html:not(.dark))) .tours-filters-heading,
+  :global(:where(html:not(.dark))) .tours-filter-dropdown summary,
+  :global(:where(html:not(.dark))) .tours-cta-heading { color: #202020; }
+
+  :global(:where(html:not(.dark))) .tours-coupon-label,
+  :global(:where(html:not(.dark))) .tours-trust-label { color: #6b5d3f; }
+  :global(:where(html:not(.dark))) .tours-intro,
+  :global(:where(html:not(.dark))) .tours-filter-option { color: #4b463b; }
+
+  :global(:where(html:not(.dark))) .tours-trust-icon { background: #ffffff; border: 1px solid #ece2cc; color: #8a6413; }
+  :global(:where(html:not(.dark))) .tours-filters-card { border-color: #ece2cc; background: #ffffff; box-shadow: 0 10px 30px rgb(32 32 32 / 7%); }
+  :global(:where(html:not(.dark))) .tours-filters-clear { border-top-color: #ece2cc; }
+
+  /* #4da3ff is 2.8:1 on white */
+  :global(:where(html:not(.dark))) .tours-intro-toggle { color: #1a5c9c; }
+
+  /* The carousel scrim darkened the whole photo so white type could sit on it.
+     Pulled back to the lower third, where the heading actually is. */
+  :global(:where(html:not(.dark))) .tours-hero-scrim {
+    background: linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.72) 0%,
+      rgba(0, 0, 0, 0.28) 38%,
+      rgba(0, 0, 0, 0.06) 62%,
+      rgba(0, 0, 0, 0) 100%
+    );
+  }
+
+  :global(:where(html:not(.dark))) .tours-hero-overlay { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55); }
+  /* ---------------------------------------------------------------------
+     Dark theme for everything this page styles directly. The blocks above
+     carry light values unconditionally, so without these the navbar toggle
+     turned the bg-black sections dark and left the band, the cards and the
+     guide sitting in cream. Values are the page's originals.
+     --------------------------------------------------------------------- */
+  :global(html.dark) .jungle-band { background: #000000; }
+  :global(html.dark) .jungle-band--top { border-top-color: rgba(255, 255, 255, 0.08); }
+
+  :global(html.dark) .tours-lede-eyebrow { color: #fdcb08; }
+  :global(html.dark) .tours-lede { color: rgba(255, 251, 235, 0.72); }
+  :global(html.dark) .tours-lede strong { color: #ffffff; }
+  :global(html.dark) .tours-wildlife-note { color: rgba(255, 251, 235, 0.5); }
+  :global(html.dark) .tours-wildlife-note a { color: #fdcb08; }
+  :global(html.dark) .tours-page-title,
+  :global(html.dark) .tours-band-title { color: #fffbeb; }
+
+  :global(html.dark) .tours-filter-label { color: rgba(255, 251, 235, 0.4); }
+  :global(html.dark) .tours-chip { border-color: rgba(255, 251, 235, 0.18); background: transparent; color: rgba(255, 251, 235, 0.7); }
+  :global(html.dark) .tours-chip[aria-pressed="true"] { border-color: #fdcb08; background: #fdcb08; color: #171717; }
+  :global(html.dark) .tours-chip:not([aria-pressed="true"]):hover { border-color: rgba(253, 203, 8, 0.5); color: #ffffff; }
+  :global(html.dark) .tours-results-count { color: rgba(255, 251, 235, 0.45); }
+  :global(html.dark) .tours-empty { color: rgba(255, 251, 235, 0.5); }
+  :global(html.dark) .tours-intro-toggle { color: #4da3ff; }
+
+  :global(html.dark) .jungle-card { border-color: rgba(255, 255, 255, 0.12); background: #151515; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3); }
+  :global(html.dark) .jungle-card:hover { border-color: rgba(253, 203, 8, 0.45); box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45); }
+  :global(html.dark) .jungle-card-name { color: #ffffff; }
+  :global(html.dark) .jungle-card-name:hover { color: #fdcb08; }
+  :global(html.dark) .jungle-card-region { color: rgba(255, 251, 235, 0.55); }
+  :global(html.dark) .jungle-card-blurb { color: rgba(255, 251, 235, 0.65); }
+  :global(html.dark) .jungle-card-more { color: #fdcb08; }
+  :global(html.dark) .jungle-card-tours { border-top-color: rgba(255, 255, 255, 0.1); }
+  :global(html.dark) .jungle-card-tour-link { color: rgba(255, 251, 235, 0.75); }
+  :global(html.dark) .jungle-card-tour-link::before { color: #fdcb08; }
+  :global(html.dark) .jungle-card-tour-link:hover { color: #fdcb08; }
+  :global(html.dark) .jungle-card-foot { color: rgba(255, 251, 235, 0.55); }
+  :global(html.dark) .jungle-card-rating { color: #ffffff; }
+  :global(html.dark) .jungle-card-review-count { color: rgba(255, 251, 235, 0.55); }
+  :global(html.dark) .jungle-card-price { color: #ffffff; }
+
+  :global(html.dark) .tours-guide { border-top-color: rgba(255, 255, 255, 0.12); color: rgba(255, 251, 235, 0.7); }
+  :global(html.dark) .tours-guide h2,
+  :global(html.dark) .tours-guide h3 { color: #fffbeb; }
+  :global(html.dark) .tours-guide-list > div { border-top-color: rgba(255, 255, 255, 0.08); }
+  :global(html.dark) .tours-guide-list dt a { color: #fffbeb; }
+  :global(html.dark) .tours-guide-list dt a:hover { color: #fdcb08; }
+  :global(html.dark) .tours-guide-list dt span { color: rgba(255, 251, 235, 0.5); }
+  :global(html.dark) .tours-guide-facts li { color: rgba(255, 251, 235, 0.7); }
+  :global(html.dark) .tours-guide-facts li span { color: rgba(255, 251, 235, 0.45); }
 </style>

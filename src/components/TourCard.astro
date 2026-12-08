@@ -80,12 +80,14 @@ const soldOut = departure?.soldOut ?? false;
 
     <span class="tour-card-pill">{safariCount} Jeep Safaris &middot; {tour.region}</span>
 
+    {listing && <p class="tour-card-summary">{tour.shortDescription}</p>}
+
     <div class="tour-card-price-row">
       <span class="tour-card-price" data-inr={price} data-uplift={uplift}>&#8377;{price.toLocaleString('en-IN')}</span>
       <span class="tour-card-price-original" data-inr={originalPrice} data-uplift={uplift}>&#8377;{originalPrice.toLocaleString('en-IN')}</span>
       <span class="tour-card-save">SAVE <span data-inr={savings} data-uplift={uplift}>&#8377;{savings.toLocaleString('en-IN')}</span></span>
     </div>
-    {departure && <p class="tour-card-price-note">Per adult · min. group of 4</p>}
+    <p class="tour-card-price-note">{departure ? 'Per person · min. group of 4' : 'Per person'}</p>
 
     <div class="tour-card-cta-row">
       {soldOut ? (
@@ -405,16 +407,37 @@ const soldOut = departure?.soldOut ?? false;
     opacity: 0.55;
     cursor: default;
   }
+  /* The listing card is a panel, not an overlay -- its text sits on the card
+     itself, so it has to follow the page theme. The tall variant above keeps
+     white text because that text sits on a photo scrim in either theme. */
   .tour-card--listing {
-    height: 13rem;
-    border: 1px solid rgba(253, 203, 8, 0.2);
-    background: linear-gradient(145deg, #181818 0%, #0d0d0d 100%);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    border: 1px solid #e8ddc3;
+    background: linear-gradient(145deg, #ffffff 0%, #faf8f4 100%);
+    box-shadow: 0 10px 28px rgba(20, 16, 6, 0.10);
   }
 
+  /* Stacked, not split: the photo sits on top at a fixed ratio and the copy
+     runs underneath it, so no text is ever laid over the image. */
   .tour-card--listing > a.absolute {
-    right: auto;
-    width: 42%;
+    position: relative;
+    inset: auto;
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 5 / 3;
+  }
+
+  .tour-card--listing > a.absolute :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
   }
 
   .tour-card--listing .tour-card-scrim {
@@ -428,24 +451,24 @@ const soldOut = departure?.soldOut ?? false;
   }
 
   .tour-card--listing .tour-card-content {
-    left: 42%;
-    top: 0;
-    bottom: 0;
-    justify-content: center;
-    gap: 0.32rem;
-    padding: 0.85rem 0.95rem;
+    position: relative;
+    inset: auto;
+    flex: 1;
+    justify-content: flex-start;
+    gap: 0.34rem;
+    padding: 0.95rem 1.05rem 1.1rem;
   }
 
   .tour-card--listing .tour-card-duration {
-    color: rgba(255, 255, 255, 0.72);
+    color: #5f5a52;
   }
 
   .tour-card--listing .tour-card-rating {
-    color: #ffffff;
+    color: #1d1c1a;
   }
 
   .tour-card--listing .tour-card-rating span {
-    color: rgba(255, 255, 255, 0.55);
+    color: #6b6760;
   }
 
   .tour-card--listing .tour-card-date-pill,
@@ -454,11 +477,22 @@ const soldOut = departure?.soldOut ?? false;
     padding: 0.2rem 0.45rem;
   }
 
+  .tour-card--listing .tour-card-date-pill {
+    background: rgba(253, 203, 8, 0.24);
+    color: #7a5d00;
+  }
+
+  .tour-card--listing .tour-card-flex-pill {
+    background: rgba(26, 92, 156, 0.12);
+    color: #1a5c9c;
+  }
+
   .tour-card--listing .tour-card-name {
     display: -webkit-box;
     overflow: hidden;
-    color: #ffffff;
-    font-size: 1rem;
+    margin-top: 0.1rem;
+    color: #1d1c1a;
+    font-size: 1.02rem;
     line-height: 1.22;
     text-shadow: none;
     -webkit-box-orient: vertical;
@@ -466,58 +500,191 @@ const soldOut = departure?.soldOut ?? false;
   }
 
   .tour-card--listing .tour-card-name:hover {
-    color: #fdcb08;
+    color: #8a6a00;
   }
 
-  .tour-card--listing .tour-card-pill,
+  /* The overlay card hides these because they would not fit over a photo.
+     Here there is room, and without them the body looks thin under the image. */
+  .tour-card--listing .tour-card-pill {
+    display: inline-block;
+    margin-top: 0.1rem;
+    border: 0;
+    background: none;
+    padding: 0;
+    color: #6f6a62;
+    font-size: 0.78rem;
+    font-weight: 600;
+    backdrop-filter: none;
+  }
+
+  .tour-card--listing .tour-card-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0.5rem 0 0;
+    color: #4b463b;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .tour-card--listing .tour-card-price-note {
+    margin: 0.3rem 0 0;
+    color: #6f6a62;
+    font-size: 0.72rem;
+  }
+
   .tour-card--listing .tour-card-cta-row {
+    display: flex;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 0.8rem;
+    border-top: 1px solid #ece2cc;
+  }
+
+  .tour-card--listing .tour-card-call {
     display: none;
+  }
+
+  .tour-card--listing .tour-card-view {
+    flex: 0 0 auto;
+    justify-content: flex-start;
+    width: auto;
+    border-radius: 0;
+    background: none;
+    padding: 0;
+    color: #8a6413;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  .tour-card--listing .tour-card-view::after {
+    margin-left: 0.4rem;
+    content: '→';
+    transition: transform 0.2s ease;
+  }
+
+  .tour-card--listing .tour-card-view:hover {
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .tour-card--listing .tour-card-view--sold-out,
+  .tour-card--listing .tour-card-view--sold-out:hover {
+    background: none;
+    color: #b42318;
+    opacity: 1;
+  }
+
+  .tour-card--listing .tour-card-view--sold-out::after {
+    content: '';
   }
 
   .tour-card--listing .tour-card-price-row {
     gap: 0.4rem;
-    margin-top: 0.1rem;
+    margin-top: 0.7rem;
   }
 
   .tour-card--listing .tour-card-price {
-    color: #ffffff;
+    color: #1d1c1a;
     font-size: 1.1rem;
   }
 
   .tour-card--listing .tour-card-price-original {
-    color: rgba(255, 255, 255, 0.48);
+    color: #6f6a62;
     font-size: 0.76rem;
   }
 
   .tour-card--listing .tour-card-save {
     border-radius: 0.35rem;
-    background: rgba(52, 211, 153, 0.16);
-    color: #5ee6a8;
+    background: rgba(15, 157, 108, 0.15);
+    color: #0b6b4a;
     font-size: 0.58rem;
   }
 
+  /* Dark theme: the listing panel exactly as it was before it had a light one. */
+  :global(html.dark) .tour-card--listing {
+    border-color: rgba(253, 203, 8, 0.2);
+    background: linear-gradient(145deg, #181818 0%, #0d0d0d 100%);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-duration {
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-rating {
+    color: #ffffff;
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-rating span {
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-date-pill {
+    background: rgba(253, 203, 8, 0.18);
+    color: #fdcb08;
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-flex-pill {
+    background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-name {
+    color: #ffffff;
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-name:hover {
+    color: #fdcb08;
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-price {
+    color: #ffffff;
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-price-original {
+    color: rgba(255, 255, 255, 0.48);
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-save {
+    background: rgba(52, 211, 153, 0.16);
+    color: #5ee6a8;
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-pill {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-summary {
+    color: rgba(255, 255, 255, 0.68);
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-price-note {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-cta-row {
+    border-top-color: rgba(253, 203, 8, 0.18);
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-view {
+    color: #fdcb08;
+  }
+
+  :global(html.dark) .tour-card--listing .tour-card-view--sold-out,
+  :global(html.dark) .tour-card--listing .tour-card-view--sold-out:hover {
+    color: #fca5a5;
+  }
+
   @media (max-width: 639px) {
-    .tour-card--listing {
-      height: 11.5rem;
-    }
-
-    .tour-card--listing > a.absolute {
-      width: 39%;
-    }
-
     .tour-card--listing .tour-card-content {
-      left: 39%;
-      padding: 0.7rem;
-    }
-
-    .tour-card--listing .tour-card-toprow {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 0.15rem;
+      padding: 0.8rem 0.85rem 0.95rem;
     }
 
     .tour-card--listing .tour-card-name {
-      font-size: 0.9rem;
+      font-size: 0.95rem;
     }
   }
 

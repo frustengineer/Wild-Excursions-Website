@@ -534,12 +534,25 @@
   :global(.we-crm-message.is-visible) {
     display: block;
   }
+  /* Two palettes, because these messages land on both light and dark cards.
+     The pale mint and pink below only read on a dark ground; on a light card
+     they are near-invisible, so light pages get ink-weight green and red. */
   :global(.we-crm-success) {
+    border-color: rgba(21, 128, 61, 0.35);
+    background: rgba(52, 211, 153, 0.16);
+    color: #14532d;
+  }
+  :global(.we-crm-error) {
+    border-color: rgba(185, 28, 28, 0.35);
+    background: rgba(248, 113, 113, 0.14);
+    color: #991b1b;
+  }
+  :global(html.dark .we-crm-success) {
     border-color: rgba(52, 211, 153, 0.35);
     background: rgba(52, 211, 153, 0.12);
     color: #8cf0b1;
   }
-  :global(.we-crm-error) {
+  :global(html.dark .we-crm-error) {
     border-color: rgba(248, 113, 113, 0.35);
     background: rgba(248, 113, 113, 0.12);
     color: #fca5a5;

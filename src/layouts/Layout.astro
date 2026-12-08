@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import WildNavbar from '../components/WildNavbar.astro';
 import Footer from '../components/Footer.astro';
+import EnquirySection from '../components/EnquirySection.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import CrmLeadCapture from '../components/CrmLeadCapture.astro';
 import TripPlannerPopup from '../components/TripPlannerPopup.astro';
@@ -28,6 +29,15 @@ interface Props {
   footerCtaOnly?: boolean;
   /** hide the footer's own CTA band (for pages that end on their own enquiry form) */
   hideFooterCta?: boolean;
+  /**
+   * The closing enquiry band and its right-edge tab, on by default so every page
+   * ends with somewhere to ask. Turn it off on a page that renders its own
+   * EnquirySection -- two of them would duplicate id="enquiry" and the tab -- and
+   * on a landing page whose single form is the whole point.
+   */
+  hideEnquiryBand?: boolean;
+  /** CRM source for the layout's own band, so leads say which page they came from. */
+  enquiryBandSource?: string;
   /** theme on load; the site default is dark */
   defaultTheme?: 'dark' | 'light';
   /** Let a light page honour the reader's saved theme choice, so the navbar toggle survives navigation.
@@ -55,7 +65,21 @@ interface Props {
   }>;
 }
 
-const { title, description, image = '/images/og-default.jpg', hideHeader = false, heroUnderHeader = false, hideFooterOnMobile = false, hideWhatsAppOnMobile = false, noindex = false, canonicalPath, rawTitle = false, hideTripPlannerPopup = false, hideFooter = false, footerCtaOnly = false, hideFooterCta = false, defaultTheme = 'dark', respectSavedTheme = false, hideSnow = false, hreflangAlternates = [], criticalImagePreloads = [], breadcrumb, modified, ogType = 'website', publishedTime, lang = 'en' } = Astro.props;
+const { title, description, image = '/images/og-default.jpg', hideHeader = false, heroUnderHeader = false, hideFooterOnMobile = false, hideWhatsAppOnMobile = false, noindex = false, canonicalPath, rawTitle = false, hideTripPlannerPopup = false, hideFooter = false, footerCtaOnly = false, hideFooterCta = false, hideEnquiryBand = false, enquiryBandSource, defaultTheme = 'dark', respectSavedTheme = false, hideSnow = false, hreflangAlternates = [], criticalImagePreloads = [], breadcrumb, modified, ogType = 'website', publishedTime, lang = 'en' } = Astro.props;
+
+/**
+ * The closing enquiry band. On everywhere except where it would be wrong: a page
+ * with no footer is a gallery lightbox, which has no page end to close. Pages
+ * that render their own EnquirySection, or that are themselves one enquiry form,
+ * pass hideEnquiryBand -- two bands would duplicate id="enquiry" and the tab.
+ * hideHeader is not a signal either way: the home page hides it only because it
+ * draws its own navbar inside the hero.
+ * The CRM source defaults to the path, so a lead names the page it came from.
+ */
+const showEnquiryBand = !hideEnquiryBand && !hideFooter;
+const bandSource =
+  enquiryBandSource ??
+  `page${(canonicalPath ?? Astro.url.pathname).replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '').toLowerCase() || '_home'}_enquiry`;
 
 /** Search results show ~60 title and ~160 description characters, so keep every page inside those limits. */
 const fitTitle = (t: string) => {
@@ -80,6 +104,8 @@ const fitDescription = (d: string) => {
 };
 const canonicalURL = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
 const ogImageURL = new URL(image, Astro.site);
+/** Also gates the seasonal snowfall: it is a homepage flourish, and on other
+ *  pages the white flecks read as dirt over photography. */
 const isHomePage = Astro.url.pathname === '/';
 const pageModified = noindex ? undefined : modified ?? lastModified(Astro.routePattern);
 
@@ -242,7 +268,7 @@ const WINTER_THEME = true;
     })}
     />
   </head>
-  <body data-winter-theme={WINTER_THEME && !heroUnderHeader && !hideSnow ? 'true' : undefined} class={`relative isolate flex min-h-screen flex-col ${hideHeader ? 'bg-brand-ivory text-brand-carbon dark:bg-black dark:text-brand-ivory' : 'bg-brand-ivory text-brand-carbon dark:bg-black dark:text-brand-ivory'}`}>
+  <body data-winter-theme={WINTER_THEME && isHomePage && !heroUnderHeader && !hideSnow ? 'true' : undefined} class={`relative isolate flex min-h-screen flex-col ${hideHeader ? 'bg-brand-ivory text-brand-carbon dark:bg-black dark:text-brand-ivory' : 'bg-brand-ivory text-brand-carbon dark:bg-black dark:text-brand-ivory'}`}>
     <div class="page-progress-bar" aria-hidden="true"></div>
     {!hideHeader && <WildNavbar />}
     <main class={`flex-1 ${!hideHeader && !heroUnderHeader ? 'pt-[5.75rem] sm:pt-24' : ''}`}>
@@ -257,6 +283,7 @@ const WINTER_THEME = true;
       )}
       <slot />
     </main>
+    {showEnquiryBand && <EnquirySection source={bandSource} />}
     {!hideFooter && (
       <div class:list={{ 'hidden sm:block': hideFooterOnMobile }}>
         <Footer ctaOnly={footerCtaOnly} hideCta={hideFooterCta} />

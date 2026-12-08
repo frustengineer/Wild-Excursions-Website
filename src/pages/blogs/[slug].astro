@@ -20,7 +20,10 @@ export function getStaticPaths() {
 }
 
 const { article } = Astro.props;
-const isLight = article.theme === 'light';
+// Light is the house style for articles, and the light branch carries the
+// --l-* tokens plus their html.dark overrides, so the navbar toggle works.
+// An article has to ask for the old dark-only treatment by name.
+const isLight = article.theme !== 'dark';
 const author = authorFor(article.author?.name);
 const authorProfile = authorProfiles[author.slug];
 // Sidebar tour list: the tours for the park this post is about, else nothing.
@@ -157,7 +160,7 @@ const faqSchema = article.faqs?.length ? {
 } : null;
 ---
 
-<Layout title={article.metaTitle ?? article.title} description={article.metaDescription ?? article.excerpt} image={article.image.src} defaultTheme={isLight ? 'light' : 'dark'} hideSnow={isLight} respectSavedTheme={isLight} ogType="article" publishedTime={isoDate} modified={isoModifiedDate}>
+<Layout title={article.metaTitle ?? article.title} description={article.metaDescription ?? article.excerpt} image={article.image.src} defaultTheme={isLight ? 'light' : 'dark'} hideSnow={isLight} respectSavedTheme={isLight} ogType="article" publishedTime={isoDate} modified={isoModifiedDate} hideEnquiryBand>
   {isLight && (
     <link
       rel="preload"
