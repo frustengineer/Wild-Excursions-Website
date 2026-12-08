@@ -530,6 +530,32 @@ const paymentBadges = [{ label: 'Visa', text: 'VISA', color: '#1a1f71' }];
     color: #fdcb08;
   }
 
+  @media (max-width: 639px) {
+    .footer-cta-grid,
+    .footer-cta-actions {
+      min-width: 0;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .footer-cta-heading {
+      max-width: 18ch;
+      font-size: clamp(1.65rem, 7vw, 2rem);
+      overflow-wrap: anywhere;
+    }
+
+    .footer-cta-sub {
+      max-width: 100%;
+    }
+
+    .footer-cta-actions .footer-cta-btn,
+    .footer-cta-actions .footer-cta-btn--ghost {
+      width: 100%;
+      min-width: 0;
+      grid-column: 1;
+      box-sizing: border-box;
+    }
+  }
+
   .footer-section-label,
   .footer-col-heading {
     font-size: 0.72rem;
