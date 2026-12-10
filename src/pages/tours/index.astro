@@ -743,6 +743,14 @@ const breadcrumbSchema = {
     padding-top: 2.5rem !important;
   }
 
+  /* The contact strip pulls itself up by the navbar's height because main
+     normally reserves that space. Here main reserves only the offer banner, so
+     the pull would drag the strip under the navbar -- drop it and let the
+     strip's own top padding clear the nav. */
+  :global(.contact-strip) {
+    margin-top: 0 !important;
+  }
+
   .tours-promo-bar::after {
     content: '';
     position: absolute;

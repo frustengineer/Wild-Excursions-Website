@@ -1,0 +1,1317 @@
+---
+/**
+ * Article layout in the "trail" design: the structure, type scale and components
+ * of a Thrill Himalaya trip page, re-skinned to Wild Excursions colours.
+ *
+ * Opt in per post with `theme: 'trail'` in articles.ts. Every other post keeps
+ * the editorial light/dark treatment in blogs/[slug].astro, which this file does
+ * not touch.
+ *
+ * Reference mapping, so the intent survives later edits:
+ *   Volkhov 700  -> every heading           (reference: article h2/h3, .package__section-title)
+ *   Mulish       -> body, labels, UI        (reference: default family)
+ *   Archivo 700  -> FAQ + card titles       (reference: .accordion-title, .blog-list__single h4)
+ *   #055087 blue -> our ink #1d1c1a         (headings, CTA fill)
+ *   #FF914D orange -> our gold #fdcb08      (fills, bullets, rules) / #8a6a00 for link text,
+ *                                           because gold on white does not reach 4.5:1
+ *   #EBF0F5 dim  -> warm tint #f6f2ea       (zebra rows, fact strip, icon circles)
+ */
+import { Image } from 'astro:assets';
+import FaqAccordion from './FaqAccordion.astro';
+import { tours } from '../data/tours';
+import { circuits } from '../data/circuits';
+import { resorts as tadobaGuideResorts } from '../data/tadobaResorts';
+import { penchResorts as penchGuideResorts } from '../data/penchResorts';
+import { profilePathForGuideName } from '../data/resortDirectory';
+import stockCredits from '../data/stockCredits.json';
+import { phoneDisplay, phoneE164 } from '../data/contact';
+import type { Article, ArticleSection } from '../data/articles';
+
+interface Props {
+  article: Article;
+  sections: (ArticleSection & { id: string })[];
+  author: { name: string; role: string; slug: string };
+  authorProfile?: { photo: ImageMetadata; bio?: string };
+  heroSlides: ImageMetadata[];
+  parkTours: typeof tours;
+  relatedArticles: Article[];
+  featuredArticles: Article[];
+}
+
+const { article, sections, author, authorProfile, heroSlides, parkTours, relatedArticles, featuredArticles } =
+  Astro.props;
+
+const whatsappHref = `https://wa.me/${phoneE164.replace('+', '')}`;
+
+const stockPhotos = import.meta.glob<ImageMetadata>('../assets/stock/*.webp', { eager: true, import: 'default' });
+const resortPhotos = import.meta.glob<ImageMetadata>('../assets/resorts/**/*.webp', { eager: true, import: 'default' });
+type StockEntry = { alt: string; credit?: { author: string; license: string; licenseUrl: string; source: string } };
+// A slug is either a stock photo ("tiger-at-waterhole") or a resort photo ("<resort-id>/01").
+const sectionPhoto = (slug?: string) => {
+  if (!slug) return undefined;
+  const src = stockPhotos[`../assets/stock/${slug}.webp`] ?? resortPhotos[`../assets/resorts/${slug}.webp`];
+  const meta = (stockCredits as Record<string, StockEntry>)[slug];
+  return src && meta ? { src, alt: meta.alt, credit: meta.credit } : undefined;
+};
+
+const guideResortIndex = new Map(
+  [...tadobaGuideResorts, ...penchGuideResorts].map((r) => [r.name, r]),
+);
+
+const tourListHref = (slugs: string[]) => {
+  const jungle = slugs.map((slug) => tours.find((t) => t.slug === slug)?.jungle).find(Boolean);
+  return jungle ? `/tours/${jungle}/` : '/tiger-safari-tours/';
+};
+
+// The reference prints its trip facts as an 8-cell icon grid above the article.
+// Our fact table is the same shape, so it drives the strip directly; each row's
+// label picks an icon by keyword, falling back to a neutral marker.
+/**
+ * Fact-strip glyphs, matched to the row's label. These are Material Symbols
+ * (Apache 2.0), supplied by the client: solid shapes on a 24x24 grid, so the
+ * svg below fills them rather than stroking.
+ */
+const FACT_ICONS: { match: RegExp; path: string }[] = [
+  // currency_rupee
+  { match: /price|cost|from/i, path: 'M13.73,21L7,14V12h3.5q1.33,0 2.29-0.86T13.95,9H6V7h7.65q-0.42-0.88-1.26-1.44T10.5,5H6V3H18V5H14.75q0.35,0.43 0.63,0.93T15.8,7H18V9H15.98q-0.2,2.13-1.75,3.56T10.5,14H9.78l6.73,7H13.73Z' },
+  // today
+  { match: /itinerar|duration|days|nights/i, path: 'M7.23,15.78Q6.5,15.05 6.5,14t0.73-1.78T9,11.5t1.78,0.72T11.5,14t-0.72,1.78T9,16.5T7.23,15.78ZM5,22q-0.83,0-1.41-0.59T3,20V6Q3,5.18 3.59,4.59T5,4H6V2H8V4h8V2h2V4h1q0.83,0 1.41,0.59Q21,5.18 21,6V20q0,0.82-0.59,1.41T19,22H5Zm0-2H19V10H5V20ZM5,8H19V6H5V8ZM5,8V6V8Z' },
+  // docs
+  { match: /permit|book|licen/i, path: 'M7,22q-0.82,0-1.41-0.59T5,20V4Q5,3.17 5.59,2.59T7,2h6.18q0.4,0 0.76,0.15t0.64,0.43l3.85,3.85Q18.7,6.7 18.85,7.06T19,7.82V20q0,0.82-0.59,1.41T17,22H7ZM11,4H7V20H17V10H14q-1.25,0-2.13-0.88T11,7V4Zm2,0V7q0,0.43 0.29,0.71T14,8h3V7.82L13.18,4H13ZM10,19q-0.42,0-0.71-0.29Q9,18.43 9,18t0.29-0.71Q9.58,17 10,17h2q0.43,0 0.71,0.29T13,18t-0.29,0.71T12,19H10Zm0-4q-0.42,0-0.71-0.29T9,14t0.29-0.71Q9.58,13 10,13h4q0.43,0 0.71,0.29T15,14t-0.29,0.71T14,15H10Z' },
+  // directions_car
+  { match: /safari|drive|jeep|vehicle/i, path: 'M6,19v1q0,0.43-0.29,0.71T5,21H4q-0.42,0-0.71-0.29Q3,20.43 3,20V12L5.1,6Q5.25,5.55 5.64,5.27T6.5,5h11q0.48,0 0.86,0.27T18.9,6L21,12v8q0,0.43-0.29,0.71T20,21H19q-0.43,0-0.71-0.29Q18,20.43 18,20V19H6ZM5.8,10H18.2L17.15,7H6.85L5.8,10ZM5,12v5V12Zm2.5,4q0.63,0 1.06-0.44T9,14.5T8.56,13.44T7.5,13T6.44,13.44T6,14.5t0.44,1.06T7.5,16Zm9,0q0.63,0 1.06-0.44T18,14.5t-0.44-1.06T16.5,13t-1.06,0.44T15,14.5t0.44,1.06T16.5,16ZM5,17H19V12H5v5Z' },
+  // group
+  { match: /group|people|adult|travell/i, path: 'M1,20V17.2q0-0.85 0.44-1.56q0.44-0.71 1.16-1.09q1.55-0.78 3.15-1.16T9,13t3.25,0.39t3.15,1.16q0.72,0.38 1.16,1.09T17,17.2V20H1Zm18,0V17q0-1.1-0.61-2.11q-0.61-1.01-1.74-1.74q1.27,0.15 2.4,0.51q1.13,0.36 2.1,0.89q0.9,0.5 1.38,1.11T23,17v3H19ZM6.18,10.83Q5,9.65 5,8T6.18,5.18T9,4t2.83,1.18T13,8t-1.17,2.82T9,12T6.18,10.83Zm11.65,0Q16.65,12 15,12q-0.27,0-0.7-0.06T13.6,11.8q0.67-0.8 1.04-1.78T15,8T14.64,5.97T13.6,4.2q0.35-0.13 0.7-0.16T15,4q1.65,0 2.82,1.18T19,8t-1.18,2.82ZM3,18H15V17.2q0-0.27-0.14-0.5q-0.14-0.22-0.36-0.35q-1.35-0.68-2.72-1.01T9,15T6.23,15.34T3.5,16.35Q3.28,16.48 3.14,16.7Q3,16.93 3,17.2V18Zm7.41-8.59Q11,8.82 11,8T10.41,6.59T9,6Q8.18,6 7.59,6.59Q7,7.18 7,8T7.59,9.41T9,10q0.83,0 1.41-0.59ZM9,18ZM9,8Z' },
+  // location_on
+  { match: /location|where|reserve|park/i, path: 'M13.41,11.41Q14,10.83 14,10q0-0.83-0.59-1.41T12,8T10.59,8.59T10,10t0.59,1.41T12,12t1.41-0.59ZM12,19.35q3.05-2.8 4.53-5.09Q18,11.98 18,10.2q0-2.73-1.74-4.46Q14.53,4 12,4T7.74,5.74Q6,7.47 6,10.2q0,1.78 1.48,4.06T12,19.35ZM12,22q-4.02-3.43-6.01-6.36T4,10.2Q4,6.45 6.41,4.22T12,2t5.59,2.22T20,10.2q0,2.5-1.99,5.44Q16.03,18.58 12,22Zm0-12Z' },
+  // date_range
+  { match: /clos|open|day|time/i, path: 'M7.29,13.71Q7,13.43 7,13t0.29-0.71T8,12t0.71,0.29T9,13T8.71,13.71T8,14q-0.42,0-0.71-0.29Zm4,0Q11,13.43 11,13t0.29-0.71T12,12t0.71,0.29T13,13t-0.29,0.71T12,14t-0.71-0.29Zm4,0Q15,13.43 15,13t0.29-0.71T16,12q0.43,0 0.71,0.29T17,13t-0.29,0.71T16,14t-0.71-0.29ZM5,22q-0.83,0-1.41-0.59T3,20V6Q3,5.18 3.59,4.59T5,4H6V2H8V4h8V2h2V4h1q0.83,0 1.41,0.59Q21,5.18 21,6V20q0,0.82-0.59,1.41T19,22H5Zm0-2H19V10H5V20ZM5,8H19V6H5V8ZM5,8V6V8Z' },
+  // travel
+  { match: /airport|flight|air|reach|train|road/i, path: 'M9.93,21.13l-2.48-4.6l-4.6-2.47L4.63,12.3l3.63,0.63l2.55-2.55L2.88,7l2.1-2.15l9.63,1.7l3.1-3.1q0.58-0.57 1.43-0.57q0.85,0 1.43,0.57t0.57,1.41T20.55,6.27L17.43,9.4l1.7,9.6L17,21.13L13.6,13.2l-2.55,2.55l0.65,3.6L9.93,21.13Z' },
+];
+// docs, for any label none of the above match
+const DEFAULT_ICON = 'M7,22q-0.82,0-1.41-0.59T5,20V4Q5,3.17 5.59,2.59T7,2h6.18q0.4,0 0.76,0.15t0.64,0.43l3.85,3.85Q18.7,6.7 18.85,7.06T19,7.82V20q0,0.82-0.59,1.41T17,22H7ZM11,4H7V20H17V10H14q-1.25,0-2.13-0.88T11,7V4Zm2,0V7q0,0.43 0.29,0.71T14,8h3V7.82L13.18,4H13Z';
+const iconFor = (label: string) => (FACT_ICONS.find((i) => i.match.test(label))?.path ?? DEFAULT_ICON);
+
+// Only a two-column fact table reads as an icon strip; anything wider stays a table.
+const factStrip =
+  article.factTable && article.factTable.head.length === 2
+    ? article.factTable.rows.map(([label, value]) => ({ label, value, icon: iconFor(label) }))
+    : null;
+const factTableWide = article.factTable && !factStrip ? article.factTable : null;
+
+// The hero is a three-up mosaic. A post that ships only one image would leave two
+// empty cells, so top it up from the post's own section photos first, then this
+// park's tours, then the posts it already links to. Everything here is on topic.
+const heroPool: ImageMetadata[] = [];
+const seenHero = new Set<string>();
+const addHero = (img?: ImageMetadata) => {
+  if (!img || seenHero.has(img.src) || heroPool.length >= 3) return;
+  seenHero.add(img.src);
+  heroPool.push(img);
+};
+heroSlides.forEach(addHero);
+sections.forEach((section) => addHero(sectionPhoto(section.image)?.src));
+parkTours.forEach((tour) => addHero(tour.image));
+relatedArticles.forEach((related) => addHero(related.image));
+featuredArticles.forEach((item) => addHero(item.image));
+
+const heroLead = heroPool[0];
+const heroRest = heroPool.slice(1, 3);
+
+// Sidebar price panel: this post's park packages, cheapest first, like the
+// reference's group-discount table.
+const sidebarTours = [...parkTours].sort((a, b) => a.price - b.price);
+const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+---
+
+<article class="trail">
+  <div class="trail-shell">
+    <nav class="trail-crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span class="trail-crumb-dot" aria-hidden="true"></span>
+      <a href="/blogs/">Blogs</a>
+      {article.category && (
+        <>
+          <span class="trail-crumb-dot" aria-hidden="true"></span>
+          <a href={`/tours/${article.category.toLowerCase()}/`}>{article.category}</a>
+        </>
+      )}
+      <span class="trail-crumb-dot" aria-hidden="true"></span>
+      <span aria-current="page">{article.title}</span>
+    </nav>
+
+    {heroLead && (
+      <div class="trail-mosaic">
+        <figure class="trail-mosaic-lead">
+          <Image src={heroLead} alt={article.title} widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, (max-width: 1272px) 64vw, 815px" format="webp" quality={82} loading="eager" fetchpriority="high" />
+        </figure>
+        {heroRest.length > 0 && (
+          <div class="trail-mosaic-stack">
+            {heroRest.map((img) => (
+              <figure class="trail-mosaic-cell">
+                <Image src={img} alt="" widths={[320, 520, 760]} sizes="(max-width: 900px) 50vw, (max-width: 1272px) 33vw, 410px" format="webp" quality={80} loading="lazy" />
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
+    )}
+
+    <header class="trail-head">
+      <h1 class="trail-title">{article.title}</h1>
+      <div class="trail-meta">
+        <span class="trail-meta-item trail-meta-rating">
+          <span class="trail-dots" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map(() => <i></i>)}
+          </span>
+          Trusted by 30,000+ travellers
+        </span>
+        <span class="trail-meta-sep" aria-hidden="true"></span>
+        <span class="trail-action trail-action-static">
+          <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false" class="trail-action-heart"><path d="M47.6 300.4L228.3 469.1c7.5 7 17.4 10.9 27.7 10.9s20.2-3.9 27.7-10.9L464.4 300.4c30.4-28.3 47.6-68 47.6-109.5v-5.8c0-69.9-50.5-129.5-119.4-141C347 36.5 300.6 51.4 268 84L256 96 244 84c-32.6-32.6-79-47.5-124.6-39.9C50.5 55.6 0 115.2 0 185.1v5.8c0 41.5 17.2 81.2 47.6 109.5z" /></svg>
+          Recommended by 99% of travellers
+        </span>
+        <span class="trail-meta-sep" aria-hidden="true"></span>
+        <a class="trail-action" href="/downloads/wild-excursions-brochure.pdf" download="Wild-Excursions-Brochure.pdf">
+          <svg viewBox="0 0 384 512" aria-hidden="true" focusable="false"><path d="M64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H256c-17.7 0-32-14.3-32-32V0H64zM256 0V128H384L256 0zM216 232V334.1l31-31c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-72 72c-9.4 9.4-24.6 9.4-33.9 0l-72-72c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l31 31V232c0-13.3 10.7-24 24-24s24 10.7 24 24z" /></svg>
+          Download a Brochure
+        </a>
+        <span class="trail-meta-sep" aria-hidden="true"></span>
+        <button class="trail-action" type="button" data-trail-share>
+          <svg viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M352 224c53 0 96-43 96-96s-43-96-96-96s-96 43-96 96c0 4 .2 8 .7 11.9l-94.1 47C145.4 170.2 121.9 160 96 160c-53 0-96 43-96 96s43 96 96 96c25.9 0 49.4-10.2 66.6-26.9l94.1 47c-.5 3.9-.7 7.8-.7 11.9c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-25.9 0-49.4 10.2-66.6 26.9l-94.1-47c.5-3.9 .7-7.8 .7-11.9s-.2-8-.7-11.9l94.1-47C302.6 213.8 326.1 224 352 224z" /></svg>
+          <span data-trail-share-label>Share</span>
+        </button>
+      </div>
+    </header>
+
+    {factStrip && (
+      <div class="trail-facts">
+        <dl class="trail-facts-grid">
+          {factStrip.map((fact) => (
+            <div class="trail-fact">
+              <span class="trail-fact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d={fact.icon} /></svg>
+              </span>
+              <div>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
+        {article.factTable?.caption && <p class="trail-facts-note">{article.factTable.caption}</p>}
+      </div>
+    )}
+
+    <div class="trail-layout">
+      <div class="trail-main">
+        {article.quickAnswer && <p class="trail-lead" set:html={article.quickAnswer} />}
+
+        {factTableWide && (
+          <div class="trail-table">
+            <table>
+              {factTableWide.caption && <caption>{factTableWide.caption}</caption>}
+              <thead><tr>{factTableWide.head.map((h) => <th scope="col" set:html={h} />)}</tr></thead>
+              <tbody>{factTableWide.rows.map((r) => <tr>{r.map((c, i) => (i === 0 ? <th scope="row" set:html={c} /> : <td set:html={c} />))}</tr>)}</tbody>
+            </table>
+          </div>
+        )}
+
+        {sections.map((section) => (
+          <>
+            {section.heading && (
+              section.headingLevel === 4 ? <h4 id={section.id}>{section.heading}</h4>
+              : section.headingLevel === 3 ? <h3 id={section.id}>{section.heading}</h3>
+              : <h2 id={section.id} class="trail-section-title">{section.heading}</h2>
+            )}
+            {section.paragraphs.map((paragraph) => <p set:html={paragraph} />)}
+
+            {section.list && section.list.length > 0 && (
+              <ul class="trail-ticks">
+                {section.list.map((item) => <li set:html={item} />)}
+              </ul>
+            )}
+
+            {section.table && (
+              <div class="trail-table">
+                <table>
+                  {section.table.caption && <caption>{section.table.caption}</caption>}
+                  <thead><tr>{section.table.head.map((h) => <th scope="col" set:html={h} />)}</tr></thead>
+                  <tbody>{section.table.rows.map((r) => <tr>{r.map((c, i) => (i === 0 ? <th scope="row" set:html={c} /> : <td set:html={c} />))}</tr>)}</tbody>
+                </table>
+              </div>
+            )}
+
+            {section.resortCards && section.resortCards.length > 0 && (
+              <div class="trail-cards">
+                {section.resortCards
+                  .map((name) => guideResortIndex.get(name))
+                  .filter((r) => r !== undefined)
+                  .map((r) => {
+                    const profilePath = profilePathForGuideName(r!.name);
+                    return (
+                      <article class="trail-card">
+                        <span class="trail-card-tag">{r!.category}</span>
+                        <h3 class="trail-card-name">{profilePath ? <a href={profilePath}>{r!.name}</a> : r!.name}</h3>
+                        <p class="trail-card-loc">{r!.location}</p>
+                        <p class="trail-card-desc">{r!.highlights}</p>
+                        <a class="trail-btn trail-btn--sm" href="#enquiry">Check availability</a>
+                      </article>
+                    );
+                  })}
+              </div>
+            )}
+
+            {section.tourCards && section.tourCards.length > 0 && (
+              <>
+                <div class="trail-slider" data-trail-slider>
+                  <div class="trail-cards trail-cards--tours" data-trail-track>
+                  {section.tourCards
+                    .map((slug) => tours.find((t) => t.slug === slug))
+                    .filter((tour) => tour !== undefined)
+                    .map((tour) => (
+                      <article class="trail-tour">
+                        <div class="trail-tour-photo">
+                          <Image src={tour!.image} alt="" width={420} height={280} format="webp" quality={78} loading="lazy" />
+                          <span class="trail-tour-badge">{tour!.duration}</span>
+                          {!article.hidePrices && tour!.savings > 0 && (
+                            <span class="trail-tour-save">Save {inr(tour!.savings)}</span>
+                          )}
+                        </div>
+                        <div class="trail-tour-body">
+                          <p class="trail-tour-meta">
+                            {tour!.jungleLabel} &middot; {tour!.region}
+                          </p>
+                          <h3 class="trail-tour-name"><a href={`/tours/${tour!.jungle}/${tour!.slug}/`}>{tour!.name}</a></h3>
+                          <p class="trail-tour-desc">{tour!.shortDescription}</p>
+                          <p class="trail-tour-rate">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.3l6.5-.9z"/></svg>
+                            <strong>{tour!.rating.toFixed(1)}</strong>
+                            <span>({tour!.reviews} reviews)</span>
+                            <span class="trail-tour-season">Best: {tour!.bestSeason}</span>
+                          </p>
+                          <p class="trail-tour-foot">
+                            <span class="trail-tour-price">
+                              {article.hidePrices ? 'On request' : (
+                                <>
+                                  {tour!.originalPrice > tour!.price && <s>{inr(tour!.originalPrice)}</s>}
+                                  <strong>{inr(tour!.price)}</strong>
+                                  <small>per person</small>
+                                </>
+                              )}
+                            </span>
+                            <span class="trail-tour-go" aria-hidden="true">View trip &rarr;</span>
+                          </p>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                  <button class="trail-slider-arrow trail-slider-arrow--prev" type="button" data-trail-prev aria-label="Previous trips">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <button class="trail-slider-arrow trail-slider-arrow--next" type="button" data-trail-next aria-label="More trips">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+                <a href={tourListHref(section.tourCards)} class="trail-seeall">View all {article.category ?? 'safari'} trips &rarr;</a>
+              </>
+            )}
+
+            {section.circuitCards && section.circuitCards.length > 0 && (
+              <>
+                <div class="trail-slider" data-trail-slider>
+                  <div class="trail-cards trail-cards--tours" data-trail-track>
+                  {section.circuitCards
+                    .map((slug) => circuits.find((c) => c.slug === slug))
+                    .filter((circuit) => circuit !== undefined)
+                    .map((circuit) => (
+                      <article class="trail-tour">
+                        <div class="trail-tour-photo">
+                          <Image src={circuit!.photo} alt="" width={420} height={280} format="webp" quality={78} loading="lazy" />
+                          <span class="trail-tour-badge">{circuit!.duration}</span>
+                        </div>
+                        <div class="trail-tour-body">
+                          <p class="trail-tour-meta">Multi-park circuit</p>
+                          <h3 class="trail-tour-name"><a href={circuit!.href}>{circuit!.name}</a></h3>
+                          <p class="trail-tour-desc">{circuit!.summary}</p>
+                          <p class="trail-tour-foot">
+                            <span class="trail-tour-price">{circuit!.parks.join(' · ')}</span>
+                            <span class="trail-tour-go" aria-hidden="true">View trip &rarr;</span>
+                          </p>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                  <button class="trail-slider-arrow trail-slider-arrow--prev" type="button" data-trail-prev aria-label="Previous trips">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <button class="trail-slider-arrow trail-slider-arrow--next" type="button" data-trail-next aria-label="More trips">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+                <a href="/tiger-safari-tours/" class="trail-seeall">View all multi-park trips &rarr;</a>
+              </>
+            )}
+
+            {sectionPhoto(section.image) && (() => { const ph = sectionPhoto(section.image)!; return (
+              <figure class="trail-figure">
+                <Image src={ph.src} alt={ph.alt} widths={[480, 800, 1100]} sizes="(max-width: 900px) 100vw, 820px" format="webp" quality={80} loading="lazy" />
+                <figcaption>
+                  {ph.alt}
+                  {ph.credit && <> &middot; Photo: <a href={ph.credit.source} target="_blank" rel="noopener">{ph.credit.author}</a>, <a href={ph.credit.licenseUrl} target="_blank" rel="noopener">{ph.credit.license}</a></>}
+                </figcaption>
+              </figure>
+            ); })()}
+          </>
+        ))}
+
+        {article.relatedLink && (
+          <div class="trail-note">
+            <p>{article.relatedLink.text}</p>
+            <a class="trail-btn" href={article.relatedLink.href}>{article.relatedLink.label}</a>
+          </div>
+        )}
+
+        {article.faqs && article.faqs.length > 0 && (
+          <section class="trail-faq">
+            <h2 class="trail-section-title">Frequently Asked Questions</h2>
+            <FaqAccordion faqs={article.faqs} />
+          </section>
+        )}
+
+        {authorProfile && (
+          <aside class="trail-author" aria-label={`About ${author.name}`}>
+            <Image src={authorProfile.photo} alt={`${author.name}, ${author.role} at Wild Excursions`} width={96} height={96} format="webp" quality={82} loading="lazy" />
+            <div>
+              <p class="trail-author-name">
+                Written by <a href={`/about/#${author.slug}`}>{author.name}</a>
+              </p>
+              <p class="trail-author-role">
+                {article.author?.role ?? author.role}
+                <span class="trail-author-dot" aria-hidden="true">&middot;</span>
+                {article.updatedDate ? `Updated ${article.updatedDate}` : article.date}
+              </p>
+              {authorProfile.bio && <p class="trail-author-bio">{authorProfile.bio}</p>}
+            </div>
+          </aside>
+        )}
+
+        {!authorProfile && (
+          <p class="trail-byline">
+            Written by <a href={`/about/#${author.slug}`}>{author.name}</a>, {article.author?.role ?? author.role}
+            <span class="trail-author-dot" aria-hidden="true">&middot;</span>
+            {article.updatedDate ? `Updated ${article.updatedDate}` : article.date}
+          </p>
+        )}
+
+        {relatedArticles.length > 0 && (
+          <nav class="trail-related" aria-labelledby="trail-related-title">
+            <h2 id="trail-related-title" class="trail-section-title">Related safari guides</h2>
+            <ul>
+              {relatedArticles.map((related) => (
+                <li>
+                  <a href={`/blogs/${related.slug}/`}>
+                    <Image src={related.image} alt="" width={180} height={120} format="webp" quality={74} loading="lazy" />
+                    <span>{related.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
+
+      <aside class="trail-side">
+        <div class="trail-side-sticky">
+          {sidebarTours.length > 0 && (
+            <div class="trail-panel trail-panel--price">
+              <p class="trail-panel-head">{article.category ?? 'Safari'} packages</p>
+              <p class="trail-price-basis">
+                Prices are <strong>per person</strong>, for a group of <strong class="trail-price-pax">4</strong>
+              </p>
+              <ul class="trail-price-list">
+                {sidebarTours.map((tour) => (
+                  <li>
+                    <a href={`/tours/${tour.jungle}/${tour.slug}/`}>
+                      <span class="trail-price-dur">{tour.duration.replace(' & ', ' / ')}</span>
+                      <span class="trail-price-rule" aria-hidden="true"></span>
+                      <span class="trail-price-amt">{inr(tour.price)}<small>per person</small></span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <div class="trail-panel-actions">
+                <a class="trail-btn trail-btn--fill" href={`/tours/${sidebarTours[0].jungle}/`}>Book this trip</a>
+                <a class="trail-btn trail-btn--ghost" href="#enquiry">Send inquiry</a>
+              </div>
+              <p class="trail-panel-fine">On twin sharing. Published departures run with a minimum of four adults.</p>
+            </div>
+          )}
+
+          <div class="trail-panel trail-panel--help">
+            {authorProfile && (
+              <Image src={authorProfile.photo} alt="" width={72} height={72} format="webp" quality={80} loading="lazy" class="trail-help-photo" />
+            )}
+            <div>
+              <p class="trail-help-title">Need help?</p>
+              <p class="trail-help-text">Feel free to call or WhatsApp our safari expert.</p>
+              <p class="trail-help-name">{author.name}</p>
+              <p class="trail-help-actions">
+                <a class="trail-help-btn trail-help-btn--call" href={`tel:${phoneE164}`} aria-label={`Call ${phoneDisplay}`}>
+                  <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M497.4 361.8l-112-48a24 24 0 0 0-28 6.9l-49.6 60.6A370.7 370.7 0 0 1 130.6 203.2l60.6-49.6a24 24 0 0 0 6.9-28l-48-112A24 24 0 0 0 122.7.6l-104 24A24 24 0 0 0 0 48c0 256.5 207.9 464 464 464a24 24 0 0 0 23.4-18.6l24-104a24 24 0 0 0-14-27.6z"/></svg>
+                  Call
+                </a>
+                <a class="trail-help-btn trail-help-btn--wa" href={whatsappHref} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+                  <svg viewBox="0 0 448 512" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s54 81.2 53.9 130.5c0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+                  WhatsApp
+                </a>
+              </p>
+              <a class="trail-help-link" href="#enquiry">Plan my trip &rarr;</a>
+            </div>
+          </div>
+
+          {sections.some((s) => s.heading && !s.headingLevel) && (
+            <nav class="trail-panel trail-toc" aria-label="On this page">
+              <p class="trail-panel-head">In this article</p>
+              <ul>
+                {sections.map((section) => section.heading && !section.headingLevel && (
+                  <li><a href={`#${section.id}`}>{section.heading}</a></li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          {featuredArticles.length > 0 && (
+            <div class="trail-panel trail-featured">
+              <p class="trail-panel-head">Featured guides</p>
+              <ul>
+                {featuredArticles.slice(0, 8).map((item) => (
+                  <li>
+                    <a href={`/blogs/${item.slug}/`}>
+                      <Image src={item.image} alt="" width={104} height={78} format="webp" quality={72} loading="lazy" />
+                      <strong>{item.title}</strong>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </aside>
+    </div>
+  </div>
+</article>
+
+<style>
+  /* ---- Reference fonts, self-hosted latin subsets (SIL Open Font License) ---- */
+  @font-face {
+    font-family: 'Volkhov';
+    src: url('/fonts/volkhov-400-latin.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Volkhov';
+    src: url('/fonts/volkhov-700-latin.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Mulish';
+    src: url('/fonts/mulish-var-latin.woff2') format('woff2');
+    font-weight: 300 800;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Archivo';
+    src: url('/fonts/archivo-var-latin.woff2') format('woff2');
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  .trail {
+    /* Reference roles, our palette. Gold is a fill colour: #fdcb08 on white is
+       about 1.6:1, so link and label text uses the darkened --t-gold-ink.
+       Every colour below is a token because the dark block further down only
+       re-points these; no rule repeats a colour of its own. */
+    --t-ink: #1d1c1a;
+    --t-body: #424242;
+    --t-muted: #6b665e;
+    --t-gold: #fdcb08;
+    --t-gold-ink: #8a6a00;
+    --t-gold-soft: #fff6d6;
+    --t-dim: #f6f2ea;
+    --t-line: #e7e3dd;
+    --t-page: #ffffff;
+    --t-card: #ffffff;
+    --t-icon: #ffffff;
+    --t-btn-fill-bg: #1d1c1a;
+    --t-btn-fill-fg: #ffffff;
+    --t-btn-fill-hover-bg: #fdcb08;
+    --t-btn-fill-hover-fg: #1d1c1a;
+    --t-btn-hover-fg: #ffffff;
+
+    --t-serif: 'Volkhov', Georgia, 'Times New Roman', serif;
+    --t-sans: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --t-ui: 'Archivo', var(--t-sans);
+
+    background: var(--t-page);
+    color: var(--t-body);
+    font-family: var(--t-sans);
+    font-size: 16px;
+    line-height: 26px;
+    padding: 18px 0 64px;
+  }
+
+  /* Dark theme. The navbar toggle flips html.dark and saves the choice, so this
+     is the same switch the rest of the site uses. Gold stops being a darkened
+     ink here and becomes the link colour outright: #fdcb08 reads at about 14:1
+     on black, where #8a6a00 would be far too dim. */
+  :global(html.dark) .trail {
+    --t-ink: #fffbeb;
+    --t-body: rgba(255, 251, 235, 0.82);
+    --t-muted: rgba(255, 251, 235, 0.62);
+    --t-gold: #fdcb08;
+    --t-gold-ink: #fdcb08;
+    --t-gold-soft: rgba(253, 203, 8, 0.15);
+    --t-dim: #141414;
+    --t-line: rgba(255, 251, 235, 0.14);
+    --t-page: #000000;
+    --t-card: #111111;
+    --t-icon: #1f1f1f;
+    --t-btn-fill-bg: #fdcb08;
+    --t-btn-fill-fg: #1d1c1a;
+    --t-btn-fill-hover-bg: #fffbeb;
+    --t-btn-fill-hover-fg: #1d1c1a;
+    --t-btn-hover-fg: #1d1c1a;
+  }
+
+  .trail-shell {
+    max-width: 1272px;
+    margin-inline: auto;
+    padding-inline: 15px;
+  }
+
+  /* ---- Breadcrumb: gold dot separators ---- */
+  .trail-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--t-muted);
+  }
+  .trail-crumbs a { color: var(--t-muted); text-decoration: none; }
+  .trail-crumbs a:hover { color: var(--t-gold-ink); text-decoration: underline; }
+  .trail-crumbs [aria-current] { color: var(--t-ink); font-weight: 600; }
+  .trail-crumb-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--t-gold);
+    flex: none;
+  }
+
+  /* ---- Photo mosaic: one lead image, two stacked ---- */
+  .trail-mosaic {
+    margin-top: 15px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+  .trail-mosaic-stack { display: grid; grid-template-rows: 1fr 1fr; gap: 10px; }
+  .trail-mosaic figure { margin: 0; }
+  .trail-mosaic-lead,
+  .trail-mosaic-cell { overflow: hidden; border-radius: 8px; }
+  .trail-mosaic-lead img { width: 100%; height: 420px; object-fit: cover; display: block; }
+  .trail-mosaic-cell img { width: 100%; height: 205px; object-fit: cover; display: block; }
+
+  /* ---- Title block ---- */
+  .trail-head { margin-top: 22px; }
+  .trail-title {
+    font-family: var(--t-serif);
+    font-weight: 700;
+    font-size: 40px;
+    line-height: 1.22;
+    color: var(--t-ink);
+    margin: 0 0 15px;
+    letter-spacing: -0.01em;
+  }
+  .trail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--t-muted);
+  }
+  .trail-meta a { color: var(--t-gold-ink); font-weight: 700; text-decoration: none; }
+  .trail-meta a:hover { text-decoration: underline; }
+  .trail-meta-sep { width: 1px; height: 14px; background: var(--t-line); }
+  .trail-meta-rating { display: inline-flex; align-items: center; gap: 8px; color: var(--t-body); font-weight: 600; }
+  .trail-dots { display: inline-flex; gap: 3px; }
+
+  /* Action row under the byline: recommendation, brochure, share. */
+  .trail-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 22px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--t-sans);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--t-body);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.18s ease;
+  }
+  .trail-action svg { width: 16px; height: 16px; fill: var(--t-muted); flex: none; transition: fill 0.18s ease; }
+  /* The heart is the one coloured glyph in the row, as on the reference. */
+  .trail-action-heart { width: 14px; height: 14px; fill: #e23b4e !important; }
+  .trail-action-static { cursor: default; }
+  .trail-author-dot { margin: 0 7px; color: var(--t-gold); }
+  .trail-byline {
+    margin: 26px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--t-line);
+    font-size: 14px;
+    color: var(--t-muted);
+  }
+  .trail-byline a { color: var(--t-gold-ink); font-weight: 700; text-decoration: none; }
+  .trail-byline a:hover { text-decoration: underline; }
+  .trail-author-name a { color: inherit; text-decoration: none; }
+  .trail-author-name a:hover { color: var(--t-gold-ink); }
+  /* The byline paints its links gold; the action items are not byline links. */
+  .trail-meta a.trail-action { color: var(--t-body); font-weight: 600; text-decoration: none; }
+  .trail-meta a.trail-action:hover { color: var(--t-ink); text-decoration: none; }
+  a.trail-action:hover,
+  button.trail-action:hover { color: var(--t-ink); }
+  a.trail-action:hover svg,
+  button.trail-action:hover svg { fill: var(--t-gold-ink); }
+  .trail-action:focus-visible { outline: 2px solid var(--t-gold); outline-offset: 3px; border-radius: 4px; }
+  .trail-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--t-gold); display: block; }
+
+  /* ---- Fact strip: the reference's icon grid, fed by the post's fact table ---- */
+  .trail-facts {
+    margin-top: 20px;
+    background: var(--t-dim);
+    border-radius: 10px;
+    padding: 26px 32px;
+  }
+  .trail-facts-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px 26px;
+    margin: 0;
+  }
+  .trail-fact { display: flex; gap: 12px; align-items: flex-start; }
+  .trail-fact-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--t-icon);
+    color: var(--t-gold-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .trail-fact-icon svg { width: 18px; height: 18px; }
+  .trail-fact dt { font-size: 13px; color: var(--t-muted); line-height: 18px; }
+  .trail-fact dd {
+    margin: 2px 0 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--t-ink);
+    line-height: 21px;
+  }
+  .trail-facts-note {
+    margin: 18px 0 0;
+    font-size: 12.5px;
+    line-height: 19px;
+    color: var(--t-muted);
+  }
+
+  /* ---- Two-column body + sticky sidebar ---- */
+  .trail-layout {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+  .trail-main { grid-column: span 8; min-width: 0; }
+  .trail-side { grid-column: span 4; min-width: 0; align-self: stretch; }
+  /* Pinned beside the article for the whole scroll of the page, and scrollable
+     on its own when the column is taller than the screen. The scrollbar stays
+     out of sight until the pointer is over the column. */
+  .trail-side-sticky {
+    position: sticky;
+    top: 90px;
+    display: grid;
+    gap: 16px;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 8px 4px 4px;
+    margin: -4px -8px -4px -4px;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color 0.2s ease;
+  }
+  .trail-side-sticky:hover, .trail-side-sticky:focus-within { scrollbar-color: var(--t-line) transparent; }
+  .trail-side-sticky::-webkit-scrollbar { width: 8px; }
+  .trail-side-sticky::-webkit-scrollbar-track { background: transparent; }
+  .trail-side-sticky::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+  .trail-side-sticky:hover::-webkit-scrollbar-thumb,
+  .trail-side-sticky:focus-within::-webkit-scrollbar-thumb { background: var(--t-line); background-clip: content-box; }
+
+  /* ---- Body typography: Volkhov headings, Mulish text ---- */
+  .trail-main :global(h2),
+  .trail-main :global(h3),
+  .trail-main :global(h4) {
+    font-family: var(--t-serif);
+    font-weight: 700;
+    color: var(--t-ink);
+  }
+  .trail-main :global(.trail-section-title) {
+    font-size: 30px;
+    line-height: 38px;
+    margin: 36px 0 15px;
+  }
+  .trail-main :global(.trail-section-title):first-child { margin-top: 0; }
+  .trail-main :global(h3) { font-size: 20px; line-height: 28px; margin: 26px 0 12px; }
+  .trail-main :global(h4) {
+    font-size: 14px;
+    line-height: 20px;
+    margin: 22px 0 10px;
+    letter-spacing: 0.02em;
+  }
+  .trail-main :global(p) { margin: 0 0 16px; font-size: 16px; line-height: 26px; color: var(--t-body); }
+  .trail-main :global(a) { color: var(--t-gold-ink); font-weight: 700; text-decoration: none; }
+  .trail-main :global(a:hover) { text-decoration: underline; }
+  .trail-main :global(strong) { color: var(--t-ink); font-weight: 700; }
+
+  .trail-lead {
+    font-size: 17px !important;
+    line-height: 29px !important;
+    color: var(--t-ink) !important;
+    border-left: 3px solid var(--t-gold);
+    padding-left: 18px;
+    margin-bottom: 26px !important;
+  }
+
+  /* ---- Tick lists: the reference's circular badge bullet ---- */
+  .trail-ticks { list-style: none; padding: 0; margin: 0 0 28px; }
+  .trail-ticks li {
+    position: relative;
+    padding-left: 36px;
+    margin-bottom: 14px;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--t-body);
+  }
+  .trail-ticks li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: var(--t-gold-soft);
+  }
+  .trail-ticks li::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 5px;
+    width: 14px;
+    height: 14px;
+    background-color: var(--t-gold-ink);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 4 4L19 7'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 4 4L19 7'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  }
+
+  /* ---- Zebra tables ---- */
+  .trail-table { margin: 0 0 28px; overflow-x: auto; }
+  .trail-table table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .trail-table caption {
+    caption-side: bottom;
+    padding-top: 10px;
+    text-align: left;
+    font-size: 12.5px;
+    line-height: 19px;
+    color: var(--t-muted);
+  }
+  .trail-table th,
+  .trail-table td { padding: 10px 14px; text-align: left; vertical-align: top; line-height: 22px; }
+  .trail-table thead th {
+    font-family: var(--t-ui);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--t-ink);
+    border-bottom: 2px solid var(--t-line);
+  }
+  .trail-table tbody th { font-weight: 700; color: var(--t-ink); }
+  .trail-table tbody td { color: var(--t-body); font-variant-numeric: tabular-nums; }
+  .trail-table tbody tr:nth-child(2n) { background: var(--t-dim); }
+
+  /* ---- Figures ---- */
+  .trail-figure { margin: 0 0 28px; }
+  .trail-figure img { width: 100%; height: auto; max-height: 460px; object-fit: cover; border-radius: 8px; display: block; }
+  .trail-figure figcaption { margin-top: 8px; font-size: 12.5px; line-height: 19px; color: var(--t-muted); }
+  .trail-figure figcaption :global(a) { color: var(--t-muted); font-weight: 400; text-decoration: underline; }
+
+  /* ---- Buttons: filled + ghost pills ---- */
+  .trail-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 11px 22px;
+    border-radius: 999px;
+    font-family: var(--t-ui);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-decoration: none !important;
+    border: 1.5px solid var(--t-ink);
+    color: var(--t-ink) !important;
+    background: transparent;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+  .trail-btn:hover { background: var(--t-ink); color: var(--t-btn-hover-fg) !important; }
+  .trail-btn--fill { background: var(--t-btn-fill-bg); border-color: var(--t-btn-fill-bg); color: var(--t-btn-fill-fg) !important; }
+  .trail-btn--fill:hover { background: var(--t-btn-fill-hover-bg); border-color: var(--t-btn-fill-hover-bg); color: var(--t-btn-fill-hover-fg) !important; }
+  .trail-btn--ghost { border-color: var(--t-line); color: var(--t-gold-ink) !important; }
+  .trail-btn--ghost:hover { border-color: var(--t-gold); background: var(--t-gold-soft); color: var(--t-ink) !important; }
+  .trail-btn--sm { min-height: 38px; padding: 8px 16px; font-size: 12.5px; }
+
+  /* ---- Tour / resort cards ---- */
+  .trail-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 0 0 20px; }
+
+  /* Tour / circuit cards ride a slider: two in view, the rest a swipe or an arrow away. */
+  .trail-slider { position: relative; margin: 0 0 20px; padding-inline: 46px; }
+  .trail-cards--tours {
+    display: flex;
+    gap: 18px;
+    margin: 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+    padding: 6px 4px 10px;
+    margin-inline: -4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .trail-cards--tours::-webkit-scrollbar { display: none; }
+  .trail-cards--tours > .trail-tour { flex: 0 0 calc((100% - 18px) / 2); scroll-snap-align: start; }
+  .trail-slider-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+    width: 40px; height: 40px; border-radius: 50%;
+    display: grid; place-items: center;
+    border: 1px solid var(--t-line); background: var(--t-card); color: var(--t-ink);
+    box-shadow: 0 6px 18px rgba(29, 28, 26, 0.16);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease, visibility 0.2s ease;
+  }
+  :global(html.dark) .trail-slider-arrow { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); }
+  .trail-slider-arrow svg { width: 19px; height: 19px; }
+  .trail-slider-arrow:hover { background: var(--t-gold); color: #1d1c1a; border-color: var(--t-gold); }
+  .trail-slider-arrow:focus-visible { outline: 2px solid var(--t-gold-ink); outline-offset: 2px; }
+  .trail-slider-arrow--prev { left: 0; }
+  .trail-slider-arrow--next { right: 0; }
+  .trail-slider-arrow[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .trail-cards--tours { scroll-behavior: auto; }
+  }
+  @media (max-width: 700px) {
+    .trail-slider { padding-inline: 0; }
+    .trail-cards--tours > .trail-tour { flex: 0 0 86%; }
+    .trail-slider-arrow { display: none; }
+  }
+  .trail-tour {
+    position: relative;
+    border: 1px solid var(--t-line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--t-card);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  /* The whole card is the link: the title's anchor is stretched over it. */
+  .trail-tour-name :global(a)::after { content: ''; position: absolute; inset: 0; z-index: 2; }
+  .trail-tour:hover { transform: translateY(-3px); border-color: var(--t-gold); box-shadow: 0 14px 30px rgba(29, 28, 26, 0.13); }
+  :global(html.dark) .trail-tour:hover { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55); }
+  .trail-tour:focus-within { outline: 2px solid var(--t-gold-ink); outline-offset: 3px; }
+  .trail-tour-photo { position: relative; display: block; overflow: hidden; }
+  .trail-tour-photo img { width: 100%; height: 190px; object-fit: cover; display: block; transition: transform 0.45s ease; }
+  .trail-tour:hover .trail-tour-photo img { transform: scale(1.06); }
+  .trail-tour-badge, .trail-tour-save {
+    position: absolute; top: 10px; z-index: 1;
+    padding: 5px 10px; border-radius: 999px;
+    font-family: var(--t-ui); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+  }
+  .trail-tour-badge { left: 10px; background: rgba(29, 28, 26, 0.82); color: #fffbeb; backdrop-filter: blur(3px); }
+  .trail-tour-save { right: 10px; background: var(--t-gold); color: #1d1c1a; }
+  .trail-tour-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .trail-tour-meta { margin: 0 !important; font-size: 11.5px !important; text-transform: uppercase; letter-spacing: 0.08em; color: var(--t-muted) !important; font-weight: 700; }
+  .trail-tour-name { font-family: var(--t-ui) !important; font-size: 17px !important; line-height: 23px !important; margin: 0 !important; }
+  .trail-tour-name :global(a) { color: var(--t-ink) !important; text-decoration: none !important; }
+  .trail-tour:hover .trail-tour-name :global(a) { color: var(--t-gold-ink) !important; }
+  .trail-tour-desc { margin: 0 !important; font-size: 14px !important; line-height: 21px !important; color: var(--t-muted) !important; }
+  .trail-tour-rate { margin: 2px 0 0 !important; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 12.5px !important; line-height: 18px !important; color: var(--t-muted) !important; }
+  .trail-tour-rate svg { width: 13px; height: 13px; fill: var(--t-gold); flex: none; }
+  .trail-tour-rate :global(strong) { color: var(--t-ink); font-weight: 700; }
+  .trail-tour-season { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: var(--t-dim); font-size: 11.5px; font-weight: 600; }
+  .trail-tour-foot { margin: auto 0 0 !important; padding-top: 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--t-line); font-size: 14px !important; }
+  .trail-tour-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; color: var(--t-muted); font-variant-numeric: tabular-nums; }
+  .trail-tour-price :global(s) { font-size: 12.5px; opacity: 0.75; }
+  .trail-tour-price :global(strong) { font-size: 18px; color: var(--t-ink); font-weight: 800; }
+  .trail-tour-price :global(small) { width: 100%; font-size: 11px; line-height: 14px; }
+  .trail-tour-go {
+    flex: none; padding: 7px 13px; border-radius: 999px;
+    border: 1px solid var(--t-line); background: var(--t-dim);
+    color: var(--t-gold-ink); font-family: var(--t-ui); font-weight: 700; font-size: 12.5px;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+  .trail-tour:hover .trail-tour-go { background: var(--t-gold); border-color: var(--t-gold); color: #1d1c1a; }
+  @media (prefers-reduced-motion: reduce) {
+    .trail-tour, .trail-tour-photo img, .trail-tour-go { transition: none; }
+    .trail-tour:hover { transform: none; }
+    .trail-tour:hover .trail-tour-photo img { transform: none; }
+  }
+  .trail-seeall { display: inline-block; margin: 0 0 28px; font-weight: 700; color: var(--t-gold-ink); font-size: 14px; }
+
+  .trail-card { border: 1px solid var(--t-line); border-radius: 10px; padding: 16px; }
+  .trail-card-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t-gold-ink); background: var(--t-gold-soft); border-radius: 999px; padding: 4px 10px; }
+  .trail-card-name { font-family: var(--t-ui) !important; font-size: 17px !important; margin: 10px 0 4px !important; }
+  .trail-card-loc { margin: 0 0 8px !important; font-size: 13px !important; color: var(--t-muted) !important; }
+  .trail-card-desc { margin: 0 0 12px !important; font-size: 14px !important; line-height: 21px !important; }
+
+  /* ---- Callout note ---- */
+  .trail-note {
+    margin: 10px 0 30px;
+    background: var(--t-dim);
+    border-radius: 10px;
+    padding: 22px 24px;
+  }
+  .trail-note p { margin: 0 0 14px !important; color: var(--t-ink) !important; }
+
+  /* ---- FAQ + related ---- */
+  .trail-faq { margin-top: 10px; }
+  .trail-related { margin-top: 34px; }
+  .trail-related ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .trail-related a { display: block; color: var(--t-ink) !important; font-weight: 700; }
+  .trail-related img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 8px; }
+  .trail-related span { font-family: var(--t-ui); font-size: 15px; line-height: 21px; display: block; }
+
+  .trail-author {
+    margin-top: 34px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    border-top: 1px solid var(--t-line);
+    padding-top: 22px;
+  }
+  .trail-author img { border-radius: 50%; flex: none; }
+  .trail-author-name { margin: 0 !important; font-family: var(--t-serif); font-size: 18px; font-weight: 700; color: var(--t-ink) !important; }
+  .trail-author-role { margin: 0 0 6px !important; font-size: 13px !important; color: var(--t-muted) !important; }
+  .trail-author-bio { margin: 0 !important; font-size: 14px !important; line-height: 22px !important; }
+
+  /* ---- Sidebar panels ---- */
+  .trail-panel {
+    border: 1px solid var(--t-line);
+    border-radius: 10px;
+    background: var(--t-card);
+    padding: 18px;
+  }
+  .trail-panel-head {
+    margin: 0 0 12px;
+    font-family: var(--t-ui);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--t-muted);
+  }
+  /* The price panel's title is the sidebar's headline, so it is picked out in
+     gold rather than sharing the quiet label style of the panels below it. */
+  /* Archivo's variable range stops at 700, so this title takes Mulish, which
+     carries 800, plus a hairline stroke to push it past the panel heads below. */
+  .trail-panel--price .trail-panel-head {
+    margin-bottom: 14px;
+    font-family: var(--t-sans);
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--t-ink);
+    -webkit-text-stroke: 0.6px currentColor;
+  }
+  .trail-price-basis {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 19px;
+    color: var(--t-muted);
+  }
+  .trail-price-basis strong { color: var(--t-ink); font-weight: 700; }
+  /* The group size drives the price, so it is the one figure picked out here. */
+  .trail-price-pax {
+    display: inline-block;
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 5px;
+    background: var(--t-gold);
+    color: #1d1c1a !important;
+    text-align: center;
+  }
+  .trail-price-amt small {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 14px;
+    color: var(--t-muted);
+    text-align: right;
+  }
+  .trail-price-list { list-style: none; margin: 0 0 16px; padding: 0; }
+  .trail-price-list li + li { margin-top: 2px; }
+  .trail-price-list a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 0;
+    font-size: 14px;
+    color: var(--t-body);
+    text-decoration: none;
+    font-weight: 400;
+  }
+  .trail-price-list a:hover .trail-price-dur { color: var(--t-gold-ink); }
+  .trail-price-dur { flex: none; }
+  .trail-price-rule { flex: 1; height: 1px; background: var(--t-line); }
+  .trail-price-amt { flex: none; font-weight: 700; color: var(--t-ink); font-variant-numeric: tabular-nums; }
+  .trail-panel-actions { display: grid; gap: 10px; }
+  .trail-panel-fine { margin: 12px 0 0; font-size: 11.5px; line-height: 17px; color: var(--t-muted); }
+
+  .trail-panel--help { display: flex; gap: 14px; align-items: flex-start; }
+  .trail-help-photo { border-radius: 10px; flex: none; }
+  .trail-help-title { margin: 0; font-family: var(--t-serif); font-size: 18px; font-weight: 700; color: var(--t-ink); }
+  .trail-help-text { margin: 4px 0 8px; font-size: 13px; line-height: 20px; color: var(--t-muted); }
+  .trail-help-name { margin: 0; font-size: 14px; font-weight: 700; color: var(--t-ink); }
+  .trail-help-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0 !important; }
+  .trail-help-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    min-height: 36px; padding: 7px 14px; border-radius: 999px;
+    border: 1px solid var(--t-line); background: var(--t-dim);
+    font-family: var(--t-ui); font-size: 12.5px; font-weight: 700;
+    color: var(--t-ink) !important; text-decoration: none !important;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .trail-help-btn svg { width: 14px; height: 14px; fill: currentColor; flex: none; }
+  .trail-help-btn--call:hover { background: var(--t-gold); border-color: var(--t-gold); color: #1d1c1a !important; }
+  .trail-help-btn--wa { border-color: #25d366; color: #128c4a !important; background: rgba(37, 211, 102, 0.1); }
+  :global(html.dark) .trail-help-btn--wa { color: #4ae07f !important; }
+  .trail-help-btn--wa:hover { background: #25d366; border-color: #25d366; color: #fff !important; }
+  .trail-help-btn:focus-visible { outline: 2px solid var(--t-gold-ink); outline-offset: 2px; }
+  .trail-help-link { font-size: 13px; font-weight: 700; color: var(--t-gold-ink); text-decoration: none; }
+  .trail-help-link:hover { text-decoration: underline; }
+
+  .trail-toc ul { list-style: none; margin: 0; padding: 0; }
+  .trail-toc li + li { margin-top: 2px; }
+  .trail-toc a {
+    display: block;
+    padding: 7px 0 7px 14px;
+    border-left: 2px solid var(--t-line);
+    font-size: 13.5px;
+    line-height: 19px;
+    color: var(--t-body);
+    text-decoration: none;
+  }
+  .trail-toc a:hover { border-left-color: var(--t-gold); color: var(--t-gold-ink); }
+
+  .trail-featured ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .trail-featured a { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: center; text-decoration: none; }
+  .trail-featured img { width: 76px; height: 57px; object-fit: cover; border-radius: 6px; display: block; }
+  .trail-featured strong { font-family: var(--t-ui); font-size: 13px; line-height: 18px; color: var(--t-ink); font-weight: 700; }
+  .trail-featured a:hover strong { color: var(--t-gold-ink); }
+
+  /* ---- FAQ accordion, restyled to the reference ---- */
+  .trail-faq :global(.faq-list) { border-top: 0; }
+  .trail-faq :global(.faq-item) {
+    border: 0;
+    border-bottom: 1px solid var(--t-line);
+    border-radius: 0;
+    background: transparent;
+    margin-bottom: 0;
+    padding: 0;
+  }
+  .trail-faq :global(.faq-question) { padding: 22px 48px 18px 0; }
+  .trail-faq :global(.faq-question-text) {
+    font-family: var(--t-ui);
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 700;
+    color: var(--t-ink);
+  }
+  .trail-faq :global(.faq-icon) {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--t-dim);
+    color: var(--t-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    right: 0;
+  }
+  .trail-faq :global(.faq-answer) {
+    font-size: 15px;
+    line-height: 25px;
+    color: var(--t-body);
+    padding-bottom: 20px;
+  }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 1080px) {
+    .trail-layout { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+    .trail-main, .trail-side { grid-column: auto; }
+    .trail-side-sticky { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: none; overflow: visible; padding: 0; margin: 0; }
+    .trail-facts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 760px) {
+    .trail { padding-bottom: 48px; font-size: 16px; }
+    .trail-mosaic { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .trail-mosaic-lead img { height: 240px; }
+    .trail-mosaic-stack { grid-template-rows: none; grid-template-columns: 1fr 1fr; }
+    .trail-mosaic-cell img { height: 120px; }
+    .trail-title { font-size: 28px; line-height: 1.26; }
+    .trail-facts { padding: 20px 18px; }
+    .trail-facts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+    .trail-main :global(.trail-section-title) { font-size: 26px; line-height: 32px; margin-top: 30px; }
+    .trail-main :global(h3) { font-size: 18px; line-height: 26px; }
+    .trail-side-sticky { grid-template-columns: minmax(0, 1fr); }
+    .trail-cards:not(.trail-cards--tours) { grid-template-columns: minmax(0, 1fr); }
+    .trail-related ul { grid-template-columns: minmax(0, 1fr); }
+    .trail-table table { font-size: 14px; }
+    .trail-table th, .trail-table td { padding: 9px 10px; }
+    .trail-faq :global(.faq-question-text) { font-size: 16px; line-height: 23px; }
+  }
+
+  @media (max-width: 420px) {
+    .trail-facts-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .trail-btn { transition: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-trail-slider]').forEach((slider) => {
+    const track = slider.querySelector('[data-trail-track]');
+    const prev = slider.querySelector('[data-trail-prev]');
+    const next = slider.querySelector('[data-trail-next]');
+    if (!track || !prev || !next) return;
+
+    slider.dataset.sliderReady = '1';
+    const page = () => track.clientWidth * 0.98;
+    // The track carries its own inline padding, so a track scrolled fully left
+    // rests a few pixels in, not at zero.
+    const EDGE = 12;
+    const sync = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const scrollable = max > EDGE;
+      prev.hidden = !scrollable || track.scrollLeft <= EDGE;
+      next.hidden = !scrollable || track.scrollLeft >= max - EDGE;
+    };
+
+    prev.addEventListener('click', () => { stop(); track.scrollBy({ left: -page() }); });
+    next.addEventListener('click', () => { stop(); track.scrollBy({ left: page() }); });
+    track.addEventListener('scroll', () => window.requestAnimationFrame(sync), { passive: true });
+    window.addEventListener('resize', sync);
+
+    // Drifts one card along every few seconds, and gives way to the reader:
+    // it stops on hover, on focus, on touch, and whenever the slider is off screen.
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timer = 0;
+    let onScreen = false;
+
+    function stop() {
+      window.clearInterval(timer);
+      timer = 0;
+    }
+    function step() {
+      const card = track.querySelector('.trail-tour');
+      return card ? card.getBoundingClientRect().width + 18 : page();
+    }
+    function tick() {
+      const max = track.scrollWidth - track.clientWidth;
+      if (max <= EDGE) return;
+      if (track.scrollLeft >= max - EDGE) track.scrollTo({ left: 0 });
+      else track.scrollBy({ left: step() });
+    }
+    function play() {
+      if (timer || calm.matches || !onScreen) return;
+      timer = window.setInterval(tick, 5000);
+    }
+
+    slider.addEventListener('pointerenter', stop);
+    slider.addEventListener('pointerleave', play);
+    slider.addEventListener('focusin', stop);
+    slider.addEventListener('focusout', play);
+    track.addEventListener('pointerdown', stop, { passive: true });
+    calm.addEventListener('change', () => (calm.matches ? stop() : play()));
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(
+        (entries) => {
+          onScreen = entries[0].isIntersecting;
+          if (onScreen) play();
+          else stop();
+        },
+        { threshold: 0.35 },
+      ).observe(slider);
+    } else {
+      onScreen = true;
+      play();
+    }
+
+    sync();
+  });
+</script>
+
+<script>
+  (() => {
+    const btn = document.querySelector('[data-trail-share]');
+    if (!btn) return;
+    const label = btn.querySelector('[data-trail-share-label]');
+    btn.addEventListener('click', async () => {
+      const share = { title: document.title, url: location.href };
+      try {
+        if (navigator.share) { await navigator.share(share); return; }
+        await navigator.clipboard.writeText(location.href);
+        if (label) {
+          label.textContent = 'Link copied';
+          setTimeout(() => { label.textContent = 'Share'; }, 2000);
+        }
+      } catch {
+        /* the reader dismissed the sheet, or the clipboard was refused */
+      }
+    });
+  })();
+</script>
+

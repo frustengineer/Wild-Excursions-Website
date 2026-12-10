@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { socialLinks, phoneDisplay, phoneE164, contactEmail } from '../data/contact';
 import WildNavbar from '../components/WildNavbar.astro';
 import Footer from '../components/Footer.astro';
 import EnquirySection from '../components/EnquirySection.astro';
@@ -65,7 +66,7 @@ interface Props {
   }>;
 }
 
-const { title, description, image = '/images/og-default.jpg', hideHeader = false, heroUnderHeader = false, hideFooterOnMobile = false, hideWhatsAppOnMobile = false, noindex = false, canonicalPath, rawTitle = false, hideTripPlannerPopup = false, hideFooter = false, footerCtaOnly = false, hideFooterCta = false, hideEnquiryBand = false, enquiryBandSource, defaultTheme = 'dark', respectSavedTheme = false, hideSnow = false, hreflangAlternates = [], criticalImagePreloads = [], breadcrumb, modified, ogType = 'website', publishedTime, lang = 'en' } = Astro.props;
+const { title, description, image = '/images/og-default.jpg', hideHeader = false, heroUnderHeader = false, hideFooterOnMobile = false, hideWhatsAppOnMobile = false, noindex = false, canonicalPath, rawTitle = false, hideTripPlannerPopup = false, hideFooter = false, footerCtaOnly = false, hideFooterCta = false, hideEnquiryBand = false, enquiryBandSource, defaultTheme = 'light', respectSavedTheme = false, hideSnow = false, hreflangAlternates = [], criticalImagePreloads = [], breadcrumb, modified, ogType = 'website', publishedTime, lang = 'en' } = Astro.props;
 
 /**
  * The closing enquiry band. On everywhere except where it would be wrong: a page
@@ -273,14 +274,27 @@ const WINTER_THEME = true;
     <div class="page-progress-bar" aria-hidden="true"></div>
     {!hideHeader && <WildNavbar />}
     <main class={`flex-1 ${!hideHeader && !heroUnderHeader ? 'pt-[5.75rem] sm:pt-24' : ''}`}>
-      {WINTER_THEME && !hideHeader && !heroUnderHeader && (
-        <a href="/tours/" class="winter-strip" aria-label="See winter and New Year safari departures">
-          <span aria-hidden="true">❄️</span>
-          <span>Winter &amp; New&nbsp;Year safari season</span>
-          <span class="winter-strip-dot" aria-hidden="true">&middot;</span>
-          <strong>Departures open</strong>
-          <span class="winter-strip-count" data-ny-countdown></span>
-        </a>
+      {!hideHeader && !heroUnderHeader && (
+        <div class="contact-strip">
+          <ul class="contact-strip-social">
+            {socialLinks.map((social) => (
+              <li>
+                <a href={social.href} target="_blank" rel="noopener" aria-label={social.label}>
+                  <svg viewBox={social.viewBox} aria-hidden="true" focusable="false"><path d={social.path} /></svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <span class="contact-strip-rule" aria-hidden="true"></span>
+          <a class="contact-strip-link" href={`tel:${phoneE164}`}>
+            <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M497.4 361.8l-112-48a24 24 0 0 0-28 6.9l-49.6 60.6A370.7 370.7 0 0 1 130.6 204.1l60.6-49.6a23.9 23.9 0 0 0 6.9-28l-48-112A24.2 24.2 0 0 0 122.6.6l-104 24A24 24 0 0 0 0 48c0 256.5 207.9 464 464 464a24 24 0 0 0 23.4-18.6l24-104a24.3 24.3 0 0 0-14-27.6z" /></svg>
+            <span>{phoneDisplay}</span>
+          </a>
+          <a class="contact-strip-link" href={`mailto:${contactEmail}`}>
+            <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M502.3 190.8c3.9-3.1 9.7-.2 9.7 4.7V400c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V195.6c0-5 5.7-7.8 9.7-4.7 22.4 17.4 52.1 39.5 154.1 113.6 21.1 15.4 56.7 47.8 92.2 47.6 35.7.3 72-32.8 92.3-47.6 102-74.1 131.6-96.3 154-113.7zM256 320c23.2.4 56.6-29.2 73.4-41.4 132.7-96.3 142.8-104.7 173.4-128.7 5.8-4.5 9.2-11.5 9.2-18.9v-19c0-26.5-21.5-48-48-48H48C21.5 64 0 85.5 0 112v19c0 7.4 3.4 14.4 9.2 18.9 30.6 23.9 40.7 32.4 173.4 128.7 16.8 12.2 50.2 41.8 73.4 41.4z" /></svg>
+            <span>{contactEmail}</span>
+          </a>
+        </div>
       )}
       <slot />
     </main>
@@ -399,19 +413,6 @@ const WINTER_THEME = true;
         });
       });
 
-      // New Year countdown in the festive strip.
-      (() => {
-        const el = document.querySelector('[data-ny-countdown]');
-        if (!el) return;
-        const now = new Date();
-        if (now.getMonth() === 0) {
-          el.textContent = `· Happy ${now.getFullYear()}! 🎆`;
-        } else {
-          const nyYear = now.getFullYear() + 1;
-          const days = Math.ceil((new Date(nyYear, 0, 1).getTime() - now.getTime()) / 86400000);
-          el.textContent = `· ${days} days to ${nyYear} 🎆`;
-        }
-      })();
     </script>
 
     <script>
@@ -443,67 +444,95 @@ const WINTER_THEME = true;
 </html>
 
 <style>
-  /* Seasonal winter / New Year strip (removed with the WINTER_THEME switch). */
-  .winter-strip {
+  /* Contact strip above the fold: social accounts, phone and email.
+     It keeps the old seasonal strip's trick of pulling up behind the fixed
+     navbar pill so the band starts at the very top of the page and leaves no
+     gap under the nav. The offsets mirror main's pt-[5.75rem] sm:pt-24. */
+  .contact-strip {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    column-gap: 0.5rem;
-    row-gap: 0.1rem;
-    /* Pull the strip up behind the fixed navbar pill so its gradient band
-       runs from the very top of the page, leaving no black gap below the nav.
-       The offsets mirror main's pt-[5.75rem] sm:pt-24. */
+    column-gap: 0.85rem;
+    row-gap: 0.35rem;
     margin-top: -5.75rem;
-    padding: calc(5.75rem + 0.55rem) 1rem 0.55rem;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    text-align: center;
-    color: rgba(255, 251, 235, 0.8);
-    background: linear-gradient(90deg, rgba(253, 203, 8, 0.14), rgba(173, 216, 255, 0.07) 50%, rgba(253, 203, 8, 0.14));
+    padding: calc(5.75rem + 0.4rem) 1rem 0.4rem;
+    background: linear-gradient(90deg, rgba(253, 203, 8, 0.14), rgba(253, 203, 8, 0.05) 50%, rgba(253, 203, 8, 0.14));
     border-bottom: 1px solid rgba(253, 203, 8, 0.25);
-    transition: color 0.2s ease;
   }
 
   @media (min-width: 640px) {
-    .winter-strip {
+    .contact-strip {
       margin-top: -6rem;
-      padding-top: calc(6rem + 0.55rem);
+      padding-top: calc(6rem + 0.4rem);
     }
   }
 
-  .winter-strip:hover {
-    color: #fffbed;
+  .contact-strip-social {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .winter-strip strong {
-    color: #fdcb08;
+  /* 28px keeps every icon link past the 24px minimum pointer target even
+     though the glyph inside it is 14px. */
+  .contact-strip-social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: rgba(255, 251, 235, 0.78);
+    transition: color 0.18s ease, background-color 0.18s ease;
   }
 
-  .winter-strip-dot {
-    color: rgba(253, 203, 8, 0.6);
+  .contact-strip-social svg { width: 14px; height: 14px; fill: currentColor; }
+  .contact-strip-social a:hover { color: #1d1c1a; background: #fdcb08; }
+
+  .contact-strip-rule {
+    width: 1px;
+    height: 14px;
+    background: rgba(253, 203, 8, 0.4);
   }
 
-  .winter-strip-count {
-    font-weight: 800;
-    color: rgba(173, 216, 255, 0.95);
+  .contact-strip-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 28px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: rgba(255, 251, 235, 0.82);
+    transition: color 0.18s ease;
   }
 
-  /* Light pages (defaultTheme="light"): the ivory/pale-blue text above is unreadable
-     on a pale band, so repaint the strip in ink, deep gold and deep blue. The gold
-     wash is dropped here -- over an ivory page it turned the whole masthead yellow,
-     so the strip takes the page's own background and carries the season in its
-     wording and accent colours instead. */
-  :global(html:not(.dark)) .winter-strip {
-    color: #423b32;
+  .contact-strip-link svg { width: 12px; height: 12px; fill: #fdcb08; flex: none; }
+  .contact-strip-link:hover { color: #fffbed; }
+
+  /* Light pages: ivory text is unreadable on a pale band, so the strip takes
+     ink and deep gold instead, and drops the wash that would tint the masthead. */
+  :global(html:not(.dark)) .contact-strip {
     background: transparent;
     border-bottom-color: rgba(29, 28, 26, 0.12);
   }
 
-  :global(html:not(.dark)) .winter-strip:hover { color: #1d1c1a; }
-  :global(html:not(.dark)) .winter-strip strong { color: #8a6a00; }
-  :global(html:not(.dark)) .winter-strip-dot { color: rgba(138, 106, 0, 0.55); }
-  :global(html:not(.dark)) .winter-strip-count { color: #1d6fb8; }
+  :global(html:not(.dark)) .contact-strip-social a { color: #5d564c; }
+  :global(html:not(.dark)) .contact-strip-social a:hover { color: #1d1c1a; background: #fdcb08; }
+  :global(html:not(.dark)) .contact-strip-rule { background: rgba(29, 28, 26, 0.18); }
+  :global(html:not(.dark)) .contact-strip-link { color: #423b32; }
+  :global(html:not(.dark)) .contact-strip-link svg { fill: #8a6a00; }
+  :global(html:not(.dark)) .contact-strip-link:hover { color: #1d1c1a; }
+
+  /* Mobile: no strip at all. Stacked rows pushed the page down, and the navbar
+     already carries a call button. Hiding the element takes its bottom border
+     with it, so no rule is left hanging under the nav. 639px is the site's own
+     mobile boundary (Tailwind's sm, which the navbar padding also switches on). */
+  @media (max-width: 639px) {
+    .contact-strip { display: none; }
+  }
 </style>
