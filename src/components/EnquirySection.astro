@@ -77,7 +77,7 @@ const travelMonths = Array.from({ length: 14 }, (_, i) =>
 ---
 
 <a href={`#${id}`} class="ls-enquire-tab" data-enquire-tab>
-  <span>Enquire now</span>
+  <span>Inquire now</span>
 </a>
 
 <section class="ls-enquiry" id={id} aria-labelledby={`${id}-title`} style={`--ls-enquiry-bg:url('${enquiryBg.src}')`}>
@@ -136,6 +136,16 @@ const travelMonths = Array.from({ length: 14 }, (_, i) =>
           <fieldset class="ls-field ls-field--wide ls-parks" data-parks>
             <legend>Which jungles interest you?</legend>
             <span class="ls-parks-hint">Pick as many as you like, or leave it blank and we will suggest a route.</span>
+            <button class="ls-parks-toggle" type="button" data-parks-toggle aria-expanded="false" aria-controls="ls-parks-menu">
+              <span data-parks-summary>Select jungles</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="ls-parks-menu" id="ls-parks-menu" data-parks-menu hidden>
+            <span class="ls-parks-menu-head">
+              <span class="ls-parks-menu-title">Choose your jungles</span>
+              <button class="ls-parks-clear" type="button" data-parks-clear hidden>Clear</button>
+            </span>
+            <span class="ls-parks-scroll">
             <span class="ls-parks-grid">
               {topParks.map((park) => (
                 <label class="ls-park-chip">
@@ -162,6 +172,12 @@ const travelMonths = Array.from({ length: 14 }, (_, i) =>
               disabled
               data-parks-other
             />
+            </span>
+            <span class="ls-parks-menu-foot">
+              <span class="ls-parks-tally" data-parks-tally>No jungles picked yet</span>
+              <button class="ls-parks-done" type="button" data-parks-done>Done</button>
+            </span>
+            </span>
             <output class="ls-parks-count" data-parks-count aria-live="polite"></output>
           </fieldset>
         ) : (
@@ -194,10 +210,10 @@ const travelMonths = Array.from({ length: 14 }, (_, i) =>
           <textarea id="ls-message" name="message" rows="3" placeholder="Children travelling, photography hides, lodge preference, dates you cannot move…"></textarea>
         </p>
 
-        <button type="submit" class="ls-enquiry-submit">Send my enquiry</button>
+        <button type="submit" class="ls-enquiry-submit">Send my inquiry</button>
         <p class="ls-enquiry-fine">We reply by email and WhatsApp. No spam, and we never pass your details on.</p>
 
-        <p class="we-crm-message we-crm-success ls-field--wide" role="status" data-crm-form-success>Enquiry sent. A safari specialist will be in touch shortly.</p>
+        <p class="we-crm-message we-crm-success ls-field--wide" role="status" data-crm-form-success>Inquiry sent. A safari specialist will be in touch shortly.</p>
         <p class="we-crm-message we-crm-error ls-field--wide" role="alert" data-crm-form-error>We could not send your enquiry. Please check your connection and try again.</p>
       </form>
     </div>
@@ -225,9 +241,72 @@ const travelMonths = Array.from({ length: 14 }, (_, i) =>
       if (!on) otherField.value = '';
       else if (focus) otherField.focus();
     };
-    boxes.forEach((b) => b.addEventListener('change', render));
+    // The jungles sit in a dropdown, but stay plain checkboxes: the form still
+    // submits one "destination" value per ticked jungle.
+    const toggle = group.querySelector<HTMLButtonElement>('[data-parks-toggle]');
+    const menu = group.querySelector<HTMLElement>('[data-parks-menu]');
+    const summary = group.querySelector<HTMLElement>('[data-parks-summary]');
+
+    const names = () =>
+      boxes
+        .filter((b) => b.checked && b.value)
+        .map((b) => b.value)
+        .concat(otherToggle?.checked && otherField?.value ? [otherField.value] : []);
+
+    const label = () => {
+      const picked = names();
+      if (otherToggle?.checked && !otherField?.value) picked.push('Other');
+      if (picked.length === 0) return 'Select jungles';
+      if (picked.length <= 2) return picked.join(', ');
+      return `${picked.slice(0, 2).join(', ')} +${picked.length - 2}`;
+    };
+
+    const open = (on: boolean) => {
+      if (!toggle || !menu) return;
+      menu.hidden = !on;
+      toggle.setAttribute('aria-expanded', String(on));
+    };
+
+    const clear = group.querySelector<HTMLButtonElement>('[data-parks-clear]');
+    const done = group.querySelector<HTMLButtonElement>('[data-parks-done]');
+    const tally = group.querySelector<HTMLElement>('[data-parks-tally]');
+
+    const paint = () => {
+      render();
+      const picked = boxes.filter((b) => b.checked).length;
+      if (summary) summary.textContent = label();
+      if (clear) clear.hidden = picked === 0;
+      if (tally) {
+        tally.textContent =
+          picked === 0 ? 'No jungles picked yet' : picked === 1 ? '1 jungle picked' : `${picked} jungles picked`;
+      }
+    };
+
+    clear?.addEventListener('click', () => {
+      boxes.forEach((b) => { b.checked = false; });
+      syncOther(false);
+      paint();
+    });
+    done?.addEventListener('click', () => {
+      open(false);
+      toggle?.focus();
+    });
+
+    toggle?.addEventListener('click', () => open(menu?.hidden ?? true));
+    document.addEventListener('click', (event) => {
+      if (!menu || menu.hidden) return;
+      if (!group.contains(event.target as Node)) open(false);
+    });
+    group.addEventListener('keydown', (event) => {
+      if ((event as KeyboardEvent).key !== 'Escape' || menu?.hidden) return;
+      open(false);
+      toggle?.focus();
+    });
+
+    boxes.forEach((b) => b.addEventListener('change', paint));
+    otherField?.addEventListener('input', paint);
     otherToggle?.addEventListener('change', () => syncOther(true));
-    render();
+    paint();
     syncOther(false);
   });
 
@@ -337,6 +416,40 @@ const travelMonths = Array.from({ length: 14 }, (_, i) =>
   .ls-parks-hint { display:block; margin:-.1rem 0 .35rem; max-width:34rem; color:#6b5d3f; font-size:.78rem; line-height:1.5; }
   html.dark .ls-parks-hint { color:#a79c80; }
 
+  .ls-parks { position:relative; }
+  .ls-parks-toggle { display:flex; align-items:center; justify-content:space-between; gap:.75rem; width:100%; min-height:3rem; padding:.6rem .9rem; border:1px solid #d8cba7; border-radius:.6rem; background:#fff; color:#3b372e; font:inherit; font-size:.95rem; text-align:left; cursor:pointer; transition:border-color .18s, background-color .18s; }
+  .ls-parks-toggle:hover { border-color:#a17d00; }
+  .ls-parks-toggle:focus-visible { outline:2px solid #a17d00; outline-offset:2px; }
+  .ls-parks-toggle svg { flex:0 0 auto; width:1.1rem; height:1.1rem; color:#8a6413; transition:transform .2s; }
+  .ls-parks-toggle[aria-expanded="true"] svg { transform:rotate(180deg); }
+  .ls-parks-menu { position:absolute; z-index:30; left:0; right:0; margin-top:.4rem; display:flex; flex-direction:column; max-height:min(22rem, 60vh); overflow:hidden; border:1px solid #e2d6b4; border-radius:.85rem; background:#fff; box-shadow:0 22px 48px rgb(29 28 26 / 18%); }
+  .ls-parks-menu[hidden] { display:none; }
+  .ls-parks-menu-head { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.7rem .9rem .55rem; border-bottom:1px solid #efe7d0; }
+  .ls-parks-menu-title { color:#6b5d3f; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  .ls-parks-clear { padding:0; border:0; background:none; color:#8a6413; font:inherit; font-size:.78rem; font-weight:600; text-decoration:underline; cursor:pointer; }
+  .ls-parks-clear[hidden] { display:none; }
+  .ls-parks-clear:hover { color:#a17d00; }
+  .ls-parks-scroll { flex:1 1 auto; overflow-y:auto; padding:.8rem .9rem; scrollbar-width:thin; scrollbar-color:#ddd2b2 transparent; }
+  .ls-parks-scroll::-webkit-scrollbar { width:8px; }
+  .ls-parks-scroll::-webkit-scrollbar-track { background:transparent; }
+  .ls-parks-scroll::-webkit-scrollbar-thumb { border:2px solid transparent; border-radius:999px; background:#ddd2b2; background-clip:content-box; }
+  .ls-parks-menu-foot { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.6rem .9rem; border-top:1px solid #efe7d0; background:#fdfbf4; }
+  .ls-parks-tally { color:#6b5d3f; font-size:.78rem; font-weight:600; }
+  .ls-parks-done { min-height:2.25rem; padding:.45rem 1.4rem; border:0; border-radius:999px; background:#1d1c1a; color:#fff; font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; transition:background-color .18s, color .18s; }
+  .ls-parks-done:hover { background:#a17d00; }
+  .ls-parks-done:focus-visible { outline:2px solid #a17d00; outline-offset:2px; }
+  html.dark .ls-parks-menu-head, html.dark .ls-parks-menu-foot { border-color:#3a3528; }
+  html.dark .ls-parks-menu-foot { background:rgb(255 255 255 / 3%); }
+  html.dark .ls-parks-menu-title, html.dark .ls-parks-tally { color:#a79c80; }
+  html.dark .ls-parks-clear { color:#fdcb08; }
+  html.dark .ls-parks-scroll { scrollbar-color:#4e4835 transparent; }
+  html.dark .ls-parks-scroll::-webkit-scrollbar-thumb { background:#4e4835; background-clip:content-box; }
+  html.dark .ls-parks-done { background:#fdcb08; color:#1d1c1a; }
+  html.dark .ls-parks-done:hover { background:#fffbeb; }
+  html.dark .ls-parks-toggle { border-color:#4e4835; background:rgb(255 255 255 / 4%); color:#e9e2cd; }
+  html.dark .ls-parks-toggle svg { color:#fdcb08; }
+  html.dark .ls-parks-menu { border-color:#4e4835; background:#141414; box-shadow:0 18px 40px rgb(0 0 0 / 60%); }
+  @media (max-width: 480px) { .ls-parks-menu { max-height:14rem; } }
   .ls-parks-grid { display:flex; flex-wrap:wrap; gap:.45rem; }
   .ls-park-chip { position:relative; display:inline-flex; cursor:pointer; }
   .ls-park-chip input { position:absolute; width:1px; height:1px; margin:0; opacity:0; pointer-events:none; }
@@ -351,7 +464,7 @@ const travelMonths = Array.from({ length: 14 }, (_, i) =>
   .ls-park-chip:hover > span { border-color:#a17d00; }
   .ls-park-chip input:focus-visible + span { outline:2px solid #a17d00; outline-offset:2px; }
 
-  .ls-parks-other { margin-top:.5rem; }
+  .ls-parks-other { margin-top:.6rem; width:100%; }
   .ls-parks-count { min-height:1.1rem; margin-top:.3rem; color:#8a6413; font-size:.76rem; font-weight:600; }
   html.dark .ls-parks-count { color:#fdcb08; }
 

@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
 import EnquirySection from '../../components/EnquirySection.astro';
+import TrailArticle from '../../components/TrailArticle.astro';
 import { tours } from '../../data/tours';
 import { circuits } from '../../data/circuits';
 import { resorts as tadobaGuideResorts } from '../../data/tadobaResorts';
@@ -23,6 +24,9 @@ const { article } = Astro.props;
 // Light is the house style for articles, and the light branch carries the
 // --l-* tokens plus their html.dark overrides, so the navbar toggle works.
 // An article has to ask for the old dark-only treatment by name.
+// The trail design is the house style for every post now. A post opts out only by
+// asking for the old dark treatment with theme: 'dark'.
+const isTrail = article.theme !== 'dark';
 const isLight = article.theme !== 'dark';
 const author = authorFor(article.author?.name);
 const authorProfile = authorProfiles[author.slug];
@@ -73,8 +77,9 @@ const slugifyHeading = (heading: string) => heading
   .replace(/^-|-$/g, '');
 
 const stockPhotos = import.meta.glob<ImageMetadata>('../../assets/stock/*.webp', { eager: true, import: 'default' });
-type StockEntry = { alt: string; credit: { author: string; license: string; licenseUrl: string; source: string } };
-/** In-body photo for a section, by stock slug, with the credit its licence requires. */
+type StockEntry = { alt: string; credit?: { author: string; license: string; licenseUrl: string; source: string } };
+/** In-body photo for a section, by stock slug, with the credit its licence requires. Our own
+    and client-supplied photos carry no credit block, and then only the caption is shown. */
 const sectionPhoto = (slug?: string) => {
   const src = slug ? stockPhotos[`../../assets/stock/${slug}.webp`] : undefined;
   const meta = slug ? (stockCredits as Record<string, StockEntry>)[slug] : undefined;
@@ -112,11 +117,33 @@ const relatedArticles = articles
   .slice(0, 3)
   .map(({ candidate }) => candidate);
 
-// Sidebar “featured articles”: the related posts first, then others, capped at six.
-const featuredArticles = [
-  ...relatedArticles,
-  ...articles.filter((a) => a.slug !== article.slug && !relatedArticles.includes(a)),
-].slice(0, 6);
+// Sidebar “featured articles”: the related posts first, then anything else about the
+// same park, then the rest, capped at eight.
+const parkToken = (article.category ?? '').toLowerCase();
+const spare = articles.filter((a) => a.slug !== article.slug && !relatedArticles.includes(a));
+const aboutSamePark = (a: (typeof articles)[number]) =>
+  parkToken.length > 3 && `${a.slug} ${a.title} ${a.category ?? ''}`.toLowerCase().includes(parkToken);
+// Many posts belong to a template series (“Tadoba in April…”, “…in May…”). Keep at
+// most two from any one series so the panel does not fill with the same guide twelve times.
+const seriesKey = (a: (typeof articles)[number]) =>
+  (a.title.split(':')[1] ?? a.title).trim().toLowerCase();
+const pickVaried = (list: (typeof articles)[number][], limit: number) => {
+  const seen = new Map<string, number>();
+  const out: (typeof articles)[number][] = [];
+  for (const a of list) {
+    if (out.length >= limit) break;
+    const key = seriesKey(a);
+    const used = seen.get(key) ?? 0;
+    if (used >= 2) continue;
+    seen.set(key, used + 1);
+    out.push(a);
+  }
+  return out;
+};
+const featuredArticles = pickVaried(
+  [...relatedArticles, ...spare.filter(aboutSamePark), ...spare.filter((a) => !aboutSamePark(a))],
+  8,
+);
 
 const postSchema = {
   '@context': 'https://schema.org',
@@ -161,7 +188,7 @@ const faqSchema = article.faqs?.length ? {
 ---
 
 <Layout title={article.metaTitle ?? article.title} description={article.metaDescription ?? article.excerpt} image={article.image.src} defaultTheme={isLight ? 'light' : 'dark'} hideSnow={isLight} respectSavedTheme={isLight} ogType="article" publishedTime={isoDate} modified={isoModifiedDate} hideEnquiryBand>
-  {isLight && (
+  {isLight && !isTrail && (
     <link
       rel="preload"
       href="/fonts/playfair-display-600-800-latin.woff2"
@@ -170,10 +197,30 @@ const faqSchema = article.faqs?.length ? {
       crossorigin
     />
   )}
+  {/* The trail design sets its headings in Volkhov and its body in Mulish, so both
+      are preloaded; Archivo only dresses FAQ and card titles further down the page. */}
+  {isTrail && (
+    <>
+      <link rel="preload" href="/fonts/volkhov-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+      <link rel="preload" href="/fonts/mulish-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    </>
+  )}
   <script type="application/ld+json" set:html={JSON.stringify(postSchema)} />
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
   {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
 
+  {isTrail ? (
+    <TrailArticle
+      article={article}
+      sections={sections}
+      author={author}
+      authorProfile={authorProfile}
+      heroSlides={heroSlides}
+      parkTours={parkTours}
+      relatedArticles={relatedArticles}
+      featuredArticles={featuredArticles}
+    />
+  ) : (
   <article class:list={['blog-post relative px-4 py-16 sm:px-6 lg:px-10 lg:py-20', isLight ? 'is-light theme-aware' : 'bg-black text-brand-ivory']}>
     {!isLight && <div class="blog-post-snow" data-snowfall aria-hidden="true"></div>}
     <div class="blog-post-inner mx-auto max-w-3xl lg:max-w-6xl">
@@ -195,7 +242,10 @@ const faqSchema = article.faqs?.length ? {
 
       {article.quickAnswer && (
         <div class="blog-post-answer mt-6 lg:max-w-4xl">
-          <p class="blog-post-answer-label">Quick answer</p>
+          <p class="blog-post-answer-label">
+            <svg class="blog-post-answer-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4.5 13.2a.6.6 0 0 0 .48.96H10l-1 8 8.5-11.2a.6.6 0 0 0-.48-.96H12l1-8Z" /></svg>
+            Quick answer
+          </p>
           <p class="blog-post-answer-text" set:html={article.quickAnswer} />
           {article.factTable && (
             <div class="blog-post-answer-table">
@@ -236,10 +286,19 @@ const faqSchema = article.faqs?.length ? {
         <div class="blog-post-body">
           {sections.map((section) => (
             <>
-              {section.heading && <h2 id={section.id}>{section.heading}</h2>}
+              {section.heading && (
+                section.headingLevel === 4 ? <h4 id={section.id}>{section.heading}</h4>
+                : section.headingLevel === 3 ? <h3 id={section.id}>{section.heading}</h3>
+                : <h2 id={section.id}>{section.heading}</h2>
+              )}
               {section.paragraphs.map((paragraph) => (
                 <p set:html={paragraph} />
               ))}
+              {section.list && section.list.length > 0 && (
+                <ul class="blog-post-list">
+                  {section.list.map((item) => <li set:html={item} />)}
+                </ul>
+              )}
               {section.table && (
                 <div class="blog-post-answer-table blog-post-section-table">
                   <table>
@@ -340,7 +399,10 @@ const faqSchema = article.faqs?.length ? {
               {sectionPhoto(section.image) && (() => { const ph = sectionPhoto(section.image)!; return (
                 <figure class="blog-post-figure">
                   <Image src={ph.src} alt={ph.alt} widths={[480, 800, 1100]} sizes="(max-width: 900px) 100vw, 760px" format="webp" quality={80} loading="lazy" />
-                  <figcaption>{ph.alt} · Photo: <a href={ph.credit.source} target="_blank" rel="noopener">{ph.credit.author}</a>, <a href={ph.credit.licenseUrl} target="_blank" rel="noopener">{ph.credit.license}</a></figcaption>
+                  <figcaption>
+                    {ph.alt}
+                    {ph.credit && <> · Photo: <a href={ph.credit.source} target="_blank" rel="noopener">{ph.credit.author}</a>, <a href={ph.credit.licenseUrl} target="_blank" rel="noopener">{ph.credit.license}</a></>}
+                  </figcaption>
                 </figure>
               ); })()}
             </>
@@ -397,7 +459,7 @@ const faqSchema = article.faqs?.length ? {
           <div class="blog-post-sidebar-card">
             <p class="blog-post-sidebar-label">In this article</p>
             <ul class="blog-post-toc">
-              {sections.map((section) => section.heading && (
+              {sections.map((section) => section.heading && !section.headingLevel && (
                 <li><a href={`#${section.id}`}>{section.heading}</a></li>
               ))}
             </ul>
@@ -443,7 +505,7 @@ const faqSchema = article.faqs?.length ? {
                 <div class="blog-post-sidebar-card blog-post-featured">
                   <p class="blog-post-sidebar-label">Featured articles</p>
                   <ul class="blog-post-featured-list">
-                    {featuredArticles.map((item) => (
+                    {featuredArticles.slice(0, 6).map((item) => (
                       <li>
                         <a href={`/blogs/${item.slug}/`}>
                           <Image src={item.image} alt="" width={120} height={90} format="webp" quality={72} loading="lazy" />
@@ -465,6 +527,7 @@ const faqSchema = article.faqs?.length ? {
       </div>
     </div>
   </article>
+  )}
 
   <EnquirySection source="blog_article_enquiry" interest={article.title} />
 </Layout>
@@ -582,24 +645,86 @@ const faqSchema = article.faqs?.length ? {
     text-decoration: underline;
   }
 
+  /* Quick answer: one card, not a card inside a card. The gold is an accent rail
+     and a badge, never a wash behind the paragraph, so the answer itself reads at
+     full text contrast and the fact rows below stay flush with its left edge. */
   .blog-post-answer {
-    border: 1px solid rgba(253, 203, 8, 0.35);
-    border-left: 4px solid #fdcb08;
+    border: 1px solid rgba(255, 251, 235, 0.14);
+    border-left: 3px solid #fdcb08;
     border-radius: 1rem;
-    background: rgba(253, 203, 8, 0.06);
-    padding: 1.1rem 1.25rem;
+    background: rgba(255, 255, 255, 0.025);
+    padding: 1.35rem 1.5rem;
   }
   .blog-post-answer-label {
-    font-size: 0.7rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    border-radius: 999px;
+    background: #fdcb08;
+    color: #1d1c1a;
+    padding: 0.3rem 0.72rem;
+    font-size: 0.68rem;
     font-weight: 800;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #fdcb08;
+  }
+  .blog-post-answer-icon {
+    width: 0.82rem;
+    height: 0.82rem;
+    flex: none;
   }
   .blog-post-answer-text {
-    margin-top: 0.4rem;
-    font-size: 1rem;
-    line-height: 1.65;
+    margin-top: 0.85rem;
+    max-width: 64ch;
+    font-size: 1.02rem;
+    line-height: 1.7;
+  }
+
+  /* The embedded fact table only -- in-body section tables keep their own card. */
+  .blog-post-answer > .blog-post-answer-table {
+    margin-top: 1.15rem;
+    border: 0;
+    border-top: 1px solid rgba(255, 251, 235, 0.14);
+    border-radius: 0;
+    background: transparent;
+  }
+  .blog-post-answer > .blog-post-answer-table table { font-size: 0.9rem; }
+  .blog-post-answer > .blog-post-answer-table th,
+  .blog-post-answer > .blog-post-answer-table td {
+    padding: 0.72rem 1rem 0.72rem 0;
+    vertical-align: top;
+  }
+  .blog-post-answer > .blog-post-answer-table th:last-child,
+  .blog-post-answer > .blog-post-answer-table td:last-child { padding-right: 0; }
+  .blog-post-answer > .blog-post-answer-table thead th {
+    padding-top: 0.6rem;
+    padding-bottom: 0.4rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.09em;
+    opacity: 0.55;
+  }
+  .blog-post-answer > .blog-post-answer-table tbody th {
+    width: 34%;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .blog-post-answer > .blog-post-answer-table tbody td {
+    font-variant-numeric: tabular-nums;
+    line-height: 1.55;
+    opacity: 0.86;
+  }
+  .blog-post-answer > .blog-post-answer-table caption {
+    padding: 0.7rem 0 0;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    opacity: 0.55;
+  }
+
+  @media (max-width: 640px) {
+    .blog-post-answer { padding: 1.1rem 1.15rem; }
+    .blog-post-answer > .blog-post-answer-table tbody th { width: 40%; }
+    .blog-post-answer > .blog-post-answer-table th,
+    .blog-post-answer > .blog-post-answer-table td { padding-right: 0.7rem; }
   }
   .blog-post-answer-text :global(a) {
     color: #fdcb08;
@@ -865,6 +990,48 @@ const faqSchema = article.faqs?.length ? {
     margin-top: 0;
   }
 
+  .blog-post-body h3 {
+    margin-top: 1.9rem;
+    margin-bottom: 0.6rem;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .blog-post-body h4 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fdcb08;
+  }
+
+  .blog-post-list {
+    margin-top: 1rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: rgba(255, 251, 235, 0.7);
+  }
+
+  .blog-post-list li + li {
+    margin-top: 0.45rem;
+  }
+
+  .blog-post-list li::marker {
+    color: #fdcb08;
+  }
+
+  .blog-post-list :global(a) {
+    color: #fdcb08;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
   .blog-post-body p {
     margin-top: 1rem;
     font-size: 1rem;
@@ -872,14 +1039,14 @@ const faqSchema = article.faqs?.length ? {
     color: rgba(255, 251, 235, 0.7);
   }
 
-  .blog-post-body p a {
+  .blog-post-body p :global(a) {
     color: #fdcb08;
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 2px;
   }
 
-  .blog-post-body p a:hover {
+  .blog-post-body p :global(a):hover {
     color: #fff;
   }
 
@@ -1092,11 +1259,13 @@ const faqSchema = article.faqs?.length ? {
   .blog-post.is-light .blog-post-excerpt { color: var(--l-ink-soft); }
 
   .blog-post.is-light .blog-post-answer {
-    border-color: rgba(253, 203, 8, 0.55);
+    border-color: var(--l-line);
     border-left-color: #fdcb08;
-    background: linear-gradient(120deg, rgba(253, 203, 8, 0.16), rgba(253, 203, 8, 0.05));
+    background: var(--l-card);
+    box-shadow: var(--l-shadow);
   }
-  .blog-post.is-light .blog-post-answer-label { color: var(--l-accent-deep); }
+  /* Black on brand gold clears AA comfortably in both chrome themes. */
+  .blog-post.is-light .blog-post-answer-label { background: #fdcb08; color: #1d1c1a; }
   .blog-post.is-light .blog-post-answer-text { color: var(--l-ink); }
   .blog-post.is-light .blog-post-answer-text :global(a) { color: var(--l-link); }
   .blog-post.is-light .blog-post-answer-table { border-color: var(--l-line); background: var(--l-card); }
@@ -1105,14 +1274,28 @@ const faqSchema = article.faqs?.length ? {
   .blog-post.is-light .blog-post-answer-table thead th { color: var(--l-muted); opacity: 1; }
   .blog-post.is-light .blog-post-answer-table caption { color: var(--l-muted); opacity: 1; }
   .blog-post.is-light .blog-post-answer-table :global(a) { color: var(--l-link); }
+  .blog-post.is-light .blog-post-answer > .blog-post-answer-table {
+    border-top-color: var(--l-line);
+    background: transparent;
+  }
+  .blog-post.is-light .blog-post-answer > .blog-post-answer-table tbody th { color: var(--l-ink); }
+  .blog-post.is-light .blog-post-answer > .blog-post-answer-table tbody td { color: var(--l-ink-soft); opacity: 1; }
+  .blog-post.is-light .blog-post-answer > .blog-post-answer-table thead th { opacity: 1; }
+  .blog-post.is-light .blog-post-answer > .blog-post-answer-table caption { opacity: 1; }
   .blog-post.is-light .blog-post-section-table { background: var(--l-surface); }
 
   .blog-post.is-light .blog-post-pkg-name { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-size: 1.15rem; font-weight: 700; }
 
   .blog-post.is-light .blog-post-body h2 { color: var(--l-ink); }
+  .blog-post.is-light .blog-post-body h3 { color: var(--l-ink); }
+  .blog-post.is-light .blog-post-body h4 { color: var(--l-ink-soft); }
   .blog-post.is-light .blog-post-body p { color: var(--l-ink-soft); }
-  .blog-post.is-light .blog-post-body p a { color: var(--l-link); }
-  .blog-post.is-light .blog-post-body p a:hover { color: var(--l-ink); }
+  .blog-post.is-light .blog-post-list { color: var(--l-ink-soft); }
+  .blog-post.is-light .blog-post-list li::marker { color: var(--l-link); }
+  .blog-post.is-light .blog-post-list :global(a) { color: var(--l-link); }
+  .blog-post.is-light .blog-post-list :global(a):hover { color: var(--l-ink); }
+  .blog-post.is-light .blog-post-body p :global(a) { color: var(--l-link); }
+  .blog-post.is-light .blog-post-body p :global(a):hover { color: var(--l-ink); }
   .blog-post.is-light .blog-post-body :global(strong) { color: var(--l-ink); }
 
   .blog-post.is-light .blog-post-figure figcaption { color: var(--l-muted); opacity: 1; }
@@ -1294,11 +1477,28 @@ const faqSchema = article.faqs?.length ? {
     letter-spacing: -0.01em;
   }
 
+  .blog-post.is-light .blog-post-body h3 {
+    margin-top: 2rem;
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    font-size: 1.28rem;
+    letter-spacing: -0.005em;
+  }
+
+  .blog-post.is-light .blog-post-body h4 {
+    color: var(--l-ink);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+  }
+
   .blog-post.is-light .blog-post-body p { font-size: 1.05rem; line-height: 1.75; }
+  .blog-post.is-light .blog-post-list { font-size: 1.05rem; line-height: 1.7; }
 
   @media (min-width: 1024px) {
     .blog-post.is-light .blog-post-body p { font-size: 1.08rem; }
+    .blog-post.is-light .blog-post-list { font-size: 1.08rem; }
     .blog-post.is-light .blog-post-body h2 { font-size: 1.9rem; }
+    .blog-post.is-light .blog-post-body h3 { font-size: 1.45rem; }
   }
 
   /* ---- Featured articles sidebar module ---- */
