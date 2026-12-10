@@ -18,6 +18,9 @@ import tadobaHyderabadRoad from '../../home_images/forest-safari-road-01.webp';
 import affordableTigerForest from '../assets/stock/tadoba-tiger-walking-teak-forest.webp';
 import affordableTigerJeep from '../assets/stock/tadoba-tiger-crossing-safari-jeep.webp';
 import affordableTigerGreen from '../assets/stock/tadoba-tiger-green-undergrowth.webp';
+import stayJeepsTrack from '../assets/stock/tadoba-safari-jeeps-forest-track.webp';
+import stayResortRoom from '../assets/resorts/tadoba-jungle-camp/04.webp';
+import stayTigersLake from '../assets/stock/tadoba-tigers-lake-edge.webp';
 import tadobaKolkataHero from '../assets/stock/tadoba-tiger-maya-stock-01.webp';
 import bandhavgarhKolkataHero from '../assets/stock/bandhavgarh-tiger-stock-01.webp';
 import bandhavgarhKolkataPark from '../../tour_jungle/bandhavgarh.webp';
@@ -3866,6 +3869,786 @@ export const articles: Article[] = [
         question: 'How can I book an affordable Tadoba safari package with Wild Excursions?',
         answer:
           'Visit the Wild Excursions Tadoba tour page, compare available itineraries and contact the team with your preferred travel dates, number of travellers and budget.',
+      },
+    ],
+  },
+  {
+    slug: 'tadoba-safari-package-with-stay',
+    title: 'Tadoba Safari Package with Stay: Complete Guide to Prices, Resorts, Meals and Jeep Safaris',
+    metaTitle: 'Tadoba Safari Package with Stay | Prices & Tours',
+    metaDescription:
+      'Book a Tadoba safari package with stay, meals, jeep safaris and transfers. Compare 2 to 5-day Tadoba wildlife tours with Wild Excursions.',
+    category: 'Tadoba',
+    date: 'December 11, 2026',
+    readTime: '15 min read',
+    author: { name: 'Hardik Patel', role: 'Founder' },
+    excerpt:
+      'What a Tadoba package with stay actually includes — resort accommodation, jeep safaris, meals and Nagpur transfers — across four published itineraries from 2 days and 1 night to 5 days and 4 nights, starting at ₹11,800 per adult.',
+    quickAnswer:
+      'A Tadoba safari package with stay bundles <strong>resort accommodation, jeep safaris, meals, permits and Nagpur transfers</strong> into one itinerary. Published prices run from <strong>₹11,800 per adult</strong> for 2 days, 1 night and 2 safaris to <strong>₹45,500</strong> for 5 days, 4 nights and 8 safaris. Jeep permits are issued by the Maharashtra Forest Department and open 120 days ahead. <a href="/tours/tadoba/">Compare all four packages</a>',
+    factTable: {
+      caption: 'Published promotional prices checked on the Wild Excursions Tadoba tour page. Confirm current prices, dates, inclusions and availability before payment.',
+      head: ['Quick fact', 'Detail'],
+      rows: [
+        ['Starting price', '₹11,800 per adult for the 2-day, 1-night Tadoba Short Break'],
+        ['Itineraries', '2D/1N, 3D/2N, 4D/3N and 5D/4N, each with stay and meals'],
+        ['Jeep safaris', '2, 4, 6 or 8 drives, according to the itinerary'],
+        ['Travellers', 'Published prices are per adult, on a double-sharing basis'],
+        ['Location', 'Tadoba-Andhari Tiger Reserve, Chandrapur district, Maharashtra'],
+        ['Safari permits', 'Maharashtra Forest Department portal, up to 120 days in advance'],
+        ['Weekly closures', 'Core gates closed on Tuesdays, buffer gates on Wednesdays'],
+        ['Airport transfers', 'Return AC cab between Nagpur and the resort, when selected'],
+      ],
+    },
+    image: stayTigersLake,
+    heroImages: [stayJeepsTrack, stayResortRoom, stayTigersLake],
+    relatedLink: {
+      label: 'Plan my Tadoba package with stay',
+      href: '/customize-trip/',
+      text: 'Tell us your travel dates, group size, preferred safari gate and accommodation category, and the team will put together a Tadoba itinerary with the stay, safari drives, meals and transfers that match them.',
+    },
+    sections: [
+      {
+        paragraphs: [
+          'Looking for a Tadoba safari package with stay that includes comfortable accommodation, jungle safaris, meals and convenient transportation? A well-planned wildlife holiday should bring all these arrangements together so you can focus on experiencing Tadoba-Andhari Tiger Reserve without worrying about coordinating every part of the trip separately.',
+          'Located in Chandrapur district of Maharashtra, Tadoba-Andhari Tiger Reserve is one of India’s established destinations for tiger safaris. Its teak forests, bamboo vegetation, lakes and grasslands provide habitat for Bengal tigers, leopards, sloth bears, Indian wild dogs, deer and numerous bird species.',
+          'A complete Tadoba safari tour with accommodation can be planned for different travel budgets and durations. Whether you want a quick weekend getaway, a family holiday or an extended wildlife photography experience, selecting the right combination of resort accommodation and safari drives makes a significant difference.',
+          'Wild Excursions offers Tadoba wildlife tour packages with different trip durations, accommodation categories, jeep safari options and transfer arrangements.',
+          'In this guide, you will find everything you need to know about Tadoba safari packages with stay, including prices, inclusions, accommodation options, itineraries, safari booking procedures and practical travel tips.',
+        ],
+      },
+      {
+        heading: 'What Is Included in a Tadoba Safari Package with Stay?',
+        paragraphs: [
+          'A Tadoba safari package with stay is a planned wildlife holiday that combines accommodation with safari experiences and other travel arrangements according to the selected itinerary.',
+          'Instead of separately arranging a resort, safari permits, local transportation and meals, travellers can choose a package that brings these services together.',
+          'Depending on the selected Wild Excursions itinerary and options, package arrangements can include:',
+        ],
+        list: [
+          'Resort or lodge accommodation.',
+          'AC room accommodation.',
+          'Double-sharing room arrangements.',
+          'Morning and afternoon jeep safaris.',
+          'Safari permits and applicable vehicle and guide charges.',
+          'Breakfast, lunch, high tea and dinner.',
+          'Pickup and drop-off from Nagpur Airport or Railway Station.',
+          'Local transportation between accommodation and safari gates.',
+          'Naturalist-led wildlife tracking and safari guidance.',
+        ],
+      },
+      {
+        paragraphs: [
+          'The exact inclusions depend on the selected package, accommodation category and transfer option. Review the individual itinerary before confirming your reservation.',
+        ],
+      },
+      {
+        heading: 'Accommodation at a Wildlife Resort',
+        headingLevel: 3,
+        paragraphs: [
+          'Accommodation is an important part of a Tadoba wildlife holiday. After an early morning safari or an afternoon spent exploring the forest, having a comfortable place to relax makes the trip more convenient.',
+          'Wild Excursions lists different accommodation categories, including Deluxe, Semi-Luxury and Luxury options, subject to availability.',
+          'Travellers can discuss their room preferences, group size and budget before selecting a suitable stay.',
+        ],
+        image: 'tadoba-jungle-camp/02',
+      },
+      {
+        heading: 'Jeep Safari Experiences',
+        headingLevel: 3,
+        paragraphs: [
+          'A jeep safari is the main wildlife activity during a Tadoba visit.',
+          'The selected package determines the number of safari drives included in your itinerary.',
+          'Morning and afternoon drives offer different forest conditions and opportunities to observe wildlife. However, animal sightings are unpredictable and no particular species can be guaranteed.',
+        ],
+        image: 'tadoba-tiger-walking-teak-forest',
+      },
+      {
+        heading: 'Meals During Your Stay',
+        headingLevel: 3,
+        paragraphs: [
+          'Food arrangements are another important consideration when comparing Tadoba packages.',
+          'The published Wild Excursions itinerary includes meals such as:',
+        ],
+        list: ['Breakfast.', 'Lunch.', 'High tea.', 'Dinner.'],
+      },
+      {
+        paragraphs: [
+          'The exact meal plan should be checked against the chosen trip duration and booking confirmation.',
+        ],
+        image: 'camp-serai-tiger-resort/06',
+      },
+      {
+        heading: 'Airport and Railway Station Transfers',
+        headingLevel: 3,
+        paragraphs: [
+          'Travellers arriving from other Indian cities can select the transfer option offered with their itinerary.',
+          'Wild Excursions describes return AC cab transfers between Nagpur Airport or Railway Station and the resort, with vehicle selection according to group size.',
+          'Travellers who prefer arranging their own transportation can also check the available self-arrival option.',
+        ],
+      },
+      {
+        heading: 'Tadoba Safari Package Prices with Stay',
+        paragraphs: [
+          'One of the most important considerations when planning a Tadoba wildlife holiday is the complete package price.',
+          'The total cost depends on the number of nights, accommodation category, number of jeep safaris, group size, transfer requirements and selected travel dates.',
+          'Wild Excursions currently advertises the following Tadoba itineraries on its website.',
+        ],
+      },
+      {
+        heading: 'Compare Tadoba Safari Packages by Duration and Price',
+        headingLevel: 3,
+        paragraphs: [],
+        table: {
+          head: ['Package', 'Duration', 'Jeep safaris', 'Published price per adult'],
+          rows: [
+            ['Tadoba Short Break', '2 Days / 1 Night', '2', '₹11,800'],
+            ['Tadoba Tiger Safari', '3 Days / 2 Nights', '4', '₹23,700'],
+            ['Tadoba Extended Safari', '4 Days / 3 Nights', '6', '₹32,600'],
+            ['Tadoba Grand Safari', '5 Days / 4 Nights', '8', '₹45,500'],
+          ],
+        },
+      },
+      {
+        paragraphs: [
+          'Prices are the advertised per-adult prices displayed on the Wild Excursions Tadoba package listing when researched. They are subject to current departures, availability, group requirements, accommodation selection and applicable terms. Confirm the final quotation before booking.',
+        ],
+        tourCards: ['tadoba-short-safari', 'tadoba-tiger-safari', 'tadoba-extended-safari', 'tadoba-grand-safari'],
+      },
+      {
+        heading: '2 Days and 1 Night Tadoba Safari Package with Stay',
+        headingLevel: 3,
+        paragraphs: [
+          'The 2-day, 1-night Tadoba Short Break is designed for travellers who want a quick wildlife experience.',
+          'It includes two jeep safari drives in the published itinerary.',
+          'Trip highlights:',
+        ],
+        list: [
+          'One night of accommodation.',
+          'Two scheduled jeep safari drives.',
+          'Wildlife-focused travel experience.',
+          'Suitable for a short holiday.',
+          'Transfer arrangements according to the selected option.',
+        ],
+      },
+      {
+        paragraphs: [
+          'This itinerary is suitable for couples, small groups and travellers who have limited time for a wildlife holiday.',
+          'If you are travelling from a distant city, consider the additional time required for reaching Tadoba and returning home.',
+          '<strong>Published starting price: ₹11,800 per adult.</strong>',
+        ],
+      },
+      {
+        heading: '3 Days and 2 Nights Tadoba Safari Package with Stay',
+        headingLevel: 3,
+        paragraphs: [
+          'The 3-day, 2-night Tadoba Tiger Safari is a longer wildlife holiday with four jeep safari drives.',
+          'It provides additional time to explore the reserve and enjoy different safari sessions.',
+          'Trip highlights:',
+        ],
+        list: [
+          'Two nights of resort accommodation.',
+          'Four jeep safari drives.',
+          'Meals according to the published itinerary.',
+          'Return transportation from Nagpur when selected.',
+          'Safari permit, vehicle and guide arrangements as specified.',
+          'More time for wildlife observation.',
+        ],
+      },
+      {
+        paragraphs: [
+          'This is a suitable option for families, couples and wildlife enthusiasts who want multiple safari experiences without planning a lengthy holiday.',
+          '<strong>Published starting price: ₹23,700 per adult.</strong>',
+        ],
+      },
+      {
+        heading: '4 Days and 3 Nights Tadoba Extended Safari Package',
+        headingLevel: 3,
+        paragraphs: [
+          'The 4-day, 3-night itinerary is designed for travellers who want more time in Tadoba.',
+          'It includes six jeep safari drives in the published package.',
+          'Trip highlights:',
+        ],
+        list: [
+          'Three nights of accommodation.',
+          'Six jeep safari drives.',
+          'Additional time for wildlife observation.',
+          'Suitable for photography-focused travel.',
+          'Opportunity to plan multiple safari sessions.',
+        ],
+      },
+      {
+        paragraphs: [
+          'Travellers interested in spending more time exploring the forest may find this itinerary suitable.',
+          '<strong>Published starting price: ₹32,600 per adult.</strong>',
+        ],
+      },
+      {
+        heading: '5 Days and 4 Nights Tadoba Grand Safari Package',
+        headingLevel: 3,
+        paragraphs: [
+          'The Tadoba Grand Safari is the longest of the four advertised itineraries.',
+          'It includes eight jeep safari drives across five days and four nights.',
+          'Trip highlights:',
+        ],
+        list: [
+          'Four nights of accommodation.',
+          'Eight jeep safari drives.',
+          'Extended wildlife observation opportunities.',
+          'Meals and transfer arrangements according to the selected itinerary.',
+          'Suitable for dedicated wildlife enthusiasts and photographers.',
+        ],
+      },
+      {
+        paragraphs: [
+          'The extended duration allows travellers to spend more time exploring the reserve rather than rushing through a short visit.',
+          '<strong>Published starting price: ₹45,500 per adult.</strong>',
+          'Explore all available itineraries: <a href="/tours/tadoba/">Wild Excursions Tadoba Safari Packages</a>',
+        ],
+      },
+      {
+        heading: 'Multi-Park Trips That Include Tadoba',
+        headingLevel: 3,
+        paragraphs: [
+          'If your holiday runs longer than a few nights, Tadoba also opens several multi-park journeys that pair it with other Central Indian reserves.',
+          'These are privately guided circuits with stays, meals, transfers and jeep safaris arranged end to end, so you move between parks without rebooking each leg yourself.',
+        ],
+        circuitCards: [
+          'tadoba-tipeshwar-tiger-safari',
+          'tadoba-pench-tiger-safari',
+          'tadoba-umred-pench-tiger-safari',
+          'maharashtra-tiger-trail',
+          'jungle-book-trail',
+          'tigers-of-maharashtra-grand-tour',
+          'tigers-of-central-india',
+          'tiger-heartland-grand-circuit',
+        ],
+      },
+      {
+        heading: 'What Type of Accommodation Can You Choose in Tadoba?',
+        paragraphs: [
+          'Choosing suitable accommodation is one of the most important decisions when booking a Tadoba safari package with stay.',
+          'The right property should offer comfortable rooms, convenient access to your safari gate and appropriate meal arrangements.',
+          'Wild Excursions provides accommodation category choices on its Tadoba booking pages.',
+        ],
+      },
+      {
+        heading: 'Deluxe Accommodation',
+        headingLevel: 3,
+        paragraphs: [
+          'Deluxe accommodation is worth considering for travellers who want a comfortable stay while keeping their overall wildlife holiday budget under control.',
+          'Before selecting a property, check:',
+        ],
+        list: [
+          'Room facilities.',
+          'Bathroom amenities.',
+          'Air-conditioning availability.',
+          'Meal arrangements.',
+          'Distance from the confirmed safari gate.',
+          'Applicable room-sharing arrangements.',
+        ],
+        image: 'camp-serai-tiger-resort/03',
+      },
+      {
+        heading: 'Semi-Luxury Accommodation',
+        headingLevel: 3,
+        paragraphs: [
+          'Semi-Luxury accommodation can suit travellers who want a balance between comfort and overall package cost.',
+          'The published Wild Excursions package information describes semi-luxury resort accommodation in AC rooms on a double-sharing basis for the specified itinerary.',
+          'This is an option worth considering for couples and small groups.',
+        ],
+        image: 'sylvan-woods-safari-lodge/07',
+      },
+      {
+        heading: 'Luxury Accommodation',
+        headingLevel: 3,
+        paragraphs: [
+          'Luxury accommodation is suitable for travellers who prioritise additional comfort and resort facilities during their wildlife holiday.',
+          'Depending on availability, travellers can discuss upgraded room categories and suitable resort arrangements.',
+          'Tadoba Jungle Camp, near the Moharli gate, is a good example of what this category looks like: twelve safari cottages spread over 10 acres of reforested land, with glass-fronted rooms facing the grassland, Irai Lake views, a pool, stargazing telescopes and bonfire and poolside dinners.',
+        ],
+        image: 'tadoba-jungle-camp/11',
+      },
+      {
+        heading: 'How to Choose a Resort Near Your Tadoba Safari Gate',
+        headingLevel: 3,
+        paragraphs: ['Before confirming accommodation, consider these points:'],
+        list: [
+          'Check the distance between the property and your confirmed safari entry gate.',
+          'Confirm the room category and occupancy.',
+          'Ask which meals are included.',
+          'Check whether local safari transfers are covered.',
+          'Understand the check-in and check-out arrangements.',
+          'Review cancellation and modification conditions.',
+        ],
+      },
+      {
+        paragraphs: [
+          'The Maharashtra Forest Department publishes information about conservation-compliant accommodation properties through its official Tadoba tourism website. Travellers should refer to its greenlisted accommodation information when choosing a stay.',
+          'Official accommodation information: <a href="https://mytadoba.mahaforest.gov.in/wheretostay" target="_blank" rel="noopener">mytadoba.mahaforest.gov.in/wheretostay</a>',
+        ],
+      },
+      {
+        heading: 'Which Tadoba Safari Gate Should You Choose for Your Stay?',
+        paragraphs: [
+          'Tadoba-Andhari Tiger Reserve has different core and buffer tourism areas.',
+          'Choosing the appropriate accommodation location depends on the gate specified in your confirmed safari permit.',
+          'The main tourism clusters include Moharli, Kolara, Navegaon, and Pangdi and Zari.',
+        ],
+        image: 'tadoba-forest-road-approach',
+      },
+      {
+        heading: 'Moharli Safari Gate',
+        headingLevel: 3,
+        paragraphs: [
+          'Moharli is one of the established entry areas for Tadoba tourism.',
+          'Travellers considering accommodation around Moharli should verify the actual road distance from their resort to the confirmed gate.',
+        ],
+      },
+      {
+        heading: 'Kolara Safari Gate',
+        headingLevel: 3,
+        paragraphs: [
+          'Kolara is another recognised safari entry area.',
+          'It is important to coordinate accommodation and transportation according to the selected Kolara safari permit.',
+        ],
+      },
+      {
+        heading: 'Navegaon Safari Gate',
+        headingLevel: 3,
+        paragraphs: [
+          'Navegaon is another tourism cluster within Tadoba-Andhari Tiger Reserve.',
+          'Travellers can consider accommodation according to their selected core or buffer safari arrangements.',
+        ],
+      },
+      {
+        heading: 'Pangdi and Zari Safari Areas',
+        headingLevel: 3,
+        paragraphs: [
+          'Pangdi and Zari are additional recognised tourism areas.',
+          'The choice between these areas and other gates should depend on permit availability, travel dates and accommodation logistics.',
+        ],
+      },
+      {
+        heading: 'Should You Book the Resort Before the Safari Permit?',
+        headingLevel: 3,
+        paragraphs: [
+          'A practical approach is to check safari availability and confirm the intended gate before finalising a non-refundable accommodation booking.',
+          'The official reserve portal provides gate-specific safari reservations.',
+          'Your resort should be selected with the confirmed entry point in mind. This can reduce unnecessary travel and make early morning reporting easier.',
+        ],
+      },
+      {
+        heading: 'Core vs Buffer Safari: Which Should You Include in Your Tadoba Package?',
+        paragraphs: [
+          'Tadoba offers core and buffer tourism areas.',
+          'Both provide opportunities to experience the forest and observe wildlife in natural surroundings.',
+        ],
+        table: {
+          head: ['Factor', 'Core safari', 'Buffer safari'],
+          rows: [
+            ['Location', 'Designated core tourism area', 'Designated buffer tourism area'],
+            ['Experience', 'Guided forest safari', 'Guided forest safari'],
+            ['Wildlife', 'Natural forest habitat', 'Natural forest habitat'],
+            ['Entry', 'Official permit required', 'Official permit required'],
+            ['Availability', 'Depends on quota and date', 'Depends on quota and date'],
+          ],
+        },
+      },
+      {
+        heading: 'What Is a Core Safari?',
+        headingLevel: 3,
+        paragraphs: [
+          'A core safari takes place in the designated core tourism area of the reserve.',
+          'Travellers choose an available gate and session through the official booking system.',
+        ],
+        image: 'tadoba-tiger-pond-stock-01',
+      },
+      {
+        heading: 'What Is a Buffer Safari?',
+        headingLevel: 3,
+        paragraphs: [
+          'A buffer safari takes place in the designated buffer tourism areas.',
+          'These areas also provide opportunities to observe wildlife and experience the natural environment.',
+        ],
+      },
+      {
+        heading: 'Which Is Better for a Tadoba Stay Package?',
+        headingLevel: 3,
+        paragraphs: [
+          'The most appropriate option depends on the available safari permits and the location of your accommodation.',
+          'Both core and buffer areas deliver excellent tiger sightings in Tadoba. If you want to experience the best of the reserve, plan your drives across both rather than choosing one, and let your resort location follow the gates you have confirmed.',
+          'Do not select a resort or pay additional charges based on claims of guaranteed tiger sightings in a particular zone.',
+        ],
+      },
+      {
+        heading: 'Best Time to Book a Tadoba Safari Package with Stay',
+        paragraphs: [
+          'Tadoba offers different seasonal experiences throughout the year.',
+          'Your preferred travel period should depend on weather conditions, safari operations, wildlife interests and accommodation availability.',
+        ],
+        image: 'tadoba-tiger-water-reflection',
+      },
+      {
+        heading: 'October to February – Winter Safari Season',
+        headingLevel: 3,
+        paragraphs: [
+          'Winter is popular among travellers who prefer relatively comfortable weather.',
+          'Morning safari drives can be cool, so warm clothing is useful.',
+          'This period is suitable for general wildlife observation, birdwatching and nature photography.',
+        ],
+      },
+      {
+        heading: 'March to June – Summer Tiger Safari',
+        headingLevel: 3,
+        paragraphs: [
+          'Summer brings hotter temperatures and drier forest conditions.',
+          'Some wildlife enthusiasts prefer this season because animals may visit available water sources.',
+          'However, temperatures can be high, and visitors should prepare appropriately for hot weather.',
+        ],
+      },
+      {
+        heading: 'July to September – Monsoon Season',
+        headingLevel: 3,
+        paragraphs: [
+          'Monsoon brings greener vegetation and seasonal changes to the forest.',
+          'Safari availability and seasonal restrictions should be checked through the official reserve portal before planning a trip.',
+        ],
+      },
+      {
+        heading: 'Which Season Should You Choose?',
+        headingLevel: 3,
+        paragraphs: [],
+        table: {
+          head: ['Traveller preference', 'Planning consideration'],
+          rows: [
+            ['Comfortable weather', 'Consider winter'],
+            ['Hot, dry forest experience', 'Consider summer'],
+            ['Photography and birdwatching', 'Compare seasonal conditions'],
+            ['Family holiday', 'Consider weather and accommodation'],
+            ['Budget-conscious travel', 'Compare weekday, weekend and resort tariffs'],
+          ],
+        },
+      },
+      {
+        paragraphs: [
+          'No season guarantees a tiger sighting. The best travel period is the one that matches your expectations, available permits and preferred weather.',
+        ],
+      },
+      {
+        heading: 'Sample Tadoba Safari Package Itinerary with Stay',
+        paragraphs: [
+          'Understanding the itinerary before booking helps you know how your accommodation, meals, safari sessions and transfers fit together.',
+          'The following is a representative outline based on the published 3-day, 2-night Wild Excursions itinerary. Confirm the exact schedule for your selected departure.',
+        ],
+      },
+      {
+        heading: 'Day 1 – Arrival, Resort Check-in and Evening Safari',
+        headingLevel: 3,
+        paragraphs: [],
+        list: [
+          'Pickup from Nagpur Airport or Railway Station, when transfers are selected.',
+          'Road journey to Tadoba.',
+          'Arrival at the pre-booked resort.',
+          'Check-in and lunch.',
+          'Preparation for the afternoon jeep safari.',
+          'Return to the resort.',
+          'High tea and dinner.',
+        ],
+      },
+      {
+        heading: 'Day 2 – Morning and Afternoon Jeep Safaris',
+        headingLevel: 3,
+        paragraphs: [],
+        list: [
+          'Early morning wake-up.',
+          'Morning jeep safari.',
+          'Packed breakfast during the safari as arranged.',
+          'Return to the resort.',
+          'Lunch and relaxation.',
+          'Afternoon jeep safari.',
+          'Return to the resort.',
+          'High tea and dinner.',
+        ],
+      },
+      {
+        heading: 'Day 3 – Final Morning Safari and Departure',
+        headingLevel: 3,
+        paragraphs: [],
+        list: [
+          'Early morning preparation.',
+          'Final scheduled jeep safari.',
+          'Return to the resort.',
+          'Breakfast.',
+          'Check-out.',
+          'Transfer to Nagpur Airport or Railway Station when included.',
+        ],
+      },
+      {
+        paragraphs: [
+          'The itinerary can vary according to the chosen package duration, safari gate, seasonal timings and confirmed arrangements.',
+        ],
+        image: 'tadoba-safari-jeeps-forest-track',
+      },
+      {
+        heading: 'How to Reach Tadoba for Your Wildlife Holiday',
+        paragraphs: [
+          'Tadoba is located in Chandrapur district of Maharashtra.',
+          'Nagpur and Chandrapur are important access points for travellers visiting the reserve.',
+        ],
+      },
+      {
+        heading: 'By Air – Nagpur Airport',
+        headingLevel: 3,
+        paragraphs: [
+          'Dr. Babasaheb Ambedkar International Airport in Nagpur is the nearest major airport commonly used by Tadoba visitors.',
+          'Travellers arriving by air can arrange a road transfer to their resort.',
+          'Wild Excursions lists return AC cab transfer options between Nagpur Airport and the selected accommodation, according to the chosen package.',
+        ],
+      },
+      {
+        heading: 'By Train – Nagpur and Chandrapur',
+        headingLevel: 3,
+        paragraphs: [
+          'Nagpur, Chandrapur and Wardha are important railway access points.',
+          'Choose the station based on your travel schedule and the location of your selected accommodation.',
+        ],
+      },
+      {
+        heading: 'By Road',
+        headingLevel: 3,
+        paragraphs: [
+          'Tadoba can be reached by road from Nagpur, Chandrapur and nearby cities.',
+          'The final journey depends on your resort and confirmed safari gate.',
+        ],
+      },
+      {
+        heading: 'Should You Include Transfers in Your Tadoba Package?',
+        headingLevel: 3,
+        paragraphs: [
+          'Including transfers can simplify travel arrangements, especially for visitors arriving by flight or train.',
+          'If you are travelling with family or a group, compare the available vehicle arrangements with your own transportation requirements.',
+        ],
+      },
+      {
+        heading: 'Why Book a Tadoba Safari Package with Stay Instead of Separately Booking Everything?',
+        paragraphs: [
+          'Arranging accommodation, safari permits, meals and transfers separately can involve several different bookings.',
+          'A complete package can simplify the coordination process.',
+          'Here are some practical advantages.',
+        ],
+      },
+      {
+        heading: 'Better Coordination Between Accommodation and Safari',
+        headingLevel: 3,
+        paragraphs: [
+          'Your stay and safari arrangements can be planned around the confirmed entry gate and safari schedule.',
+          'This is particularly important for early morning drives.',
+        ],
+      },
+      {
+        heading: 'Convenient Meal Arrangements',
+        headingLevel: 3,
+        paragraphs: [
+          'Having a defined meal plan makes it easier to organise your daily schedule.',
+          'You can check the included breakfast, lunch, high tea and dinner arrangements before travelling.',
+        ],
+      },
+      {
+        heading: 'Easier Transportation Planning',
+        headingLevel: 3,
+        paragraphs: [
+          'A package with airport or railway station transfers can reduce the need to arrange separate transportation after arriving in Nagpur.',
+        ],
+      },
+      {
+        heading: 'Clearer Trip Budgeting',
+        headingLevel: 3,
+        paragraphs: [
+          'A package quotation helps you understand the included services and identify additional expenses before confirming your booking.',
+          'Always review exclusions, applicable taxes, optional charges and cancellation conditions.',
+        ],
+      },
+      {
+        heading: 'Why Choose Wild Excursions for a Tadoba Safari Package with Stay?',
+        paragraphs: [
+          'A wildlife holiday requires coordination between safari arrangements, accommodation, meals and transportation.',
+          'Wild Excursions offers wildlife-focused itineraries designed around different traveller requirements.',
+        ],
+      },
+      {
+        heading: 'Multiple Tadoba Package Durations',
+        headingLevel: 3,
+        paragraphs: [
+          'Travellers can compare short breaks and extended wildlife holidays ranging from 2 days and 1 night to 5 days and 4 nights.',
+        ],
+      },
+      {
+        heading: 'Different Stay Categories',
+        headingLevel: 3,
+        paragraphs: [
+          'The booking options allow travellers to explore Deluxe, Semi-Luxury and Luxury accommodation categories, subject to availability.',
+        ],
+      },
+      {
+        heading: 'Flexible Jeep Safari Options',
+        headingLevel: 3,
+        paragraphs: [
+          'The available package options provide different safari quantities so travellers can plan their wildlife experience according to their interests.',
+        ],
+      },
+      {
+        heading: 'Airport and Railway Station Transfers',
+        headingLevel: 3,
+        paragraphs: [
+          'Travellers can select transfer arrangements between Nagpur and their Tadoba accommodation, or choose to arrange their own transportation.',
+        ],
+      },
+      {
+        heading: 'Personalised Wildlife Travel Planning',
+        headingLevel: 3,
+        paragraphs: [
+          'Travellers can discuss their preferred dates, group size, accommodation requirements and photography interests when planning their trip.',
+          'Whether you are travelling as a couple, family or group of wildlife enthusiasts, the itinerary can be discussed according to the available options.',
+          'Explore available packages: <a href="/tours/tadoba/">Wild Excursions Tadoba Safari Packages</a>',
+        ],
+      },
+      {
+        heading: 'Important Things to Know Before Booking Your Tadoba Safari Package',
+        paragraphs: ['Before confirming your reservation, review the following practical points.'],
+      },
+      {
+        heading: 'Book Official Safari Permits',
+        headingLevel: 3,
+        paragraphs: [
+          'The Maharashtra Forest Department operates the authorised Tadoba gypsy safari booking portal.',
+          'Book through the official website: <a href="https://mytadoba.mahaforest.gov.in/" target="_blank" rel="noopener">mytadoba.mahaforest.gov.in</a>',
+          'The reserve currently allows regular core and buffer reservations up to 120 days in advance, subject to availability.',
+          'Tadoba is one of the most sought-after reserves in the country, and permits for popular dates are commonly taken the same day the booking window opens. Planning well in advance is what gives you the gate, the date and the number of drives you actually want.',
+        ],
+      },
+      {
+        heading: 'Check Safari Timings',
+        headingLevel: 3,
+        paragraphs: [
+          'Safari timings vary according to the season.',
+          'Confirm the latest entry and exit schedule before your trip.',
+        ],
+      },
+      {
+        heading: 'Carry Original Identification Documents',
+        headingLevel: 3,
+        paragraphs: [
+          'Carry the original identification documents required for the confirmed safari booking.',
+          'The official reserve rules state that photocopies alone are not accepted for entry.',
+        ],
+      },
+      {
+        heading: 'Follow Forest Regulations',
+        headingLevel: 3,
+        paragraphs: ['Visitors must:'],
+        list: [
+          'Follow guide and driver instructions.',
+          'Avoid disturbing wild animals.',
+          'Never feed wildlife.',
+          'Avoid littering.',
+          'Respect vehicle and speed restrictions.',
+          'Follow the official safari entry and exit schedule.',
+        ],
+      },
+      {
+        heading: 'Do Not Expect Guaranteed Tiger Sightings',
+        headingLevel: 3,
+        paragraphs: [
+          'Tadoba is a natural wildlife habitat.',
+          'A tiger may be seen during a safari, but sightings cannot be guaranteed. The purpose of a wildlife safari is to experience the forest responsibly.',
+        ],
+      },
+      {
+        heading: 'Book Your Tadoba Safari Package with Stay with Wild Excursions',
+        paragraphs: [
+          'A well-planned Tadoba wildlife holiday should bring accommodation, safari drives, meals and transportation together in a convenient itinerary.',
+          'Whether you are looking for a short 2-day wildlife break, a 3-day family holiday or an extended 5-day tiger safari, selecting the right package helps you plan your trip more confidently.',
+          'Wild Excursions offers different Tadoba safari durations, accommodation categories and travel arrangements to match different traveller requirements.',
+          'Explore the available Tadoba packages, compare their inclusions and discuss your preferred travel dates with the team.',
+          'Explore Tadoba Safari Packages: <a href="/tours/tadoba/">wildexcursions.in/tours/tadoba/</a>',
+          '<strong>Plan your Tadoba wildlife holiday with Wild Excursions and experience Maharashtra’s wilderness.</strong>',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'What is included in a Tadoba safari package with stay?',
+        answer:
+          'Depending on the selected itinerary, a Tadoba package can include resort accommodation, jeep safaris, meals, safari permits, guide and vehicle fees, and airport or railway station transfers. Check the exact inclusions before booking.',
+      },
+      {
+        question: 'What is the starting price of a Tadoba safari package with stay?',
+        answer:
+          'Wild Excursions currently advertises its 2-day, 1-night Tadoba Short Break at ₹11,800 per adult. Prices for longer itineraries vary according to duration and inclusions.',
+      },
+      {
+        question: 'Does the Tadoba safari package include hotel accommodation?',
+        answer:
+          'Yes, the Wild Excursions Tadoba tour listings identify accommodation as included. Travellers can check the available Deluxe, Semi-Luxury and Luxury stay categories, subject to availability.',
+      },
+      {
+        question: 'Are meals included in Tadoba safari packages?',
+        answer:
+          'Wild Excursions lists meal-inclusive Tadoba itineraries. The published package information includes breakfast, lunch, high tea and dinner for the specified itinerary. Confirm the meal plan for your selected trip.',
+      },
+      {
+        question: 'How many jeep safaris are included in Tadoba packages?',
+        answer:
+          'The advertised Wild Excursions packages offer 2 jeep safaris in the 2-day package, 4 in the 3-day package, 6 in the 4-day package and 8 in the 5-day package.',
+      },
+      {
+        question: 'Is Nagpur pickup and drop included?',
+        answer:
+          'Wild Excursions provides a selectable return AC transfer option between Nagpur Airport or Railway Station and the resort. Confirm whether it is included in your final selected quotation.',
+      },
+      {
+        question: 'Which is the best resort location for a Tadoba safari?',
+        answer:
+          'The best accommodation location depends on your confirmed safari gate. Moharli, Kolara, Navegaon and other tourism areas have different entry points and travel logistics.',
+      },
+      {
+        question: 'How many nights should I stay in Tadoba?',
+        answer:
+          'Two nights and three days is a practical option for travellers wanting four safari drives. A one-night trip can suit shorter holidays, while longer stays are suitable for wildlife photographers and enthusiasts.',
+      },
+      {
+        question: 'Is a Tadoba safari package suitable for families?',
+        answer:
+          'Yes. Families can plan wildlife holidays with suitable accommodation, meals and transportation. Check the applicable child policies and safari entry requirements before booking.',
+      },
+      {
+        question: 'Can I choose between budget and luxury accommodation?',
+        answer:
+          'Wild Excursions lists Deluxe, Semi-Luxury and Luxury stay categories. The final options depend on availability and the selected itinerary.',
+      },
+      {
+        question: 'What is the nearest airport to Tadoba?',
+        answer:
+          'Nagpur Airport is the nearest major airport commonly used by Tadoba visitors. Travellers need road transportation to reach their resort and safari entry gate.',
+      },
+      {
+        question: 'How far in advance should I book a Tadoba safari?',
+        answer:
+          'Regular safari permits can be reserved up to 120 days ahead through the official portal. Early planning is advisable for popular dates and preferred gates.',
+      },
+      {
+        question: 'Can I customise my Tadoba safari package?',
+        answer:
+          'Wild Excursions provides options to discuss trip dates, stay categories, number of jeep safaris and transfers. Contact the team to confirm the arrangements available for your requirements.',
+      },
+      {
+        question: 'Can I book a Tadoba safari package for wildlife photography?',
+        answer:
+          'Yes. Travellers interested in wildlife photography can discuss a longer itinerary and multiple safari drives. Any special photography permissions remain subject to forest department regulations.',
+      },
+      {
+        question: 'Are tiger sightings guaranteed in Tadoba?',
+        answer:
+          'No. Tiger sightings are never guaranteed. Tadoba is a natural forest habitat, and animal movement is unpredictable.',
       },
     ],
   },
