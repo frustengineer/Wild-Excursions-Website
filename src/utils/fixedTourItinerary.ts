@@ -1,6 +1,6 @@
 import type { Tour } from '../data/tours';
 
-const nearestHubs: Record<string, string> = {
+export const nearestHubs: Record<string, string> = {
   tadoba: 'Nagpur', pench: 'Nagpur', tipeshwar: 'Nagpur', nagzira: 'Nagpur', kanha: 'Jabalpur',
   bandhavgarh: 'Jabalpur', satpura: 'Bhopal', panna: 'Khajuraho',
   ranthambore: 'Sawai Madhopur', 'umred-karhandla': 'Nagpur', 'jim-corbett': 'Ramnagar',

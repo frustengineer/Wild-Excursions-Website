@@ -1,0 +1,2005 @@
+---
+/**
+ * Fixed-departure tour detail page.
+ *
+ * Layout follows a marketplace product page (Tripadvisor's AttractionProductReview):
+ * title + rating, a photo mosaic, a sticky section nav, a two-column body with a
+ * sticky booking card, then itinerary + map, operator, reviews, Q&A and related tours.
+ *
+ * Styling is the site's `luxury-safari` system from /tiger-safari-tours/ — Poppins,
+ * #202020 ink, #a78700 gold, #fdcb08 accent, #fffbeb cream, soft-shadow white cards.
+ *
+ * Everything on the page comes from repo data (tours.ts, testimonials.ts, circuitParks.ts,
+ * parkFaqs.ts, the generated itinerary). Nothing is invented: no fabricated review
+ * histograms, sub-scores or "% recommended" figures.
+ */
+import Layout from '../layouts/Layout.astro';
+import { Image, getImage } from 'astro:assets';
+import PriceSwitch from './PriceSwitch.astro';
+import PhoneCountrySelect from './PhoneCountrySelect.astro';
+import { tours, type Tour } from '../data/tours';
+import { generateDepartures, type Departure } from '../utils/departures';
+import { tourPageMeta } from '../utils/tourMeta';
+import { foreignerUplift } from '../data/pricing';
+import { parkFaqsByJungle } from '../data/parkFaqs';
+import allFaqs from '../data/faqs.json';
+import { testimonialsByJungle } from '../data/testimonials';
+import { buildFixedTourItinerary, nearestHubs } from '../utils/fixedTourItinerary';
+import { CIRCUIT_PARKS } from '../data/circuitParks';
+import { circuits, type Circuit } from '../data/circuits';
+import { getJungleHomeImages, getJungleWildlifePool } from '../utils/homeGallery';
+import { phoneDisplay, phoneE164, contactEmail } from '../data/contact';
+import weLogo from '../../we.logo.webp';
+
+interface Props {
+  tour: Tour;
+  /** Omit on the tour page itself: the page then lists the dates instead of being one. */
+  departure?: Departure;
+  /** CRM form id, so a lead names the page it came from. */
+  crmSource?: string;
+}
+const { tour, departure, crmSource = `${tour.jungle}_fixed_departure` } = Astro.props;
+
+/* Two modes share this component: one fixed departure (noindex, a single date) and the tour
+ * page itself (indexable, a list of dates). Everything below reads unitPrice/unitOriginal so
+ * the two cannot drift apart. */
+const isTourPage = !departure;
+const unitPrice = departure?.price ?? tour.price;
+const unitOriginal = departure?.originalPrice ?? tour.originalPrice;
+const tourDepartures = isTourPage ? generateDepartures(tour) : [];
+const openDepartures = tourDepartures.filter((d) => !d.soldOut);
+/** Some reserves are sold as private trips only — there is no fixed-departure calendar. */
+const customOnly = isTourPage && tourDepartures.length === 0;
+const pageMeta = tourPageMeta(tour);
+
+const inr = (n: number) => n.toLocaleString('en-IN');
+const days = parseInt(tour.duration, 10) || 2;
+const nights = Math.max(1, days - 1);
+const safariCount = nights * 2;
+const itinerary = tour.itinerary?.length ? tour.itinerary : buildFixedTourItinerary(tour, days);
+const uplift = foreignerUplift(tour.region);
+const discountPct = Math.round(((unitOriginal - unitPrice) / unitOriginal) * 100);
+const savings = unitOriginal - unitPrice;
+const tourUrl = `/tours/${tour.jungle}/${tour.slug}/`;
+const park = CIRCUIT_PARKS[tour.jungleLabel];
+/** circuitParks.ts lists a reserve's gates by name; the gate on a given trip depends on which
+ *  permits are available, so those rows are dropped and replaced with what we can promise. */
+const GATE_FACT = /^(gates?|entry clusters?|entry gates?|zones?)$/i;
+const parkFacts: Array<[string, string]> = park
+  ? [
+      ...park.facts.filter(([label]) => !GATE_FACT.test(label)),
+      ['Gates & zones', 'Assigned on availability — we book the best-sighting gates open on your dates'],
+    ]
+  : [];
+const hub = nearestHubs[tour.jungle] ?? 'the nearest city';
+const hubLabel = nearestHubs[tour.jungle] ? `${hub} airport / railway station` : 'the nearest airport / railway station';
+
+// Departure date, spelled out for the booking card.
+/* On the tour page there is no single date; the first open departure stands in so the
+ * itinerary rail and the map have something to anchor to. */
+const anchorDate = departure?.startDate ?? openDepartures[0]?.startDate ?? tourDepartures[0]?.startDate ?? '2027-01-01';
+const [depY, depM, depD] = anchorDate.split('-').map(Number);
+const startJs = new Date(depY, depM - 1, depD);
+const endJs = new Date(depY, depM - 1, depD + days - 1);
+const longDate = (d: Date) =>
+  d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const shortDate = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const endDateIso = `${endJs.getFullYear()}-${String(endJs.getMonth() + 1).padStart(2, '0')}-${String(endJs.getDate()).padStart(2, '0')}`;
+
+/* ---------------------------------------------------------------- photos */
+const wildlifePool = getJungleWildlifePool(tour.jungle, tour.slug);
+const rawShots = [
+  { image: tour.image, alt: `${tour.name} — ${tour.jungleLabel}` },
+  ...getJungleHomeImages(tour.jungle).map((image) => ({ image, alt: `Wildlife photographed in ${tour.jungleLabel}` })),
+  ...wildlifePool.map((p) => ({ image: p.image, alt: `${p.alt} in ${tour.jungleLabel}` })),
+];
+const seen = new Set<string>();
+const gallery = rawShots.filter(({ image }) => (seen.has(image.src) ? false : seen.add(image.src))).slice(0, 12);
+const heroShot = gallery[0];
+const sideShots = gallery.slice(1, 3);
+const moreShots = Math.max(0, gallery.length - 3);
+/** Park gallery pages exist for these two only. */
+const galleryPageHref = ['tadoba', 'pench'].includes(tour.jungle) ? `/${tour.jungle}-national-park/gallery/` : null;
+/** Lightbox renditions: the full-size originals would be several megabytes each. */
+const galleryFull = await Promise.all(
+  gallery.map(async (shot) => ({
+    src: (await getImage({ src: shot.image, width: 1400, format: 'webp', quality: 78 })).src,
+    alt: shot.alt,
+  }))
+);
+
+/* --------------------------------------------------------------- reviews */
+const reviews = (testimonialsByJungle[tour.jungle] ?? []).filter((r) => r.quote);
+const rated = reviews.filter((r) => typeof r.rating === 'number');
+const buckets = [
+  { label: 'Excellent', stars: 5 },
+  { label: 'Very good', stars: 4 },
+  { label: 'Average', stars: 3 },
+  { label: 'Poor', stars: 2 },
+  { label: 'Terrible', stars: 1 },
+].map((b) => ({ ...b, count: rated.filter((r) => Math.round(r.rating!) === b.stars).length }));
+const bucketMax = Math.max(1, ...buckets.map((b) => b.count));
+const travellerPhotos = reviews.flatMap((r) => (r.photos ?? []).map((image) => ({ image, name: r.name }))).slice(0, 10);
+
+/** Chips under "What travellers mention" — counted in the published reviews, never invented. */
+const MENTION_TERMS = ['tiger', 'guide', 'naturalist', 'safari', 'resort', 'food', 'driver', 'sighting',
+  'jeep', 'hospitality', 'team', 'birds', 'leopard', 'stay', 'experience'];
+const mentions = MENTION_TERMS
+  .map((term) => ({ term, count: reviews.filter((r) => new RegExp(`\\b${term}`, 'i').test(r.quote)).length }))
+  .filter((m) => m.count >= 2)
+  .sort((a, b) => b.count - a.count)
+  .slice(0, 10);
+
+/* ------------------------------------------------------- what's included */
+const mealsLine = nights === 1
+  ? 'lunch, high tea and dinner on arrival day, breakfast on departure day'
+  : 'all breakfasts, lunches, high teas and dinners from arrival lunch to departure breakfast';
+const inclusions = [
+  `${nights} ${nights === 1 ? 'night' : 'nights'} at a hand-picked lodge near ${tour.jungleLabel}, on full board — ${mealsLine}.`,
+  `${safariCount} jeep safaris in an open 4x4 gypsy, morning and afternoon drives as the permits allow.`,
+  `All forest permits, gate entry, gypsy hire and forest guide charges.`,
+  `A Wild Excursions naturalist with you through the trip, not a different one at every drive.`,
+  `Private air-conditioned transfers both ways, from ${hubLabel} and back.`,
+  `24/7 assistance from our team before, during and after the trip.`,
+];
+const exclusions = [
+  'Flights and train tickets to and from your home city.',
+  'Camera or lens charges levied at the gate, where they apply.',
+  'Tips to guides and drivers.',
+  'Extra food orders, snacks, soft drinks and alcohol.',
+  'Anything arising from a mishap, political unrest, natural calamity, or a change in forest fees and permit rules.',
+  'Anything not named in the inclusions above.',
+];
+
+const quickFacts = [
+  { label: 'Duration', value: tour.duration, icon: 'clock' },
+  { label: 'Safaris', value: `${safariCount} jeep safaris, naturalist-led`, icon: 'jeep' },
+  { label: 'Departs', value: `${longDate(startJs)} · returns ${shortDate(endJs)}`, icon: 'calendar' },
+  { label: 'Pickup & drop', value: `${hub} — included both ways`, icon: 'pin' },
+  { label: 'Best season', value: tour.bestSeason, icon: 'leaf' },
+  { label: 'Permits', value: 'Limited. Booked in advance in your name — the best-sighting gates open on your dates', icon: 'ticket' },
+];
+
+const knowBeforeYouGo = [
+  'Permits are limited and released in advance by the forest department. The gate and zone on each drive are assigned from what is available on your dates — we book the best-sighting gates still open, but no gate can be promised in advance.',
+  // Supreme Court of India, 17 Nov 2025: mobile phones are barred from the tourism zones of tiger
+  // reserve core habitat. Enforcement is gate by gate, so the wording stays general.
+  'Mobile phones are not allowed inside the reserve. A Supreme Court order of 17 November 2025 bars phones from the tourism zones of core habitat, and it is enforced across Madhya Pradesh and Maharashtra. Some gates hold phones in secure storage, others ask you to switch yours off and bag it — carry a real camera and binoculars rather than relying on a phone.',
+  'Mobile network is patchy outside the gate too — plan to be off-grid for the length of each drive.',
+  'Gate entry and exit times are set by the forest department, not by us. Reaching the meeting point on time keeps the whole vehicle moving.',
+  'Safari tracks are unpaved and bumpy for a few hours at a stretch. This is a real jeep safari, not a sightseeing coach.',
+  'Sightings are never guaranteed. Our naturalists and drivers work the reserve to give you the best possible chance.',
+  'Carry original photo ID — Aadhaar, PAN, driving licence or passport. The forest department checks it at the gate, and foreign nationals must carry a passport.',
+  'Wear neutral colours: khaki, beige or olive. Add a jacket for the early morning drive in winter.',
+];
+const cancellationPolicy = [
+  ['120 days or more before departure', '100% refund'],
+  ['60 to 120 days before departure', '75% refund'],
+  ['45 to 60 days before departure', '50% refund'],
+  ['30 to 45 days before departure', '25% refund'],
+  ['Within 30 days, or no-show', 'No refund'],
+];
+
+/* ------------------------------------------------------------- the map */
+/** Gateway-city coordinates for the route line; the park pin comes from circuitParks.ts. */
+const HUB_COORDS: Record<string, { lat: number; lng: number }> = {
+  Nagpur: { lat: 21.1458, lng: 79.0882 }, Jabalpur: { lat: 23.1815, lng: 79.9864 },
+  Bhopal: { lat: 23.2599, lng: 77.4126 }, Khajuraho: { lat: 24.8318, lng: 79.9199 },
+  'Sawai Madhopur': { lat: 25.9926, lng: 76.3638 }, Ramnagar: { lat: 29.3919, lng: 79.127 },
+  Guwahati: { lat: 26.1445, lng: 91.7362 }, Lucknow: { lat: 26.8467, lng: 80.9462 },
+  Bareilly: { lat: 28.367, lng: 79.4304 }, Haridwar: { lat: 29.9457, lng: 78.1642 },
+  Rajkot: { lat: 22.3039, lng: 70.8022 }, Kolkata: { lat: 22.5726, lng: 88.3639 },
+  Jaipur: { lat: 26.9124, lng: 75.7873 }, Jodhpur: { lat: 26.2389, lng: 73.0243 },
+  Rewa: { lat: 24.5373, lng: 81.3042 }, Mysuru: { lat: 12.2958, lng: 76.6394 },
+};
+// No gate is pinned or named anywhere on the page: the forest department assigns the gate
+// and zone against the permits it releases for your dates, so naming one would be a promise
+// we cannot keep. The map shows the gateway city and the reserve, nothing finer.
+const hubPoint = HUB_COORDS[hub];
+const routeStops = [
+  hubPoint && { n: 1, label: hub, note: 'Pickup and drop', lat: hubPoint.lat, lng: hubPoint.lng },
+  park && { n: hubPoint ? 2 : 1, label: park.full, note: `${nights} ${nights === 1 ? 'night' : 'nights'}, ${safariCount} drives`, lat: park.lat, lng: park.lng },
+].filter(Boolean) as Array<{ n: number; label: string; note: string; lat: number; lng: number }>;
+const hasMap = routeStops.length >= 2;
+/** The day list beside the map; day 1 and the last day sit at the gateway city, the rest in the park. */
+const mapDays = itinerary.map((day) => {
+  const atHub = day.day === 1 || day.day === days;
+  const point = atHub && hubPoint ? hubPoint : park ?? hubPoint!;
+  return {
+    n: day.day,
+    title: day.title,
+    at: atHub ? hub : tour.jungleLabel,
+    kind: day.safaris > 0 ? 'safari' : 'transfer',
+    lat: point.lat,
+    lng: point.lng,
+  };
+});
+
+/* --------------------------------------------------------- related tours */
+const others = tours.filter((t) => t.slug !== tour.slug);
+const sameJungle = others.filter((t) => t.jungle === tour.jungle);
+const sameRegion = others.filter((t) => t.jungle !== tour.jungle && t.region === tour.region);
+const elsewhere = others.filter((t) => t.jungle !== tour.jungle && t.region !== tour.region).sort((a, b) => b.rating - a.rating);
+const relatedPool = [...sameJungle, ...sameRegion, ...elsewhere];
+const featured = relatedPool[0];
+const alsoWorthALook = relatedPool.slice(1, 5);
+const moreToExplore = [...new Map(others.filter((t) => t.jungle !== tour.jungle).map((t) => [t.jungle, t])).values()].slice(0, 8);
+
+/* ------------------------------------------------- multi-park circuits */
+/** /tiger-safari-tours/ is the priority landing page, so its multi-park circuits are
+ *  surfaced here too: the ones that include this reserve first (a traveller on a Tadoba
+ *  departure is the likeliest buyer of a Tadoba circuit), then the rest of the same state,
+ *  then the most-asked-for circuits elsewhere. Circuits carry no fixed price in the data,
+ *  so the cards show nights, route and parks — never an invented "from" figure. */
+const parkKey = (name: string) => name.toLowerCase().replace(/[^a-z]/g, '');
+const thisPark = parkKey(tour.jungleLabel);
+const hasThisPark = (c: Circuit) => c.parks.some((p) => parkKey(p) === thisPark);
+const circuitPool = [
+  ...circuits.filter(hasThisPark),
+  ...circuits.filter((c) => !hasThisPark(c) && c.region === tour.region),
+  ...circuits.filter((c) => !hasThisPark(c) && c.region !== tour.region && c.star),
+  ...circuits.filter((c) => !hasThisPark(c) && c.region !== tour.region && !c.star),
+];
+const circuitCards = [...new Map(circuitPool.map((c) => [c.slug, c])).values()].slice(0, 6);
+const circuitsWithParkCount = circuits.filter(hasThisPark).length;
+
+/* Park questions where we have them, otherwise the site-wide featured set — the design this
+ * replaced did the same, and dropping the fallback would cost those pages their FAQPage. */
+const parkFaqs = parkFaqsByJungle[tour.jungle] ?? [];
+const faqs = parkFaqs.length > 0 ? parkFaqs : (allFaqs as Array<{ question: string; answer: string; featured?: boolean }>).filter((f) => f.featured);
+const totalReviewsAcrossSite = Math.floor(tours.reduce((sum, t) => sum + t.reviews, 0) / 100) * 100;
+
+/* -------------------------------------------------------------- schema */
+const pageUrl = Astro.url.toString();
+const productSchema = {
+  '@context': 'https://schema.org',
+  '@type': ['Product', 'TouristTrip'],
+  name: departure ? `${tour.name} — ${departure.dateLabel}` : tour.name,
+  description: tour.description,
+  image: new URL(tour.image.src, Astro.site).toString(),
+  brand: { '@type': 'TravelAgency', name: 'Wild Excursions' },
+  aggregateRating: { '@type': 'AggregateRating', ratingValue: tour.rating, reviewCount: tour.reviews, bestRating: 5 },
+  provider: { '@type': 'TravelAgency', '@id': new URL('/#organization', Astro.site).toString(), name: 'Wild Excursions' },
+  // Real departure and return dates, and the real day-by-day plan, so an assistant answering
+  // "what does this trip cover" has the structure rather than only the prose.
+  ...(departure ? { departureTime: departure.startDate, arrivalTime: endDateIso } : {}),
+  itinerary: {
+    '@type': 'ItemList',
+    numberOfItems: itinerary.length,
+    itemListElement: itinerary.map((day, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: `Day ${day.day}: ${day.title}`,
+      item: { '@type': 'Place', name: day.day === 1 || day.day === days ? hub : tour.jungleLabel },
+    })),
+  },
+  offers: departure
+    ? {
+        '@type': 'Offer',
+        price: departure.price,
+        priceCurrency: 'INR',
+        priceValidUntil: departure.startDate,
+        availability: departure.soldOut ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+        validThrough: departure.startDate,
+        url: pageUrl,
+        eligibleQuantity: { '@type': 'QuantitativeValue', minValue: 4, unitText: 'adults' },
+      }
+    : {
+        // The tour page sells many dates, so the offer is the range across them.
+        '@type': 'AggregateOffer',
+        priceCurrency: 'INR',
+        lowPrice: tourDepartures.length ? Math.min(...tourDepartures.map((d) => d.price)) : tour.price,
+        highPrice: tourDepartures.length ? Math.max(...tourDepartures.map((d) => d.price)) : tour.price,
+        offerCount: Math.max(1, openDepartures.length),
+        availability: 'https://schema.org/InStock',
+        url: pageUrl,
+        eligibleQuantity: { '@type': 'QuantitativeValue', minValue: 4, unitText: 'adults' },
+      },
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).toString() },
+    { '@type': 'ListItem', position: 2, name: 'Tours', item: new URL('/tours/', Astro.site).toString() },
+    { '@type': 'ListItem', position: 3, name: tour.jungleLabel, item: new URL(`/tours/${tour.jungle}/`, Astro.site).toString() },
+    { '@type': 'ListItem', position: 4, name: tour.name, item: new URL(tourUrl, Astro.site).toString() },
+    ...(departure ? [{ '@type': 'ListItem', position: 5, name: departure.dateLabel, item: pageUrl }] : []),
+  ],
+};
+
+/** The Q&A rendered lower down, mirrored as FAQPage so an assistant can quote the answers.
+ *  Only the questions actually on the page go in — no schema-only questions. */
+const faqSchema = faqs.length ? {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+} : null;
+
+const tabs = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'details', label: 'Details' },
+  { id: 'circuits', label: 'Circuits' },
+  { id: 'itinerary', label: 'Itinerary' },
+  ...(isTourPage && !customOnly ? [{ id: 'departures', label: 'Dates' }] : []),
+  { id: 'operator', label: 'Operator' },
+  // Only two parks have published testimonials; without them there is no Reviews section to
+  // jump to, so the tab and the header link are dropped rather than pointing at nothing.
+  ...(reviews.length > 0 ? [{ id: 'reviews', label: 'Reviews' }] : []),
+];
+---
+
+<Layout
+  defaultTheme="light"
+  rawTitle
+  noindex={!isTourPage}
+  canonicalPath={tourUrl}
+  hideTripPlannerPopup
+  hideEnquiryBand
+  title={departure ? `${tour.name} — ${departure.dateLabel} | Wild Excursions` : pageMeta.title}
+  description={departure
+    ? `Fixed departure ${departure.dateLabel}: ${safariCount} jeep safaris, ${nights} ${nights === 1 ? 'night' : 'nights'} full board, permits and ${hub} transfers from ₹${inr(departure.price)} per adult. ${tour.shortDescription}`
+    : pageMeta.description}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(productSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" />
+
+  <div class="td" id="top">
+    <div class="td-wrap">
+
+      {/* Phones get a single back link instead of the five-level trail, which wrapped onto two
+          lines and left a dangling separator. The full trail still renders for wider screens and
+          for crawlers — BreadcrumbList schema is emitted either way. */}
+      <a class="td-back" href={isTourPage ? `/tours/${tour.jungle}/` : tourUrl}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6"/></svg>
+        <span class="td-back-label">{isTourPage ? `All ${tour.jungleLabel} tours` : `All dates for ${tour.name}`}</span>
+      </a>
+
+      <nav class="td-crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">›</span>
+        <a href="/tours/">Tours</a><span aria-hidden="true">›</span>
+        <a href={`/tours/${tour.jungle}/`}>{tour.jungleLabel}</a><span aria-hidden="true">›</span>
+        {departure
+          ? <><a href={tourUrl}>{tour.name}</a><span aria-hidden="true">›</span><span aria-current="page">{departure.dateLabel}</span></>
+          : <span aria-current="page">{tour.name}</span>}
+      </nav>
+
+      <header class="td-head">
+        <div class="td-head-tags">
+          {departure
+            ? (departure.soldOut
+                ? <span class="td-tag td-tag--out">Sold out for this date</span>
+                : <span class="td-tag td-tag--date">Fixed departure · {departure.dateLabel}</span>)
+            : <span class="td-tag td-tag--date">{customOnly ? 'Private departure · your dates' : `${openDepartures.length} dates open`}</span>}
+          {savings > 0 && <span class="td-tag td-tag--save">Save ₹<span data-inr-value={savings}>{inr(savings)}</span> per adult</span>}
+        </div>
+        <div class="td-head-row">
+          <h1>{tour.name}</h1>
+          <div class="td-head-actions">
+            <button type="button" class="td-ghost-btn" data-share>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 15V3m0 0L8 7m4-4 4 4"/></svg>
+              Share
+            </button>
+            <a class="td-ghost-btn" href={customOnly ? '#book' : `${isTourPage ? '' : tourUrl}#departures`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+              {customOnly ? 'Plan dates' : isTourPage ? 'See dates' : 'Other dates'}
+            </a>
+          </div>
+        </div>
+        <div class="td-head-meta">
+          <strong>{tour.rating.toFixed(1)}</strong>
+          <span class="td-stars" role="img" aria-label={`Rated ${tour.rating} out of 5`}>
+            {[1, 2, 3, 4, 5].map((i) => <i class:list={{ 'is-on': i <= Math.round(tour.rating) }}></i>)}
+          </span>
+          {reviews.length > 0
+            ? <a href="#reviews">({tour.reviews} reviews)</a>
+            : <span>({tour.reviews} reviews)</span>}
+          <span class="td-dot td-dot--break" aria-hidden="true"></span>
+          <span class="td-verified">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+            {tour.jungleLabel}, {tour.region}
+          </span>
+          <span class="td-dot td-dot--loc" aria-hidden="true"></span>
+          <span>{departure && <span class="td-meta-date">{departure.dateLabel} · </span>}{tour.duration} · {safariCount} safaris</span>
+        </div>
+      </header>
+
+      <section class="td-gallery" aria-label="Photos from this trip">
+        <button type="button" class="td-shot td-shot--main" data-lightbox="0">
+          <Image src={heroShot.image} alt={heroShot.alt} widths={[640, 900, 1200]} sizes="(max-width:900px) 100vw, 62vw" loading="eager" fetchpriority="high" />
+        </button>
+        {sideShots.map((shot, i) => (
+          <button type="button" class="td-shot" data-lightbox={i + 1}>
+            <Image src={shot.image} alt={shot.alt} widths={[400, 700]} sizes="(max-width:900px) 50vw, 32vw" loading="eager" />
+          </button>
+        ))}
+        {moreShots > 0 && (
+          <button type="button" class="td-shot-count" data-lightbox="3">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m4 17 5-5 4 4 2-2 5 5"/></svg>
+            {gallery.length} photos
+          </button>
+        )}
+      </section>
+
+      <nav class="td-tabs" aria-label="Sections on this page">
+        <ul>
+          {tabs.map((t) => <li><a href={`#${t.id}`} data-tab={t.id}>{t.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="td-body">
+        <div class="td-main">
+
+          <section id="overview" class="td-block">
+            <h2>About this trip</h2>
+            {/* A one-sentence answer, outside the clamp, so the page states what this is, when it
+                runs and what it costs before any "read more" — the form a search or an assistant
+                can quote directly. */}
+            {departure ? (
+              <p class="td-answer">
+                <strong>In short:</strong> this is a fixed-departure {tour.name} of {tour.duration}, leaving
+                {' '}{hub} on {longDate(startJs)} and back on {longDate(endJs)}. It covers {safariCount} jeep safaris in
+                {' '}{tour.jungleLabel}, {nights} {nights === 1 ? 'night' : 'nights'} full board and all forest permits,
+                {' '}from <span data-cur-symbol>₹</span><span data-inr-value={unitPrice}>{inr(unitPrice)}</span>{' '}
+                per adult on a minimum group of 4.
+              </p>
+            ) : (
+              <p class="td-answer">
+                <strong>In short:</strong> the {tour.name} is a {tour.duration} trip from {hub}, with {safariCount} jeep
+                safaris in {tour.jungleLabel}, {nights} {nights === 1 ? 'night' : 'nights'} full board and all forest
+                permits, from <span data-cur-symbol>₹</span><span data-inr-value={unitPrice}>{inr(unitPrice)}</span>{' '}
+                per adult on a minimum group of 4.
+                {customOnly
+                  ? ' It runs privately on dates you choose — tell us when you want to travel and we build it around that.'
+                  : ` ${openDepartures.length} ${openDepartures.length === 1 ? 'date is' : 'dates are'} open; it also runs privately on dates you choose.`}
+              </p>
+            )}
+            <div class="td-prose td-clamp" data-clamp>
+              <p>{tour.description}</p>
+              <p>
+                Permits, the gypsy, the forest guide, your naturalist, the full-board stay and both
+                {' '}{hub} transfers are already inside that price — there is nothing to pay at the gate. The
+                {' '}{safariCount} drives are spread across {nights} {nights === 1 ? 'night' : 'nights'} at
+                {' '}{tour.jungleLabel}{departure ? ', and the departure runs on these dates whether two of you book or eight' : ''}.
+              </p>
+              {park && <p>{park.lead}</p>}
+              <p>
+                One thing worth knowing before you book: safari permits are limited. The forest department
+                releases a fixed number for each gate and each shift, and the gates with the best sightings are
+                the first to go — on a date like this one they can be gone weeks in advance. We book whichever
+                of those gates are still open for your dates, so an early booking buys you a better drive, not
+                just a confirmed seat. Booking well in advance is the single biggest thing in your control.
+              </p>
+            </div>
+            <button type="button" class="td-readmore" data-clamp-toggle aria-expanded="false">Read more</button>
+
+            <ul class="td-assure">
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg>
+                <div><strong>Flexible cancellation</strong> — full refund if you cancel 120 days or more before departure. <a href="/terms/">Full terms</a>.</div>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg>
+                <div><strong>Pay a minimum advance and hold your seats</strong> — a small part-payment locks your permits and lodge; the balance is due closer to departure.</div>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+                <div><strong>Permits booked in advance, in your name</strong> — numbers are limited per gate and per shift, so the earlier you book, the better the gates we can get you.</div>
+              </li>
+            </ul>
+          </section>
+
+          {reviews.length > 0 && (
+            <section class="td-block td-love">
+              <div class="td-love-head">
+                <h2>Why travellers book this</h2>
+                <a href="#reviews">All {tour.reviews} reviews</a>
+              </div>
+              <div class="td-love-rail" data-rail>
+                {reviews.slice(0, 6).map((r) => {
+                  /* Short cards: stars and name share a line, the source line is one line, and
+                     the quote is cut with a link to the full review list below. */
+                  /* The quote is clamped to four lines in CSS, so the link is shown whenever the
+                     text is long enough to be clipped at the narrowest card width. */
+                  const cut = r.quote.length > 120;
+                  return (
+                    <article class="td-love-card">
+                      <div class="td-love-top">
+                        <span class="td-stars td-stars--sm" role="img" aria-label={`Rated ${r.rating ?? 5} out of 5`}>
+                          {[1, 2, 3, 4, 5].map((i) => <i class:list={{ 'is-on': i <= Math.round(r.rating ?? 5) }}></i>)}
+                        </span>
+                        <strong class="td-love-name">{r.name}</strong>
+                      </div>
+                      <p class="td-love-meta">{r.city}</p>
+                      <p class="td-love-quote">{r.quote}</p>
+                      {cut && <a class="td-love-more" href="#reviews">Read more</a>}
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          <section id="details" class="td-block">
+            <h2>Trip details</h2>
+            <ul class="td-facts">
+              {quickFacts.map((f) => (
+                <li>
+                  <span class="td-fact-ico" data-ico={f.icon} aria-hidden="true"></span>
+                  <span class="td-fact-label">{f.label}</span>
+                  <span class="td-fact-value">{f.value}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div class="td-inex">
+              <div class="td-inex-card">
+                <h3>What&rsquo;s included</h3>
+                <ul class="td-list td-list--in">{inclusions.map((item) => <li>{item}</li>)}</ul>
+              </div>
+              <div class="td-inex-card td-inex-card--muted">
+                <h3>What&rsquo;s not included</h3>
+                <ul class="td-list td-list--out">{exclusions.map((item) => <li>{item}</li>)}</ul>
+              </div>
+            </div>
+
+            <div class="td-accordions">
+              <details class="td-acc" open>
+                <summary><span>What to expect</span><i aria-hidden="true"></i></summary>
+                <div class="td-acc-body">
+                  {park ? (
+                    <>
+                      <p>
+                        Zones and gates are set by the forest department against the permits released for your
+                        dates — never chosen by us, and never fixed this far out. We book the best-sighting
+                        gates open on your dates, and confirm the lodge once the permits are issued, which is
+                        exactly why booking in advance matters: the earlier the booking, the wider the choice.
+                      </p>
+                      <dl class="td-deflist">
+                        {parkFacts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}
+                      </dl>
+                    </>
+                  ) : (
+                    <p>Morning and afternoon drives at {tour.jungleLabel}, with the zone and gate set by the permit the forest department issues against your booking.</p>
+                  )}
+                  <ul class="td-list td-list--in">{tour.highlights.map((h) => <li>{h}</li>)}</ul>
+                </div>
+              </details>
+
+              <details class="td-acc">
+                <summary><span>Meeting and pickup</span><i aria-hidden="true"></i></summary>
+                <div class="td-acc-body">
+                  <p>
+                    Pickup is from <strong>{hubLabel}</strong> by 9:00 AM on {longDate(startJs)}, in a private
+                    air-conditioned vehicle. The drop is back at the same point by around 3:30 PM on {longDate(endJs)},
+                    so book onward flights or trains after 6:00 PM that day.
+                  </p>
+                  <p>
+                    Arriving the night before, or travelling from elsewhere? Tell us on the form and we will set the
+                    pickup to wherever you actually are.
+                  </p>
+                </div>
+              </details>
+
+              <details class="td-acc">
+                <summary><span>Know before you go</span><i aria-hidden="true"></i></summary>
+                <div class="td-acc-body">
+                  <ul class="td-list td-list--dot">{knowBeforeYouGo.map((k) => <li>{k}</li>)}</ul>
+                </div>
+              </details>
+
+              <details class="td-acc">
+                <summary><span>Cancellation policy</span><i aria-hidden="true"></i></summary>
+                <div class="td-acc-body">
+                  <table class="td-table">
+                    <tbody>
+                      {cancellationPolicy.map(([when, refund]) => <tr><th scope="row">{when}</th><td>{refund}</td></tr>)}
+                    </tbody>
+                  </table>
+                  <p class="td-note">
+                    Cancellations are made by email to <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. Refunds are
+                    processed within 7–8 working days to the account you paid from. Non-refundable costs you booked
+                    yourself — flights, visas — sit outside this policy.
+                  </p>
+                </div>
+              </details>
+            </div>
+          </section>
+        </div>
+
+        <aside class="td-side">
+          <div class="td-booking" id="book" data-booking data-unit-inr={unitPrice}>
+            <p class="td-booking-total">
+              {isTourPage && <span class="td-booking-from">From</span>}
+              Total: <strong data-cur-symbol>₹</strong><strong data-booking-total data-inr-value={unitPrice * 4}>{inr(unitPrice * 4)}</strong>
+            </p>
+
+            <div class="td-booking-pills">
+              <span class="td-pill">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                {departure ? longDate(startJs) : customOnly ? 'Your dates' : `${openDepartures.length} dates open`}
+              </span>
+              <div class="td-stepper" role="group" aria-label="Travellers">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M17 11a3 3 0 1 0-1.5-5.6M18 20c0-2.2-.8-3.9-2.2-5"/></svg>
+                <button type="button" data-step="-1" aria-label="One traveller fewer">−</button>
+                <output data-travellers aria-live="polite">4</output>
+                <button type="button" data-step="1" aria-label="One traveller more">+</button>
+              </div>
+            </div>
+
+            <div class="td-booking-card">
+              <p class="td-booking-name">{tour.name}</p>
+              <p class="td-booking-date">{departure ? `${departure.dateLabel} · ${tour.duration}` : tour.duration}</p>
+              <ul class="td-booking-points">
+                <li>Pickup and drop from {hub} included</li>
+                <li>{safariCount} jeep safaris, permits included</li>
+                <li>{nights} {nights === 1 ? 'night' : 'nights'} full-board stay</li>
+              </ul>
+              <p class="td-booking-free">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                Full refund if cancelled 120+ days before departure
+              </p>
+              <p class="td-booking-unit">
+                <span data-booking-count>4</span> adults × <span data-cur-symbol>₹</span><span data-inr-value={unitPrice}>{inr(unitPrice)}</span>
+                {savings > 0 && <s><span data-cur-symbol>₹</span><span data-inr-value={unitOriginal}>{inr(unitOriginal)}</span></s>}
+              </p>
+              {discountPct > 0 && <p class="td-booking-off">{discountPct}% off {departure ? 'this departure' : 'the list price'}</p>}
+              <p class="td-booking-min">
+                Per adult on a <strong>minimum group of 4</strong> travelling together. For a smaller party, ask us
+                and we will send the exact cost for your group.
+              </p>
+              <PriceSwitch uplift={uplift} class="td-booking-switch" />
+            </div>
+
+            {departure ? (
+              departure.soldOut ? (
+                <>
+                  <p class="td-soldout">This date is closed for new bookings.</p>
+                  <a class="td-cta td-cta--ghost" href={`${tourUrl}#departures`}>See the next available date</a>
+                </>
+              ) : (
+                <button type="button" class="td-cta" data-open-booking>Reserve now</button>
+              )
+            ) : customOnly ? (
+              <>
+                <p class="td-booking-custom">This reserve is sold as a private trip, not on fixed dates. Tell us when
+                you want to travel and we build the permits, the lodge and the drives around that.</p>
+                <button type="button" class="td-cta" data-open-booking>Plan my dates</button>
+              </>
+            ) : (
+              <>
+                <p class="td-pick-label">Pick a departure</p>
+                <ul class="td-pick">
+                  {openDepartures.slice(0, 4).map((d) => (
+                    <li>
+                      <a href={`${tourUrl}${d.dateSlug}/`}>
+                        <span class="td-pick-date">{d.dateLabel}</span>
+                        <span class="td-pick-price">
+                          <span data-cur-symbol>₹</span><span data-inr-value={d.price} data-uplift={uplift}>{inr(d.price)}</span>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                {openDepartures.length > 4 && <a class="td-pick-all" href="#departures">All {openDepartures.length} dates</a>}
+                <button type="button" class="td-cta" data-open-booking>Ask for a date</button>
+              </>
+            )}
+
+            <p class="td-booking-note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+              <span><strong>Permits are limited and do not last.</strong> The forest department releases a fixed
+              number per gate per shift, and the best-sighting gates go first. Book well in advance to experience
+              the best of the reserve.</span>
+            </p>
+          </div>
+
+          <div class="td-ask">
+            <h2>Booking questions?</h2>
+            <a href={`tel:${phoneE164}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z"/></svg>
+              {phoneDisplay}
+            </a>
+            <a href={`https://wa.me/${phoneE164.replace('+', '')}?text=${encodeURIComponent(departure ? `Hi, I'd like to know more about the ${tour.name} departing ${departure.dateLabel}.` : `Hi, I'd like to know more about the ${tour.name}.`)}`} rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20Z"/></svg>
+              Chat on WhatsApp
+            </a>
+            <a href={`mailto:${contactEmail}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              {contactEmail}
+            </a>
+          </div>
+        </aside>
+      </div>
+
+      {featured && (
+        <section class="td-block td-similar">
+          <h2>Similar trips</h2>
+          <div class="td-similar-grid">
+            <a class="td-similar-hero" href={`/tours/${featured.jungle}/${featured.slug}/`}>
+              <Image src={featured.image} alt={featured.name} widths={[400, 700]} sizes="(max-width:900px) 100vw, 34vw" loading="lazy" />
+              <span class="td-similar-flag">Recommended next</span>
+              <div class="td-similar-copy">
+                <h3>{featured.name}</h3>
+                <p class="td-similar-rating">{featured.rating.toFixed(1)} ★ ({featured.reviews}) · {featured.duration}</p>
+                <p class="td-similar-price">from <span data-cur-symbol>₹</span><span data-inr-value={featured.price} data-uplift={foreignerUplift(featured.region)}>{inr(featured.price)}</span> per adult</p>
+                <span class="td-similar-btn">Check dates</span>
+              </div>
+            </a>
+            <div class="td-similar-list">
+              <p class="td-similar-label">Also worth a look</p>
+              {alsoWorthALook.map((t) => (
+                <a class="td-similar-row" href={`/tours/${t.jungle}/${t.slug}/`}>
+                  <Image src={t.image} alt={t.name} widths={[160, 240]} sizes="80px" loading="lazy" />
+                  <span class="td-similar-row-copy">
+                    <strong>{t.name}</strong>
+                    <span class="td-similar-rating">{t.rating.toFixed(1)} ★ ({t.reviews}) · {t.duration}</span>
+                  </span>
+                  <span class="td-similar-row-price">
+                    from <b><span data-cur-symbol>₹</span><span data-inr-value={t.price} data-uplift={foreignerUplift(t.region)}>{inr(t.price)}</span></b>
+                    <small>per adult</small>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section id="circuits" class="td-block td-circuits">
+        <h2>Multi-park tiger safari circuits</h2>
+        <p class="td-circuits-intro">
+          {circuitsWithParkCount > 0 ? (
+            <>
+              {circuitsWithParkCount} of our {circuits.length} private circuits build {tour.jungleLabel} into a longer
+              journey across several reserves — more drives, more landscapes and a far better chance of unhurried
+              sightings. Each is planned privately on your own dates, and permits are applied for well in advance.
+            </>
+          ) : (
+            <>
+              All {circuits.length} of our private circuits link two or more reserves into one journey — more drives,
+              more landscapes and a far better chance of unhurried sightings. Each is planned privately on your own
+              dates, and permits are applied for well in advance.
+            </>
+          )}
+        </p>
+        <div class="td-circuit-grid">
+          {circuitCards.map((c) => (
+            <a class="td-circuit-card" href={c.href}>
+              <span class="td-circuit-photo">
+                <Image src={c.photo} alt={c.name} widths={[320, 560]} sizes="(max-width:700px) 92vw, 30vw" loading="lazy" />
+                {c.star && <span class="td-circuit-star">Most asked for</span>}
+                <span class="td-circuit-nights">{c.duration}</span>
+              </span>
+              <span class="td-circuit-body">
+                <strong class="td-circuit-name">{c.name}</strong>
+                <span class="td-circuit-route">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+                  {c.route}
+                </span>
+                <span class="td-circuit-summary">{c.summary}</span>
+                <span class="td-circuit-parks">
+                  {c.parks.map((name) => (
+                    <span class={parkKey(name) === thisPark ? 'td-circuit-park is-here' : 'td-circuit-park'}>{name}</span>
+                  ))}
+                </span>
+                <span class="td-circuit-link">
+                  See the circuit
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </span>
+              </span>
+            </a>
+          ))}
+        </div>
+        <div class="td-circuits-foot">
+          <a class="td-cta td-cta--ghost" href="/tiger-safari-tours/">All {circuits.length} tiger safari circuits</a>
+          <a class="td-cta td-cta--ghost" href="/customize-trip/">Build a custom circuit</a>
+        </div>
+      </section>
+
+      <section id="itinerary" class="td-block td-itin">
+        <h2>Itinerary</h2>
+        <p class="td-itin-intro">
+          {days} days, {nights} {nights === 1 ? 'night' : 'nights'} and {safariCount} drives, from the {hub} pickup to the
+          {' '}{hub} drop. Select a day to move the map.
+        </p>
+        <div class="td-itin-grid">
+          <ol class="td-rail">
+            <li class="td-rail-end"><span class="td-rail-chip">Start</span><div><strong>You are picked up</strong><span>{hubLabel}, by 9:00 AM</span></div></li>
+            {itinerary.map((day) => (
+              <li class:list={{ 'is-open': day.day === 1 }}>
+                <button type="button" aria-expanded={day.day === 1 ? 'true' : 'false'} class:list={['td-rail-day', { 'is-active': day.day === 1 }]} data-lat={mapDays.find((d) => d.n === day.day)?.lat} data-lng={mapDays.find((d) => d.n === day.day)?.lng}>
+                  <span class="td-rail-num">{day.day}</span>
+                  <span class="td-rail-copy">
+                    <strong>{day.title}</strong>
+                    <span class="td-rail-meta">{day.safaris > 0 ? `${day.safaris} safari${day.safaris > 1 ? 's' : ''} · ` : ''}{day.meals}</span>
+                    <span class="td-rail-more" aria-hidden="true">See details</span>
+                  </span>
+                </button>
+                <ul class="td-rail-detail">{day.details.map((line) => <li>{line}</li>)}</ul>
+              </li>
+            ))}
+            <li class="td-rail-end"><span class="td-rail-chip td-rail-chip--end">End</span><div><strong>You return to the starting point</strong><span>{hubLabel}, by about 3:30 PM</span></div></li>
+          </ol>
+
+          {hasMap && (
+            <div class="td-map-frame">
+              <div class="td-map-pane">
+                <div class="td-map-canvas" data-tour-map data-stops={JSON.stringify(routeStops)} role="img" aria-label={`Map of the route from ${hub} to ${tour.jungleLabel}`}></div>
+                <button class="td-map-expand" type="button" data-map-expand aria-expanded="false">
+                  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+                  <span data-map-expand-label>Expand map</span>
+                </button>
+                <div class="td-map-legend" aria-hidden="true">
+                  <span><i class="td-map-key td-map-key--safari"></i>Safari base</span>
+                  <span><i class="td-map-key td-map-key--transfer"></i>Road transfer</span>
+                </div>
+              </div>
+              <ul class="td-map-stops">
+                {routeStops.map((stop) => (
+                  <li><span>{stop.n}</span><div><strong>{stop.label}</strong><small>{stop.note}</small></div></li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {isTourPage && !customOnly && (
+        <section id="departures" class="td-block td-dates">
+          <h2>Fixed departure dates</h2>
+          <p class="td-dates-intro">
+            Each date below is a confirmed group departure with permits already applied for. Prices are per adult on
+            a minimum group of 4. Prefer your own dates? We run this trip privately too — just ask.
+          </p>
+          <ul class="td-dates-list">
+            {tourDepartures.map((d) => (
+              <li class:list={['td-date-row', { 'is-out': d.soldOut }]}>
+                <span class="td-date-when">
+                  <strong>{d.dateLabel}</strong>
+                  <small>{tour.duration} · {safariCount} safaris</small>
+                </span>
+                <span class="td-date-price">
+                  <span data-cur-symbol>₹</span><span data-inr-value={d.price} data-uplift={uplift}>{inr(d.price)}</span>
+                  <small>per adult</small>
+                </span>
+                {d.soldOut
+                  ? <span class="td-date-out">Sold out</span>
+                  : <a class="td-date-go" href={`${tourUrl}${d.dateSlug}/`}>Check this date</a>}
+              </li>
+            ))}
+          </ul>
+          <p class="td-dates-foot">
+            None of these work? <button type="button" data-open-booking>Ask for your own dates</button> — the same
+            trip runs privately through the season.
+          </p>
+        </section>
+      )}
+
+      {isTourPage && (
+        <section id="customise" class="td-block td-custom">
+          <h2>Customise this trip</h2>
+          <p class="td-custom-intro">
+            {customOnly
+              ? `Every ${tour.jungleLabel} trip we run is built around your dates — tell us when you can travel and we apply for permits for those days.`
+              : `This itinerary also runs on dates you choose, at the same price as the fixed departures — tell us when you can travel and we hold permits for those days instead.`}
+            {' '}Everything below is yours to change before we quote.
+          </p>
+          <ul class="td-custom-list">
+            <li>
+              <strong>Your own dates</strong>
+              <span>Same inclusions and the same per-adult price; we apply for permits for the days you pick.</span>
+            </li>
+            <li>
+              <strong>Longer or shorter</strong>
+              <span>Add or drop a night and the drives that go with it — {days} days is the standard, not the limit.</span>
+            </li>
+            <li>
+              <strong>Your choice of stay</strong>
+              <span>Book the lodge you already have in mind, or tell us a budget and we shortlist what is open on your dates.</span>
+            </li>
+            <li>
+              <strong>A second reserve</strong>
+              <span>Extend into a neighbouring park on the same trip — see the circuits above for the pairings we run most.</span>
+            </li>
+            <li>
+              <strong>A private jeep</strong>
+              <span>Travel as your own vehicle rather than sharing, so the drive follows what you want to watch.</span>
+            </li>
+            <li>
+              <strong>Photographers</strong>
+              <span>Earlier starts, longer sittings at a sighting, and seats picked for the light rather than for the count.</span>
+            </li>
+          </ul>
+          <p class="td-custom-foot">
+            Tell us how many of you there are, whether anyone is photographing and how early you are willing to start.
+            {' '}<button type="button" data-open-booking>Send us your dates</button> and a planner replies the same day.
+          </p>
+        </section>
+      )}
+
+      <section id="operator" class="td-operator">
+        <div class="td-operator-inner">
+          <div class="td-operator-brand">
+            <Image src={weLogo} alt="Wild Excursions" widths={[160, 240]} sizes="120px" loading="lazy" />
+            <p class="td-operator-kicker">Operated by</p>
+            <h2>Wild Excursions</h2>
+            <p class="td-operator-where">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-10a7 7 0 1 1 14 0c0 4.4-7 10-7 10Z"/><circle cx="12" cy="11" r="2.5"/></svg>
+              Nagpur, India
+            </p>
+          </div>
+          <dl class="td-operator-stats">
+            <div><dt>4.9 / 5</dt><dd>Across Google and TripAdvisor reviews</dd></div>
+            <div><dt>{totalReviewsAcrossSite}+</dt><dd>Guest reviews across our safaris</dd></div>
+            <div><dt>30,000+</dt><dd>Travellers taken into the wild with us</dd></div>
+            <div><dt>24/7</dt><dd>On-trip assistance, before and after</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      {reviews.length > 0 && (
+        <section id="reviews" class="td-block td-reviews">
+          <div class="td-reviews-head">
+            <h2>Reviews</h2>
+            <div class="td-reviews-head-links">
+              <a href="#qa">Q&amp;A</a>
+              <a class="td-cta td-cta--sm" href="/testimonials/">All reviews</a>
+            </div>
+          </div>
+
+          <div class="td-score">
+            <div class="td-score-box">
+              <strong>{tour.rating.toFixed(1)}</strong>
+              <span class="td-stars" role="img" aria-label={`Rated ${tour.rating} out of 5`}>
+                {[1, 2, 3, 4, 5].map((i) => <i class:list={{ 'is-on': i <= Math.round(tour.rating) }}></i>)}
+              </span>
+              <small>{tour.reviews} reviews for this trip</small>
+            </div>
+            {rated.length > 0 && (
+              <div class="td-score-bars">
+                <p class="td-score-caption">Spread of the {rated.length} reviews published below</p>
+                {buckets.map((b) => (
+                  <div class="td-score-row">
+                    <span>{b.label}</span>
+                    <span class="td-score-track"><i style={`width:${Math.round((b.count / bucketMax) * 100)}%`}></i></span>
+                    <b>{b.count}</b>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {travellerPhotos.length > 0 && (
+            <div class="td-photos">
+              <div class="td-photos-head">
+                <h3>Traveller photos ({travellerPhotos.length})</h3>
+                {galleryPageHref && <a href={galleryPageHref}>See the {tour.jungleLabel} gallery</a>}
+              </div>
+              <div class="td-photos-rail" data-rail>
+                {travellerPhotos.map((p) => (
+                  <figure><Image src={p.image} alt={`Photo taken on safari by ${p.name}`} widths={[200, 320]} sizes="160px" loading="lazy" /></figure>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {mentions.length > 0 && (
+            <div class="td-mentions">
+              <p>What travellers mention</p>
+              <ul>{mentions.map((m) => <li>{m.term} <span>{m.count}</span></li>)}</ul>
+            </div>
+          )}
+
+          <ol class="td-review-list">
+            {reviews.map((r) => (
+              <li class="td-review">
+                <div class="td-review-who">
+                  <Image src={r.avatar} alt="" widths={[80, 120]} sizes="44px" loading="lazy" />
+                  <div>
+                    <strong>{r.name}</strong>
+                    <small>{r.city}</small>
+                  </div>
+                </div>
+                <span class="td-stars td-stars--sm" role="img" aria-label={`Rated ${r.rating ?? 5} out of 5`}>
+                  {[1, 2, 3, 4, 5].map((i) => <i class:list={{ 'is-on': i <= Math.round(r.rating ?? 5) }}></i>)}
+                </span>
+                <p class="td-review-quote">{r.quote}</p>
+                <p class="td-review-trip">Travelled on: {r.tourName}</p>
+                {r.photos && r.photos.length > 0 && (
+                  <div class="td-review-photos">
+                    {r.photos.slice(0, 4).map((image) => <Image src={image} alt={`Photo from ${r.name}'s safari`} widths={[160, 260]} sizes="120px" loading="lazy" />)}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {faqs.length > 0 && (
+        <section id="qa" class="td-block td-qa">
+          <h2>Questions and answers</h2>
+          <div class="td-accordions">
+            {faqs.map((faq) => (
+              <details class="td-acc">
+                <summary><span>{faq.question}</span><i aria-hidden="true"></i></summary>
+                <div class="td-acc-body"><p>{faq.answer}</p></div>
+              </details>
+            ))}
+          </div>
+          <p class="td-qa-ask">
+            Still unsure? <button type="button" data-open-booking>Ask us about this {departure ? 'departure' : 'trip'}</button> and a planner replies the same day.
+          </p>
+        </section>
+      )}
+
+      <section class="td-block td-explore">
+        <h2>More to explore</h2>
+        <div class="td-explore-grid">
+          {moreToExplore.map((t) => (
+            <a class="td-explore-tile" href={`/tours/${t.jungle}/`}>
+              <Image src={t.image} alt={`${t.jungleLabel} safari tours`} widths={[300, 500]} sizes="(max-width:700px) 45vw, 22vw" loading="lazy" />
+              <span>{t.jungleLabel}</span>
+            </a>
+          ))}
+        </div>
+        <p class="td-explore-foot">
+          {tour.name} is planned and operated by Wild Excursions.
+          {!customOnly && <> <a href={isTourPage ? '#departures' : tourUrl}>See every departure date</a> ·</>}
+          {' '}<a href="/customize-trip/">Customise this trip</a> · <a href="/contact/">Contact us</a>
+        </p>
+      </section>
+    </div>
+
+    <div class="td-sticky" data-sticky-bar hidden>
+      <div>
+        <span class="td-sticky-price">{isTourPage && 'from '}<span data-cur-symbol>₹</span><span data-inr-value={unitPrice}>{inr(unitPrice)}</span></span>
+        <small>per adult, min 4{departure ? ` · ${departure.dateLabel}` : ''}</small>
+      </div>
+      {departure
+        ? (departure.soldOut
+            ? <a class="td-cta td-cta--sm" href={`${tourUrl}#departures`}>Other dates</a>
+            : <button type="button" class="td-cta td-cta--sm" data-open-booking>Reserve now</button>)
+        : (customOnly
+            ? <button type="button" class="td-cta td-cta--sm" data-open-booking>Plan my dates</button>
+            : <a class="td-cta td-cta--sm" href="#departures">See dates</a>)}
+    </div>
+
+    <div class="td-modal" data-booking-modal hidden>
+      <div class="td-modal-overlay" data-modal-close></div>
+      <div class="td-modal-panel" role="dialog" aria-modal="true" aria-labelledby="td-modal-title">
+        <button type="button" class="td-modal-x" data-modal-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <p class="td-modal-kicker">{departure ? `${departure.dateLabel} · ${tour.duration}` : tour.duration}</p>
+        <h2 id="td-modal-title">{isTourPage ? `Plan your ${tour.name}` : departure!.soldOut ? `Ask about ${tour.name}` : `Reserve ${tour.name}`}</h2>
+        <p class="td-modal-sub">
+          {isTourPage
+            ? 'Tell us when you want to travel and who is coming. We come back with the dates that still have permits, the lodge and a final quote.'
+            : departure!.soldOut
+              ? 'This date is closed, but tell us who is travelling and we will come back with the nearest dates that still have permits.'
+              : 'Tell us who is travelling. We send the final quote, and a minimum advance holds your seats while we lock the permits and the lodge.'}
+        </p>
+        <form class="td-form" method="post" data-crm-source={crmSource}>
+          <input name="website" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <input type="hidden" name="destination" value={`${tour.jungleLabel} National Park`} />
+          <input type="hidden" name="entryPoint" value={isTourPage ? 'Tour page enquiry' : departure!.soldOut ? 'Sold-out date enquiry — departure page' : 'Reserve now — departure page'} />
+          {departure && <input type="hidden" name="fixedDeparture" value={`${tour.name} — ${departure.dateLabel}`} />}
+          {departure && <input type="hidden" name="travelDate" value={departure.startDate} />}
+          {departure && <input type="hidden" name="endDate" value={endDateIso} />}
+          <input type="hidden" name="duration" value={`${days} days / ${nights} nights`} />
+          <input type="hidden" name="safaris" value={String(safariCount)} />
+          <input type="hidden" name="estimatedPriceInr" data-modal-price value={String(unitPrice * 4)} />
+          <input type="hidden" name="originalPrice" value={String(unitOriginal)} />
+          <input type="hidden" name="nationality" data-pricing-field="nationality" />
+          <input type="hidden" name="displayCurrency" data-pricing-field="currency" />
+          <input type="hidden" name="travellers" data-modal-travellers value="4" />
+          <label>Full name<input type="text" name="name" required autocomplete="name" /></label>
+          <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+          <label>Phone
+            <span class="td-form-phone">
+              <PhoneCountrySelect class="td-form-code" />
+              <input type="tel" name="phone" required inputmode="tel" autocomplete="tel" />
+            </span>
+          </label>
+          <label>City you travel from<input type="text" name="fromCity" required autocomplete="address-level2" /></label>
+          <label class="td-form-wide">Anything we should know?<textarea name="message" rows="3" placeholder="Group size, dietary needs, photography plans…"></textarea></label>
+          <button type="submit" class="td-cta">{isTourPage ? 'Send my enquiry' : departure!.soldOut ? 'Send my enquiry' : 'Send and hold these seats'}</button>
+          <p class="td-form-note">We reply within a few hours, every day. No payment is taken on this form.</p>
+        </form>
+      </div>
+    </div>
+
+    <div class="td-lightbox" data-lightbox-box hidden>
+      <button type="button" class="td-lightbox-x" data-lightbox-close aria-label="Close photos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <button type="button" class="td-lightbox-nav td-lightbox-prev" data-lightbox-step="-1" aria-label="Previous photo">‹</button>
+      <figure><img data-lightbox-img src={galleryFull[0].src} alt="" width="1400" height="933" /><figcaption data-lightbox-cap></figcaption></figure>
+      <button type="button" class="td-lightbox-nav td-lightbox-next" data-lightbox-step="1" aria-label="Next photo">›</button>
+    </div>
+
+    <PriceSwitch part="sheet" uplift={uplift} />
+  </div>
+
+  <script type="application/json" data-gallery-json set:html={JSON.stringify(galleryFull)} />
+
+<style is:inline>
+  /* ---------------------------------------------------------------- tokens
+     Same palette, type and shapes as /tiger-safari-tours/ (.luxury-safari). */
+  .td {
+    --td-ink:#202020; --td-gold:#a17d00; --td-gold-dark:#7a6200; --td-tan:#8a6413;
+    --td-cream:#fffbeb; --td-text:#4b463b; --td-muted:#6b5d3f; --td-line:#ece2cc;
+    --td-accent:#fdcb08; --td-card:0 10px 30px rgb(32 32 32 / 7%);
+    padding:1rem 0 4rem; color:var(--td-text); background:#fff;
+    font-family:Poppins,Arial,sans-serif; font-size:1rem; line-height:1.7;
+  }
+  .td-wrap { width:min(100% - 2rem,1240px); margin-inline:auto; }
+  .td h1,.td h2,.td h3 { color:var(--td-ink); font-family:Poppins,Arial,sans-serif; letter-spacing:-.02em; }
+  .td a { color:var(--td-gold-dark); }
+  .td :is(button,a):focus-visible { outline:3px solid var(--td-accent); outline-offset:3px; border-radius:6px; }
+
+  /* ------------------------------------------------------------- crumbs */
+  .td-back { display:none; align-items:center; gap:.3rem; margin-bottom:.9rem; color:var(--td-muted); font-size:.82rem; font-weight:600; text-decoration:none; }
+  .td-meta-date { display:none; }
+  .td-back svg { width:1.05rem; height:1.05rem; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .td-crumbs { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; margin-bottom:1.1rem; color:var(--td-muted); font-size:.78rem; }
+  .td-crumbs a { color:var(--td-muted); text-decoration:none; }
+  .td-crumbs a:hover { color:var(--td-gold-dark); text-decoration:underline; }
+  .td-crumbs span[aria-current] { color:var(--td-ink); font-weight:600; }
+
+  /* --------------------------------------------------------------- head */
+  .td-head-tags { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.7rem; }
+  .td-tag { display:inline-block; padding:.3rem .75rem; border:1.5px solid var(--td-ink); border-radius:999px; color:var(--td-ink); font-size:.72rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+  .td-tag--save { border-color:var(--td-gold); background:var(--td-cream); color:var(--td-gold-dark); }
+  .td-tag--out { border-color:#a23b32; color:#a23b32; }
+  .td-head-row { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:1rem; }
+  .td-head h1 { max-width:50rem; margin:0; font-size:clamp(1.6rem,3.4vw,2.4rem); font-weight:700; line-height:1.15; }
+  .td-head-actions { display:flex; gap:.5rem; }
+  .td-ghost-btn { display:inline-flex; align-items:center; gap:.45rem; min-height:2.6rem; padding:.45rem 1rem; border:1.5px solid var(--td-line); border-radius:999px; background:#fff; color:var(--td-ink); font:inherit; font-size:.82rem; font-weight:600; text-decoration:none; cursor:pointer; transition:border-color .2s,background .2s; }
+  .td-ghost-btn:hover { border-color:var(--td-gold); background:var(--td-cream); }
+  .td-ghost-btn svg { width:1rem; height:1rem; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .td-head-meta { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top:.7rem; color:var(--td-muted); font-size:.88rem; }
+  .td-head-meta strong { color:var(--td-ink); font-size:1.05rem; }
+  .td-head-meta a { color:var(--td-gold-dark); text-underline-offset:3px; }
+  .td-dot { width:4px; height:4px; border-radius:50%; background:#c9bda0; }
+  .td-verified { display:inline-flex; align-items:center; gap:.3rem; }
+  .td-verified svg { width:1rem; height:1rem; fill:none; stroke:var(--td-gold); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .td-stars { display:inline-flex; gap:2px; }
+  .td-stars i { width:13px; height:13px; background:#ded4bb; clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); }
+  .td-stars i.is-on { background:var(--td-accent); }
+  .td-stars--sm i { width:11px; height:11px; }
+
+  /* ------------------------------------------------------------ gallery */
+  .td-gallery { position:relative; display:grid; grid-template-columns:1.9fr 1fr; grid-template-rows:repeat(2,minmax(0,1fr)); gap:10px; margin:1.3rem 0 0; aspect-ratio:16/7.2; }
+  .td-shot { overflow:hidden; padding:0; border:0; border-radius:10px; background:var(--td-ink); cursor:zoom-in; }
+  .td-shot img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
+  .td-shot:hover img { transform:scale(1.03); }
+  .td-shot--main { grid-column:1; grid-row:1 / 3; }
+  .td-shot-count { position:absolute; right:.8rem; bottom:.8rem; display:inline-flex; align-items:center; gap:.4rem; padding:.45rem .85rem; border:0; border-radius:999px; background:rgb(32 32 32 / 82%); color:#fff; font:inherit; font-size:.8rem; font-weight:600; backdrop-filter:blur(6px); cursor:pointer; }
+  .td-shot-count:hover { background:var(--td-ink); }
+  .td-shot-count svg { width:1rem; height:1rem; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; }
+
+  /* --------------------------------------------------------------- tabs */
+  .td-tabs { position:sticky; top:5.4rem; z-index:20; margin:1.4rem 0 0; border-bottom:1px solid var(--td-line); background:#fff; }
+  .td-tabs ul { display:flex; gap:1.6rem; overflow-x:auto; margin:0; padding:0; list-style:none; scrollbar-width:none; }
+  .td-tabs ul::-webkit-scrollbar { display:none; }
+  .td-tabs a { display:block; padding:.85rem 0; border-bottom:3px solid transparent; color:var(--td-muted); font-size:.9rem; font-weight:600; text-decoration:none; white-space:nowrap; }
+  .td-tabs a:hover { color:var(--td-ink); }
+  .td-tabs a.is-active { border-bottom-color:var(--td-accent); color:var(--td-ink); }
+
+  /* --------------------------------------------------------------- body */
+  .td-body { display:grid; grid-template-columns:minmax(0,1fr); gap:2rem; align-items:start; margin-top:2rem; }
+  .td-block { scroll-margin-top:9rem; margin-bottom:3rem; }
+  .td-block > h2 { margin:0 0 1rem; font-size:clamp(1.3rem,2.4vw,1.7rem); font-weight:700; }
+  .td-answer { margin:0 0 1rem; padding:.85rem 1rem; border-left:3px solid var(--td-accent); border-radius:0 8px 8px 0; background:var(--td-cream); font-size:.95rem; line-height:1.75; }
+  .td-answer strong { color:var(--td-ink); }
+  .td-prose p { margin:0 0 .9rem; line-height:1.8; }
+  .td-clamp { position:relative; max-height:11.5rem; overflow:hidden; }
+  .td-clamp::after { position:absolute; right:0; bottom:0; left:0; height:4rem; background:linear-gradient(transparent,#fff); content:''; }
+  .td-clamp.is-open { max-height:none; }
+  .td-clamp.is-open::after { display:none; }
+  .td-readmore { margin:0 0 1.4rem; padding:0; border:0; background:none; color:var(--td-gold-dark); font:inherit; font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+
+  .td-assure { display:grid; gap:.8rem; margin:0; padding:1.1rem 1.2rem; border:1px solid var(--td-line); border-radius:12px; background:var(--td-cream); list-style:none; }
+  .td-assure li { display:flex; gap:.7rem; font-size:.9rem; line-height:1.6; }
+  .td-assure svg { flex-shrink:0; width:1.25rem; height:1.25rem; margin-top:.15rem; fill:none; stroke:var(--td-gold); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .td-assure strong { color:var(--td-ink); }
+
+  /* -------------------------------------------------- review mini rail */
+  .td-love-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.8rem; margin-bottom:1rem; }
+  .td-love-head h2 { margin:0; font-size:clamp(1.3rem,2.4vw,1.7rem); }
+  .td-love-rail { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(16rem,1fr); gap:1rem; overflow-x:auto; padding-bottom:.6rem; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .td-love-rail::-webkit-scrollbar { display:none; }
+  .td-love-card { padding:.95rem 1rem 1.05rem; border:1px solid var(--td-line); border-radius:12px; background:#fff; box-shadow:var(--td-card); scroll-snap-align:start; }
+  .td-love-top { display:flex; align-items:center; gap:.45rem; }
+  .td-love-name { overflow:hidden; min-width:0; color:var(--td-ink); font-size:.88rem; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
+  .td-love-meta { margin:.15rem 0 .45rem; overflow:hidden; color:var(--td-muted); font-size:.73rem; text-overflow:ellipsis; white-space:nowrap; }
+  .td-love-quote { display:-webkit-box; overflow:hidden; margin:0; font-size:.86rem; line-height:1.6; -webkit-box-orient:vertical; -webkit-line-clamp:4; }
+  .td-love-more { display:inline-block; margin-top:.4rem; font-size:.8rem; font-weight:600; }
+
+  /* -------------------------------------------------------------- facts */
+  .td-facts { display:grid; grid-template-columns:minmax(0,1fr); gap:0; margin:0 0 1.6rem; padding:0; border:1px solid var(--td-line); border-radius:12px; list-style:none; overflow:hidden; }
+  .td-facts li { display:grid; grid-template-columns:1.6rem 9rem minmax(0,1fr); gap:.7rem; align-items:start; padding:.8rem 1.1rem; border-bottom:1px solid var(--td-line); font-size:.9rem; }
+  .td-facts li:last-child { border-bottom:0; }
+  .td-facts li:nth-child(odd) { background:#fdfbf4; }
+  .td-fact-label { color:var(--td-muted); font-weight:600; }
+  .td-fact-value { color:var(--td-ink); }
+  .td-fact-ico { width:1.25rem; height:1.25rem; margin-top:.1rem; background:var(--td-gold); mask-repeat:no-repeat; mask-size:contain; -webkit-mask-repeat:no-repeat; -webkit-mask-size:contain; }
+  .td-fact-ico[data-ico="clock"] { mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+  .td-fact-ico[data-ico="jeep"] { mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M3 13h18v4H3z'/%3E%3Cpath d='M6 13V8h8l3 5'/%3E%3Ccircle cx='7.5' cy='18' r='2'/%3E%3Ccircle cx='16.5' cy='18' r='2'/%3E%3C/svg%3E"); -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M3 13h18v4H3z'/%3E%3Cpath d='M6 13V8h8l3 5'/%3E%3Ccircle cx='7.5' cy='18' r='2'/%3E%3Ccircle cx='16.5' cy='18' r='2'/%3E%3C/svg%3E"); }
+  .td-fact-ico[data-ico="calendar"] { mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E"); -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E"); }
+  .td-fact-ico[data-ico="pin"] { mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M12 21s-7-5.6-7-10a7 7 0 1 1 14 0c0 4.4-7 10-7 10Z'/%3E%3Ccircle cx='12' cy='11' r='2.5'/%3E%3C/svg%3E"); -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M12 21s-7-5.6-7-10a7 7 0 1 1 14 0c0 4.4-7 10-7 10Z'/%3E%3Ccircle cx='12' cy='11' r='2.5'/%3E%3C/svg%3E"); }
+  .td-fact-ico[data-ico="leaf"] { mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M4 20C4 11 11 4 20 4c0 9-7 16-16 16Z'/%3E%3Cpath d='M4 20 14 10'/%3E%3C/svg%3E"); -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M4 20C4 11 11 4 20 4c0 9-7 16-16 16Z'/%3E%3Cpath d='M4 20 14 10'/%3E%3C/svg%3E"); }
+  .td-fact-ico[data-ico="ticket"] { mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z'/%3E%3Cpath d='M14 6v12'/%3E%3C/svg%3E"); -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z'/%3E%3Cpath d='M14 6v12'/%3E%3C/svg%3E"); }
+
+  /* ------------------------------------------------- in / not included */
+  .td-inex { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; margin-bottom:1.6rem; }
+  .td-inex-card { padding:1.3rem 1.4rem; border:1px solid var(--td-line); border-radius:12px; background:#fff; box-shadow:var(--td-card); }
+  .td-inex-card--muted { background:#fbfaf6; box-shadow:none; }
+  .td-inex-card h3 { margin:0 0 .9rem; font-size:1.08rem; }
+  .td-list { margin:0; padding:0; list-style:none; }
+  .td-list li { position:relative; margin-bottom:.6rem; padding-left:1.7rem; font-size:.91rem; line-height:1.6; }
+  .td-list li:last-child { margin-bottom:0; }
+  .td-list--in li::before { position:absolute; top:.5rem; left:.25rem; width:.62rem; height:.36rem; border-bottom:2px solid var(--td-gold); border-left:2px solid var(--td-gold); content:''; transform:rotate(-45deg); }
+  .td-list--out li::before { position:absolute; top:.72rem; left:.3rem; width:.62rem; height:1.5px; background:#b7aa89; content:''; }
+  .td-list--dot li::before { position:absolute; top:.65rem; left:.4rem; width:.4rem; height:.4rem; border-radius:50%; background:var(--td-gold); content:''; }
+
+  /* -------------------------------------------------------- accordions */
+  .td-accordions { display:grid; gap:.7rem; }
+  .td-acc { padding:0 1.2rem; border:1px solid var(--td-line); border-radius:10px; background:#fff; }
+  .td-acc summary { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 0; color:var(--td-ink); font-weight:600; cursor:pointer; list-style:none; }
+  .td-acc summary::-webkit-details-marker { display:none; }
+  .td-acc summary i { position:relative; flex-shrink:0; width:1rem; height:1rem; }
+  .td-acc summary i::before,.td-acc summary i::after { position:absolute; top:50%; left:0; width:100%; height:2px; background:var(--td-gold); content:''; transition:transform .25s ease; }
+  .td-acc summary i::after { transform:rotate(90deg); }
+  .td-acc[open] summary i::after { transform:rotate(0); }
+  .td-acc-body { padding:0 0 1.2rem; font-size:.92rem; }
+  .td-acc-body p { margin:0 0 .8rem; line-height:1.7; }
+  .td-acc-body p:last-child { margin-bottom:0; }
+  .td-deflist { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.4rem 1rem; margin:0 0 1rem; }
+  .td-deflist dt { color:var(--td-gold-dark); font-size:.76rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  .td-deflist dd { margin:0; }
+  .td-table { width:100%; border-collapse:collapse; margin-bottom:.9rem; }
+  .td-table th,.td-table td { padding:.6rem .2rem; border-bottom:1px solid var(--td-line); font-size:.9rem; text-align:left; }
+  .td-table th { color:var(--td-text); font-weight:500; }
+  .td-table td { color:var(--td-ink); font-weight:700; text-align:right; white-space:nowrap; }
+  .td-note { color:var(--td-muted); font-size:.84rem; }
+</style>
+
+<style is:inline>
+  /* ------------------------------------------------------ booking card */
+  .td-side { display:grid; gap:1rem; }
+  .td-booking { padding:1.2rem; border:1px solid var(--td-line); border-radius:14px; background:#fff; box-shadow:0 14px 36px rgb(32 32 32 / 9%); }
+  .td-booking-total { margin:0 0 .9rem; color:var(--td-ink); font-size:1.4rem; font-weight:700; letter-spacing:-.02em; }
+  .td-booking-total strong { font-weight:700; }
+  .td-booking-pills { display:flex; flex-wrap:wrap; gap:.6rem; margin-bottom:1rem; }
+  .td-pill,.td-stepper { display:inline-flex; align-items:center; gap:.5rem; min-height:2.7rem; padding:.4rem .9rem; border:1px solid var(--td-line); border-radius:999px; background:#fff; font-size:.84rem; font-weight:600; color:var(--td-ink); }
+  .td-pill svg,.td-stepper svg { width:1.05rem; height:1.05rem; fill:none; stroke:var(--td-muted); stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .td-stepper button { width:1.6rem; height:1.6rem; padding:0; border:1px solid var(--td-line); border-radius:50%; background:#fff; color:var(--td-ink); font:inherit; font-size:1rem; line-height:1; cursor:pointer; }
+  .td-stepper button:hover:not(:disabled) { border-color:var(--td-gold); background:var(--td-cream); }
+  .td-stepper button:disabled { opacity:.4; cursor:not-allowed; }
+  .td-stepper output { min-width:1.2rem; text-align:center; }
+  .td-booking-card { padding:1rem 1.05rem; border:2px solid var(--td-ink); border-radius:12px; }
+  .td-booking-name { margin:0 0 .25rem; color:var(--td-ink); font-size:1.02rem; font-weight:700; line-height:1.3; }
+  .td-booking-date { margin:0 0 .7rem; color:var(--td-muted); font-size:.8rem; }
+  .td-booking-points { margin:0 0 .7rem; padding:0 0 0 1.05rem; font-size:.84rem; line-height:1.6; }
+  .td-booking-points li::marker { color:var(--td-gold); }
+  .td-booking-free { display:flex; align-items:flex-start; gap:.4rem; margin:0 0 .7rem; color:#1f6b48; font-size:.82rem; font-weight:600; line-height:1.45; }
+  .td-booking-free svg { flex-shrink:0; width:1rem; height:1rem; margin-top:.15rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .td-booking-unit { margin:0 0 .3rem; color:var(--td-ink); font-size:.88rem; font-weight:600; }
+  .td-booking-unit s { margin-left:.4rem; color:var(--td-muted); font-weight:400; }
+  .td-booking-from { margin-right:.3rem; color:var(--td-muted); font-size:.9rem; font-weight:600; }
+  .td-booking-custom { margin:.9rem 0 .8rem; color:var(--td-text); font-size:.84rem; line-height:1.6; }
+  .td-pick-label { margin:.9rem 0 .5rem; color:var(--td-muted); font-size:.75rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  .td-pick { display:grid; gap:.4rem; margin:0 0 .7rem; padding:0; list-style:none; }
+  .td-pick a { display:flex; align-items:center; justify-content:space-between; gap:.6rem; padding:.55rem .75rem; border:1px solid var(--td-line); border-radius:9px; color:inherit; font-size:.85rem; text-decoration:none; transition:border-color .2s ease,background .2s ease; }
+  .td-pick a:hover { border-color:var(--td-gold); background:var(--td-cream); }
+  .td-pick-date { color:var(--td-ink); font-weight:600; }
+  .td-pick-price { color:var(--td-ink); font-weight:700; white-space:nowrap; }
+  .td-pick-all { display:inline-block; margin-bottom:.8rem; font-size:.82rem; font-weight:600; }
+  /* ------------------------------------------------------- customise */
+  .td-custom-intro { max-width:64ch; margin:0 0 1.3rem; color:var(--td-muted); font-size:.95rem; line-height:1.7; }
+  .td-custom-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.9rem; margin:0; padding:0; list-style:none; }
+  .td-custom-list li { padding:.95rem 1.1rem; border:1px solid var(--td-line); border-left:3px solid var(--td-accent); border-radius:0 11px 11px 0; background:#fff; }
+  .td-custom-list strong { display:block; margin-bottom:.25rem; color:var(--td-ink); font-size:.92rem; }
+  .td-custom-list span { color:var(--td-muted); font-size:.85rem; line-height:1.6; }
+  .td-custom-foot { margin:1.3rem 0 0; color:var(--td-muted); font-size:.9rem; line-height:1.6; }
+  .td-custom-foot button { padding:0; border:0; background:none; color:var(--td-gold-dark); font:inherit; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+
+  /* ----------------------------------------------------------- dates */
+  .td-dates-intro { max-width:62ch; margin:0 0 1.2rem; color:var(--td-muted); font-size:.92rem; line-height:1.65; }
+  .td-dates-list { display:grid; gap:.6rem; margin:0; padding:0; list-style:none; }
+  .td-date-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:.9rem; align-items:center; padding:.8rem 1rem; border:1px solid var(--td-line); border-radius:11px; background:#fff; }
+  .td-date-row.is-out { background:#fbfaf7; }
+  .td-date-when strong { display:block; color:var(--td-ink); font-size:.95rem; }
+  .td-date-when small { color:var(--td-muted); font-size:.76rem; }
+  .td-date-price { color:var(--td-ink); font-size:.95rem; font-weight:700; text-align:right; white-space:nowrap; }
+  .td-date-price small { display:block; color:var(--td-muted); font-size:.7rem; font-weight:400; }
+  .td-date-go { padding:.45rem .9rem; border:1.5px solid var(--td-tan); border-radius:999px; color:var(--td-tan); font-size:.8rem; font-weight:700; text-decoration:none; white-space:nowrap; }
+  .td-date-go:hover { background:var(--td-tan); color:#fff; }
+  .td-date-out { color:#a23b32; font-size:.78rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; }
+  .td-dates-foot { margin:1.2rem 0 0; color:var(--td-muted); font-size:.88rem; }
+  .td-dates-foot button { padding:0; border:0; background:none; color:var(--td-gold-dark); font:inherit; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .td-booking-min { margin:0 0 .8rem; color:var(--td-muted); font-size:.76rem; line-height:1.5; }
+  .td-booking-min strong { color:var(--td-ink); }
+  .td-booking-off { margin:0 0 .5rem; color:var(--td-gold-dark); font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .td-booking-switch { margin-top:.4rem; }
+  .td-cta { display:inline-flex; align-items:center; justify-content:center; width:100%; min-height:3rem; margin-top:1rem; padding:.75rem 1.4rem; border:1.5px solid var(--td-tan); border-radius:8px; background:var(--td-tan); color:#fff; font:inherit; font-size:.95rem; font-weight:700; text-decoration:none; cursor:pointer; transition:transform .25s ease,filter .25s ease; }
+  .td-cta:hover { transform:translateY(-2px); filter:brightness(.93); }
+  .td a.td-cta { color:#fff; }
+  .td-cta--ghost,.td a.td-cta--ghost { background:#fff; color:var(--td-tan); }
+  .td-cta--sm { width:auto; min-height:2.6rem; margin:0; padding:.5rem 1.1rem; font-size:.84rem; }
+  .td-soldout { margin:1rem 0 0; padding:.65rem .8rem; border-radius:8px; background:#fdf1ef; color:#a23b32; font-size:.86rem; font-weight:600; text-align:center; }
+  .td-booking-note { display:flex; gap:.45rem; margin:.9rem 0 0; padding:.7rem .8rem; border-radius:8px; background:var(--td-cream); color:var(--td-muted); font-size:.78rem; line-height:1.5; }
+  .td-booking-note svg { flex-shrink:0; width:1rem; height:1rem; margin-top:.1rem; fill:var(--td-gold); stroke:none; }
+  .td-booking-note strong { color:var(--td-ink); }
+  .td-ask { padding:1.1rem 1.2rem; border:1px solid var(--td-line); border-radius:14px; background:#fbfaf6; }
+  .td-ask h2 { margin:0 0 .7rem; font-size:1rem; }
+  .td-ask a { display:flex; align-items:center; gap:.55rem; padding:.42rem 0; color:var(--td-ink); font-size:.86rem; font-weight:600; text-decoration:none; }
+  .td-ask a:hover { color:var(--td-gold-dark); }
+  .td-ask svg { width:1.05rem; height:1.05rem; fill:none; stroke:var(--td-gold); stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* -------------------------------------------------------- similar */
+  .td-similar-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:1.2rem; }
+  .td-similar-hero { position:relative; display:block; overflow:hidden; border:1px solid var(--td-line); border-radius:14px; background:#fff; box-shadow:var(--td-card); color:inherit; text-decoration:none; }
+  .td-similar-hero img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; transition:transform .5s ease; }
+  .td-similar-hero:hover img { transform:scale(1.04); }
+  .td-similar-flag { position:absolute; top:.8rem; left:.8rem; padding:.3rem .7rem; border-radius:999px; background:var(--td-accent); color:#171717; font-size:.7rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+  .td-similar-copy { padding:1rem 1.1rem 1.2rem; }
+  .td-similar-copy h3 { margin:0 0 .3rem; font-size:1.1rem; }
+  .td-similar-rating { margin:0 0 .3rem; color:var(--td-muted); font-size:.82rem; }
+  .td-similar-price { margin:0 0 .9rem; color:var(--td-ink); font-size:.95rem; font-weight:700; }
+  .td-similar-btn { display:inline-flex; align-items:center; min-height:2.5rem; padding:.45rem 1.1rem; border-radius:999px; background:var(--td-ink); color:#fff; font-size:.82rem; font-weight:700; }
+  .td-similar-list { display:grid; gap:.7rem; align-content:start; }
+  .td-similar-label { margin:0 0 .2rem; color:var(--td-muted); font-size:.78rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  .td-similar-row { display:grid; grid-template-columns:72px minmax(0,1fr) auto; gap:.85rem; align-items:center; padding:.7rem; border:1px solid var(--td-line); border-radius:12px; background:#fff; color:inherit; text-decoration:none; transition:border-color .25s ease,transform .25s ease; }
+  .td-similar-row:hover { border-color:var(--td-gold); transform:translateY(-2px); }
+  .td-similar-row img { display:block; width:72px; height:56px; border-radius:8px; object-fit:cover; }
+  .td-similar-row-copy strong { display:block; color:var(--td-ink); font-size:.9rem; line-height:1.3; }
+  .td-similar-row-price { color:var(--td-muted); font-size:.74rem; text-align:right; white-space:nowrap; }
+  .td-similar-row-price b { display:block; color:var(--td-ink); font-size:.92rem; }
+  .td-similar-row-price small { font-size:.7rem; }
+
+  /* ------------------------------------------------------- itinerary */
+  .td-itin-intro { max-width:48rem; margin:0 0 1.5rem; color:var(--td-muted); }
+  .td-itin-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:1.5rem; align-items:start; }
+  /* One marker column for every row, so the Start/End pills and the day circles share a
+     centre line and the copy beside them starts at the same x. The column is as wide as the
+     widest marker (the pill); the narrower day circles are centred inside it, and the spine
+     runs down that column's middle. */
+  .td-rail { --td-mark:3.4rem; --td-mark-gap:.85rem; margin:0; padding:0; list-style:none; }
+  .td-rail > li { position:relative; display:grid; grid-template-columns:var(--td-mark) minmax(0,1fr); column-gap:var(--td-mark-gap); padding-bottom:1.35rem; }
+  .td-rail > li::before { position:absolute; top:2.05rem; bottom:-.45rem; left:calc(var(--td-mark) / 2 - 1px); border-left:2px dotted var(--td-line); content:''; }
+  .td-rail > li:last-child::before { display:none; }
+  .td-rail-chip { justify-self:center; display:inline-flex; align-items:center; justify-content:center; width:var(--td-mark); height:1.9rem; border-radius:999px; background:var(--td-accent); color:#171717; font-size:.72rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+  .td-rail-chip--end { background:var(--td-ink); color:#fff; }
+  .td-rail-end > div { padding-top:.3rem; }
+  .td-rail-end strong { display:block; color:var(--td-ink); font-size:.95rem; line-height:1.35; }
+  .td-rail-end > div > span { display:block; color:var(--td-muted); font-size:.82rem; }
+  .td-rail-day { grid-column:1 / -1; display:grid; grid-template-columns:var(--td-mark) minmax(0,1fr); column-gap:var(--td-mark-gap); align-items:start; width:100%; padding:0; border:0; background:none; font:inherit; text-align:left; cursor:pointer; }
+  .td-rail-num { justify-self:center; display:inline-flex; align-items:center; justify-content:center; width:1.8rem; height:1.8rem; border:2px solid var(--td-ink); border-radius:50%; background:var(--td-ink); color:#fff; font-size:.82rem; font-weight:700; transition:background .2s ease,color .2s ease,border-color .2s ease; }
+  .td-rail-copy { padding-top:.22rem; }
+  .td-rail-day:hover .td-rail-num,.td-rail-day.is-active .td-rail-num { border-color:var(--td-accent); background:var(--td-accent); color:#171717; }
+  .td-rail-copy strong { display:block; color:var(--td-ink); font-size:.97rem; line-height:1.35; }
+  .td-rail-meta { color:var(--td-gold-dark); font-size:.78rem; font-weight:600; }
+  .td-rail-more { display:none; margin-top:.25rem; color:var(--td-gold-dark); font-size:.82rem; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+  .td-rail-detail { grid-column:2; margin:.5rem 0 0; padding:0 0 0 1.1rem; color:var(--td-text); font-size:.88rem; line-height:1.65; }
+  .td-rail-detail li { margin-bottom:.3rem; }
+  .td-rail-detail li::marker { color:var(--td-gold); }
+
+  /* ------------------------------------------------------------- map */
+  .td-map-frame { position:sticky; top:9rem; overflow:hidden; border:1px solid var(--td-line); border-radius:14px; background:#fff; box-shadow:var(--td-card); }
+  .td-map-pane { position:relative; }
+  .td-map-canvas { height:clamp(260px,42vh,420px); background:#eee8d8; }
+  .td-map-canvas.leaflet-container { font-family:inherit; }
+  .td-map-canvas .leaflet-bar a { color:#604a00; }
+  .td-map-expand { position:absolute; z-index:500; top:.6rem; right:.6rem; display:inline-flex; align-items:center; gap:.4rem; padding:.4rem .75rem; border:1px solid var(--td-line); border-radius:999px; background:rgb(255 255 255 / 94%); color:var(--td-ink); font:inherit; font-size:.76rem; font-weight:600; cursor:pointer; }
+  .td-map-expand:hover { background:var(--td-cream); }
+  .td-map-legend { position:absolute; z-index:500; bottom:.6rem; left:.6rem; display:grid; gap:.2rem; padding:.45rem .65rem; border-radius:8px; background:rgb(255 255 255 / 92%); font-size:.72rem; }
+  .td-map-legend span { display:flex; align-items:center; gap:.4rem; }
+  .td-map-key { width:14px; height:3px; border-radius:2px; background:#1f5137; }
+  .td-map-key--safari { background:var(--td-accent); }
+  .td-map-pin { display:flex; align-items:center; justify-content:center; width:26px; height:26px; border:2px solid #fff; border-radius:50%; background:#1f5137; color:#fff; font-size:.75rem; font-weight:700; box-shadow:0 2px 8px rgb(0 0 0 / 30%); }
+  .td-map-pin.is-end { background:var(--td-accent); color:#171717; }
+  .td-map-stops { display:grid; gap:.6rem; margin:0; padding:.9rem 1rem; border-top:1px solid var(--td-line); list-style:none; }
+  .td-map-stops li { display:flex; gap:.6rem; align-items:center; }
+  .td-map-stops li > span { display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; width:1.5rem; height:1.5rem; border-radius:50%; background:var(--td-cream); color:var(--td-gold-dark); font-size:.75rem; font-weight:700; }
+  .td-map-stops strong { display:block; color:var(--td-ink); font-size:.88rem; }
+  .td-map-stops small { color:var(--td-muted); font-size:.76rem; }
+  .td-map-frame.is-expanded { position:fixed; inset:0; z-index:9999; border-radius:0; }
+  .td-map-frame.is-expanded .td-map-canvas { height:100dvh; }
+  .td-map-frame.is-expanded .td-map-stops { display:none; }
+</style>
+
+<style is:inline>
+  /* -------------------------------------------------------- operator */
+  .td-operator { margin:0 0 3rem; padding:2.2rem 1.6rem; border-radius:16px; background:linear-gradient(180deg,#fff 0%,var(--td-cream) 100%); border:1px solid var(--td-line); }
+  .td-operator-inner { display:grid; grid-template-columns:minmax(0,1fr); gap:1.8rem; align-items:center; }
+  .td-operator-brand img { display:block; width:110px; height:auto; margin-bottom:.8rem; }
+  .td-operator-kicker { margin:0; color:var(--td-gold-dark); font-size:.74rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+  .td-operator-brand h2 { margin:.15rem 0 .35rem; font-size:1.6rem; }
+  .td-operator-where { display:flex; align-items:center; gap:.4rem; margin:0; color:var(--td-muted); font-size:.88rem; }
+  .td-operator-where svg { width:1rem; height:1rem; fill:none; stroke:var(--td-gold); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .td-operator-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.3rem; margin:0; }
+  .td-operator-stats dt { color:var(--td-ink); font-size:clamp(1.4rem,3vw,1.9rem); font-weight:800; letter-spacing:-.03em; }
+  .td-operator-stats dd { margin:.15rem 0 0; color:var(--td-muted); font-size:.82rem; line-height:1.45; }
+
+  /* --------------------------------------------------------- reviews */
+  .td-reviews-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.3rem; }
+  .td-reviews-head h2 { margin:0; font-size:clamp(1.3rem,2.4vw,1.7rem); }
+  .td-reviews-head-links { display:flex; align-items:center; gap:1rem; font-size:.86rem; }
+  .td-score { display:grid; grid-template-columns:minmax(0,1fr); gap:1.4rem; padding:1.4rem; border:1px solid var(--td-line); border-radius:14px; background:#fff; box-shadow:var(--td-card); }
+  .td-score-box { display:grid; justify-items:center; align-content:center; gap:.35rem; padding:1rem; border-radius:12px; background:var(--td-cream); text-align:center; }
+  .td-score-box strong { color:var(--td-ink); font-size:2.6rem; font-weight:800; line-height:1; letter-spacing:-.04em; }
+  .td-score-box small { color:var(--td-muted); font-size:.8rem; }
+  .td-score-caption { margin:0 0 .6rem; color:var(--td-muted); font-size:.78rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+  .td-score-row { display:grid; grid-template-columns:6.5rem minmax(0,1fr) 1.6rem; gap:.7rem; align-items:center; margin-bottom:.45rem; font-size:.84rem; }
+  .td-score-track { height:8px; border-radius:999px; background:#eee7d6; }
+  .td-score-track i { display:block; height:100%; border-radius:999px; background:var(--td-gold); }
+  .td-score-row b { color:var(--td-ink); text-align:right; }
+
+  .td-photos { margin-top:1.8rem; }
+  .td-photos-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.8rem; margin-bottom:.8rem; }
+  .td-photos-head h3 { margin:0; font-size:1.05rem; }
+  .td-photos-rail { display:flex; gap:.6rem; overflow-x:auto; padding-bottom:.5rem; scrollbar-width:none; }
+  .td-photos-rail::-webkit-scrollbar { display:none; }
+  .td-photos-rail figure { flex:0 0 auto; margin:0; }
+  .td-photos-rail img { display:block; width:150px; height:112px; border-radius:10px; object-fit:cover; }
+
+  .td-mentions { margin-top:1.6rem; }
+  .td-mentions p { margin:0 0 .6rem; color:var(--td-muted); font-size:.78rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  .td-mentions ul { display:flex; flex-wrap:wrap; gap:.5rem; margin:0; padding:0; list-style:none; }
+  .td-mentions li { display:inline-flex; align-items:center; gap:.4rem; padding:.35rem .8rem; border:1px solid var(--td-line); border-radius:999px; background:#fff; font-size:.82rem; }
+  .td-mentions li span { color:var(--td-gold-dark); font-weight:700; }
+
+  .td-review-list { display:grid; gap:1rem; margin:1.8rem 0 0; padding:0; list-style:none; }
+  .td-review { padding:1.2rem 1.3rem; border:1px solid var(--td-line); border-radius:14px; background:#fff; box-shadow:var(--td-card); }
+  .td-review-who { display:flex; align-items:center; gap:.7rem; margin-bottom:.6rem; }
+  .td-review-who img { width:44px; height:44px; border-radius:50%; object-fit:cover; }
+  .td-review-who strong { display:block; color:var(--td-ink); font-size:.95rem; }
+  .td-review-who small { color:var(--td-muted); font-size:.78rem; }
+  .td-review-quote { margin:.55rem 0 .6rem; font-size:.93rem; line-height:1.75; }
+  .td-review-trip { margin:0; color:var(--td-muted); font-size:.78rem; font-weight:600; }
+  .td-review-photos { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.8rem; }
+  .td-review-photos img { width:108px; height:82px; border-radius:8px; object-fit:cover; }
+
+  .td-qa-ask { margin:1.2rem 0 0; color:var(--td-muted); font-size:.9rem; }
+  .td-qa-ask button { padding:0; border:0; background:none; color:var(--td-gold-dark); font:inherit; font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+
+  /* ------------------------------------------------------- circuits */
+  .td-circuits-intro { max-width:62ch; margin:0 0 1.3rem; color:var(--td-muted); font-size:.95rem; line-height:1.65; }
+  .td-circuit-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; }
+  .td-circuit-card { display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--td-line); border-radius:14px; background:#fff; box-shadow:var(--td-card); color:inherit; text-decoration:none; transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease; }
+  .td-circuit-card:hover { border-color:var(--td-gold); transform:translateY(-3px); box-shadow:0 16px 36px rgb(32 32 32 / 12%); }
+  .td-circuit-photo { position:relative; display:block; overflow:hidden; background:var(--td-ink); }
+  .td-circuit-photo img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; transition:transform .5s ease; }
+  .td-circuit-card:hover .td-circuit-photo img { transform:scale(1.05); }
+  .td-circuit-star { position:absolute; top:.7rem; left:.7rem; padding:.28rem .66rem; border-radius:999px; background:var(--td-accent); color:#171717; font-size:.66rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+  .td-circuit-nights { position:absolute; right:.7rem; bottom:.7rem; padding:.3rem .66rem; border-radius:999px; background:rgb(255 255 255 / 94%); color:var(--td-ink); font-size:.72rem; font-weight:700; }
+  .td-circuit-body { display:flex; flex:1; flex-direction:column; gap:.5rem; padding:.95rem 1.05rem 1.1rem; }
+  .td-circuit-name { color:var(--td-ink); font-size:1.02rem; font-weight:700; line-height:1.3; }
+  .td-circuit-route { display:flex; gap:.35rem; align-items:center; color:var(--td-gold); font-size:.8rem; font-weight:600; }
+  .td-circuit-route svg { flex:none; width:.95rem; height:.95rem; fill:none; stroke:currentColor; stroke-width:1.7; }
+  .td-circuit-summary { color:var(--td-muted); font-size:.86rem; line-height:1.6; }
+  .td-circuit-parks { display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.1rem; }
+  .td-circuit-park { padding:.24rem .55rem; border:1px solid var(--td-line); border-radius:999px; background:var(--td-cream); color:var(--td-muted); font-size:.72rem; font-weight:600; }
+  .td-circuit-park.is-here { border-color:var(--td-gold); background:#fff7d6; color:var(--td-ink); }
+  .td-circuit-link { display:flex; gap:.3rem; align-items:center; margin-top:auto; padding-top:.5rem; color:var(--td-ink); font-size:.82rem; font-weight:700; }
+  .td-circuit-link svg { width:1rem; height:1rem; fill:none; stroke:currentColor; stroke-width:2; transition:transform .25s ease; }
+  .td-circuit-card:hover .td-circuit-link svg { transform:translateX(3px); }
+  .td-circuits-foot { display:flex; flex-wrap:wrap; gap:.7rem; margin-top:1.3rem; }
+  /* The booking-card CTA is full width by default; here the two links sit side by side. */
+  .td-circuits-foot .td-cta { width:auto; min-height:2.8rem; margin:0; padding:.6rem 1.3rem; font-size:.88rem; }
+
+  /* --------------------------------------------------------- explore */
+  .td-explore-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; }
+  .td-explore-tile { position:relative; display:block; overflow:hidden; border-radius:12px; background:var(--td-ink); aspect-ratio:16/10; text-decoration:none; }
+  .td-explore-tile img { display:block; width:100%; height:100%; object-fit:cover; opacity:.78; transition:transform .5s ease,opacity .3s ease; }
+  .td-explore-tile:hover img { transform:scale(1.06); opacity:.62; }
+  .td-explore-tile span { position:absolute; right:.8rem; bottom:.7rem; left:.8rem; color:#fff; font-size:1rem; font-weight:700; text-shadow:0 2px 12px rgb(0 0 0 / 55%); }
+  .td-explore-foot { margin:1.4rem 0 0; color:var(--td-muted); font-size:.86rem; }
+
+  /* ---------------------------------------------------- sticky bar */
+  .td-sticky { position:fixed; z-index:60; right:0; bottom:0; left:0; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom)); border-top:1px solid var(--td-line); background:rgb(255 255 255 / 97%); box-shadow:0 -6px 24px rgb(32 32 32 / 10%); backdrop-filter:blur(8px); }
+  .td-sticky[hidden] { display:none; }
+  .td-sticky-price { display:block; color:var(--td-ink); font-size:1.1rem; font-weight:800; }
+  .td-sticky small { color:var(--td-muted); font-size:.74rem; }
+
+  /* ------------------------------------------------------------ modal */
+  .td-modal { position:fixed; inset:0; z-index:9998; display:flex; align-items:center; justify-content:center; padding:1rem; }
+  .td-modal[hidden] { display:none; }
+  .td-modal-overlay { position:absolute; inset:0; background:rgb(10 10 10 / 55%); backdrop-filter:blur(3px); }
+  .td-modal-panel { position:relative; width:min(100%,38rem); max-height:88vh; overflow-y:auto; padding:1.6rem; border-radius:20px; background:#fff; box-shadow:0 30px 80px rgb(10 20 14 / 28%); }
+  .td-modal-x { position:absolute; top:.9rem; right:.9rem; display:grid; place-items:center; width:2.2rem; height:2.2rem; border:1px solid var(--td-line); border-radius:50%; background:#fff; cursor:pointer; }
+  .td-modal-x svg { width:1.1rem; height:1.1rem; fill:none; stroke:var(--td-ink); stroke-width:2; stroke-linecap:round; }
+  .td-modal-kicker { margin:0; color:var(--td-gold-dark); font-size:.74rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+  .td-modal-panel h2 { margin:.3rem 0 .4rem; font-size:1.4rem; }
+  .td-modal-sub { margin:0 0 1.2rem; color:var(--td-muted); font-size:.88rem; }
+  .td-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem; }
+  .td-form label { display:grid; gap:.3rem; color:var(--td-muted); font-size:.78rem; font-weight:600; }
+  .td-form-wide,.td-form .td-cta,.td-form-note { grid-column:1 / -1; }
+  .td-form :is(input,textarea,select) { width:100%; padding:.65rem .8rem; border:1px solid var(--td-line); border-radius:8px; background:#fff; color:var(--td-ink); font:inherit; font-size:.92rem; }
+  .td-form :is(input,textarea,select):focus { border-color:var(--td-gold); outline:2px solid rgb(253 203 8 / 35%); outline-offset:0; }
+  .td-form-phone { display:grid; grid-template-columns:5.4rem minmax(0,1fr); gap:.4rem; }
+  .td-form-code { font-size:.8rem !important; }
+  .td-form-note { margin:0; color:var(--td-muted); font-size:.78rem; text-align:center; }
+
+  /* -------------------------------------------------------- lightbox */
+  .td-lightbox { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:1rem; background:rgb(8 8 8 / 92%); }
+  .td-lightbox[hidden] { display:none; }
+  .td-lightbox figure { margin:0; max-width:min(100%,1100px); }
+  .td-lightbox img { display:block; width:100%; max-height:82vh; border-radius:10px; object-fit:contain; }
+  .td-lightbox figcaption { margin-top:.7rem; color:#e9e2cd; font-size:.84rem; text-align:center; }
+  .td-lightbox-x { position:absolute; top:1rem; right:1rem; display:grid; place-items:center; width:2.6rem; height:2.6rem; border:1px solid rgb(255 255 255 / 30%); border-radius:50%; background:rgb(255 255 255 / 10%); cursor:pointer; }
+  .td-lightbox-x svg { width:1.2rem; height:1.2rem; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; }
+  .td-lightbox-nav { position:absolute; top:50%; width:2.8rem; height:2.8rem; border:1px solid rgb(255 255 255 / 30%); border-radius:50%; background:rgb(255 255 255 / 10%); color:#fff; font-size:1.6rem; line-height:1; cursor:pointer; transform:translateY(-50%); }
+  .td-lightbox-prev { left:1rem; }
+  .td-lightbox-next { right:1rem; }
+  .td-lightbox-nav:hover,.td-lightbox-x:hover { background:rgb(255 255 255 / 22%); }
+
+  /* ----------------------------------------------------- breakpoints */
+  @media (min-width:700px) {
+    .td-inex { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .td-explore-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .td-circuit-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .td-operator-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .td-score { grid-template-columns:13rem minmax(0,1fr); }
+    .td-similar-grid { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); }
+  }
+  @media (min-width:1000px) {
+    .td-body { grid-template-columns:minmax(0,1fr) 23rem; gap:2.6rem; }
+    .td-side { position:sticky; top:9rem; }
+    .td-itin-grid { grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:2rem; }
+    .td-circuit-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .td-facts { grid-template-columns:repeat(2,minmax(0,1fr)); border-radius:12px; }
+    .td-facts li:nth-child(odd) { background:#fff; }
+    .td-facts li:nth-last-child(-n+2) { border-bottom:0; }
+    .td-facts li:nth-child(odd) { border-right:1px solid var(--td-line); }
+    .td-sticky { display:none; }
+  }
+  @media (max-width:999px) {
+    /* Reference order on a narrow screen: About, then the date-and-travellers card, then the
+       rest of the detail. `.td-main` has no styles of its own, so display:contents lets its two
+       sections be ordered around the aside without wrapping anything in a new element. */
+    .td-body { display:flex; flex-direction:column; align-items:stretch; gap:0; }
+    .td-main { display:contents; }
+    .td-main > *,.td-side { min-width:0; }
+    .td-main > * { order:3; }
+    .td-main > #overview { order:1; }
+    .td-side { order:2; margin-bottom:3rem; }
+    .td-map-frame { position:static; }
+  }
+  @media (max-width:699px) {
+    .td { padding-top:.6rem; padding-bottom:5.5rem; }
+    /* clear the floating navbar, whose lower edge sits at 5rem */
+    .td-tabs { top:5.4rem; transition:top .22s ease; }
+    /* Once the strip reaches the top it takes the top edge for itself and the site navbar
+       steps out of the way, as the reference does. `td-strip-top` is set by the script below
+       and only ever on this page. */
+    .wild-navbar { transition:transform .22s ease,opacity .22s ease; }
+    body.td-strip-top .wild-navbar { opacity:0; pointer-events:none; transform:translateY(calc(-100% - 1rem)); }
+    body.td-strip-top .td-tabs { top:0; margin-inline:-1rem; padding-inline:1rem; box-shadow:0 6px 18px rgb(32 32 32 / 8%); }
+    /* One full-bleed photo, as the reference does on a phone; the rest stay in the lightbox,
+       which the counter chip opens. */
+    .td-gallery { display:block; width:auto; margin-inline:-1rem; aspect-ratio:16/11; }
+    .td-gallery .td-shot:not(.td-shot--main) { display:none; }
+    .td-shot--main { width:100%; height:100%; border-radius:0; }
+    .td-shot-count { right:.9rem; bottom:.9rem; }
+    .td-crumbs { display:none; }
+    /* The reference header is a bare back chevron, one small pill, the title and one line of
+       facts. So: no back label, no date pill (the date moves into the facts line), and no
+       separate location line. */
+    .td-back { display:inline-flex; margin-bottom:.5rem; padding:.2rem .4rem .2rem 0; }
+    .td-back-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    .td-back svg { width:1.3rem; height:1.3rem; }
+    .td-tag--date { display:none; }
+    .td-head-tags:empty { display:none; }
+    .td-tag { padding:.26rem .62rem; font-size:.68rem; font-weight:600; }
+    .td-verified,.td-dot--loc { display:none; }
+    .td-meta-date { display:inline; }
+    /* The rating line wrapped mid-item and clipped the state name; this breaks it in two. */
+    .td-head-meta { gap:.3rem .45rem; }
+    .td-dot--break { flex-basis:100%; height:0; margin:0; background:none; }
+    .td-head-actions { display:none; }
+    /* Scrollable tab strip: a fade shows there is more to the right. */
+    .td-tabs { position:sticky; }
+    .td-tabs::after { position:absolute; top:0; right:0; bottom:1px; width:2.2rem; background:linear-gradient(90deg,rgb(255 255 255 / 0%),#fff 70%); content:''; pointer-events:none; }
+    .td-tabs ul { padding-right:2rem; }
+    /* Circuits run as a slider rather than a tall stack; the script below advances it slowly. */
+    .td-circuit-grid { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:85%; gap:.9rem; overflow-x:auto; margin-inline:-1rem; padding:.2rem 1rem .7rem; scroll-snap-type:x mandatory; scrollbar-width:none; }
+    .td-circuit-grid::-webkit-scrollbar { display:none; }
+    .td-circuit-card { scroll-snap-align:start; }
+    /* Day rows collapse, like the reference's "See details" stops. */
+    .td-rail-more { display:block; }
+    .td-rail-detail { display:none; }
+    .td-rail > li.is-open .td-rail-detail { display:block; }
+    .td-rail > li.is-open .td-rail-more { display:none; }
+    .td-facts li { grid-template-columns:1.4rem minmax(0,1fr); grid-template-areas:'ico label' '. value'; row-gap:.1rem; }
+    .td-fact-ico { grid-area:ico; }
+    .td-fact-label { grid-area:label; }
+    .td-fact-value { grid-area:value; }
+    .td-form { grid-template-columns:minmax(0,1fr); }
+    .td-modal-panel { padding:1.2rem; }
+    .td-review-photos img { width:88px; height:68px; }
+    /* The two circuit links stack and sit centred, at a matched width. */
+    .td-circuits-foot { justify-content:center; margin-top:1.1rem; }
+    .td-circuits-foot .td-cta { width:100%; max-width:20rem; }
+    .td-custom-list { grid-template-columns:minmax(0,1fr); }
+    .td-date-row { grid-template-columns:minmax(0,1fr) auto; row-gap:.6rem; }
+    .td-date-go,.td-date-out { grid-column:1 / -1; text-align:center; }
+    .td-operator { padding:1.8rem 1.2rem; }
+    .td-operator-brand { text-align:center; }
+    .td-operator-brand img { margin-inline:auto; }
+    .td-operator-where { justify-content:center; }
+    .td-operator-stats { text-align:center; }
+    .td-similar-row { grid-template-columns:60px minmax(0,1fr); }
+    .td-similar-row img { width:60px; height:48px; }
+    .td-similar-row-price { grid-column:2; display:flex; flex-wrap:wrap; gap:.3rem; align-items:baseline; text-align:left; }
+    .td-similar-row-price b { display:inline; }
+    .td-lightbox-nav { top:auto; bottom:1rem; transform:none; }
+    /* Two columns of label/value get too narrow to read on a phone. */
+    .td-rail { --td-mark:3rem; --td-mark-gap:.7rem; }
+    .td-rail-chip { font-size:.68rem; }
+    .td-deflist { grid-template-columns:minmax(0,1fr); gap:.15rem; }
+    .td-deflist dd { margin-bottom:.5rem; }
+    .td-photos-rail img { width:132px; height:99px; }
+    .td-love-rail { grid-auto-columns:minmax(14rem,1fr); }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .td-tabs,.wild-navbar { transition:none; }
+    .td-shot img,.td-similar-hero img,.td-explore-tile img,.td-cta,.td-similar-row,.td-rail-num,
+    .td-circuit-card,.td-circuit-photo img,.td-circuit-link svg { transition:none; }
+    .td-cta:hover,.td-similar-row:hover,.td-circuit-card:hover { transform:none; }
+    .td-circuit-card:hover .td-circuit-photo img,.td-circuit-card:hover .td-circuit-link svg { transform:none; }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const page = document.querySelector('.td');
+    if (!page) return;
+
+    /* ---------------------------------------------------- read more */
+    const clamp = page.querySelector('[data-clamp]');
+    const clampToggle = page.querySelector('[data-clamp-toggle]');
+    if (clamp && clampToggle) {
+      // Short copy needs no toggle at all.
+      if (clamp.scrollHeight <= clamp.clientHeight + 8) {
+        clamp.classList.add('is-open');
+        clampToggle.hidden = true;
+      }
+      clampToggle.addEventListener('click', () => {
+        const open = clamp.classList.toggle('is-open');
+        clampToggle.setAttribute('aria-expanded', String(open));
+        clampToggle.textContent = open ? 'Read less' : 'Read more';
+      });
+    }
+
+    /* ---------------------------------------- circuits auto-slider */
+    /* On a phone the circuit cards are a snap slider that advances slowly on its own. It
+       runs only while on screen, stops for good the moment the visitor touches it, and never
+       runs for someone who has asked for reduced motion. */
+    const circuitRail = page.querySelector('.td-circuit-grid');
+    if (circuitRail) {
+      const cards = Array.from(circuitRail.children);
+      const phone = window.matchMedia('(max-width: 699px)');
+      const stillMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let timer = null;
+      let index = 0;
+      let halted = false;
+
+      const advance = () => {
+        index = (index + 1) % cards.length;
+        circuitRail.scrollTo({ left: cards[index].offsetLeft - cards[0].offsetLeft, behavior: 'smooth' });
+      };
+      const run = () => {
+        if (timer || halted || !phone.matches || stillMotion.matches || cards.length < 2) return;
+        timer = setInterval(advance, 4200);
+      };
+      const halt = () => { clearInterval(timer); timer = null; };
+
+      ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((type) => {
+        circuitRail.addEventListener(type, () => { halted = true; halt(); }, { passive: true });
+      });
+      phone.addEventListener('change', () => { halt(); run(); });
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => (entry.isIntersecting ? run() : halt()), { threshold: 0.3 }).observe(circuitRail);
+      } else {
+        run();
+      }
+    }
+
+    /* ------------------------------------- strip takes the top edge */
+    /* When the section strip reaches its sticky offset, hand it the top of the screen and
+       slide the site navbar away. A sentinel in the strip's flow position marks the moment,
+       with the observer's top edge pulled down to that same offset. */
+    const stripEl = page.querySelector('.td-tabs');
+    if (stripEl && 'IntersectionObserver' in window) {
+      const stickyTop = parseFloat(getComputedStyle(stripEl).top) || 0;
+      const sentinel = document.createElement('div');
+      sentinel.setAttribute('aria-hidden', 'true');
+      sentinel.style.cssText = 'height:1px;margin-bottom:-1px';
+      stripEl.parentNode.insertBefore(sentinel, stripEl);
+      new IntersectionObserver(([entry]) => {
+        const stuck = !entry.isIntersecting && entry.boundingClientRect.top < stickyTop;
+        document.body.classList.toggle('td-strip-top', stuck);
+      }, { rootMargin: `-${stickyTop}px 0px 0px 0px`, threshold: 0 }).observe(sentinel);
+    }
+
+    /* ----------------------------------------- itinerary day rows */
+    /* On a phone the day rows collapse; tapping one opens it and closes the others, which
+       matches the map's single-day selection. Registered here rather than inside the map's
+       lazy start(), so a tap works before the map has loaded. */
+    const railDays = Array.from(page.querySelectorAll('.td-rail-day'));
+    railDays.forEach((button) => {
+      button.addEventListener('click', () => {
+        const row = button.closest('li');
+        const open = !row.classList.contains('is-open');
+        railDays.forEach((other) => {
+          const otherRow = other.closest('li');
+          const on = otherRow === row && open;
+          otherRow.classList.toggle('is-open', on);
+          other.setAttribute('aria-expanded', String(on));
+        });
+      });
+    });
+
+    /* --------------------------------------------------- section tabs */
+    const tabLinks = Array.from(page.querySelectorAll('[data-tab]'));
+    const sections = tabLinks.map((link) => document.getElementById(link.dataset.tab)).filter(Boolean);
+    if (sections.length && 'IntersectionObserver' in window) {
+      const spy = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          tabLinks.forEach((link) => link.classList.toggle('is-active', link.dataset.tab === entry.target.id));
+        });
+      }, { rootMargin: '-35% 0px -60% 0px' });
+      sections.forEach((section) => spy.observe(section));
+    }
+
+    /* ------------------------------------------------------- sharing */
+    const share = page.querySelector('[data-share]');
+    share?.addEventListener('click', async () => {
+      const payload = { title: document.title, url: location.href };
+      try {
+        if (navigator.share) await navigator.share(payload);
+        else {
+          await navigator.clipboard.writeText(location.href);
+          share.lastChild.textContent = ' Link copied';
+          setTimeout(() => { share.lastChild.textContent = ' Share'; }, 2200);
+        }
+      } catch { /* dismissed — nothing to report */ }
+    });
+
+    /* ------------------------------------- travellers and live total */
+    const booking = page.querySelector('[data-booking]');
+    if (booking) {
+      const unit = Number(booking.dataset.unitInr) || 0;
+      const total = booking.querySelector('[data-booking-total]');
+      const output = booking.querySelector('[data-travellers]');
+      const count = booking.querySelector('[data-booking-count]');
+      const modalTravellers = page.querySelector('[data-modal-travellers]');
+      const modalPrice = page.querySelector('[data-modal-price]');
+      const minus = booking.querySelector('[data-step="-1"]');
+      // The per-adult fare on this page is quoted on a minimum group of 4.
+      let people = 4;
+
+      const paint = () => {
+        if (output) output.textContent = String(people);
+        if (count) count.textContent = String(people);
+        if (modalTravellers) modalTravellers.value = String(people);
+        if (modalPrice) modalPrice.value = String(unit * people);
+        if (minus) minus.disabled = people <= 1;
+        if (total) {
+          // priceDisplay.ts owns the nationality uplift and the currency; it repaints
+          // [data-inr-value] whenever `prices:changed` fires.
+          total.dataset.inrValue = String(unit * people);
+          document.dispatchEvent(new CustomEvent('prices:changed'));
+        }
+      };
+
+      booking.querySelectorAll('[data-step]').forEach((button) => {
+        button.addEventListener('click', () => {
+          people = Math.min(12, Math.max(1, people + Number(button.dataset.step)));
+          paint();
+        });
+      });
+      paint();
+    }
+
+    /* -------------------------------------------------- booking modal */
+    const modal = page.querySelector('[data-booking-modal]');
+    if (modal) {
+      let lastFocus = null;
+      const openModal = (trigger) => {
+        lastFocus = trigger;
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        modal.querySelector('input[name="name"]')?.focus();
+      };
+      const closeModal = () => {
+        modal.hidden = true;
+        document.body.style.overflow = '';
+        lastFocus?.focus();
+      };
+      page.querySelectorAll('[data-open-booking]').forEach((button) =>
+        button.addEventListener('click', () => openModal(button))
+      );
+      modal.querySelectorAll('[data-modal-close]').forEach((button) => button.addEventListener('click', closeModal));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !modal.hidden) closeModal();
+      });
+    }
+
+    /* ------------------------------------------ mobile sticky CTA bar */
+    const bar = page.querySelector('[data-sticky-bar]');
+    const bookingCard = page.querySelector('[data-booking]');
+    if (bar && bookingCard && 'IntersectionObserver' in window) {
+      const watch = new IntersectionObserver(([entry]) => { bar.hidden = entry.isIntersecting; }, { threshold: 0 });
+      watch.observe(bookingCard);
+    }
+
+    /* ------------------------------------------------------- lightbox */
+    const box = page.querySelector('[data-lightbox-box]');
+    const shots = JSON.parse(document.querySelector('[data-gallery-json]')?.textContent || '[]');
+    if (box && shots.length) {
+      const img = box.querySelector('[data-lightbox-img]');
+      const cap = box.querySelector('[data-lightbox-cap]');
+      let index = 0;
+      const show = (next) => {
+        index = (next + shots.length) % shots.length;
+        img.src = shots[index].src;
+        img.alt = shots[index].alt;
+        cap.textContent = `${shots[index].alt} — ${index + 1} of ${shots.length}`;
+      };
+      const open = (start) => { show(start); box.hidden = false; document.body.style.overflow = 'hidden'; };
+      const close = () => { box.hidden = true; document.body.style.overflow = ''; };
+      page.querySelectorAll('[data-lightbox]').forEach((button) =>
+        button.addEventListener('click', () => open(Number(button.dataset.lightbox)))
+      );
+      box.querySelectorAll('[data-lightbox-step]').forEach((button) =>
+        button.addEventListener('click', () => show(index + Number(button.dataset.lightboxStep)))
+      );
+      box.querySelector('[data-lightbox-close]')?.addEventListener('click', close);
+      box.addEventListener('click', (event) => { if (event.target === box) close(); });
+      document.addEventListener('keydown', (event) => {
+        if (box.hidden) return;
+        if (event.key === 'Escape') close();
+        if (event.key === 'ArrowRight') show(index + 1);
+        if (event.key === 'ArrowLeft') show(index - 1);
+      });
+    }
+  })();
+</script>
+
+<script is:inline>
+  /* The route map. Same approach as the circuit pages: Leaflet is fetched only when the
+     map is nearly on screen, the collapsed map is a preview that opens on click, and the
+     day list below drives it. A failed load costs nothing — the route is written out in
+     the itinerary and the stop list beside it. */
+  (() => {
+    const canvas = document.querySelector('[data-tour-map]');
+    if (!canvas) return;
+
+    const LEAFLET = {
+      css: { href: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=' },
+      js: { src: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' },
+    };
+    const load = (tag, attrs) => new Promise((resolve, reject) => {
+      const el = Object.assign(document.createElement(tag), attrs);
+      el.crossOrigin = 'anonymous';
+      el.onload = resolve;
+      el.onerror = reject;
+      document.head.appendChild(el);
+    });
+
+    const frame = canvas.closest('.td-map-frame');
+    const expandButton = document.querySelector('[data-map-expand]');
+    const expandLabel = document.querySelector('[data-map-expand-label]');
+    let started = false;
+    let mapInstance = null;
+    let fitRoute = null;
+    let syncInteraction = null;
+
+    const setExpanded = (open) => {
+      frame.classList.toggle('is-expanded', open);
+      expandButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+      expandLabel.textContent = open ? 'Close map' : 'Expand map';
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+      if (syncInteraction) syncInteraction();
+      if (mapInstance) requestAnimationFrame(() => { mapInstance.invalidateSize(); if (fitRoute) fitRoute(); });
+      if (!open) expandButton.focus();
+    };
+    expandButton.addEventListener('click', () => setExpanded(!frame.classList.contains('is-expanded')));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && frame.classList.contains('is-expanded')) setExpanded(false);
+    });
+
+    const start = async () => {
+      if (started) return;
+      started = true;
+      try {
+        await load('link', { rel: 'stylesheet', ...LEAFLET.css });
+        await load('script', LEAFLET.js);
+      } catch {
+        return;
+      }
+
+      const stops = JSON.parse(canvas.dataset.stops);
+      const points = stops.map((stop) => [stop.lat, stop.lng]);
+      const map = L.map(canvas, { tap: false });
+      mapInstance = map;
+
+      const openIfCollapsed = () => { if (!frame.classList.contains('is-expanded')) setExpanded(true); };
+      syncInteraction = () => {
+        const open = frame.classList.contains('is-expanded');
+        ['dragging', 'doubleClickZoom', 'touchZoom', 'boxZoom', 'scrollWheelZoom'].forEach((handler) => {
+          map[handler][open ? 'enable' : 'disable']();
+        });
+      };
+      syncInteraction();
+      map.on('click', openIfCollapsed);
+
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 16,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(map);
+      L.polyline(points, { color: '#1f5137', weight: 3, opacity: .9 }).addTo(map);
+
+      stops.forEach((stop, i) => {
+        const last = i === stops.length - 1;
+        L.marker([stop.lat, stop.lng], {
+          icon: L.divIcon({
+            className: '',
+            html: `<span class="td-map-pin${last ? ' is-end' : ''}">${stop.n}</span>`,
+            iconSize: [26, 26],
+            iconAnchor: [13, 13],
+          }),
+          keyboard: false,
+          zIndexOffset: last ? 1000 : 0,
+        }).addTo(map)
+          .on('click', openIfCollapsed)
+          .bindTooltip(`${stop.label} · ${stop.note}`, { direction: 'top', offset: [0, -12] });
+      });
+
+      fitRoute = () => map.fitBounds(L.latLngBounds(points), { padding: [40, 40] });
+      fitRoute();
+
+      // Selecting a day moves the map to that place; selecting the open day zooms back out.
+      const dayButtons = Array.from(document.querySelectorAll('.td-rail-day'));
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      dayButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const wasActive = button.classList.contains('is-active');
+          dayButtons.forEach((other) => other.classList.toggle('is-active', other === button));
+          if (wasActive) {
+            map.flyToBounds(L.latLngBounds(points), { padding: [40, 40], animate: !reduced.matches });
+          } else {
+            map.flyTo([Number(button.dataset.lat), Number(button.dataset.lng)], 9, { animate: !reduced.matches });
+          }
+        });
+      });
+    };
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) { io.disconnect(); start(); }
+      }, { rootMargin: '300px' });
+      io.observe(canvas);
+    } else {
+      start();
+    }
+  })();
+</script>
+</Layout>
