@@ -532,6 +532,1666 @@ const bestTimeArticles: Article[] = bestTimeGuides.map(bestTimeArticle);
 export const articles: Article[] = [
   ...bestTimeArticles,
   {
+    slug: 'bandhavgarh-tiger-safari-package',
+    title: 'Bandhavgarh Tiger Safari Package: Price, Stay, Jeep Safaris and Zones',
+    metaTitle: 'Bandhavgarh Tiger Safari Package: Price & Tours',
+    metaDescription:
+      'Compare Bandhavgarh tiger safari packages, prices, jeep safaris, stay options, zones and travel tips. Plan your wildlife trip with Wild Excursions.',
+    category: 'Bandhavgarh',
+    date: 'December 14, 2026',
+    readTime: '15 min read',
+    author: { name: 'Hardik Patel', role: 'Founder' },
+    excerpt:
+      'What a Bandhavgarh tiger safari package actually covers — jeep safaris, resort stay, meals and transfers — across four published itineraries from 2 days and 1 night to 5 days and 4 nights, plus which of the three core zones to book and how to avoid the usual booking mistakes.',
+    quickAnswer:
+      'A Bandhavgarh tiger safari package bundles <strong>accommodation, meals, jeep safaris, forest permits, guide services and transfers</strong> into one itinerary. Published prices run from <strong>₹12,800 per adult</strong> for 2 days, 1 night and 2 safaris to <strong>₹47,500</strong> for 5 days, 4 nights and 8 safaris. The reserve has three core tourism zones — <strong>Tala, Magadhi and Khitauli</strong> — plus buffer zones at Dhamokhar, Johila and Panpatha. The core season runs <strong>15 October to 30 June</strong>, and Umaria is the nearest railhead with Jabalpur the usual airport.',
+    factTable: {
+      caption:
+        'Package prices read from the Wild Excursions Bandhavgarh tour listing. Park facts cross-checked against the Madhya Pradesh Forest Department booking portal and the site’s own Bandhavgarh guides. Confirm prices, dates, zones and availability before payment.',
+      head: ['Quick fact', 'Detail'],
+      rows: [
+        ['Starting price', '₹12,800 per adult for the 2-day, 1-night Short Break with 2 jeep safaris'],
+        ['Longest package', '5 days, 4 nights with 8 jeep safaris, ₹47,500 per adult'],
+        ['Core tourism zones', 'Tala, Magadhi and Khitauli, each a separate permit'],
+        ['Buffer tourism zones', 'Dhamokhar, Johila and Panpatha, usually with lighter vehicle pressure'],
+        ['Core season', '15 October to 30 June'],
+        ['Weekly closure', 'Core afternoon safaris closed on Wednesdays, and on Holi and Diwali'],
+        ['Landscape', 'Sandstone cliffs, ravines and sal valleys below the Bandhavgarh fort'],
+        ['Why it is different', 'The most compact of the central Indian reserves, and among the densest tiger habitat in India'],
+        ['Nearest railhead', 'Umaria; Katni, Jabalpur and Shahdol are the alternatives'],
+        ['Nearest airport', 'Jabalpur, with Khajuraho a second option depending on the route'],
+        ['Booking authority', 'Madhya Pradesh Forest Department (forest.mponline.gov.in)'],
+      ],
+    },
+    image: bandhavgarhKolkataHero,
+    heroImages: [bandhavgarhKolkataHero, btBandhavgarh, bandhavgarhKolkataPark],
+    relatedLink: {
+      label: 'Plan my Bandhavgarh safari package',
+      href: '/customize-trip/',
+      text: 'Tell us your travel dates, group size, preferred zone and accommodation category, and the team will put together a Bandhavgarh itinerary with the stay, safari drives, meals and transfers that suit your trip.',
+    },
+    sections: [
+      {
+        paragraphs: [
+          'Planning a wildlife holiday in Madhya Pradesh? A Bandhavgarh tiger safari package brings jungle safaris, accommodation, local transfers and time in one of India’s best-known tiger reserves into a single booking.',
+          'Bandhavgarh sits in the Umaria district of Madhya Pradesh. It is the most compact of the central Indian reserves and among the densest tiger habitat anywhere in India — sandstone cliffs and ravines rising to a thousand-year-old hill fort, with sal valleys below. The short distances mean a single drive can cross several very different kinds of country.',
+          'Choosing a package is not only about comparing prices. The number of drives, your travel dates, zone availability, where the resort sits, the transfers and the time you have all shape the trip.',
+          'This guide covers package prices, trip durations, the core and buffer zones, the best time to visit, booking steps, travel routes and the mistakes worth avoiding.',
+        ],
+      },
+      {
+        heading: 'What Does a Bandhavgarh Tiger Safari Package Include?',
+        paragraphs: [
+          'A Bandhavgarh package can include accommodation, meals, jeep safaris, forest permits, guide services and transfers, depending on the itinerary. Wild Excursions lists four durations, from 2 days and 1 night with two drives up to 5 days and 4 nights with eight.',
+        ],
+        table: {
+          head: ['Package duration', 'Jeep safaris', 'Listed price per adult'],
+          rows: [
+            ['2 Days / 1 Night', '2', '₹12,800'],
+            ['3 Days / 2 Nights', '4', '₹24,490'],
+            ['4 Days / 3 Nights', '6', '₹35,190'],
+            ['5 Days / 4 Nights', '8', '₹47,500'],
+          ],
+        },
+      },
+      {
+        paragraphs: [
+          'These are the prices displayed on the Bandhavgarh tour listing at the time of research. Prices, discounts, departure dates, minimum group requirements and package configurations change. Confirm the final quotation and inclusions before paying.',
+        ],
+      },
+      {
+        heading: 'Why Choose Bandhavgarh for a Tiger Safari?',
+        paragraphs: [
+          'Bandhavgarh is compact, and that is the point. Sal-dominated woodland, mixed deciduous forest, grassland, hills and rocky terrain sit close together, so a single drive can move through more variety than a larger reserve offers in a day.',
+          'It also supports plenty beyond tigers:',
+        ],
+        list: [
+          'Bengal tiger',
+          'Indian leopard',
+          'Sloth bear',
+          'Indian wild dog (dhole)',
+          'Sambar deer',
+          'Chital (spotted deer)',
+          'Barking deer',
+          'Wild boar',
+          'Nilgai',
+          'Langur and rhesus macaque',
+          'Resident and migratory birds',
+        ],
+      },
+      {
+        paragraphs: [
+          'Sightings depend on natural animal movement, weather and habitat conditions. No tour operator can guarantee that a particular animal will appear on a drive.',
+        ],
+      },
+      {
+        heading: 'The Landscape and the Fort',
+        headingLevel: 3,
+        paragraphs: [
+          'The reserve takes its name from the Bandhavgarh fort, which sits on a hill inside the wider forest landscape and is around a thousand years old. Rocky hills, open meadows and forest routes make a varied setting for wildlife watching and photography, and the fort escarpment is the backdrop to a good deal of it.',
+        ],
+      },
+      {
+        heading: 'Bandhavgarh Tiger Safari Package Price and Duration',
+        paragraphs: [
+          'The right package depends on the time you can spend at the reserve and the number of drives you want. A short trip suits limited leave; a longer stay gives you more zones and more of the forest at different times of day.',
+        ],
+      },
+      {
+        heading: '2 Days / 1 Night — Bandhavgarh Short Break',
+        headingLevel: 3,
+        paragraphs: [
+          '<strong>₹12,800 per adult · 2 jeep safaris.</strong> A limited but practical introduction to the reserve.',
+          'It suits couples on a weekend trip, travellers with little time, visitors adding Bandhavgarh to a longer Madhya Pradesh route, and first-timers who want a brief look. If you are flying in from elsewhere in India, weigh whether the journey is worth two drives.',
+        ],
+      },
+      {
+        heading: '3 Days / 2 Nights — Bandhavgarh Tiger Safari',
+        headingLevel: 3,
+        paragraphs: [
+          '<strong>₹24,490 per adult · 4 jeep safaris.</strong> Four drives let you see both morning and afternoon conditions and give some flexibility on zones, subject to permits.',
+          'This is the balanced option for families, couples wanting a longer weekend, first-time visitors who want more than a sample, and wildlife enthusiasts.',
+        ],
+      },
+      {
+        heading: '4 Days / 3 Nights — Bandhavgarh Extended Safari',
+        headingLevel: 3,
+        paragraphs: [
+          '<strong>₹35,190 per adult · 6 jeep safaris.</strong> More time in the reserve, and easier to plan drives across the available zones rather than compressing everything into a day or two.',
+          'Useful for photographers, nature enthusiasts, anyone who prefers a slower itinerary, and visitors who want to spend real time watching the forest.',
+        ],
+      },
+      {
+        heading: '5 Days / 4 Nights — Bandhavgarh Grand Safari',
+        headingLevel: 3,
+        paragraphs: [
+          '<strong>₹47,500 per adult · 8 jeep safaris.</strong> The longest of the four, for serious wildlife enthusiasts and photographers who want an extended visit.',
+          'More drives mean more hours in the forest. They do not guarantee a tiger sighting.',
+        ],
+      },
+      {
+        heading: 'Which Bandhavgarh Package Should You Choose?',
+        headingLevel: 3,
+        paragraphs: [],
+        table: {
+          head: ['Traveller type', 'Suggested duration', 'Why it may suit you'],
+          rows: [
+            ['Short-break traveller', '2D / 1N', 'Two drives in a compact itinerary'],
+            ['First-time visitor', '3D / 2N', 'More time and four safari opportunities'],
+            ['Wildlife enthusiast', '4D / 3N', 'Six drives and a longer stay'],
+            ['Wildlife photographer', '4D / 3N or 5D / 4N', 'More chances at changing forest conditions'],
+            ['Extended holiday traveller', '5D / 4N', 'Eight drives and a slower schedule'],
+          ],
+        },
+      },
+      {
+        paragraphs: [
+          'The best option depends on your travel dates, budget, group size, interests and permit availability.',
+        ],
+      },
+      {
+        heading: 'Bandhavgarh Safari Zones: Tala, Magadhi, Khitauli and the Buffer',
+        paragraphs: [
+          'Bandhavgarh has three core tourism zones and three buffer zones, and each core zone is a separate permit. Which one you get shapes where you should stay.',
+        ],
+      },
+      {
+        heading: 'Tala Zone',
+        headingLevel: 3,
+        paragraphs: [
+          'Tala is the premium zone and the one everyone asks for: forest, meadows, rocky terrain and the fort views that made Bandhavgarh’s reputation.',
+          'That demand is the catch. For Tala in a holiday week you are booking months ahead, and permits are tight through the peak season.',
+        ],
+      },
+      {
+        heading: 'Magadhi Zone',
+        headingLevel: 3,
+        paragraphs: [
+          'Magadhi is a core zone of forest and grassland habitat, and it is less fought over than Tala. Animals and conditions vary by route and season, and it is worth considering when you are planning several drives rather than holding out for one zone.',
+        ],
+      },
+      {
+        heading: 'Khitauli Zone',
+        headingLevel: 3,
+        paragraphs: [
+          'Khitauli is the third core zone and, like Magadhi, usually easier to book than Tala.',
+          'Do not assume one zone reliably produces better sightings than another. Wildlife moves, and recent sightings do not predict future ones.',
+        ],
+      },
+      {
+        heading: 'Buffer Zones — Dhamokhar, Johila and Panpatha',
+        headingLevel: 3,
+        paragraphs: [
+          'Bandhavgarh’s buffer tourism zones are Dhamokhar, Johila and Panpatha, usually with lighter vehicle pressure than the core.',
+          'They are part of the same wildlife landscape and add options when core permits are gone or when they improve the schedule. Suitability depends on your dates, availability and the kind of drive you want.',
+          'Core and buffer permits are subject to forest department rules, operating schedules and availability. Confirm the permitted zone and entry gate on the official portal before travelling.',
+        ],
+      },
+      {
+        heading: 'Best Time to Visit Bandhavgarh for a Tiger Safari',
+        paragraphs: [
+          'The core season runs <strong>15 October to 30 June</strong>. Core afternoon safaris are also closed on Wednesdays, and on Holi and Diwali. Verify the current operating calendar before booking, since seasonal and administrative changes happen.',
+        ],
+      },
+      {
+        heading: 'October to November — Start of the Season',
+        headingLevel: 3,
+        paragraphs: [
+          'The forest reopens after the monsoon closure. The landscape is fresh and green, and temperatures are far more comfortable than the summer months. This suits travellers who want moderate weather and greener surroundings.',
+        ],
+      },
+      {
+        heading: 'December to February — Winter Season',
+        headingLevel: 3,
+        paragraphs: [
+          'Winter is the busiest period. Mornings are genuinely cold on an early departure — carry warm layers, gloves and a jacket, because an open Gypsy at dawn is colder than the forecast suggests.',
+          'It suits families, couples, first-time safari visitors, travellers who prefer cooler weather and birdwatchers.',
+        ],
+      },
+      {
+        heading: 'March to June — Summer Safaris',
+        headingLevel: 3,
+        paragraphs: [
+          'Summer brings heat and a drier forest. As water sources shrink, animal movement concentrates around what is left, which can make for interesting watching — though it guarantees nothing.',
+          'Prepare for the heat: suitable clothing, sun protection and drinking water as park rules permit.',
+        ],
+      },
+      {
+        heading: 'Which Month Is Best?',
+        headingLevel: 3,
+        paragraphs: [
+          'No month guarantees a tiger. Choose October to February if comfortable weather matters most; choose March to June if you can handle the heat and prefer the drier season. Zone and accommodation availability should weigh into the decision too.',
+        ],
+      },
+      {
+        heading: 'What to Expect on a Bandhavgarh Jeep Safari',
+        paragraphs: [
+          'Safaris run in regulated morning and afternoon slots, each following forest department rules on entry, routes, vehicles, guides and exit times. A drive involves:',
+        ],
+        list: [
+          'Reaching the designated meeting point before the reporting time.',
+          'Completing the permit and identity checks.',
+          'Entering through the allocated gate.',
+          'Following approved routes with the authorised guide and driver.',
+          'Watching wildlife and habitat without disturbing anything.',
+          'Leaving the reserve within the prescribed time.',
+        ],
+      },
+      {
+        paragraphs: [
+          'Entry and exit timings change by month and are published by the forest department, with separate schedules for October–November, December–January, February–March and April–June. Check the schedule for your actual date.',
+          'Morning drives bring cooler air and the early light. Afternoon drives give different light, temperature and movement, which photographers often prefer. Neither slot guarantees a sighting.',
+        ],
+      },
+      {
+        heading: 'How Many Jeep Safaris Should You Book in Bandhavgarh?',
+        paragraphs: [
+          'Match the number of drives to your time and expectations:',
+        ],
+        list: [
+          '<strong>2 safaris:</strong> a short wildlife break.',
+          '<strong>4 safaris:</strong> the balanced option for a first visit.',
+          '<strong>6 safaris:</strong> for visitors who want a longer wildlife experience.',
+          '<strong>8 safaris:</strong> for serious enthusiasts and photographers.',
+        ],
+      },
+      {
+        paragraphs: [
+          'More drives mean more time in the forest. They do not guarantee a tiger or any specific encounter.',
+        ],
+      },
+      {
+        heading: 'How to Reach Bandhavgarh National Park',
+        paragraphs: [
+          'Bandhavgarh is in the Umaria district of Madhya Pradesh, with the main tourism area accessed through Tala.',
+        ],
+      },
+      {
+        heading: 'By Air',
+        headingLevel: 3,
+        paragraphs: [
+          'Jabalpur Airport is the usual choice, with a road transfer onward. Khajuraho is a second option depending on flight availability and your wider route. Plan the road journey in advance — the airport-to-resort transfer takes several hours.',
+        ],
+      },
+      {
+        heading: 'By Train',
+        headingLevel: 3,
+        paragraphs: [
+          'Umaria is the nearest railhead and the one most visitors use. Katni Junction, Jabalpur and Shahdol are the alternatives. The right station depends on your train route, arrival time and where you are staying.',
+        ],
+      },
+      {
+        heading: 'By Road',
+        headingLevel: 3,
+        paragraphs: [
+          'Bandhavgarh is reachable by road from Umaria, Katni and Jabalpur. Private taxis and pre-arranged transfers are the practical options for a direct journey.',
+          'Before booking a train or flight, confirm the resort location and the transfer arrangements, including exact pickup and drop points.',
+        ],
+      },
+      {
+        heading: 'Accommodation for a Bandhavgarh Safari Package',
+        paragraphs: [
+          'A convenient location cuts travel time to the reporting point and makes early departures bearable. Stay categories across the Bandhavgarh options include Deluxe, Semi-Luxury and Luxury. Confirm the actual resort, room category, meal plan and availability in the final quotation.',
+        ],
+      },
+      {
+        heading: 'How to Choose the Right Resort',
+        headingLevel: 3,
+        paragraphs: [
+          'Work through these before you commit:',
+        ],
+        list: [
+          '<strong>Distance from the gate:</strong> check which gate your permit uses and how far the resort sits from the meeting point.',
+          '<strong>Room comfort:</strong> pick a category that matches your budget and needs.',
+          '<strong>Meals:</strong> confirm whether breakfast, lunch, dinner and refreshments are included.',
+          '<strong>Transfers:</strong> ask whether pickup and drop from Umaria station, Jabalpur airport or another point is included.',
+          '<strong>Safari schedule:</strong> make sure the stay and transfers actually support an early-morning departure.',
+        ],
+      },
+      {
+        heading: 'What to Confirm in the Package',
+        paragraphs: [
+          'Inclusions differ by itinerary and configuration. Before paying, get a written list covering:',
+        ],
+        table: {
+          head: ['Package component', 'What to confirm'],
+          rows: [
+            ['Accommodation', 'Resort name, room category and number of nights'],
+            ['Meals', 'Breakfast, lunch, dinner and refreshments'],
+            ['Jeep safaris', 'Number of drives included'],
+            ['Safari permits', 'Whether the forest entry permit is included'],
+            ['Guide and driver', 'Whether authorised guide and vehicle charges are covered'],
+            ['Transfers', 'Pickup and drop-off locations'],
+            ['Local transport', 'Transfers between the resort and the safari gates'],
+            ['Taxes and fees', 'Applicable taxes and any additional charges'],
+          ],
+        },
+      },
+      {
+        paragraphs: [
+          'Do not assume every package includes all of these. Ask too whether any charges are payable directly at the gate.',
+        ],
+      },
+      {
+        heading: 'How to Book a Bandhavgarh Safari Package',
+        paragraphs: [
+          'Permits are regulated by the Madhya Pradesh Forest Department. An operator can coordinate the trip, but forest entry remains subject to official permit rules and availability.',
+        ],
+        list: [
+          '<strong>Select your travel dates,</strong> allowing for the seasonal operating period and the duration you want.',
+          '<strong>Decide the number of drives</strong> — two, four, six or eight — against the itinerary and your budget.',
+          '<strong>Check zone availability</strong> for Tala, Magadhi, Khitauli and the buffer zones on your dates. Do not make travel arrangements on an assumed zone allocation.',
+          '<strong>Complete the permit booking</strong> through the official Madhya Pradesh Forest Department portal.',
+          '<strong>Confirm accommodation and transfers</strong> once the safari arrangements are settled.',
+          '<strong>Carry the required photo identity document,</strong> with details matching the permit.',
+          '<strong>Follow park regulations:</strong> arrive on time, follow the guide, stay in the vehicle and do not disturb wildlife.',
+        ],
+      },
+      {
+        heading: 'Wildlife Photography in Bandhavgarh',
+        paragraphs: [
+          'The varied landscape within short distances makes Bandhavgarh strong for photography — cliffs, meadows and sal valleys in one drive. A longer itinerary gives you more habitats and more light.',
+        ],
+      },
+      {
+        heading: 'Equipment to Consider',
+        headingLevel: 3,
+        paragraphs: [],
+        list: [
+          'DSLR or mirrorless body.',
+          'A telephoto lens for wildlife.',
+          'A standard zoom for forest landscapes.',
+          'Spare batteries and memory cards.',
+          'A cleaning kit.',
+          'Binoculars.',
+          'Camera support, where permitted.',
+        ],
+      },
+      {
+        heading: 'Practical Photography Rules',
+        headingLevel: 3,
+        paragraphs: [],
+        list: [
+          '<strong>Settings:</strong> early and late light needs adjustments to shutter speed, aperture and ISO.',
+          '<strong>Keep your distance:</strong> never ask a driver or guide to approach an animal beyond permitted routes or safe distances.',
+          '<strong>Stay quiet:</strong> do not shout, whistle or use artificial sounds to draw wildlife.',
+          '<strong>Respect other visitors:</strong> do not block other vehicles or spoil their drive.',
+          '<strong>Follow forest rules:</strong> photography and equipment restrictions apply. Check current regulations before the trip.',
+        ],
+      },
+      {
+        heading: 'Is Bandhavgarh Suitable for Families and First-Time Visitors?',
+        paragraphs: [
+          'Yes, provided the itinerary fits the group. A shorter package suits families who want something manageable; a longer stay suits visitors who want several drives. Before booking, weigh:',
+        ],
+        list: [
+          'Children’s ages and travel comfort.',
+          'Early-morning departures.',
+          'Road transfer duration.',
+          'Resort facilities.',
+          'Meal requirements.',
+          'Weather.',
+          'The number of drives.',
+          'Child and permit rules that apply.',
+        ],
+      },
+      {
+        paragraphs: [
+          'A safari is an outdoor experience, not a controlled sightseeing activity. Children should know that animals may not appear on every drive, and that silence and patience are part of it.',
+        ],
+      },
+      {
+        heading: 'Sample 3 Days / 2 Nights Bandhavgarh Itinerary',
+        paragraphs: [
+          'Illustrative only. Actual slots, routes, transfers and meal timings depend on the confirmed booking.',
+        ],
+      },
+      {
+        heading: 'Day 1 — Arrival and Afternoon Safari',
+        headingLevel: 3,
+        paragraphs: [],
+        list: [
+          'Arrive at the agreed railway station or airport.',
+          'Transfer to the pre-booked accommodation.',
+          'Check in and have lunch, depending on arrival time.',
+          'First jeep safari, if the permit and arrival schedule allow.',
+          'Return to the resort for dinner and overnight stay.',
+        ],
+      },
+      {
+        heading: 'Day 2 — Morning and Afternoon Safaris',
+        headingLevel: 3,
+        paragraphs: [],
+        list: [
+          'Early departure for the morning safari.',
+          'Return to the resort for breakfast.',
+          'Rest and lunch through the middle of the day.',
+          'Afternoon safari.',
+          'Return for dinner and overnight stay.',
+        ],
+      },
+      {
+        heading: 'Day 3 — Morning Safari and Departure',
+        headingLevel: 3,
+        paragraphs: [],
+        list: [
+          'Final safari, if the package and permit schedule include it.',
+          'Return for breakfast and checkout.',
+          'Transfer to the agreed railway station or airport.',
+          'Continue your onward journey.',
+        ],
+      },
+      {
+        paragraphs: [
+          'A four-safari package needs its exact allocation confirmed against your travel dates. Do not assume every three-day itinerary runs identical timings or includes the same arrival and departure transfers.',
+        ],
+      },
+      {
+        heading: 'Common Mistakes to Avoid When Booking',
+        paragraphs: [
+          'A little planning prevents most of the expense and confusion:',
+        ],
+        list: [
+          '<strong>Booking accommodation before checking safari availability.</strong> A resort booking does not come with a permit. Check the permit position before committing to non-refundable travel.',
+          '<strong>Choosing on headline price alone.</strong> Compare the number of drives, accommodation category, meals, permits and transfers.',
+          '<strong>Assuming a tiger sighting.</strong> Bandhavgarh is dense tiger habitat, but animals move freely. No ethical operator guarantees a sighting.',
+          '<strong>Ignoring the distance from the gate.</strong> An attractive resort can be the wrong choice for your assigned gate.',
+          '<strong>Planning a tight arrival.</strong> Allow for road transfers and check-in; a delayed train affects whether you make the reporting point.',
+          '<strong>Skipping the cancellation policy.</strong> Get cancellation, rescheduling and refund terms in writing before paying.',
+        ],
+      },
+      {
+        heading: 'Responsible Wildlife Tourism in Bandhavgarh',
+        paragraphs: [],
+        list: [
+          'Never feed wild animals.',
+          'Do not litter inside or around the reserve.',
+          'Avoid shouting, playing music or making sudden noises.',
+          'Do not approach or chase wildlife.',
+          'Follow the instructions of authorised guides and forest staff.',
+          'Stay inside the permitted vehicle.',
+          'Do not use flash photography where it is prohibited.',
+          'Respect other visitors and the environment.',
+          'Follow all entry, exit and route restrictions.',
+          'Never pressure a guide or driver to break park rules for a photograph.',
+        ],
+      },
+      {
+        heading: 'Why Plan Your Bandhavgarh Safari with Wild Excursions?',
+        paragraphs: [
+          'Wild Excursions runs a Bandhavgarh safari package as a planned trip rather than a booking confirmation and a set of directions. Every package below is built the same way:',
+        ],
+        list: [
+          'Permits booked on the official portal for the gate and shift agreed with you, on the day the 120-day window opens rather than whenever it is remembered.',
+          'A naturalist who works that reserve season after season, not a driver with a checklist.',
+          'Stay, meals, park fees, guide fees and airport or railway transfers quoted as one figure, with nothing added at the gate.',
+          'A day-wise plan sent before you pay, so you can see which drive sits where.',
+          'Shared or private jeeps, your choice, and the group size told to you before you commit.',
+          'Rated 4.8 on Tripadvisor and 4.9 on Google by guests who have travelled with us.',
+          'Straight talk about Tala: it is the zone everyone asks for, which is exactly why we book it months ahead or tell you to take Magadhi instead.',
+        ],
+      },
+      {
+        heading: 'Plan Your Bandhavgarh Tiger Safari with Wild Excursions',
+        paragraphs: [
+          'Send us your dates and the number of drives you want, and we will come back with a day-wise plan, the zones we would book and one price per person, before any money moves.',
+          'Bandhavgarh fills earlier than any other central Indian reserve for holiday weeks. If you are travelling around Christmas, New Year or Holi, write in before the 120-day window opens rather than after.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'What is the price of a Bandhavgarh tiger safari package?',
+        answer:
+          'Wild Excursions currently lists Bandhavgarh packages from ₹12,800 per adult for 2 days and 1 night with two jeep safaris. The longer options are ₹24,490 for 3 days and 2 nights, ₹35,190 for 4 days and 3 nights, and ₹47,500 for 5 days and 4 nights. Confirm current pricing and inclusions before booking.',
+      },
+      {
+        question: 'How many days are enough for a Bandhavgarh safari?',
+        answer:
+          'A 2-day, 1-night trip works for a short visit. A 3-day, 2-night itinerary with four drives is the more balanced option for most first-time visitors. Wildlife enthusiasts and photographers tend to prefer four or five days.',
+      },
+      {
+        question: 'Which is the best safari zone in Bandhavgarh?',
+        answer:
+          'Tala, Magadhi and Khitauli are the three core tourism zones; Dhamokhar, Johila and Panpatha are the buffer zones. Tala is the premium zone and the one everyone asks for, which is exactly why it is hardest to book — for a holiday week you are booking months ahead. The best choice depends on permit availability and your dates. No zone guarantees a tiger sighting.',
+      },
+      {
+        question: 'What is the best time for a tiger safari in Bandhavgarh?',
+        answer:
+          'The core season runs 15 October to 30 June. October to February is cooler and greener; March to June is hotter and drier, when shrinking water sources concentrate animal movement. Core afternoon safaris are closed on Wednesdays, and on Holi and Diwali. Confirm current operating dates before booking.',
+      },
+      {
+        question: 'Are jeep safaris included in Bandhavgarh tour packages?',
+        answer:
+          'Yes, and the number depends on the package: the published options include two, four, six and eight jeep safaris across the 2-, 3-, 4- and 5-day itineraries. Check the final itinerary to confirm the exact number.',
+      },
+      {
+        question: 'Is accommodation included in a Bandhavgarh safari package?',
+        answer:
+          'Accommodation is included in the stay-based package options, with Deluxe, Semi-Luxury and Luxury categories available. Confirm the resort name, room category, number of nights and meal plan before payment.',
+      },
+      {
+        question: 'How do I reach Bandhavgarh National Park?',
+        answer:
+          'Umaria is the nearest railhead, with Katni Junction, Jabalpur and Shahdol as alternatives. Jabalpur is the usual airport, and Khajuraho a second option depending on your route. The remaining journey is by road, usually a taxi or pre-arranged transfer, and it takes several hours from the airport.',
+      },
+      {
+        question: 'Can I book a Bandhavgarh safari online?',
+        answer:
+          'Yes. Permits are checked and booked through the official Madhya Pradesh Forest Department portal at forest.mponline.gov.in. Availability and booking rules depend on the date and permit category.',
+      },
+      {
+        question: 'Are tiger sightings guaranteed in Bandhavgarh?',
+        answer:
+          'No. Bandhavgarh is among the densest tiger habitat in India, but tigers are wild animals and sightings depend on natural movement and forest conditions. No safari operator can ethically guarantee one.',
+      },
+      {
+        question: 'Is Bandhavgarh suitable for wildlife photography?',
+        answer:
+          'Yes. Because the reserve is compact, a single drive can cross sandstone cliffs, ravines, meadows and sal valleys, which gives you more varied backgrounds than a larger park does in the same time. A longer itinerary with more drives gives more opportunities, though conditions stay unpredictable.',
+      },
+      {
+        question: 'Are morning and evening safaris available?',
+        answer:
+          'Bandhavgarh runs regulated morning and afternoon sessions through the season. Entry and exit times change by month, with separate schedules for October–November, December–January, February–March and April–June, published by the forest department.',
+      },
+      {
+        question: 'How early should I book a Bandhavgarh safari?',
+        answer:
+          'As early as practical, especially with fixed dates or a preferred zone. Permits are limited and popular dates fill quickly — for Tala in a holiday week, months ahead. Check the official portal for current advance booking rules.',
+      },
+      {
+        question: 'What is the difference between core and buffer safaris in Bandhavgarh?',
+        answer:
+          'The core zones are Tala, Magadhi and Khitauli, each a separate permit. The buffer zones — Dhamokhar, Johila and Panpatha — usually carry lighter vehicle pressure and can be a good option when core permits are gone. Access, availability and entry arrangements differ, so check the zone named on your confirmed permit.',
+      },
+    ],
+  },
+  {
+    slug: 'kanha-national-park-safari-package',
+    title: 'Kanha National Park Safari Package: Price, Stay, Jeep Safaris and Zones',
+    metaTitle: 'Kanha National Park Safari Package | Price & Tours',
+    metaDescription:
+      'Book a Kanha National Park safari package with resort stay, jeep safaris and meals. Compare 2 to 5-day wildlife tours, zones and prices with Wild Excursions.',
+    category: 'Kanha',
+    date: 'December 14, 2026',
+    readTime: '14 min read',
+    author: { name: 'Hardik Patel', role: 'Founder' },
+    excerpt:
+      'What a Kanha safari package actually covers — jeep safaris, resort stay, meals and Jabalpur transfers — across four published itineraries from 2 days and 1 night to 5 days and 4 nights, plus which of the four core zones to book and when the reserve is open.',
+    quickAnswer:
+      'A Kanha National Park safari package bundles <strong>resort accommodation, jeep safaris, meals, forest permits and Jabalpur transfers</strong> into one itinerary. Published prices run from <strong>₹12,800 per person</strong> for 2 days, 1 night and 2 safaris to <strong>₹47,500</strong> for 5 days, 4 nights and 8 safaris. The reserve has four core tourism zones — <strong>Kanha, Kisli, Mukki and Sarhi</strong> — plus buffer areas at Khatia, Khapa and Sijhora. The core season runs <strong>15 October to 30 June</strong>, and Jabalpur is the usual gateway at roughly four hours by road.',
+    factTable: {
+      caption:
+        'Package prices read from the Wild Excursions Kanha tour listing. Park facts from the Madhya Pradesh Forest Department’s Kanha brochure. Confirm prices, dates, zones and availability before payment.',
+      head: ['Quick fact', 'Detail'],
+      rows: [
+        ['Starting price', '₹12,800 per person for the 2-day, 1-night package with 2 jeep safaris'],
+        ['Longest package', '5 days, 4 nights with 8 jeep safaris, ₹47,500 per person'],
+        ['Core tourism zones', 'Kanha, Kisli, Mukki and Sarhi, each with zone-specific permits'],
+        ['Buffer tourism areas', 'Khatia, Khapa and Sijhora'],
+        ['Adjoining sanctuary', 'Phen Sanctuary, included in the wider tourism-zone information'],
+        ['Core season', '15 October to 30 June, per the MP Forest Department’s Kanha brochure'],
+        ['Landscape', 'Sal forest, bamboo and the open grassland maidans Kanha is known for'],
+        ['Signature species', 'Hard-ground barasingha, a swamp deer found nowhere else on earth'],
+        ['Gateway', 'Jabalpur, about four hours by road'],
+        ['Booking authority', 'Madhya Pradesh Forest Department online booking portal'],
+      ],
+    },
+    image: kanhaMeadow,
+    heroImages: [kanhaMeadow, indiaBarasingha, kanhaCamp],
+    relatedLink: {
+      label: 'Plan my Kanha safari package',
+      href: '/customize-trip/',
+      text: 'Tell us your travel dates, group size, preferred zone and accommodation category, and the team will put together a Kanha itinerary with the stay, safari drives, meals and transfers that suit your trip.',
+    },
+    sections: [
+      {
+        paragraphs: [
+          'A Kanha National Park safari package is a straightforward way to plan a wildlife holiday in Madhya Pradesh, combining jeep safaris, accommodation and travel arrangements into one itinerary rather than three separate bookings.',
+          'Kanha is the largest reserve in central India and the one that feels least enclosed. Vast sal forest opens into the grassland maidans that make its reputation, and it is the last stronghold of the hard-ground barasingha, a swamp deer found nowhere else on earth. It also holds tigers, leopards, gaur, dhole, several deer species and a long bird list.',
+          'The reserve has four core tourism zones and several buffer areas, and the gate named on your permit should decide where you stay — not the other way round.',
+          'This guide covers package prices, safari counts, accommodation, the zones, the best time to visit, travel routes and the checks worth making before you pay.',
+        ],
+      },
+      {
+        heading: 'What Is Included in a Kanha National Park Safari Package?',
+        paragraphs: [
+          'A Kanha package generally combines accommodation, meals, jeep safaris, forest permits, guide charges and transfers. Exact inclusions depend on the itinerary and the accommodation category.',
+          'Check the final inclusions rather than assuming every service appears in every quotation.',
+        ],
+      },
+      {
+        heading: 'Jeep Safari and Forest Permit',
+        headingLevel: 3,
+        paragraphs: [
+          'Jeep safaris are how most visitors experience Kanha’s forests and grasslands. A safari arrangement generally involves:',
+        ],
+        list: [
+          'A permitted safari vehicle.',
+          'A forest entry permit for the selected zone and shift.',
+          'An authorised forest guide.',
+          'A scheduled morning or afternoon drive.',
+          'Entry through the gate named on the confirmed permit.',
+        ],
+      },
+      {
+        paragraphs: [
+          'Zone and shift availability depends on the forest department’s booking system, and permits are issued per zone. A tour operator can coordinate the arrangements; it cannot guarantee a particular animal sighting.',
+        ],
+      },
+      {
+        heading: 'Resort Accommodation',
+        headingLevel: 3,
+        paragraphs: [
+          'Where you stay matters here more than at most reserves, because morning safaris start early and Kanha covers a lot of ground. Depending on the package and availability, accommodation may be offered as:',
+        ],
+        list: [
+          'Deluxe stay: a comfortable room with the essentials.',
+          'Semi-luxury stay: more comfort and more resort facilities.',
+          'Luxury stay: a higher accommodation category.',
+        ],
+      },
+      {
+        paragraphs: [
+          'Consider the resort’s location alongside the confirmed gate. Kanha is spread across a large forest landscape, and a property that is convenient for Khatia may involve a long pre-dawn drive to reach Mukki.',
+        ],
+      },
+      {
+        heading: 'Meals and Transfers',
+        headingLevel: 3,
+        paragraphs: [
+          'Meal and transfer arrangements vary by itinerary. The published Wild Excursions Kanha pages show accommodation, meals and transfer options, including return air-conditioned cab transfers between the nearest airport or railway station and the resort when that option is selected.',
+          'Before confirming, check:',
+        ],
+        list: [
+          'Whether breakfast, lunch, high tea and dinner are included.',
+          'Whether a packed breakfast is provided for early safaris.',
+          'Whether airport or railway station pickup and drop are included.',
+          'Whether local transfers between the resort and the gate are included.',
+          'Whether transfers are private or shared.',
+          'Which personal expenses and extra food orders sit outside the package.',
+        ],
+      },
+      {
+        heading: 'Kanha National Park Safari Package Price and Duration',
+        paragraphs: [
+          'The cost of a Kanha holiday depends on the number of nights, the jeep safaris, accommodation category, travel dates, group size and transfer requirements.',
+          'Wild Excursions currently lists these package options on its Kanha tour page.',
+        ],
+      },
+      {
+        heading: 'Compare Kanha Safari Packages by Duration and Price',
+        headingLevel: 3,
+        paragraphs: [],
+        table: {
+          head: ['Package duration', 'Jeep safaris', 'Displayed price per person'],
+          rows: [
+            ['2 Days / 1 Night', '2', '₹12,800'],
+            ['3 Days / 2 Nights', '4', '₹24,290'],
+            ['4 Days / 3 Nights', '6', '₹35,600'],
+            ['5 Days / 4 Nights', '8', '₹47,500'],
+          ],
+        },
+      },
+      {
+        paragraphs: [
+          'These are the displayed website prices when this article was prepared. Promotional offers, departure dates, availability and final quotations change. Confirm the applicable price, the minimum group size, the accommodation category and the inclusions before making payment.',
+        ],
+      },
+      {
+        heading: '2 Days and 1 Night Kanha Safari Package',
+        headingLevel: 3,
+        paragraphs: [
+          'A 2-day, 1-night package includes two jeep safaris. It is a brief introduction to the reserve, and the short duration leaves little room if your journey is long or you want to see more than one part of the forest.',
+          'It may suit travellers coming from nearby, visitors adding Kanha to a longer Madhya Pradesh trip, and people with limited leave. If you are travelling from another part of India, weigh whether the journey is worth only two drives.',
+        ],
+      },
+      {
+        heading: '3 Days and 2 Nights Kanha Safari Package',
+        headingLevel: 3,
+        paragraphs: [
+          'A 3-day, 2-night package gives four jeep safaris, and it is the format most first-time visitors should pick. Four drives leave room to work more than one zone, follow up on what the previous evening showed, and still have time between drives.',
+          'It suits first-time Kanha visitors, couples on a short wildlife break, families with a few days, and anyone who wants more than a sample.',
+        ],
+      },
+      {
+        heading: '4 Days and 3 Nights Kanha Extended Safari Package',
+        headingLevel: 3,
+        paragraphs: [
+          'A 4-day, 3-night package includes six jeep safaris. The extra drives buy time in the grasslands and more flexibility to plan different zones, subject to permit availability.',
+          'This suits wildlife enthusiasts and photographers travelling a considerable distance who want more than a short visit.',
+        ],
+      },
+      {
+        heading: '5 Days and 4 Nights Kanha Grand Safari Package',
+        headingLevel: 3,
+        paragraphs: [
+          'The 5-day, 4-night Grand Safari includes eight jeep safaris. It is built for travellers who want to spend time in the reserve rather than fit it into a break, and Kanha’s scale rewards that: eight drives is enough to learn how the maidans work through a day.',
+          'More drives mean more hours in the forest. They do not guarantee a tiger or any particular encounter.',
+        ],
+      },
+      {
+        heading: 'Which Safari Zone Should You Choose in Kanha National Park?',
+        paragraphs: [
+          'The Madhya Pradesh Forest Department lists four core tourism zones — <strong>Kanha, Kisli, Mukki and Sarhi</strong> — and buffer tourism areas including Khatia, Khapa and Sijhora. Phen Sanctuary sits within the wider tourism-zone information.',
+          'The zone and gate on your permit should drive your accommodation and transfer planning.',
+        ],
+      },
+      {
+        heading: 'Kanha Zone',
+        headingLevel: 3,
+        paragraphs: [
+          'The Kanha zone covers forest and open grassland, and it is the one most associated with the meadows and with barasingha habitat. Confirm the entry gate named on the permit and the road distance from your accommodation.',
+        ],
+      },
+      {
+        heading: 'Kisli Zone',
+        headingLevel: 3,
+        paragraphs: [
+          'Kisli is a core zone within the same forest and grassland system, usually entered from the Khatia side. It is worth considering when you are planning drives around permit availability rather than around a single preferred zone.',
+        ],
+      },
+      {
+        heading: 'Mukki Zone',
+        headingLevel: 3,
+        paragraphs: [
+          'Mukki is the core zone on the southern side of the reserve. Pay attention to resort location and road transfers here: a stay near another gate can mean a considerably longer pre-dawn drive to the reporting point.',
+        ],
+      },
+      {
+        heading: 'Sarhi Zone',
+        headingLevel: 3,
+        paragraphs: [
+          'Sarhi is the fourth core tourism zone, with its own entry arrangements. Confirm the correct gate and the accommodation location before booking.',
+        ],
+      },
+      {
+        heading: 'Buffer Zones — Khatia, Khapa and Sijhora',
+        headingLevel: 3,
+        paragraphs: [
+          'Kanha’s buffer tourism areas are Khatia, Khapa and Sijhora, and they add route options across a multi-day trip.',
+          'Buffer safaris are distinct from core-zone drives. Routes, entry arrangements and availability differ, and a core permit and a buffer permit are not interchangeable. Check the zone on the official booking portal.',
+        ],
+      },
+      {
+        heading: 'How to Select the Right Zone for Your Trip',
+        headingLevel: 3,
+        paragraphs: [
+          'No single zone is automatically best. Work through it in this order:',
+        ],
+        list: [
+          'Check permit availability for your travel dates.',
+          'Confirm the entry gate tied to the selected zone.',
+          'Compare the resort’s road distance from that gate.',
+          'Decide whether you want several drives in one area or a spread across zones.',
+          'Confirm the local transfer arrangements with your package provider.',
+        ],
+      },
+      {
+        paragraphs: [
+          'Base the decision on availability, logistics and what you want from the trip — not on a claim that one zone guarantees a tiger.',
+        ],
+      },
+      {
+        heading: 'Best Time to Book a Kanha National Park Safari Package',
+        paragraphs: [
+          'Kanha’s core zones run from <strong>15 October to 30 June</strong>, the window the Madhya Pradesh Forest Department’s own Kanha brochure gives. Weather and forest conditions change a lot across that span.',
+        ],
+      },
+      {
+        heading: 'October to February — Cooler Weather, Green Landscapes',
+        headingLevel: 3,
+        paragraphs: [
+          'The months after the monsoon bring cooler temperatures and a green forest. This period suits families, first-time visitors, nature enthusiasts, birdwatchers and anyone who would rather avoid heat.',
+          'Early-morning drives on the maidans are genuinely cold through December and January. Carry proper warm layers — an open Gypsy at 6:00 am is colder than the forecast suggests.',
+        ],
+      },
+      {
+        heading: 'March to April — Warmer Days, Drying Forest',
+        headingLevel: 3,
+        paragraphs: [
+          'Temperatures climb and the forest dries out. Carry sun protection and expect warmer drives. For many visitors this is the start of the better sighting window, as cover thins and water becomes scarcer.',
+        ],
+      },
+      {
+        heading: 'May to June — Hot Weather, Dry Forest',
+        headingLevel: 3,
+        paragraphs: [
+          'May and June are hot in central India. Changing vegetation and water availability concentrate wildlife activity, though sightings stay unpredictable. Plan for the heat, stay hydrated and follow the guide.',
+        ],
+      },
+      {
+        heading: 'July to September — Core Closed',
+        headingLevel: 3,
+        paragraphs: [
+          'The core season closes after 30 June for the monsoon. Do not assume regular core-zone jeep safaris operate in this window. Check the official forest department portal for current opening dates and closure notices.',
+        ],
+      },
+      {
+        heading: 'How to Reach Kanha National Park',
+        paragraphs: [
+          'Jabalpur is the main gateway for Kanha, at roughly four hours by road. The most suitable airport or station depends on your entry gate, your accommodation and the onward route.',
+        ],
+      },
+      {
+        heading: 'By Air — Jabalpur Airport',
+        headingLevel: 3,
+        paragraphs: [
+          'Jabalpur Airport is the usual arrival point. From there it is a road transfer to the resort. Confirm the transfer duration and pickup schedule before booking flights.',
+        ],
+      },
+      {
+        heading: 'By Train — Jabalpur Railway Station',
+        headingLevel: 3,
+        paragraphs: [
+          'Jabalpur Railway Station connects to most parts of India, with a road transfer onward to the resort. Keep enough time between your train arrival and any scheduled safari.',
+        ],
+      },
+      {
+        heading: 'By Road — Private Vehicle or Arranged Transfer',
+        headingLevel: 3,
+        paragraphs: [
+          'Kanha can be reached by road from nearby cities and towns. If your package includes transfers, confirm:',
+        ],
+        list: [
+          'Pickup and drop points.',
+          'The vehicle type.',
+          'Whether the cab is private or shared.',
+          'Whether both-way transfers are included.',
+          'Local transfers to the safari gate.',
+          'Any charges for changing the transfer plan.',
+        ],
+      },
+      {
+        paragraphs: [
+          'Do not book a flight or train that departs soon after your final safari. Allow for the drive back to Jabalpur.',
+        ],
+      },
+      {
+        heading: 'What Wildlife Can You See in Kanha National Park?',
+        paragraphs: [
+          'Kanha matters for the hard-ground barasingha above all, and it is one of central India’s significant tiger landscapes.',
+        ],
+      },
+      {
+        heading: 'Hard-Ground Barasingha',
+        headingLevel: 3,
+        paragraphs: [
+          'The hard-ground barasingha, or swamp deer, is Kanha’s conservation story and is found nowhere else on earth. The grassland maidans are its habitat, and seeing a herd grazing the same meadows the tigers hunt is, for many visitors, the point of coming here.',
+        ],
+      },
+      {
+        heading: 'Bengal Tiger and Indian Leopard',
+        headingLevel: 3,
+        paragraphs: [
+          'The tiger is what most visitors come for, and a drive gives you habitat, alarm calls and the chance of an encounter — never a promise of one, whatever the number of safaris booked. Leopards are present and elusive; sightings depend on natural movement and conditions.',
+        ],
+      },
+      {
+        heading: 'Gaur, Deer and Dhole',
+        headingLevel: 3,
+        paragraphs: [
+          'Kanha supports gaur, sambar and chital, which is what sustains the predators. The dhole, or Indian wild dog, hunts in packs and is one of the more memorable things to come across in these forests.',
+          'Visitors also encounter langur, wild pig, jackal, reptiles and a wide range of birds, with activity varying by season and route. A worthwhile safari is not judged only on whether a tiger appears — the maidans, the birdlife and the scale of the place are the trip.',
+        ],
+      },
+      {
+        heading: 'How Many Jeep Safaris Should You Book in Kanha?',
+        paragraphs: [
+          'The right number depends on your travel time, budget and interests.',
+        ],
+        table: {
+          head: ['Traveller type', 'Suggested safari planning'],
+          rows: [
+            ['Short weekend visitor', '2 jeep safaris'],
+            ['First-time visitor', '4 jeep safaris'],
+            ['Wildlife enthusiast', '4–6 jeep safaris'],
+            ['Wildlife photographer', '6–8 jeep safaris, subject to availability'],
+            ['Family holiday', '2–4 jeep safaris, depending on travel pace'],
+          ],
+        },
+      },
+      {
+        paragraphs: [
+          'These are planning suggestions, not official recommendations or any promise of a sighting. If you are travelling a long way to reach Kanha, stay at least two nights. Its scale rewards patience more than most reserves do.',
+        ],
+      },
+      {
+        heading: 'Kanha National Park Safari Package for Families and Photographers',
+        paragraphs: [
+          'Different travellers want different things, and the itinerary should reflect the group’s interests, pace and accommodation needs.',
+        ],
+      },
+      {
+        heading: 'Kanha Safari Package for Families',
+        headingLevel: 3,
+        paragraphs: [
+          'Families usually want a comfortable resort, convenient transfers and a schedule with air in it. Before booking, think about:',
+        ],
+        list: [
+          'Children’s ages and the safari participation rules that apply.',
+          'Travel time from the airport or railway station.',
+          'Room type and occupancy.',
+          'Meal arrangements.',
+          'Early-morning departure times.',
+          'How many drives children can comfortably manage.',
+          'Resort facilities for the hours between drives.',
+        ],
+      },
+      {
+        paragraphs: [
+          'Build in rest between drives rather than scheduling every activity on offer.',
+        ],
+      },
+      {
+        heading: 'Kanha Wildlife Photography Tour',
+        headingLevel: 3,
+        paragraphs: [
+          'Kanha suits photographers because of the combination of open meadow and sal forest — the maidans give you distance and light that closed forest does not. A photography-focused itinerary should account for the number of drives, morning and afternoon light, camera and lens requirements, any camera fees, vehicle and seating arrangements, permit availability for the zones you want, and time to prepare equipment.',
+          'Photography follows forest rules. Do not ask a guide or driver to disturb an animal, block its movement or break regulations for a photograph.',
+        ],
+      },
+      {
+        heading: 'Sample 3 Days and 2 Nights Kanha Safari Itinerary',
+        paragraphs: [
+          'This is illustrative. Actual shifts, gates and transfer timings depend on the confirmed booking.',
+        ],
+      },
+      {
+        heading: 'Day 1 — Arrival and Afternoon Safari',
+        headingLevel: 3,
+        paragraphs: [],
+        list: [
+          'Arrive at Jabalpur Airport or Railway Station.',
+          'Continue by road to the selected Kanha resort.',
+          'Check in and have lunch.',
+          'Afternoon jeep safari.',
+          'Return to the resort for dinner and overnight stay.',
+        ],
+      },
+      {
+        heading: 'Day 2 — Morning and Afternoon Safaris',
+        headingLevel: 3,
+        paragraphs: [],
+        list: [
+          'Early start for the morning safari.',
+          'Return to the resort for breakfast and rest.',
+          'Lunch and time at the resort through the middle of the day.',
+          'Afternoon jeep safari.',
+          'Dinner and overnight stay.',
+        ],
+      },
+      {
+        heading: 'Day 3 — Morning Safari and Departure',
+        headingLevel: 3,
+        paragraphs: [],
+        list: [
+          'Final morning safari.',
+          'Return to the resort for breakfast and checkout.',
+          'Transfer to Jabalpur Airport or Railway Station, if included.',
+          'Continue your onward journey.',
+        ],
+      },
+      {
+        paragraphs: [
+          'That gives four safari opportunities. The final itinerary should be built around the confirmed gate, the permits and the travel arrangements.',
+        ],
+      },
+      {
+        heading: 'How to Book a Kanha National Park Safari Package',
+        paragraphs: [
+          'Booking is more than picking a resort and paying for drives. Work through these before confirming:',
+        ],
+        list: [
+          'Choose travel dates that allow for the journey and the drives you want, and avoid booking connecting transport close to a safari reporting time.',
+          'Decide the zone you want, subject to permit availability, and confirm the entry gate on the permit.',
+          'Choose the package duration from the number of drives you actually want.',
+          'Confirm the resort name, room category, occupancy, meal plan and distance from the gate. Do not accept “near Kanha” — ask for the location.',
+          'Request a written breakdown: accommodation, meals, permits, Gypsy charges, guide charges, station transfers, local gate transfers, taxes, any camera fees, and the cancellation terms.',
+          'Verify the booking through the Madhya Pradesh Forest Department portal, and check the permit date, zone, entry gate and reporting instructions. Keep your identification available throughout.',
+        ],
+      },
+      {
+        heading: 'Important Things to Know Before Visiting Kanha',
+        paragraphs: [],
+        list: [
+          'Tiger sightings are not guaranteed. Wildlife moves naturally and every drive differs.',
+          'Permits are limited and zone-specific. Popular dates and zones have restricted availability.',
+          'Choose your stay according to the entry gate, not the other way round.',
+          'Check current safari timings. Entry and exit times change through the season.',
+          'Carry valid identification matching the booking authority’s requirements.',
+          'Follow your forest guide. Do not leave the vehicle unless permitted.',
+          'Keep noise down and keep a respectful distance from wildlife.',
+          'Do not feed animals. Human food harms them and alters natural behaviour.',
+          'Check cancellation rules. Accommodation and permits can have different policies.',
+          'Pack for the season: warm layers in winter, sun protection in summer.',
+        ],
+      },
+      {
+        heading: 'Why Choose Wild Excursions for a Kanha Safari?',
+        paragraphs: [
+          'Wild Excursions runs a Kanha safari package as a planned trip rather than a booking confirmation and a set of directions. Every package below is built the same way:',
+        ],
+        list: [
+          'Permits booked on the official portal for the gate and shift agreed with you, on the day the 120-day window opens rather than whenever it is remembered.',
+          'A naturalist who works that reserve season after season, not a driver with a checklist.',
+          'Stay, meals, park fees, guide fees and airport or railway transfers quoted as one figure, with nothing added at the gate.',
+          'A day-wise plan sent before you pay, so you can see which drive sits where.',
+          'Shared or private jeeps, your choice, and the group size told to you before you commit.',
+          'Rated 4.8 on Tripadvisor and 4.9 on Google by guests who have travelled with us.',
+          'Zone advice given honestly: Kanha permits are issued per zone, so we will tell you when the zone you have asked for is the wrong one for your dates.',
+        ],
+      },
+      {
+        heading: 'Plan Your Kanha National Park Safari with Wild Excursions',
+        paragraphs: [
+          'Tell us your dates and how many jeep safaris you want, and we will send a day-wise plan, the zone and gate we would book, and one price per person before anything is held.',
+          'Kanha is large enough that where you stay decides which zones you can reach. Ask us before you book a room — it is the single decision that most changes what you see.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'What is the price of a Kanha National Park safari package?',
+        answer:
+          'It depends on duration, the number of jeep safaris, accommodation category, group size and travel dates. Wild Excursions currently lists packages from ₹12,800 per person for a 2-day, 1-night itinerary with two safaris, up to ₹47,500 for 5 days, 4 nights and eight safaris. Confirm the current price and inclusions before booking.',
+      },
+      {
+        question: 'How many days are enough for a Kanha safari?',
+        answer:
+          'A 3-day, 2-night visit with four jeep safaris works for most first-time visitors — enough to work more than one zone without rushing. Photographers and anyone wanting a fuller wildlife trip should look at four or five days.',
+      },
+      {
+        question: 'Which is the best zone in Kanha National Park?',
+        answer:
+          'Kanha, Kisli, Mukki and Sarhi are the four core tourism zones. The most suitable one depends on permit availability, where you are staying and your travel plan. No zone guarantees a tiger sighting.',
+      },
+      {
+        question: 'Is accommodation included in a Kanha safari package?',
+        answer:
+          'Yes. Wild Excursions shows accommodation as an inclusion on its Kanha tour pages, with different stay categories available. Confirm the property, room type and occupancy in the final quotation.',
+      },
+      {
+        question: 'Are meals included in Kanha safari packages?',
+        answer:
+          'Meal arrangements depend on the itinerary. Check whether breakfast, lunch, high tea and dinner are included, and whether a packed breakfast is provided for early-morning safaris.',
+      },
+      {
+        question: 'How many jeep safaris are included in a Kanha package?',
+        answer:
+          'The published formats include two, four, six and eight jeep safaris, matching the 2-day, 3-day, 4-day and 5-day packages respectively.',
+      },
+      {
+        question: 'How can I reach Kanha National Park from Jabalpur?',
+        answer:
+          'Jabalpur is the main gateway, roughly four hours by road. Arrive by air or train and continue by road to your resort. Confirm the transfer time and the gate location before booking tickets.',
+      },
+      {
+        question: 'What is the best month to visit Kanha National Park?',
+        answer:
+          'The core season runs 15 October to 30 June, per the MP Forest Department’s Kanha brochure. October to February is cooler and greener; March to June is hotter and drier, when thinning cover and scarcer water concentrate wildlife activity.',
+      },
+      {
+        question: 'Can I see a tiger during every Kanha safari?',
+        answer:
+          'No. Tiger sightings cannot be guaranteed. Kanha also holds the hard-ground barasingha — found nowhere else on earth — along with gaur, leopard, dhole, several deer species and a long bird list, so a drive is worth taking on its own terms.',
+      },
+      {
+        question: 'Is Kanha suitable for wildlife photography?',
+        answer:
+          'Yes. The combination of open grassland maidans and sal forest gives you distance and light that closed forest does not. Plan a longer itinerary with several drives and check camera-related charges.',
+      },
+      {
+        question: 'Are Kanha core and buffer safaris different?',
+        answer:
+          'Yes. Core zones (Kanha, Kisli, Mukki, Sarhi) and buffer areas (Khatia, Khapa, Sijhora) are separate tourism areas with different entry arrangements and permit availability. A core permit and a buffer permit are not interchangeable. Check the zone on your confirmed booking.',
+      },
+      {
+        question: 'How early should I book a Kanha safari?',
+        answer:
+          'Book well ahead for weekends, holidays and the peak season. Permits are limited, zone-specific and released through the official Madhya Pradesh booking system, so the dates and zones most people want go first.',
+      },
+      {
+        question: 'What makes Kanha different from other central Indian reserves?',
+        answer:
+          'Scale and grassland. Kanha is the largest reserve in central India and the one that feels least enclosed, with sal forest opening into the open maidans it is known for. It is also the last stronghold of the hard-ground barasingha, which exists nowhere else.',
+      },
+    ],
+  },
+  {
+    slug: 'pench-tiger-safari-package',
+    title: 'Pench Tiger Safari Package: Jeep Safaris, Stay, Gates and Prices',
+    metaTitle: 'Pench Tiger Safari Package | Tours, Stay & Prices',
+    metaDescription:
+      'Plan a Pench tiger safari package with resort stay, jeep safaris and travel support. Compare 2 to 5-day tours, gates and prices with Wild Excursions.',
+    category: 'Pench',
+    date: 'December 14, 2026',
+    readTime: '14 min read',
+    author: { name: 'Hardik Patel', role: 'Founder' },
+    excerpt:
+      'What a Pench tiger safari package actually covers — jeep safaris, resort stay, meals and Nagpur transfers — across four published itineraries from 2 days and 1 night to 5 days and 4 nights, plus which gate to book and when the reserve is open.',
+    quickAnswer:
+      'A Pench tiger safari package bundles <strong>resort accommodation, jeep safaris, meals, forest permits and Nagpur transfers</strong> into one itinerary. Published prices run from <strong>₹11,590 per adult</strong> for 2 days, 1 night and 2 safaris to <strong>₹44,500</strong> for 5 days, 4 nights and 8 safaris. The reserve spans two states: book the <strong>Madhya Pradesh side</strong> (Turia, Karmajhiri, Jamtara) through MPOnline 120 days ahead, or the <strong>Maharashtra side</strong> (Sillari, Khursapar, Chorbahuli, Khubala) through the state ecotourism portal. Core zones close <strong>1 July to 30 September</strong> and reopen on 1 October.',
+    factTable: {
+      caption:
+        'Package prices read from the Wild Excursions Pench tour listing. Park facts from the Madhya Pradesh Forest Department Pench FAQ and the Maharashtra ecotourism portal, checked October 2026. Confirm prices, dates, gates and availability before payment.',
+      head: ['Quick fact', 'Detail'],
+      rows: [
+        ['Starting price', '₹11,590 per adult for the 2-day, 1-night package with 2 jeep safaris'],
+        ['Longest package', '5 days, 4 nights with 8 jeep safaris, ₹44,500 per adult'],
+        ['Core zones, MP side', 'Turia, Karmajhiri and Jamtara'],
+        ['Core gates, Maharashtra side', 'Sillari, Khursapar, Chorbahuli and Khubala'],
+        ['Buffer areas, MP side', 'Rukhad, Telia, Khawasa and Kumbhpani'],
+        ['Gypsy quota per shift', 'Turia 34, Karmajhiri 6, Jamtara 4'],
+        ['Core monsoon closure', '1 July – 30 September, reopening 1 October'],
+        ['Weekly closure, MP core', 'Afternoon safaris closed every Wednesday'],
+        ['Weekly closure, Maharashtra', 'Sillari Wednesday, Khursapar Tuesday, Chorbahuli Monday'],
+        ['Permit booking window', 'MPOnline opens 120 days before the safari date'],
+        ['Tigers (2022 estimate)', '77 on the Madhya Pradesh side, 41 on the Maharashtra side'],
+        ['Nearest airport', 'Nagpur, roughly a two-hour road transfer to Turia'],
+      ],
+    },
+    image: monthPench01,
+    heroImages: [monthPench01, monthPench02, blackPantherPench],
+    relatedLink: {
+      label: 'Plan my Pench safari package',
+      href: '/customize-trip/',
+      text: 'Tell us your travel dates, group size, preferred gate and accommodation category, and the team will put together a Pench itinerary with the stay, safari drives, meals and transfers that suit your trip.',
+    },
+    sections: [
+      {
+        paragraphs: [
+          'Planning a wildlife holiday in Central India? A Pench tiger safari package brings jeep safaris, resort accommodation, meals and travel arrangements together into one organised trip, so you are not coordinating permits, stays and transfers separately.',
+          'Pench Tiger Reserve sits across Madhya Pradesh and Maharashtra, and is known for its teak forests, grasslands and riverine habitat along the Pench river. It is also the landscape Rudyard Kipling drew on for The Jungle Book.',
+          'A well-planned Pench trip is not only about booking a jeep safari. Your choice of entry gate, where the resort sits in relation to that gate, how many drives you take and when you travel all shape the trip. Those details matter more when you are travelling with family, coming from another state, or planning the visit around photography.',
+          'This guide covers what a Pench package includes, how to choose a duration, which gate to book, what the reserve actually costs, when it is open, and the checks worth making before you pay.',
+        ],
+      },
+      {
+        heading: 'What Is Included in a Pench Tiger Safari Package?',
+        paragraphs: [
+          'A Pench tiger safari package is a planned wildlife holiday that combines accommodation, meals, jeep safari arrangements, forest permits and local transport.',
+          'Exact inclusions depend on the itinerary and the accommodation category you pick. Before booking, check whether the quoted amount covers every component or whether some services sit outside it.',
+          'Depending on the selected itinerary, package arrangements can include:',
+        ],
+        list: [
+          'Resort or lodge accommodation on a double-sharing basis.',
+          'Morning and afternoon jeep safaris.',
+          'Forest permits with the applicable vehicle and guide charges.',
+          'Breakfast, lunch, high tea and dinner during the stay.',
+          'Pickup and drop at Nagpur Airport or Railway Station.',
+          'Local transport between the resort and the safari gate.',
+        ],
+      },
+      {
+        heading: 'Jeep Safari and Forest Permit',
+        headingLevel: 3,
+        paragraphs: [
+          'Jeep safaris are the main activity for visitors who want to see the forest and its wildlife. A typical arrangement involves:',
+        ],
+        list: [
+          'A permitted safari vehicle.',
+          'Entry permission for the selected zone and safari shift.',
+          'An authorised forest guide.',
+          'A scheduled morning or afternoon drive.',
+          'Entry through the gate named on the confirmed permit.',
+        ],
+      },
+      {
+        paragraphs: [
+          'Permits are limited and are issued by the forest department, not by the tour operator. On the Madhya Pradesh side, the per-shift Gypsy quota is <strong>34 at Turia, 6 at Karmajhiri and 4 at Jamtara</strong>, which is why Turia fills differently from the two smaller gates.',
+          'A package provider can coordinate the arrangements, but no travel company can guarantee a particular wildlife sighting.',
+        ],
+      },
+      {
+        heading: 'Resort Accommodation',
+        headingLevel: 3,
+        paragraphs: [
+          'Accommodation matters on a multi-day Pench trip. Depending on the package, you may choose between stay categories:',
+        ],
+        list: [
+          'Deluxe: a practical option for travellers who want a comfortable base.',
+          'Semi-luxury: more comfort and more resort facilities.',
+          'Luxury: a higher accommodation category for travellers who want it.',
+        ],
+      },
+      {
+        paragraphs: [
+          'Check the road distance between the resort and the gate your permit names before you confirm. A property that looks appealing online may be an awkward choice for a 6:00 am reporting time if it sits on the wrong side of the reserve.',
+        ],
+      },
+      {
+        heading: 'Meals and Local Transfers',
+        headingLevel: 3,
+        paragraphs: [
+          'Some Pench packages include meals during the stay; transfers depend on the booking option you choose. The Wild Excursions Pench listing shows accommodation and meals as package features and offers an air-conditioned cab between Nagpur Airport or Railway Station and the resort.',
+          'Before confirming, check:',
+        ],
+        list: [
+          'Whether breakfast, lunch, dinner and high tea are included.',
+          'Whether a packed breakfast is arranged for early safaris.',
+          'Whether Nagpur pickup and drop are included.',
+          'Whether transfers between the resort and the gate are included.',
+          'Which food orders and personal expenses sit outside the package.',
+        ],
+      },
+      {
+        heading: 'Pench Tiger Safari Package Price and Tour Duration',
+        paragraphs: [
+          'The total cost of a Pench holiday depends on the number of nights, the permits, the accommodation category, group size, transfer requirements and travel dates.',
+          'Wild Excursions currently lists these package options on its Pench tour page.',
+        ],
+      },
+      {
+        heading: 'Compare Pench Safari Packages by Duration and Price',
+        headingLevel: 3,
+        paragraphs: [],
+        table: {
+          head: ['Package duration', 'Jeep safaris', 'Listed price per adult'],
+          rows: [
+            ['2 Days / 1 Night', '2', '₹11,590'],
+            ['3 Days / 2 Nights', '4', '₹23,290'],
+            ['4 Days / 3 Nights', '6', '₹32,190'],
+            ['5 Days / 4 Nights', '8', '₹44,500'],
+          ],
+        },
+      },
+      {
+        paragraphs: [
+          'These are the promotional prices displayed when this article was prepared. Prices, offers, departure dates and availability change. Confirm the final quotation, the group-size requirement, the accommodation category and the inclusions before payment.',
+        ],
+      },
+      {
+        heading: '2 Days and 1 Night Pench Safari Package',
+        headingLevel: 3,
+        paragraphs: [
+          'A 2-day, 1-night itinerary suits travellers with limited time who want a short wildlife break. It generally allows two jeep safaris: one afternoon drive on arrival day and one morning drive before departure.',
+          'This format works for travellers coming from Nagpur or nearby. Two drives is a small sample of a reserve, though. If photography or a fuller wildlife holiday is the priority, add drives.',
+        ],
+      },
+      {
+        heading: '3 Days and 2 Nights Pench Safari Package',
+        headingLevel: 3,
+        paragraphs: [
+          'A 3-day, 2-night package gives four jeep safaris. Four drives is the point where a naturalist can work a territory rather than guess at it — follow up on alarm calls from the previous evening, and change gate or zone if the first day points somewhere else.',
+          'It is a practical choice for first-time Pench visitors, couples planning a wildlife break, families on a short holiday, and anyone who wants more than a weekend sample.',
+        ],
+      },
+      {
+        heading: '4 Days and 3 Nights Pench Safari Package',
+        headingLevel: 3,
+        paragraphs: [
+          'A 4-day, 3-night itinerary gives six jeep safari drives. The extra time is useful for photographers and for travellers who do not want to rush. It also leaves room to plan different safari shifts, subject to permit availability and the gates you book.',
+        ],
+      },
+      {
+        heading: '5 Days and 4 Nights Pench Grand Safari Package',
+        headingLevel: 3,
+        paragraphs: [
+          'A 5-day, 4-night itinerary includes eight jeep safaris. It suits serious wildlife enthusiasts, photographers and travellers visiting Pench as the main destination rather than a stop.',
+          'More drives mean more time in the forest. They do not guarantee a tiger. Wildlife moves naturally and no operator controls it.',
+        ],
+      },
+      {
+        heading: 'Which Pench Safari Zone or Gate Should You Choose?',
+        paragraphs: [
+          'Pench extends across two states, and the gates and booking systems differ between them. This is the single most important detail to get right: your resort should be chosen in relation to the gate your permit names, not the other way round.',
+        ],
+      },
+      {
+        heading: 'Turia Gate — Madhya Pradesh',
+        headingLevel: 3,
+        paragraphs: [
+          'Turia is the main core gate on the Madhya Pradesh side and the usual entry point for visitors arriving from Nagpur. It carries by far the largest quota, at 34 Gypsies per shift, which is why most packages are built around it.',
+          'When choosing a resort near Turia, confirm the actual road distance and expected transfer time rather than relying on the property name or a general location.',
+        ],
+      },
+      {
+        heading: 'Karmajhiri Gate — Madhya Pradesh',
+        headingLevel: 3,
+        paragraphs: [
+          'Karmajhiri is another core tourist zone on the Madhya Pradesh side, with a much smaller quota of 6 Gypsies per shift. The route to Karmajhiri differs from the route to Turia, so a resort convenient for one gate may not be convenient for the other.',
+        ],
+      },
+      {
+        heading: 'Jamtara Gate — Madhya Pradesh',
+        headingLevel: 3,
+        paragraphs: [
+          'Jamtara is the third core tourist zone, and the smallest, at 4 Gypsies per shift. Do not choose a gate because it is described as popular. The practical choice depends on the permit you can actually confirm and on the rest of the itinerary.',
+        ],
+      },
+      {
+        heading: 'Buffer Zones in Pench',
+        headingLevel: 3,
+        paragraphs: [
+          'Pench also has buffer areas on the Madhya Pradesh side, including Rukhad, Telia, Khawasa and Kumbhpani, with a shared quota of 15 Gypsies per shift.',
+          'Buffer safaris are a different forest experience and should not be treated as identical to core-zone drives. Availability, entry arrangements and permitted activities depend on the relevant forest authority.',
+        ],
+      },
+      {
+        heading: 'Maharashtra Side of Pench',
+        headingLevel: 3,
+        paragraphs: [
+          'The Maharashtra side has its own gates — Sillari, Khursapar, Chorbahuli and Khubala — administered separately, with its own timings and booking portal. Its arrangements should not be confused with the Madhya Pradesh system.',
+          'Each Maharashtra gate also takes a different weekly day off: Sillari on Wednesday, Khursapar on Tuesday and Chorbahuli on Monday. If you are comparing a Maharashtra package with a Madhya Pradesh one, check the gate, the resort location, the booking authority and the transfer arrangements before deciding.',
+        ],
+      },
+      {
+        heading: 'Best Time to Book a Pench Tiger Safari Package',
+        paragraphs: [
+          'Core zones on both sides close for the monsoon from <strong>1 July to 30 September</strong> and reopen on 1 October. On the Madhya Pradesh side, afternoon safaris in the core are also closed every Wednesday, and on Holi and Diwali.',
+          'Always check the relevant forest department notice for the current season before booking.',
+        ],
+      },
+      {
+        heading: 'October to February — Cooler Weather, Green Forest',
+        headingLevel: 3,
+        paragraphs: [
+          'The cooler months suit travellers who prefer comfortable daytime temperatures. The forest holds its monsoon greenery into this period and birding is rewarding. Early-morning drives are genuinely cold, so bring warm layers.',
+          'This period works well for families, first-time wildlife visitors, nature enthusiasts and anyone who would rather not deal with heat.',
+        ],
+      },
+      {
+        heading: 'March to June — Warmer, Drier, Better Odds',
+        headingLevel: 3,
+        paragraphs: [
+          'Temperatures climb through the later season. As the forest dries out, water becomes scarce and animals concentrate around what is left, which is why many experienced visitors prefer these months.',
+          'Sightings are still unpredictable and the heat is demanding. Carry enough drinking water for the drive to the park, dress for the conditions and follow the guide throughout.',
+        ],
+      },
+      {
+        heading: 'July to September — Core Closed',
+        headingLevel: 3,
+        paragraphs: [
+          'Core zones on both sides are shut through the monsoon. Some buffer routes operate in this window under the relevant state authority, but do not assume any particular gate or zone is open. Check the current notice before planning a monsoon visit.',
+        ],
+      },
+      {
+        heading: 'How to Reach Pench Tiger Reserve',
+        paragraphs: [
+          'Nagpur is the main arrival point for most travellers visiting the Madhya Pradesh side, particularly those using Turia, at roughly a two-hour road transfer.',
+        ],
+      },
+      {
+        heading: 'By Air — Nagpur and Jabalpur',
+        headingLevel: 3,
+        paragraphs: [
+          'Nagpur Airport is the practical option for travellers flying in from other Indian cities. Jabalpur is an alternative depending on the gate and route. Choose the airport around the resort and the confirmed gate, not around the distance on a map.',
+        ],
+      },
+      {
+        heading: 'By Train — Nagpur and Other Stations',
+        headingLevel: 3,
+        paragraphs: [
+          'Nagpur is the most useful railway connection. Jabalpur, Chhindwara and Seoni may suit specific routes and gates. Confirm the road transfer time from your arrival station to the resort before you book train tickets.',
+        ],
+      },
+      {
+        heading: 'By Road — Private Transfers and Self-Drive',
+        headingLevel: 3,
+        paragraphs: [
+          'You can reach Pench by private vehicle or an arranged transfer. If transfers are part of your package, confirm:',
+        ],
+        list: [
+          'The pickup location.',
+          'Pickup and drop timings.',
+          'The vehicle type.',
+          'Whether the transfer is private or shared.',
+          'Whether local gate transfers are included.',
+        ],
+      },
+      {
+        heading: 'What Wildlife Can You See During a Pench Jeep Safari?',
+        paragraphs: [
+          'The 2022 estimate puts <strong>77 tigers on the Madhya Pradesh side and 41 on the Maharashtra side</strong>. Pench also carries high prey density and some of the best birding of the Central Indian reserves.',
+        ],
+      },
+      {
+        heading: 'Bengal Tiger',
+        headingLevel: 3,
+        paragraphs: [
+          'The tiger is what most visitors come for. A drive gives you habitat, tracks, alarm calls and the chance of an encounter. No package or guide can promise one on a particular shift.',
+        ],
+      },
+      {
+        heading: 'Indian Leopard and Dhole',
+        headingLevel: 3,
+        paragraphs: [
+          'Leopards are present and generally elusive; sightings depend on natural movement. The dhole, or Indian wild dog, hunts in packs and is one of the more memorable things to come across in Central India, though it is never assured.',
+        ],
+      },
+      {
+        heading: 'Gaur, Sambar, Chital and Birdlife',
+        headingLevel: 3,
+        paragraphs: [
+          'Pench supports gaur, sambar and large herds of chital, which is what sustains the predator density. For birdwatchers the reserve is a draw in its own right, with resident and migratory species through the season, alongside wild pig, langur, jackal and smaller forest wildlife.',
+          'A good safari is not measured only by whether a tiger appears. Birdlife, forest, animal behaviour and the hours spent in the reserve are the trip.',
+        ],
+      },
+      {
+        heading: 'How Many Jeep Safaris Should You Book in Pench?',
+        paragraphs: [
+          'The number of drives should follow your time, budget and interests.',
+        ],
+        table: {
+          head: ['Traveller type', 'Suggested safari planning'],
+          rows: [
+            ['Short weekend visitor', '2 jeep safaris'],
+            ['First-time visitor', '4 jeep safaris'],
+            ['Wildlife enthusiast', '4–6 jeep safaris'],
+            ['Wildlife photographer', '6–8 jeep safaris, subject to budget and availability'],
+            ['Family holiday', '2–4 jeep safaris depending on the children’s ages and travel pace'],
+          ],
+        },
+      },
+      {
+        paragraphs: [
+          'These are planning suggestions, not official recommendations or any promise of a sighting. If you are travelling a long way to reach Pench, one safari leaves very little room. An extra day usually makes the journey worth more.',
+        ],
+      },
+      {
+        heading: 'Pench Tiger Safari Package for Families and Wildlife Photographers',
+        paragraphs: [
+          'Different travellers want different things from a wildlife holiday, and the itinerary should reflect that rather than running the same schedule for everyone.',
+        ],
+      },
+      {
+        heading: 'Pench Safari Package for Families',
+        headingLevel: 3,
+        paragraphs: [
+          'Families usually want a comfortable resort, convenient transfers and a schedule with room in it. Before booking, think about:',
+        ],
+        list: [
+          'Children’s ages and the age rules for safari participation.',
+          'Travel time from the airport or railway station.',
+          'Resort facilities and room arrangements.',
+          'Meal requirements.',
+          'Early-morning departure timings.',
+          'How many drives children can comfortably manage.',
+        ],
+      },
+      {
+        heading: 'Pench Wildlife Photography Tour',
+        headingLevel: 3,
+        paragraphs: [
+          'Photographers generally want more drives and more time in different light. A photography-focused itinerary should account for camera and lens requirements, any camera fees, vehicle and seating arrangements, permit availability, morning and afternoon light, and the subjects you actually care about.',
+          'Photography depends on natural conditions. Never expect a guide or driver to disturb an animal, block its movement or break park rules to produce a photograph.',
+        ],
+      },
+      {
+        heading: 'Sample 3 Days and 2 Nights Pench Safari Itinerary',
+        paragraphs: [
+          'This is an illustrative itinerary based on the published package format. Actual shifts, transfers and timings are confirmed against the final booking.',
+        ],
+      },
+      {
+        heading: 'Day 1 — Arrival and Afternoon Safari',
+        headingLevel: 3,
+        paragraphs: [],
+        list: [
+          'Arrive at Nagpur Airport or Railway Station.',
+          'Transfer to the Pench resort, if transfers are part of the booking.',
+          'Check in and have lunch.',
+          'Afternoon jeep safari.',
+          'Return to the resort for dinner and overnight stay.',
+        ],
+      },
+      {
+        heading: 'Day 2 — Morning and Afternoon Safaris',
+        headingLevel: 3,
+        paragraphs: [],
+        list: [
+          'Early start for the morning safari.',
+          'Return to the resort for breakfast and rest.',
+          'Lunch and time at the resort through the middle of the day.',
+          'Second safari of the day, subject to the confirmed permit.',
+          'Dinner and overnight stay.',
+        ],
+      },
+      {
+        heading: 'Day 3 — Morning Safari and Departure',
+        headingLevel: 3,
+        paragraphs: [],
+        list: [
+          'Final morning safari.',
+          'Return to the resort for breakfast and checkout.',
+          'Transfer to Nagpur Airport or Railway Station, if included.',
+          'Continue your onward journey.',
+        ],
+      },
+      {
+        paragraphs: [
+          'That format gives four drives across the trip. The final schedule can change with gate availability, forest timings and travel arrangements.',
+        ],
+      },
+      {
+        heading: 'How to Book a Pench Tiger Safari Package',
+        paragraphs: [
+          'A few checks before booking prevent most of the confusion that turns up later.',
+        ],
+        list: [
+          'Choose travel dates that leave room for the journey and the drives you want, and do not book flights or trains tight against a safari reporting time.',
+          'Identify the state side and the entry gate, then plan accommodation and transfers around the gate.',
+          'Decide how many drives you want. Permit availability may change the final schedule.',
+          'Confirm the resort name, room category, meal plan, check-in and check-out times, and the distance to the gate.',
+          'Ask for a written breakdown of accommodation, meals, permits, vehicle and guide charges, transfers, taxes, any camera fees, and the cancellation terms.',
+          'Verify the permit. The Madhya Pradesh side books through MPOnline, which opens 120 days before the safari date; the Maharashtra side books through the state ecotourism portal. Keep the permit and your ID accessible while travelling.',
+        ],
+      },
+      {
+        heading: 'Important Things to Know Before Visiting Pench',
+        paragraphs: [],
+        list: [
+          'Tiger sightings are not guaranteed. Wildlife moves naturally and every drive is different.',
+          'Permits are limited and quota-bound. Turia takes 34 Gypsies per shift, Karmajhiri 6 and Jamtara 4.',
+          'Choose accommodation around the gate, not the other way round.',
+          'Follow the forest guide. Do not leave the vehicle unless specifically permitted.',
+          'Keep noise down and keep a respectful distance from wildlife.',
+          'Do not feed animals. Human food harms them and changes their behaviour.',
+          'Carry valid identification matching the permit.',
+          'Confirm current safari timings. They shift with the season and differ between the two states.',
+          'Check cancellation conditions. Permits and accommodation can have different policies.',
+          'Pack for the season: warm layers in winter, sun protection in the hot months.',
+        ],
+      },
+      {
+        heading: 'Why Choose Wild Excursions for a Pench Wildlife Safari?',
+        paragraphs: [
+          'Wild Excursions runs a Pench tiger safari package as a planned trip rather than a booking confirmation and a set of directions. Every package below is built the same way:',
+        ],
+        list: [
+          'Permits booked on the official portal for the gate and shift agreed with you, on the day the 120-day window opens rather than whenever it is remembered.',
+          'A naturalist who works that reserve season after season, not a driver with a checklist.',
+          'Stay, meals, park fees, guide fees and airport or railway transfers quoted as one figure, with nothing added at the gate.',
+          'A day-wise plan sent before you pay, so you can see which drive sits where.',
+          'Shared or private jeeps, your choice, and the group size told to you before you commit.',
+          'Rated 4.8 on Tripadvisor and 4.9 on Google by guests who have travelled with us.',
+          'Both sides of the reserve handled from one desk, so a Madhya Pradesh gate and a Maharashtra gate can sit in the same trip.',
+        ],
+      },
+      {
+        heading: 'Plan Your Pench Tiger Safari with Wild Excursions',
+        paragraphs: [
+          'Tell us the dates you have and how many drives you want, and we will come back with a day-wise plan, the gate we would book and one price per person. Nothing is held until you approve it.',
+          'If your dates are inside the 120-day window, say so when you write in — the best Turia shifts on a weekend are gone within minutes of the window opening, and a package is only as good as the permit behind it.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'What is the price of a Pench tiger safari package?',
+        answer:
+          'The price depends on duration, the number of jeep safaris, accommodation category, transfers and travel dates. Wild Excursions currently lists packages from ₹11,590 per adult for a 2-day, 1-night itinerary with two safaris, up to ₹44,500 for 5 days, 4 nights and eight safaris. Confirm the current price and inclusions before booking.',
+      },
+      {
+        question: 'Which Pench safari package suits first-time visitors?',
+        answer:
+          'A 3-day, 2-night package with four jeep safaris is the practical choice for a first visit. Four drives give a naturalist enough time to work a territory rather than guess at it, which a two-day trip does not.',
+      },
+      {
+        question: 'How many safaris are included in a Pench package?',
+        answer:
+          'It depends on the itinerary. The published Wild Excursions formats include two, four, six and eight jeep safaris, matching the 2-day, 3-day, 4-day and 5-day packages.',
+      },
+      {
+        question: 'Which is the best gate for a Pench tiger safari?',
+        answer:
+          'Turia, Karmajhiri and Jamtara are the core tourist zones on the Madhya Pradesh side. Turia carries the largest quota at 34 Gypsies per shift, against 6 at Karmajhiri and 4 at Jamtara, so it is the easiest to book. The most suitable gate still depends on permit availability, where you are staying and your travel plan. No single gate is automatically best.',
+      },
+      {
+        question: 'Is accommodation included in a Pench safari package?',
+        answer:
+          'Yes on the published Wild Excursions Pench packages, which show stay as an inclusion with different accommodation categories available. Confirm the property, room type and occupancy before payment.',
+      },
+      {
+        question: 'Are meals included in Pench tour packages?',
+        answer:
+          'Meals are listed as part of the published Pench itinerary. Check the final quotation for the exact meal plan and anything excluded, and ask whether a packed breakfast is arranged for early safaris.',
+      },
+      {
+        question: 'Can I book a Pench tiger safari package from Nagpur?',
+        answer:
+          'Yes. Nagpur is the main arrival point for Pench, roughly a two-hour road transfer to Turia, and most packages are built around it. Confirm the pickup, road transfer and resort location before you finalise travel tickets.',
+      },
+      {
+        question: 'What is the best month to visit Pench?',
+        answer:
+          'Core zones are open from 1 October to 30 June. October to February is cooler and greener and suits families and first-time visitors. March to June is hot but dry, when water is scarce and animals concentrate at what is left.',
+      },
+      {
+        question: 'Can I see a tiger on every Pench safari?',
+        answer:
+          'No. Tiger sightings are never guaranteed. The 2022 estimate puts 77 tigers on the Madhya Pradesh side and 41 on the Maharashtra side, but a drive can be rewarding without one, and the reserve carries exceptional birdlife.',
+      },
+      {
+        question: 'Is Pench suitable for wildlife photography?',
+        answer:
+          'Yes. Pench has open teak forest, grassland and river habitat, and high prey density. Photographers should plan enough drives, check camera-related charges and follow park rules. Never ask a guide or driver to disturb an animal for a photograph.',
+      },
+      {
+        question: 'Are core and buffer safaris the same in Pench?',
+        answer:
+          'No. Core and buffer are separate management and tourism areas with different access, quotas and entry arrangements. On the Madhya Pradesh side the buffer areas are Rukhad, Telia, Khawasa and Kumbhpani, sharing a quota of 15 Gypsies per shift. Check the zone named on your confirmed permit.',
+      },
+      {
+        question: 'How early should I book a Pench safari?',
+        answer:
+          'Madhya Pradesh permits open on MPOnline 120 days before the safari date, and the best weekend shifts go quickly. Book early for weekends, holidays and the peak season, particularly for Karmajhiri and Jamtara, where the quota is small.',
+      },
+      {
+        question: 'Is Pench closed during the monsoon?',
+        answer:
+          'Core zones on both sides close from 1 July to 30 September and reopen on 1 October. Some buffer routes operate during the monsoon under the relevant state authority, but do not assume a particular gate is open — check the current notice.',
+      },
+      {
+        question: 'What is the difference between the Madhya Pradesh and Maharashtra sides?',
+        answer:
+          'They are administered separately with their own gates, timings and booking portals. Madhya Pradesh has Turia, Karmajhiri and Jamtara, booked through MPOnline. Maharashtra has Sillari, Khursapar, Chorbahuli and Khubala, booked through the state ecotourism portal, each gate taking a different weekly day off — Sillari Wednesday, Khursapar Tuesday, Chorbahuli Monday.',
+      },
+    ],
+  },
+  {
     slug: 'best-time-to-visit-kanha',
     title: 'Best Time to Visit Kanha National Park: Month by Month',
     metaTitle: 'Best Time to Visit Kanha National Park | Month by Month',
