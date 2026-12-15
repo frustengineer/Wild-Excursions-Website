@@ -1,0 +1,175 @@
+---
+/**
+ * "Everything we've written about this park": one block on each park's main page that
+ * links every topic page for that park, built from the same data the pages are built
+ * from, so a new zone, gate, tiger or route page is linked here automatically.
+ */
+import { penchGates, penchRegions, species, tadobaGates, tadobaZones, tigers } from '../data/encyclopedia';
+import { cityRoutes } from '../data/tadobaCityRoutes';
+import { penchCityRoutes } from '../data/penchCityRoutes';
+
+interface Props {
+  park: 'tadoba' | 'pench';
+}
+
+const { park } = Astro.props;
+type Link = { label: string; href: string };
+type Group = { title: string; links: Link[] };
+
+const parkSpecies = species.filter((animal) => Boolean((animal as Record<string, unknown>)[park]));
+const parkTigers = tigers.filter((tiger) => tiger.park === park);
+
+const groups: Group[] =
+  park === 'tadoba'
+    ? [
+        {
+          title: 'Plan and book',
+          links: [
+            { label: 'Tadoba safari booking', href: '/tadoba-jungle-safari-booking/' },
+            { label: 'Safari timings, closures and rules', href: '/tadoba-safari-timings-rules/' },
+            { label: 'How many safaris to book', href: '/how-many-safaris-in-tadoba/' },
+            { label: 'Best safari zone', href: '/best-safari-zone-in-tadoba/' },
+            { label: 'Best buffer zones', href: '/best-buffer-zones-in-tadoba/' },
+            { label: 'Moharli vs Kolara', href: '/moharli-vs-kolara-tadoba/' },
+            { label: 'Cruiser safari', href: '/tadoba-cruiser-safari/' },
+            { label: 'Tiger sightings', href: '/tadoba-tiger-sightings/' },
+            { label: 'Photography safari', href: '/tadoba-photography-safari/' },
+            { label: 'Safari with kids', href: '/tadoba-safari-with-kids/' },
+            { label: 'Tadoba tour packages', href: '/tours/tadoba/' },
+          ],
+        },
+        { title: 'Safari zones', links: tadobaZones.map((zone) => ({ label: zone.name, href: `/tadoba/${zone.slug}/` })) },
+        {
+          title: 'Gates',
+          links: [{ label: 'All Tadoba gates', href: '/tadoba/gates/' }, ...tadobaGates.map((gate) => ({ label: gate.name, href: `/tadoba/gates/${gate.slug}/` }))],
+        },
+        {
+          title: 'Famous tigers',
+          links: [{ label: 'All famous tigers', href: '/tadoba/famous-tigers/' }, ...parkTigers.map((tiger) => ({ label: tiger.name, href: `/tadoba/famous-tigers/${tiger.slug}/` }))],
+        },
+        {
+          title: 'Wildlife',
+          links: [{ label: 'Tadoba wildlife guide', href: '/tadoba/wildlife-encyclopedia/' }, ...parkSpecies.map((animal) => ({ label: animal.name, href: `/wildlife/${animal.slug}/` }))],
+        },
+        {
+          title: 'Where to stay',
+          links: [
+            { label: 'Best resorts in Tadoba', href: '/best-resorts-in-tadoba/' },
+            { label: 'Resorts near Moharli gate', href: '/resorts-near-moharli-gate-tadoba/' },
+            { label: 'Resorts near Kolara gate', href: '/resorts-near-kolara-gate-tadoba/' },
+          ],
+        },
+        {
+          title: 'Getting there',
+          links: [
+            { label: 'How to reach Tadoba', href: '/how-to-reach-tadoba/' },
+            { label: 'For international travellers', href: '/how-to-reach-tadoba/international-travellers/' },
+            ...cityRoutes.map((route) => ({ label: `From ${route.city}`, href: `/how-to-reach-tadoba/${route.slug}/` })),
+            { label: 'Tadoba to Pench distance', href: '/tadoba-to-pench-distance/' },
+          ],
+        },
+        {
+          title: 'Compare and explore',
+          links: [
+            { label: 'Tadoba vs Jim Corbett', href: '/tadoba-vs-jim-corbett/' },
+            { label: 'Tadoba vs Ranthambore', href: '/tadoba-vs-ranthambore/' },
+            { label: 'Tadoba photo gallery', href: '/tadoba-national-park/gallery/' },
+            { label: 'Pench National Park guide', href: '/pench-national-park/' },
+          ],
+        },
+      ]
+    : [
+        {
+          title: 'Plan and book',
+          links: [
+            { label: 'Pench safari booking', href: '/pench-jungle-safari-booking/' },
+            { label: 'Safari timings, closures and rules', href: '/pench-safari-timings-rules/' },
+            { label: 'How many safaris to book', href: '/how-many-safaris-in-pench/' },
+            { label: 'Best safari zone', href: '/best-safari-zone-in-pench/' },
+            { label: 'Best buffer zones', href: '/best-buffer-zones-in-pench/' },
+            { label: 'Pench MP vs Maharashtra', href: '/pench-mp-vs-maharashtra/' },
+            { label: 'Shared safari', href: '/pench-shared-safari/' },
+            { label: 'Tiger sightings', href: '/pench-tiger-sightings/' },
+            { label: 'Photography safari', href: '/pench-photography-safari/' },
+            { label: 'Safari with kids', href: '/pench-safari-with-kids/' },
+            { label: 'Pench tour packages', href: '/tours/pench/' },
+          ],
+        },
+        { title: 'Pench by state', links: penchRegions.map((region) => ({ label: region.name, href: `/pench/${region.slug}/` })) },
+        {
+          title: 'Gates',
+          links: [{ label: 'All Pench gates', href: '/pench/gates/' }, ...penchGates.map((gate) => ({ label: gate.name, href: `/pench/gates/${gate.slug}/` }))],
+        },
+        {
+          title: 'Famous tigers',
+          links: [{ label: 'All famous tigers', href: '/pench/famous-tigers/' }, ...parkTigers.map((tiger) => ({ label: tiger.name, href: `/pench/famous-tigers/${tiger.slug}/` }))],
+        },
+        {
+          title: 'Wildlife',
+          links: [{ label: 'Pench wildlife guide', href: '/pench/wildlife-encyclopedia/' }, ...parkSpecies.map((animal) => ({ label: animal.name, href: `/wildlife/${animal.slug}/` }))],
+        },
+        {
+          title: 'Where to stay',
+          links: [
+            { label: 'Best resorts in Pench', href: '/best-resorts-in-pench/' },
+            { label: 'Luxury resorts in Pench', href: '/best-luxury-resorts-in-pench/' },
+            { label: 'Resorts near Turia gate', href: '/resorts-near-turia-gate-pench/' },
+            { label: 'Resorts near Sillari gate', href: '/resorts-near-sillari-gate-pench/' },
+          ],
+        },
+        {
+          title: 'Getting there',
+          links: [
+            { label: 'How to reach Pench', href: '/how-to-reach-pench/' },
+            { label: 'For international travellers', href: '/how-to-reach-pench/international-travellers/' },
+            ...penchCityRoutes.map((route) => ({ label: `From ${route.city}`, href: `/how-to-reach-pench/${route.slug}/` })),
+            { label: 'Pench to Kanha distance', href: '/pench-to-kanha-distance/' },
+            { label: 'Pench to Bandhavgarh distance', href: '/pench-to-bandhavgarh-distance/' },
+            { label: 'Tadoba to Pench distance', href: '/tadoba-to-pench-distance/' },
+          ],
+        },
+        {
+          title: 'Compare and explore',
+          links: [
+            { label: 'Pench vs Kanha', href: '/pench-vs-kanha/' },
+            { label: 'Pench vs Bandhavgarh', href: '/pench-vs-bandhavgarh/' },
+            { label: 'Pench photo gallery', href: '/pench-national-park/gallery/' },
+            { label: 'Tadoba National Park guide', href: '/tadoba-national-park/' },
+            { label: 'Kanha National Park guide', href: '/kanha-national-park/' },
+            { label: 'Bandhavgarh National Park guide', href: '/bandhavgarh-national-park/' },
+          ],
+        },
+      ];
+
+const parkName = park === 'tadoba' ? 'Tadoba' : 'Pench';
+---
+
+<section class="plp-block park-hub" id="park-guide" aria-labelledby="park-hub-title">
+  <h2 class="plp-block-title" id="park-hub-title">{parkName} National Park guide: every topic</h2>
+  <p class="park-hub-intro">Zones, gates, famous tigers, wildlife, stays and routes, all in one place.</p>
+  <div class="park-hub-grid">
+    {groups.filter((group) => group.links.length > 0).map((group) => (
+      <details class="park-hub-group" open={group.title === 'Plan and book'}>
+        <summary>{group.title} <span class="park-hub-count">{group.links.length}</span></summary>
+        <ul>
+          {group.links.map((link) => (
+            <li><a href={link.href}>{link.label}</a></li>
+          ))}
+        </ul>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .park-hub-intro { margin: -0.5rem 0 1rem; font-size: 0.9rem; opacity: 0.75; }
+  .park-hub-grid { display: grid; gap: 0.6rem; }
+  @media (min-width: 640px) { .park-hub-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .park-hub-group { border: 1px solid rgba(207, 161, 0, 0.3); border-radius: 0.9rem; padding: 0.75rem 1rem; }
+  .park-hub-group summary { cursor: pointer; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; }
+  .park-hub-count { font-size: 0.75rem; font-weight: 600; color: #8a6b00; }
+  :global(html.dark) .park-hub-count { color: #fdcb08; }
+  .park-hub-group ul { margin: 0.6rem 0 0.2rem; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
+  .park-hub-group a { font-size: 0.88rem; text-decoration: underline; text-decoration-color: rgba(207, 161, 0, 0.5); text-underline-offset: 3px; }
+  .park-hub-group a:hover { color: #cfa100; }
+</style>
