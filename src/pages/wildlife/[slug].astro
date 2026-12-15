@@ -14,6 +14,26 @@ const relatedSpecies = species.filter((item) => item.slug !== animal.slug).slice
 const extra = d.sources.map((k) => sources[k as keyof typeof sources]);
 const wherePlaces = d.whereToSee.map((w) => w.park);
 const whereList = wherePlaces.length > 1 ? `${wherePlaces.slice(0, -1).join(', ')} and ${wherePlaces.at(-1)}` : wherePlaces[0];
+// Each park where the species is seen links to that park's guide (falling back to its tours page).
+// Only parks that have a guide page get one, so a link never points at a missing page.
+const guideFiles = Object.keys(import.meta.glob('../*-national-park.astro'));
+const parkGuides: Record<string, string> = Object.fromEntries(
+  ['Tadoba', 'Pench', 'Kanha', 'Bandhavgarh']
+    .filter((park) => guideFiles.includes(`../${park.toLowerCase()}-national-park.astro`))
+    .map((park) => [park, `/${park.toLowerCase()}-national-park/`]),
+);
+const whereLinks = d.whereToSee.map((w) => (parkGuides[w.park] ? { label: `${w.park} National Park guide`, href: parkGuides[w.park] } : { label: `${w.park} tours`, href: w.href }));
+const isTiger = animal.slug === 'bengal-tiger';
+const tadobaLinks = [
+  { label: 'Tadoba National Park guide', href: '/tadoba-national-park/' },
+  { label: 'Tadoba wildlife encyclopedia', href: '/tadoba/wildlife-encyclopedia/' },
+  ...(isTiger ? [{ label: 'Famous tigers of Tadoba', href: '/tadoba/famous-tigers/' }, { label: 'Tadoba tiger sightings by month', href: '/tadoba-tiger-sightings/' }] : []),
+];
+const penchLinks = [
+  { label: 'Pench National Park guide', href: '/pench-national-park/' },
+  { label: 'Pench wildlife encyclopedia', href: '/pench/wildlife-encyclopedia/' },
+  ...(isTiger ? [{ label: 'Famous tigers of Pench', href: '/pench/famous-tigers/' }, { label: 'Pench tiger sightings by month', href: '/pench-tiger-sightings/' }] : []),
+];
 
 const quickAnswer = `The ${lower} (${animal.scientific}) is a ${animal.group.split(' · ')[0].toLowerCase()} listed as ${animal.status} by the IUCN. ${d.identify} Typical weight: ${d.weight.charAt(0).toLowerCase()}${d.weight.slice(1)}. ${d.population.split('. ')[0]}. You can see it in ${whereList}; the best time to see it is ${d.bestTime.charAt(0).toLowerCase()}${d.bestTime.slice(1)}`;
 ---
@@ -54,9 +74,9 @@ const quickAnswer = `The ${lower} (${animal.scientific}) is a ${animal.group.spl
     { title: `${animal.name} Habitat`, paragraphs: [animal.habitat] },
     { title: `What Does the ${animal.name} Eat?`, paragraphs: [animal.diet, 'Diet shifts with season, age and what is locally available, linking the species to vegetation, prey, predators and scavengers.'] },
     { title: `${animal.name} Behaviour and Breeding`, paragraphs: [animal.behaviour, d.breeding] },
-    { title: `${animal.name} in Tadoba`, paragraphs: [animal.tadoba, 'Occurrence does not guarantee a sighting. Habitat, season, activity pattern and route all affect your chances.'] },
-    { title: `${animal.name} in Pench`, paragraphs: [animal.pench, 'Pench MP and Pench Maharashtra are administered separately but form one connected landscape.'] },
-    { title: `Where to See the ${animal.name} in India`, paragraphs: [`Parks where we regularly plan sightings of the ${lower}: ${whereList}. Occurrence does not guarantee a sighting.`] },
+    { title: `${animal.name} in Tadoba`, paragraphs: [animal.tadoba, 'Occurrence does not guarantee a sighting. Habitat, season, activity pattern and route all affect your chances.'], links: tadobaLinks },
+    { title: `${animal.name} in Pench`, paragraphs: [animal.pench, 'Pench MP and Pench Maharashtra are administered separately but form one connected landscape.'], links: penchLinks },
+    { title: `Where to See the ${animal.name} in India`, paragraphs: [`Parks where we regularly plan sightings of the ${lower}: ${whereList}. Occurrence does not guarantee a sighting.`], links: whereLinks },
     { title: `Best Time to See the ${animal.name}`, paragraphs: [d.bestTime, 'Morning drives are generally the most active. Book permits early for March–June, when demand peaks.'] },
     { title: `${animal.name} Population and Conservation`, paragraphs: [d.population, animal.conservation] },
     { title: 'Watching Responsibly', paragraphs: ['Keep the required distance, stay in the vehicle, and never feed, call, spotlight or pursue wildlife. Follow your guide at all times.', 'Do not share precise locations of dens, nests or cubs.'] },
