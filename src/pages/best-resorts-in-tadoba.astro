@@ -28,18 +28,31 @@ const categories = [
   { cat: 'Deluxe' as const, img: catDeluxe, alt: 'Simple, clean deluxe room near a Tadoba gate', price: 'Usually under ₹8,000 a night', body: 'Clean, comfortable rooms close to the gate, with fewer frills. Ideal when the safaris are the point and you just need a good night\'s sleep before a 5:30 am start.' },
 ];
 
+const luxuryMatchUps = [
+  { want: 'The most acclaimed lodge experience', pick: 'The Bamboo Forest Safari Lodge (Kolara) or Svasara Jungle Lodge (Kolara)' },
+  { want: 'Lake views and the Moharli core on your doorstep', pick: 'Irai Safari Retreat or Tadoba Jungle Camp (Moharli)' },
+  { want: 'Design, spa and a variety of room styles', pick: 'Limban (Khutwanda/Moharli) or WelcomHeritage Tadoba Vanya Villas (Kolara)' },
+  { want: 'Eco-luxury and naturalist depth', pick: 'Waghoba Eco Lodge (Khutwanda side) or Red Earth (Zari)' },
+  { want: 'A very small, private stay', pick: 'tigress@ghosri (six rooms on a private conservancy)' },
+  { want: 'A tent with your own plunge pool', pick: 'Trees N Tigers (Chimur side)' },
+  { want: 'The quietest corner of the reserve', pick: 'Red Earth Tadoba (Zari gate)' },
+];
+
 const faqs = [
   { question: 'Which is the best resort in Tadoba?', answer: 'It depends on your gate and budget. Near Moharli, Irai Safari Retreat, Tadoba Jungle Camp and Limban are standout luxury choices. Near Kolara, The Bamboo Forest Safari Lodge, Svasara Jungle Lodge and WelcomHeritage Tadoba Vanya Villas lead the luxury list. On the quiet Zari side, Red Earth Tadoba is the pick. For value, The Pugmark, Tadoba Tiger King and Jharna Jungle Lodge are dependable semi-luxury options.' },
   { question: 'Should I book the resort or the safari first in Tadoba?', answer: 'Book the safari permit first, then the resort near that gate. Tadoba\'s gates can be one and a half to three hours apart by road, and a 5:30 am drive from the wrong side of the reserve is miserable. Core permits also sell out faster than rooms.' },
   { question: 'Which gate has the most resorts in Tadoba?', answer: 'Moharli. Most of Tadoba\'s stays sit around Moharli village, Bhamdeli and the Irai reservoir shore, covering every budget. Kolara has the second-largest cluster, with several of the reserve\'s top luxury lodges.' },
   { question: 'Are there luxury resorts in Tadoba?', answer: `Yes. We list ${count('Luxury')} luxury stays, including The Bamboo Forest Safari Lodge, Svasara Jungle Lodge, WelcomHeritage Tadoba Vanya Villas, Red Earth Tadoba, Waghoba Eco Lodge, Limban, Irai Safari Retreat, Tadoba Jungle Camp, Trees N Tigers and tigress@ghosri. Most have pools or spas and resident naturalists.` },
+  { question: 'Which are the 5-star resorts in Tadoba?', answer: 'Tadoba has no officially classified 5-star hotels. India’s government star rating is built for city hotels and forest lodges rarely apply for it. What people mean by 5-star here is the luxury band on this page: private villas or suites, a pool or spa, a resident naturalist and food to match. The Bamboo Forest Safari Lodge, Svasara and WelcomHeritage Vanya Villas near Kolara, and Irai Safari Retreat, Tadoba Jungle Camp and Limban near Moharli, are the names that come up most.' },
+  { question: 'Are there 4-star hotels in Tadoba?', answer: 'Not with an official rating. “4-star” in Tadoba is shorthand for a comfortable resort with air-conditioned rooms, a pool and a good restaurant, which is the semi-luxury band on this page. The gate matters more than the grade: pick a resort beside the gate your permit is for.' },
+  { question: 'Which luxury resorts in Tadoba have a swimming pool?', answer: 'Irai Safari Retreat, Tadoba Jungle Camp, Limban, Tadoba Van Vilas, tigress@ghosri, Svasara and WelcomHeritage Vanya Villas all list pools. Trees N Tigers has private plunge pools in its tents, and Red Earth has a wade pool.' },
   { question: 'How much does a resort in Tadoba cost per night?', answer: 'Deluxe stays usually cost under ₹8,000 a night, semi-luxury resorts roughly ₹7,000 to ₹15,000, and luxury lodges from about ₹15,000 to over ₹40,000. Rates rise at weekends, on holidays and from March to June, and many luxury lodges price per person with meals.' },
   { question: 'Are Tadoba resorts approved by the forest department?', answer: 'The reserve publishes a list of conservation-compliant resorts and homestays on its official website. Every stay on this page appears on that list, apart from a few well-known lodges we have verified separately.' },
   { question: 'Can a Tadoba resort arrange my safari?', answer: 'Most resorts help with safari bookings, and some luxury lodges run their own vehicles and naturalists. Permits are still issued only through the official portal, in each guest\'s name and against original ID. If you book a package with us, we co-ordinate the permit, resort and transfers as one plan.' },
 ];
 
 const related = [
-  { href: '/best-luxury-resorts-in-tadoba/', label: 'Best Luxury Resorts in Tadoba', blurb: 'Just the luxury lodges, side by side.' },
+  { href: '/tiger-safari-tours/tadoba-luxury-safari/', label: 'Tadoba Luxury Safari, 4 Nights', blurb: 'A top lodge, six private drives and a naturalist, all arranged.' },
   { href: '/resorts-near-moharli-gate-tadoba/', label: 'Resorts Near Moharli Gate', blurb: 'Every stay on the Moharli side.' },
   { href: '/resorts-near-kolara-gate-tadoba/', label: 'Resorts Near Kolara Gate', blurb: 'Every stay on the Kolara side.' },
   { href: '/best-safari-zone-in-tadoba/', label: 'Best Safari Zone in Tadoba', blurb: 'Pick the zone first, then the resort beside it.' },
@@ -67,7 +80,7 @@ const itemList = {
   h1="Best Resorts in Tadoba, by Safari Gate and Category"
   eyebrow="Where to stay in Tadoba · 2026–27"
   canonicalPath="/best-resorts-in-tadoba/"
-  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Tadoba', href: '/tours/tadoba/' }, { label: 'Best Resorts in Tadoba', href: '/best-resorts-in-tadoba/' }]}
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Tadoba National Park', href: '/tadoba-national-park/' }, { label: 'Best Resorts in Tadoba', href: '/best-resorts-in-tadoba/' }]}
   hero={[
     { src: hero, alt: 'Aerial view of a jungle resort beside the Tadoba forest' },
     { src: tRoom, alt: 'Forest-facing loft room at a resort near Tadoba', caption: 'Rooms & suites' },
@@ -89,6 +102,7 @@ const itemList = {
     { id: 'directory', label: 'All resorts by gate' },
     ...resortZones.map((z) => ({ id: `zone-${z.key}`, label: `Resorts near ${z.name.split(' (')[0]}` })),
     { id: 'top-picks', label: 'Our top picks' },
+    { id: 'luxury', label: 'Luxury and 5-star lodges' },
     { id: 'more-stays', label: 'Other listed stays' },
     { id: 'faqs', label: 'FAQs' },
   ]}
@@ -182,6 +196,22 @@ const itemList = {
         </tbody>
       </table>
     </div>
+  </section>
+
+  <section class="tg-section" id="luxury">
+    <h2>Luxury and 5-star lodges in Tadoba</h2>
+    <p>Luxury in a tiger reserve isn't marble lobbies. It's a quiet room facing the trees, a naturalist who knows which tigress was seen at which waterhole yesterday, and hot coffee at 5 am before a safari. Tadoba's {count('Luxury')} luxury lodges share small room counts, pools or spas, very good kitchens, resident naturalists and help with safari logistics. None carries an official star rating, so treat “5-star” as a description of comfort, not a certificate. Use the Luxury filter above to see them by gate, then use this table to narrow down.</p>
+    <div class="tg-table-wrap">
+      <table class="tg-table">
+        <thead><tr><th>If you want…</th><th>Look at</th></tr></thead>
+        <tbody>{luxuryMatchUps.map((m) => <tr><td><strong>{m.want}</strong></td><td>{m.pick}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <ol class="tg-steps">
+      <li><strong>Permits before rooms.</strong> Core permits open 120 days ahead and weekend ones go fast. Lock them first, then the lodge beside that gate.</li>
+      <li><strong>Check what's included.</strong> Many luxury lodges price per person with meals, and some include safaris and naturalists. Compare like with like.</li>
+      <li><strong>Stay at least two nights.</strong> Four drives is the minimum we'd suggest for a fair shot at tigers. See <a href="/how-many-safaris-in-tadoba/">how many safaris are enough</a>.</li>
+    </ol>
   </section>
 
   <section class="tg-section" id="more-stays">

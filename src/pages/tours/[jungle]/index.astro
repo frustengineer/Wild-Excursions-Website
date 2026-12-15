@@ -773,38 +773,6 @@ const breadcrumbSchema = {
     </div>
   </section>
 
-  <section class="theme-aware bg-black px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
-    <div class="tours-diwali-card mx-auto max-w-5xl">
-      <div class="tours-diwali-left">
-        <div class="tours-diwali-heading-row">
-          <h2 class="tours-diwali-heading">Up to &#8377;5,000 OFF<br />on selected trips</h2>
-          <span class="tours-diwali-badge">&#127775; DIWALI SPECIAL</span>
-        </div>
-        <p class="tours-diwali-sub">Connect with our destination experts to get exciting discounts.</p>
-        <a href="/contact/" class="tours-diwali-cta">Know More About The Deal</a>
-      </div>
-
-      <div class="tours-diwali-right">
-        <p class="tours-diwali-countdown-label">Hurry &mdash; sale ends in!</p>
-        <div class="tours-diwali-countdown" data-diwali-countdown data-countdown-target="2026-11-08T23:59:59">
-          <div class="tours-diwali-unit">
-            <div class="tours-diwali-digits" data-diwali-days></div>
-            <span class="tours-diwali-unit-label">Days</span>
-          </div>
-          <span class="tours-diwali-colon">:</span>
-          <div class="tours-diwali-unit">
-            <div class="tours-diwali-digits" data-diwali-hours></div>
-            <span class="tours-diwali-unit-label">Hours</span>
-          </div>
-          <span class="tours-diwali-colon">:</span>
-          <div class="tours-diwali-unit">
-            <div class="tours-diwali-digits" data-diwali-minutes></div>
-            <span class="tours-diwali-unit-label">Minutes</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <section class="theme-aware bg-black px-4 py-10 sm:px-6 lg:px-10">
     <div class="why-section relative">
@@ -872,41 +840,6 @@ const breadcrumbSchema = {
   <script>
     let closeMobileFilters = () => {};
 
-    function initDiwaliCountdown() {
-      const root = document.querySelector<HTMLElement>('[data-diwali-countdown]');
-      const daysEl = document.querySelector<HTMLElement>('[data-diwali-days]');
-      const hoursEl = document.querySelector<HTMLElement>('[data-diwali-hours]');
-      const minutesEl = document.querySelector<HTMLElement>('[data-diwali-minutes]');
-      if (!root || !daysEl || !hoursEl || !minutesEl) return;
-
-      const target = new Date(root.dataset.countdownTarget ?? '').getTime();
-      if (Number.isNaN(target)) return;
-
-      function renderDigits(container: HTMLElement, value: number) {
-        const digits = String(value).padStart(2, '0').split('');
-        container.innerHTML = digits.map((digit) => `<span class="tours-diwali-digit">${digit}</span>`).join('');
-      }
-
-      function tick() {
-        const diff = target - Date.now();
-        if (diff <= 0) {
-          const section = root!.closest('section');
-          if (section) section.style.display = 'none';
-          return;
-        }
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-        const minutes = Math.floor((diff / (1000 * 60)) % 60);
-        renderDigits(daysEl!, days);
-        renderDigits(hoursEl!, hours);
-        renderDigits(minutesEl!, minutes);
-      }
-
-      tick();
-      setInterval(tick, 30000);
-    }
-
-    initDiwaliCountdown();
 
     function initPromoCountdown() {
       const root = document.querySelector<HTMLElement>('[data-countdown-target]');

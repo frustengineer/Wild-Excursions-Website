@@ -529,7 +529,7 @@ const bestTimeArticle = (g: BestTimeGuide): Article => {
 
 const bestTimeArticles: Article[] = bestTimeGuides.map(bestTimeArticle);
 
-export const articles: Article[] = [
+const allArticles: Article[] = [
   ...bestTimeArticles,
   {
     slug: 'bandhavgarh-tiger-safari-package',
@@ -2862,7 +2862,7 @@ export const articles: Article[] = [
     excerpt:
       'Tadoba has a genuinely good set of luxury lodges \u2014 private villas, plunge pools, resident naturalists and food worth staying in for. The hard part is not finding a good one. It is picking the one beside the gate your permit is for.',
     quickAnswer:
-      'Tadoba\u2019s luxury lodges cluster around two gates. <strong>Kolara</strong>, closest to Nagpur, holds several of the finest; <strong>Moharli and Khutwanda</strong> have the most choice overall and sit along the Irai reservoir; and a small number sit on the quiet <strong>Zari and Pangdi</strong> side. None of them carries an official government star rating \u2014 Indian forest lodges rarely do \u2014 so \u201cluxury\u201d here is our own grading from facilities and published room rates. <strong>Choose the gate before the lodge</strong>: crossing Tadoba between distant gates before dawn can take over an hour. <a href="/best-luxury-resorts-in-tadoba/">The full luxury directory by gate</a> \u00b7 <a href="/blogs/4-star-hotels-in-tadoba/">The mid-range tier</a>',
+      'Tadoba\u2019s luxury lodges cluster around two gates. <strong>Kolara</strong>, closest to Nagpur, holds several of the finest; <strong>Moharli and Khutwanda</strong> have the most choice overall and sit along the Irai reservoir; and a small number sit on the quiet <strong>Zari and Pangdi</strong> side. None of them carries an official government star rating \u2014 Indian forest lodges rarely do \u2014 so \u201cluxury\u201d here is our own grading from facilities and published room rates. <strong>Choose the gate before the lodge</strong>: crossing Tadoba between distant gates before dawn can take over an hour. <a href="/best-resorts-in-tadoba/#luxury">The full luxury directory by gate</a> \u00b7 <a href="/best-resorts-in-tadoba/">The mid-range tier</a>',
     factTable: {
       caption: 'Luxury in Tadoba \u2014 what the band actually means',
       head: ['What you are choosing', 'What to expect'],
@@ -2914,7 +2914,7 @@ export const articles: Article[] = [
         heading: 'Luxury or mid-range: is the gap worth it?',
         paragraphs: [
           'Honestly, it depends on when you are going and how long for.',
-          'On a two-night trip in December, the difference is mostly comfort \u2014 you are out of the room at dawn and back after dark, and a good mid-range resort beside the right gate will serve you well. Our <a href="/blogs/4-star-hotels-in-tadoba/">4-star hotels in Tadoba</a> guide covers that tier.',
+          'On a two-night trip in December, the difference is mostly comfort \u2014 you are out of the room at dawn and back after dark, and a good mid-range resort beside the right gate will serve you well. Our <a href="/best-resorts-in-tadoba/">4-star hotels in Tadoba</a> guide covers that tier.',
           'On a four-night trip in May, the difference is the trip. The afternoons are long and hot, the pool and the air conditioning stop being luxuries, and a resident naturalist across eight drives changes what you see. That is when we push guests up a band.',
         ],
       },
@@ -2928,7 +2928,7 @@ export const articles: Article[] = [
       {
         heading: 'Where to go next',
         paragraphs: [
-          '<a href="/best-luxury-resorts-in-tadoba/">Best 5-star and luxury resorts in Tadoba</a> is the full directory, sorted by gate, with a booking enquiry against each lodge.',
+          '<a href="/best-resorts-in-tadoba/#luxury">Best 5-star and luxury resorts in Tadoba</a> is the full directory, sorted by gate, with a booking enquiry against each lodge.',
           '<a href="/best-resorts-in-tadoba/">All resorts in Tadoba</a> covers every band together, and <a href="/resorts-near-moharli-gate-tadoba/">Moharli</a> and <a href="/resorts-near-kolara-gate-tadoba/">Kolara</a> go gate by gate.',
           'Heading to Pench on the same trip? <a href="/blogs/luxury-resorts-in-pench/">Luxury resorts in Pench</a> covers the lodges there.',
         ],
@@ -2963,7 +2963,7 @@ export const articles: Article[] = [
     ],
     relatedLink: {
       label: 'Best 5-star and luxury resorts in Tadoba',
-      href: '/best-luxury-resorts-in-tadoba/',
+      href: '/best-resorts-in-tadoba/#luxury',
       text: 'the full directory, lodge by lodge and gate by gate',
     },
   },
@@ -3043,7 +3043,7 @@ export const articles: Article[] = [
         paragraphs: [
           '<a href="/best-luxury-resorts-in-pench/">Best luxury resorts in Pench</a> is the full directory, sorted by gate, with a booking enquiry against each lodge.',
           '<a href="/best-resorts-in-pench/">All resorts in Pench</a> covers every band together, and <a href="/resorts-near-turia-gate-pench/">Turia</a> and <a href="/resorts-near-sillari-gate-pench/">Sillari</a> go gate by gate.',
-          'Most guests pair Pench with Tadoba on one Nagpur trip \u2014 <a href="/blogs/luxury-resorts-in-tadoba/">luxury resorts in Tadoba</a> covers the lodges at the other end.',
+          'Most guests pair Pench with Tadoba on one Nagpur trip \u2014 <a href="/best-resorts-in-tadoba/#luxury">luxury resorts in Tadoba</a> covers the lodges at the other end.',
         ],
       },
     ],
@@ -3097,7 +3097,7 @@ export const articles: Article[] = [
     excerpt:
       'A good mid-range resort in Tadoba gives you an air-conditioned room, a pool, decent food and a short drive to your gate \u2014 without luxury-lodge prices. Here are the ones that qualify, grouped by the gate they sit beside, with the real distances.',
     quickAnswer:
-      'There is no official star rating for Tadoba\u2019s resorts \u2014 almost no forest lodge in India carries a government star classification, so \u201c4-star\u201d is shorthand for a comfortable, air-conditioned, pool-and-restaurant resort rather than a certified grade. On this site that band is <strong>semi-luxury</strong>: our own grading from facilities and published room rates, applied to the stays on the reserve\u2019s own accommodation list. <strong>The thing that matters more than the grade is the gate.</strong> Your resort should sit beside the gate your permit is for, because crossing Tadoba between gates before dawn can take over an hour. <a href="/best-resorts-in-tadoba/">All Tadoba resorts by gate</a> \u00b7 <a href="/best-luxury-resorts-in-tadoba/">The luxury lodges</a>',
+      'There is no official star rating for Tadoba\u2019s resorts \u2014 almost no forest lodge in India carries a government star classification, so \u201c4-star\u201d is shorthand for a comfortable, air-conditioned, pool-and-restaurant resort rather than a certified grade. On this site that band is <strong>semi-luxury</strong>: our own grading from facilities and published room rates, applied to the stays on the reserve\u2019s own accommodation list. <strong>The thing that matters more than the grade is the gate.</strong> Your resort should sit beside the gate your permit is for, because crossing Tadoba between gates before dawn can take over an hour. <a href="/best-resorts-in-tadoba/">All Tadoba resorts by gate</a> \u00b7 <a href="/best-resorts-in-tadoba/#luxury">The luxury lodges</a>',
     factTable: {
       caption: 'Choosing a mid-range Tadoba resort \u2014 at a glance',
       head: ['Question', 'Short answer'],
@@ -3140,7 +3140,7 @@ export const articles: Article[] = [
           '<strong>The naturalist.</strong> Luxury lodges usually keep one on staff who briefs or joins every drive. At a mid-range resort you generally do not get that \u2014 which is why we send our own naturalist with guests who book this band.',
           '<strong>The food.</strong> Mid-range resorts run buffets. The luxury lodges plate regional menus and will do an early breakfast box and a proper lunch between drives without being asked.',
           '<strong>The afternoon.</strong> From March to June the middle of the day is brutal, and the gap between drives is long. A pool stops being a luxury and becomes the reason you can face the evening safari.',
-          'If the villa end is what you are after, <a href="/best-luxury-resorts-in-tadoba/">the luxury lodges</a> are listed separately.',
+          'If the villa end is what you are after, <a href="/best-resorts-in-tadoba/#luxury">the luxury lodges</a> are listed separately.',
         ],
       },
       {
@@ -3164,7 +3164,7 @@ export const articles: Article[] = [
         paragraphs: [
           '<a href="/best-resorts-in-tadoba/">All resorts in Tadoba</a> is the full list across every band, sorted by gate \u2014 start there if you are still deciding where to stay.',
           'For the two biggest gate clusters, <a href="/resorts-near-moharli-gate-tadoba/">resorts near Moharli gate</a> and <a href="/resorts-near-kolara-gate-tadoba/">resorts near Kolara gate</a> go into more detail on each.',
-          'And <a href="/best-luxury-resorts-in-tadoba/">the luxury lodges</a> covers the villa-and-spa end, if the budget stretches.',
+          'And <a href="/best-resorts-in-tadoba/#luxury">the luxury lodges</a> covers the villa-and-spa end, if the budget stretches.',
         ],
       },
     ],
@@ -4771,7 +4771,7 @@ export const articles: Article[] = [
       },
       {
         paragraphs: [
-          'The full breakdown of entry, guide and vehicle charges, including full-day safaris and the cancellation table, is in our <a href="/blogs/tadoba-safari-booking-charges/">Tadoba safari charges guide</a>.',
+          'For how the permit, vehicle, guide and stay come together in one booking, see our <a href="/tadoba-jungle-safari-booking/">Tadoba safari booking page</a>.',
         ],
         image: 'tadoba-tiger-wild-boar-stock-01',
       },
@@ -4823,7 +4823,7 @@ export const articles: Article[] = [
         paragraphs: [
           'Pick the stay to match the gate printed on your permit, never the other way round. For travellers arriving at Chandrapur, the Moharli side is the easiest base: the resorts there are under an hour from the station and close to the Moharli, Khutwanda, Agarzari and Junona gates.',
           '<strong>Comfortable and luxury</strong> — jungle lodges and resorts with pools near Moharli gate, the right call in April and May when the afternoon between drives is long and hot • <strong>Mid-range</strong> — eco-cottages and family resorts along the Chandrapur–Moharli road • <strong>Budget</strong> — homestays and simple lodges in Moharli village, a short hop from the gate',
-          'Compare them in our guides to <a href="/best-resorts-in-tadoba/">the best resorts in Tadoba</a> and <a href="/best-luxury-resorts-in-tadoba/">luxury Tadoba resorts</a>.',
+          'Compare them in our guides to <a href="/best-resorts-in-tadoba/">the best resorts in Tadoba</a> and <a href="/best-resorts-in-tadoba/#luxury">luxury Tadoba resorts</a>.',
         ],
       },
       {
@@ -6683,3 +6683,18 @@ export const articles: Article[] = [
     ],
   },
 ];
+
+/**
+ * Posts folded into a stronger page and 301-redirected in public/_redirects, so they are no
+ * longer built. Their content stays in this file for reference.
+ *  - tadoba-safari-booking-guide, tadoba-safari-booking-charges -> /tadoba-jungle-safari-booking/
+ *  - luxury-resorts-in-tadoba, 4-star-hotels-in-tadoba -> /best-resorts-in-tadoba/
+ */
+export const mergedArticleSlugs = new Set([
+  'tadoba-safari-booking-guide',
+  'tadoba-safari-booking-charges',
+  'luxury-resorts-in-tadoba',
+  '4-star-hotels-in-tadoba',
+]);
+
+export const articles: Article[] = allArticles.filter((article) => !mergedArticleSlugs.has(article.slug));

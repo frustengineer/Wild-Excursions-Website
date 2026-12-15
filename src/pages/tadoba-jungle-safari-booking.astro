@@ -53,8 +53,8 @@ const thingsToCarry = [
 ];
 
 const relatedGuides = [
-  { href: '/blogs/tadoba-safari-booking-guide/', label: 'Tadoba Safari Booking Guide 2026', blurb: 'Zones, gates, timings and the full step-by-step booking process.' },
-  { href: '/blogs/tadoba-safari-booking-charges/', label: 'Tadoba Safari Booking Charges', blurb: 'What a safari actually costs — permits, Gypsy hire and naturalist fees, broken down.' },
+  { href: '/tadoba-national-park/', label: 'Tadoba National Park Guide', blurb: 'Zones, gates, famous tigers, wildlife and where to stay, in one place.' },
+  { href: '/tadoba-safari-timings-rules/', label: 'Tadoba Safari Timings, Closures & Rules', blurb: 'Gate times by season, weekly closures and ID rules.' },
   { href: '/blogs/tadoba-safari-zones-explained/', label: 'Tadoba Safari Zones Explained', blurb: 'Core vs buffer, compared properly — habitat, wildlife and crowding.' },
   { href: '/blogs/best-time-to-visit-tadoba/', label: 'Best Time for Tiger Sightings in Tadoba', blurb: 'A month-by-month breakdown of weather, sighting odds and crowds.' },
   { href: '/blogs/tadoba-safari-gate-information/', label: 'Tadoba Safari Gate Information', blurb: 'Every entry point explained, and how to pick one based on your stay.' },
@@ -74,6 +74,8 @@ const howToSteps = [
 const faqs = [
   { question: 'How do I book a Tadoba jungle safari?', answer: 'Choose your travel dates and number of safaris, confirm a package that bundles permits, vehicle, naturalist and stay, then submit photo ID for every traveller. We handle the Maharashtra Forest Department permit booking directly once dates are confirmed.' },
   { question: 'Where can I do Tadoba safari booking online?', answer: 'You can book directly through Wild Excursions — Tadoba safari booking through a packaged operator bundles the Maharashtra Forest Department permit, Gypsy vehicle, naturalist fee and stay into one confirmed itinerary, instead of chasing permit, vehicle and resort bookings separately.' },
+  { question: 'How far in advance should I book a Tadoba safari?', answer: 'Online permits open at midnight IST, 120 days before the safari date. For November to February and long weekends, book 60 to 90 days ahead; for summer, 30 to 60 days is usually enough; weekdays in quieter months can often be arranged two to four weeks out.' },
+  { question: 'Can I book a Tadoba safari at the last minute?', answer: 'Sometimes. A Tatkal quota opens at 8 am IST three days before the date, and cancellations free up seats now and then. Tatkal permits cost more and cannot be cancelled, so treat them as a fallback, not a plan.' },
   { question: 'What is the best time to visit Tadoba for a tiger safari?', answer: 'April to June gives the highest tiger sighting odds as animals concentrate around shrinking water sources. November to February is the most comfortable weather. October and early December offer the best light and greenery for photography.' },
   { question: 'What are Tadoba safari zones?', answer: 'Tadoba is split into a strictly protected core zone and a much larger surrounding buffer zone. Tigers move freely between both — core zones offer the most established routes, buffer zones see fewer vehicles per drive.' },
   { question: 'How much does a Tadoba safari cost?', answer: 'It depends on the zone, season, and whether you book a full vehicle or a single seat. Complete packages — including permits, Gypsy hire, naturalist fee and stay — currently start from ₹11,800 per person for a short two-safari trip.' },
@@ -113,7 +115,7 @@ const breadcrumbSchema = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).toString() },
-    { '@type': 'ListItem', position: 2, name: 'Tadoba', item: new URL('/tours/tadoba/', Astro.site).toString() },
+    { '@type': 'ListItem', position: 2, name: 'Tadoba National Park', item: new URL('/tadoba-national-park/', Astro.site).toString() },
     { '@type': 'ListItem', position: 3, name: 'Tadoba Jungle Safari Booking', item: new URL('/tadoba-jungle-safari-booking/', Astro.site).toString() },
   ],
 };
@@ -127,7 +129,7 @@ const webPageSchema = {
   url: pageUrl,
   name: 'Tadoba Jungle Safari Booking',
   datePublished: '2026-01-01',
-  dateModified: '2026-08-19',
+  dateModified: '2026-12-15',
 };
 
 const serviceSchema = {
@@ -165,8 +167,8 @@ const serviceSchema = {
 
 <Layout
   image={await ogImage(heroImage)}
-  title="Tadoba Safari Booking 2026: Online Permits & Packages"
-  description="Tadoba safari booking made simple — permits, resorts and naturalist drives from ₹11,800. Official Tadoba jungle safari booking, planned by local experts."
+  title="Tadoba Safari Booking 2027: Online Permits & Packages"
+  description="Tadoba safari booking made simple — permits, resorts and naturalist drives from ₹11,800. Permits, vehicle, naturalist and stay booked together by a Nagpur-based team."
   rawTitle
 >
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
@@ -178,10 +180,10 @@ const serviceSchema = {
   <article class="tjs bg-black text-brand-ivory">
     <div class="tjs-shell">
       <nav class="tjs-breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a><span>/</span><a href="/tours/tadoba/">Tadoba</a><span>/</span><span>Jungle Safari Booking</span>
+        <a href="/">Home</a><span>/</span><a href="/tadoba-national-park/">Tadoba National Park</a><span>/</span><span>Jungle Safari Booking</span>
       </nav>
 
-      <p class="tjs-eyebrow">Official Safari Booking Assistance</p>
+      <p class="tjs-eyebrow">Tadoba Safari Booking Assistance</p>
       <h1>Tadoba Jungle Safari Booking</h1>
       <p class="tjs-subtitle">Book permits, resorts and naturalist-led drives in Maharashtra's top tiger reserve — planned by a team that runs Tadoba safaris every week of the season.</p>
 
@@ -209,7 +211,32 @@ const serviceSchema = {
             </li>
           ))}
         </ol>
-        <p>For the full walkthrough — including how far ahead to book and full-vehicle vs per-seat decisions — read the <a href="/blogs/tadoba-safari-booking-guide/">complete Tadoba safari booking guide</a>. Photographers can also book a whole day in one Gypsy: see the <a href="/full-day-safari-tadoba-pench/">full-day safari guide</a> for fees and rules.</p>
+        <p>See <a href="#when-to-book">when permits open</a> below for how far ahead to book. Photographers can also book a whole day in one Gypsy: see the <a href="/full-day-safari-tadoba-pench/">full-day safari guide</a> for the rules.</p>
+      </section>
+
+      <section id="when-to-book" aria-labelledby="when-to-book-heading">
+        <h2 id="when-to-book-heading">When Tadoba Permits Open, and How Far Ahead to Book</h2>
+        <p>Tadoba safari permits are issued only through the Maharashtra Forest Department's official portal, in each traveller's name. Core permits are capped every day, so they are the first to sell out, especially at weekends and on holidays.</p>
+        <div class="tjs-fact-grid">
+          <div><strong>Booking window</strong><span>Opens at midnight IST, 120 days before the safari date</span></div>
+          <div><strong>Tatkal quota</strong><span>Opens at 8 am IST three days before the date; costs more and cannot be cancelled</span></div>
+          <div><strong>Weekly closure</strong><span>The core zone is closed every Tuesday; buffer gates close on Wednesday instead</span></div>
+          <div><strong>Monsoon closure</strong><span>Core zones close from 1 July to 30 September; selected buffer routes stay open</span></div>
+        </div>
+        <p>Timelines that work in practice: 60 to 90 days ahead for November to February and long weekends, 30 to 60 days for March to June, and two to four weeks for weekdays in quieter months. For gate times by season and the cancellation rules, see <a href="/tadoba-safari-timings-rules/">Tadoba safari timings and rules</a>.</p>
+      </section>
+
+      <section id="we-book" aria-labelledby="we-book-heading">
+        <h2 id="we-book-heading">We Book It All for You</h2>
+        <p>Booking a permit is only one part of a good Tadoba trip. When you book with Wild Excursions, our Nagpur team plans the whole safari around your dates:</p>
+        <ul class="tjs-bullets">
+          <li><strong>Permits</strong> for the gates that suit your dates, booked the moment the window opens.</li>
+          <li><strong>A stay on the right side of the reserve</strong>, so you are not driving an hour before a 6 am gate entry.</li>
+          <li><strong>Transfers from Nagpur</strong> airport or railway station, timed around your safaris.</li>
+          <li><strong>Drivers and naturalists</strong> who work Tadoba every week of the season.</li>
+          <li><strong>One confirmed itinerary</strong> showing your gates, safari slots and stay, day by day.</li>
+        </ul>
+        <p>Send us your dates and group size and we will come back with a zone plan and options. <a href="/contact/">Talk to our team</a>.</p>
       </section>
 
       <section id="best-time" aria-labelledby="best-time-heading">
@@ -277,7 +304,6 @@ const serviceSchema = {
             </tbody>
           </table>
         </div>
-        <p>For a full charge-by-charge breakdown, read <a href="/blogs/tadoba-safari-booking-charges/">Tadoba safari booking charges explained</a>.</p>
       </section>
 
       <section id="timings" aria-labelledby="timings-heading">

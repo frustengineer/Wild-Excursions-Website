@@ -273,7 +273,7 @@ const linkFarm = [
     { label: 'All Tour Packages', href: '/tours/' },
   ]},
   { title: 'Plan Your Tadoba Trip', links: [
-    { label: 'Tadoba Safari Guide', href: '/blogs/tadoba-safari-booking-guide/' },
+    { label: 'Tadoba Safari Booking', href: '/tadoba-jungle-safari-booking/' },
     { label: 'Tadoba Safari Zones', href: '/blogs/tadoba-safari-zones-explained/' },
     { label: 'Tadoba vs Pench vs Kanha', href: '/blogs/tadoba-vs-pench-vs-kanha/' },
     { label: 'Customize a Trip', href: '/customize-trip/' },
@@ -322,7 +322,7 @@ const inr = (n: number) => n.toLocaleString('en-IN');
 
 <Layout breadcrumb={isDeparture ? undefined : 'Tadoba National Park Safari Package'}
   defaultTheme="light"
-  title={isDeparture ? `${packageName} — ${departure!.dateLabel}` : `Tadoba Safari Package 2026 from ₹${inr(cheapest.price)} | Permits & Stay`}
+  title={isDeparture ? `${packageName} — ${departure!.dateLabel}` : `Tadoba Safari Package 2027 from ₹${inr(cheapest.price)} | Permits & Stay`}
   description={isDeparture ? `${departureTour!.shortDescription} Fixed departure: ${departure!.dateLabel}.` : `Tadoba tiger safari packages from ₹${inr(cheapest.price)}: forest permits, jeep safaris, stay, naturalist and Nagpur transfers in one booking. Free quote in 24 hrs.`}
   noindex={isDeparture}
   canonicalPath={isDeparture ? tourUrl : undefined}
@@ -353,11 +353,6 @@ const inr = (n: number) => n.toLocaleString('en-IN');
           <span><strong>98.7%</strong> Tiger Sighting Ratio</span>
           <span><strong>4.9 Rating</strong> Across All Platforms</span>
         </p>
-        <div class="plp-salebar-timer" data-countdown>
-          <span data-cd-days>0</span><b>days</b><i>:</i>
-          <span data-cd-hours>0</span><b>hrs</b><i>:</i>
-          <span data-cd-mins>0</span><b>min</b>
-        </div>
       </div>
     </div>
 
@@ -878,7 +873,7 @@ const inr = (n: number) => n.toLocaleString('en-IN');
                 <span class="plp-config-foot-price"><b data-config-price>&mdash;</b> <em data-config-per hidden>total</em></span>
                 <span class="plp-config-foot-per" data-config-perhead hidden></span>
                 <span class="plp-config-foot-hint" data-config-foot-hint>Fill all the details above to see your price</span>
-                <span class="plp-config-offer" data-config-offer data-countdown hidden><strong>Save <span data-config-save>&mdash;</span></strong><span aria-hidden="true">&middot;</span> Ends in <b data-cd-days>04</b>d <b data-cd-hours>00</b>h <b data-cd-mins>00</b>m</span>
+                <span class="plp-config-offer" data-config-offer hidden><strong>Save <span data-config-save>&mdash;</span></strong></span>
               </div>
               <button type="button" class="plp-config-foot-btn" data-quote-open="price">Get Exact Quote</button>
             </div>
@@ -1015,27 +1010,9 @@ const inr = (n: number) => n.toLocaleString('en-IN');
         <!-- Group banner -->
         <div class="plp-groupbanner">
           <div class="plp-groupbanner-text">
-            <h2>Bigger Group? Get special offers up to 40% Off!</h2>
+            <h2>Bigger group? Ask us for a group quote</h2>
             <p>We create unforgettable safaris, customised for your group.</p>
             <button type="button" data-quote-open="callback">Get A Callback</button>
-          </div>
-        </div>
-
-        <!-- Countdown deal card -->
-        <div class="plp-deal">
-          <div class="plp-deal-left">
-            <p class="plp-deal-amount">Up to <span data-inr={maxSave}>₹{inr(maxSave)}</span> OFF</p>
-            <p class="plp-deal-sub">on selected Tadoba trips <span class="plp-deal-tag">WINTER SALE</span></p>
-            <p class="plp-deal-note">Connect with our destination experts to unlock the deal.</p>
-            <a href="/contact/" class="plp-deal-btn">Know More About the Deal</a>
-          </div>
-          <div class="plp-deal-right">
-            <p>Hurry &mdash; sale ends in!</p>
-            <div class="plp-deal-timer" data-countdown>
-              <div><span data-cd-days>0</span><b>Days</b></div><i>:</i>
-              <div><span data-cd-hours>0</span><b>Hours</b></div><i>:</i>
-              <div><span data-cd-mins>0</span><b>Minutes</b></div>
-            </div>
           </div>
         </div>
 
@@ -1220,7 +1197,6 @@ const inr = (n: number) => n.toLocaleString('en-IN');
         <span class="plp-mob-price-row"><b data-mob-price data-inr={selected.price}>₹{inr(selected.price)}</b><em data-mob-sub> / Adult</em></span>
       </span>
       <span class="plp-mob-cta-btn">Send Enquiry</span>
-      <small class="plp-mob-offer-timer" data-countdown data-mob-offer-timer><strong>Limited offer ends in</strong><b data-cd-days>04</b>d <b data-cd-hours>00</b>h <b data-cd-mins>00</b>m</small>
     </a>
     <div class="plp-side-backdrop" data-enquiry-close hidden></div>
 
