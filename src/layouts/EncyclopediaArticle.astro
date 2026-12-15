@@ -82,6 +82,15 @@ const credited = gallery.filter((p) => p.credit);
 const relatedCards = related.map((item) => ({ ...item, cover: coverForPath(item.href) }));
 
 const canonicalURL = new URL(path, Astro.site ?? 'https://wildexcursions.in');
+/* Breadcrumb trail: Home > park guide (for /tadoba/ and /pench/ pages) > parent > this page.
+   The park guide is the hub every topic page for that park links up to. */
+const parkHub = park === 'Tadoba' ? { name: 'Tadoba National Park', href: '/tadoba-national-park/' } : park === 'Pench' ? { name: 'Pench National Park', href: '/pench-national-park/' } : undefined;
+const crumbs = [
+  { name: 'Home', href: '/' },
+  ...(parkHub ? [parkHub] : []),
+  ...(parentHref !== path ? [{ name: parentTitle, href: parentHref }] : []),
+  { name: title, href: path },
+];
 const coverURL = new URL(gallery[0].src.src, canonicalURL).toString();
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -102,11 +111,7 @@ const jsonLd = {
     },
     {
       '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', canonicalURL).toString() },
-        ...(parentHref !== path ? [{ '@type': 'ListItem', position: 2, name: parentTitle, item: new URL(parentHref, canonicalURL).toString() }] : []),
-        { '@type': 'ListItem', position: parentHref !== path ? 3 : 2, name: title, item: canonicalURL.toString() },
-      ],
+      itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.href, canonicalURL).toString() })),
     },
     ...(faqs.length
       ? [{ '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }]
@@ -157,8 +162,7 @@ const chevron = 'm5 7 5 5 5-5';
   <div class="enc">
     <div class="enc-shell">
       <nav class="enc-crumbs" aria-label="Breadcrumb">
-        <a href="/">Home</a><span aria-hidden="true">›</span>
-        {parentHref !== path && <><a href={parentHref}>{parentTitle}</a><span aria-hidden="true">›</span></>}
+        {crumbs.slice(0, -1).map((c) => <><a href={c.href}>{c.name}</a><span aria-hidden="true">›</span></>)}
         <span aria-current="page">{title}</span>
       </nav>
 
