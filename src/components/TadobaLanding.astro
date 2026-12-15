@@ -1,5 +1,6 @@
 ---
 import GroupPriceNote from './GroupPriceNote.astro';
+import ParkGuideHub from './ParkGuideHub.astro';
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import PhoneCountrySelect from '../components/PhoneCountrySelect.astro';
@@ -1052,6 +1053,8 @@ const inr = (n: number) => n.toLocaleString('en-IN');
             </div>
           </section>
         )}
+
+        <ParkGuideHub park="tadoba" />
       </div>
 
       <!-- RIGHT: sticky sidebar (opens as a bottom sheet on mobile) -->

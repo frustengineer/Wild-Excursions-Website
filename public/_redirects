@@ -10,10 +10,10 @@ http://wildexcursions.in/*  https://wildexcursions.in/:splat  301!
 /tadoba/  /tadoba-national-park/  301
 /pench  /pench-national-park/  301
 /pench/  /pench-national-park/  301
-/kanha  /tours/kanha/  301
-/kanha/  /tours/kanha/  301
-/bandhavgarh  /tours/bandhavgarh/  301
-/bandhavgarh/  /tours/bandhavgarh/  301
+/kanha  /kanha-national-park/  301
+/kanha/  /kanha-national-park/  301
+/bandhavgarh  /bandhavgarh-national-park/  301
+/bandhavgarh/  /bandhavgarh-national-park/  301
 /satpura  /tours/satpura/  301
 /satpura/  /tours/satpura/  301
 /panna  /tours/panna/  301

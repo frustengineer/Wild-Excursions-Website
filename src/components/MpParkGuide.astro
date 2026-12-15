@@ -1,0 +1,197 @@
+---
+/**
+ * Park guide for Kanha and Bandhavgarh, in the same shape as the Tadoba and Pench guides:
+ * a direct answer, zones, seasons, how to get there and how to book, then a hub of every
+ * page we have on the park. Every fact comes from the site's existing researched park data
+ * (safariBookingPages.ts, circuitParks.ts, bestTimeGuides.ts), so this page cannot drift
+ * from the booking and best-time pages.
+ */
+import { Image } from 'astro:assets';
+import TadobaGuideLayout from '../layouts/TadobaGuideLayout.astro';
+import { safariBookingPages } from '../data/safariBookingPages';
+import { CIRCUIT_PARKS } from '../data/circuitParks';
+import { tours } from '../data/tours';
+
+interface Props {
+  park: 'kanha' | 'bandhavgarh';
+}
+
+const { park } = Astro.props;
+const booking = safariBookingPages[park];
+const circuit = CIRCUIT_PARKS[booking.name];
+const parkTours = tours.filter((tour) => tour.jungle === park);
+const path = `/${park}-national-park/`;
+const mpClosedDays = 'Afternoon safaris in the core zones are closed every Wednesday, as across Madhya Pradesh’s tiger reserves; morning drives still run. Holi and Diwali are also closed days.';
+
+const content = {
+  kanha: {
+    quickAnswer: 'Kanha Tiger Reserve in Madhya Pradesh is central India’s largest tiger reserve: sal forest and wide grassland meadows, and home of the hard-ground barasingha, the swamp deer it brought back from near extinction. It has four core zones (<strong>Kanha, Kisli, Mukki and Sarhi</strong>) and buffer routes at Khatia, Khapa and Sijhora. The season runs from mid-October to 30 June, and <strong>Jabalpur</strong> is the usual gateway, about four hours by road.',
+    facts: [
+      { label: 'State', value: 'Madhya Pradesh' },
+      { label: 'Core zones', value: 'Kanha, Kisli, Mukki, Sarhi' },
+      { label: 'Buffer routes', value: 'Khatia, Khapa, Sijhora' },
+      { label: 'Season', value: 'Mid-October to 30 June' },
+      { label: 'Gateway', value: 'Jabalpur, about 4 hours' },
+    ],
+    knownFor: 'Kanha’s open meadows, called maidans, are the reason people come. They make it one of the easiest parks in India to watch animals at a distance, and they hold the hard-ground barasingha, a swamp deer that Kanha brought back from near extinction.',
+    season: 'The notified tourism season generally runs from mid-October to 30 June, subject to forest department orders. The core zones close for the monsoon.',
+    faqs: [
+      { question: 'Where is Kanha National Park?', answer: 'Kanha Tiger Reserve is in Madhya Pradesh, in central India. Jabalpur is the usual gateway, about four hours by road to the Khatia side; Nagpur and Raipur are the other common approaches.' },
+      { question: 'What are the safari zones in Kanha?', answer: 'Kanha has four core zones, Kanha, Kisli, Mukki and Sarhi, each with its own permits. Khatia, Khapa and Sijhora are buffer routes that add variety across several drives.' },
+      { question: 'What is Kanha famous for?', answer: 'Its grassland meadows and the hard-ground barasingha, a swamp deer that Kanha brought back from near extinction, alongside tigers, leopards, gaur and dholes.' },
+      { question: 'Is Kanha closed on Wednesdays?', answer: 'The afternoon safari in the core zones is closed every Wednesday; the morning drive still runs. Holi and Diwali are also closed days, and the core zones close for the monsoon.' },
+      { question: 'How many days do I need in Kanha?', answer: 'Plan at least two nights and four drives. Three or four nights gives more room to mix zones and absorb changes in weather or animal movement.' },
+    ],
+    related: [
+      { href: '/blogs/best-time-to-visit-kanha/', label: 'Best time to visit Kanha', blurb: 'Month by month, with closures.' },
+      { href: '/blogs/kanha-national-park-safari-guide/', label: 'Kanha safari guide', blurb: 'Zones, gates and what a drive is like.' },
+      { href: '/pench-vs-kanha/', label: 'Pench vs Kanha', blurb: 'Which reserve suits your trip.' },
+      { href: '/pench-to-kanha-distance/', label: 'Pench to Kanha distance', blurb: 'Combining the two parks.' },
+    ],
+  },
+  bandhavgarh: {
+    quickAnswer: 'Bandhavgarh Tiger Reserve in Madhya Pradesh is the most compact of the central Indian reserves and among the densest tiger habitat in India: sandstone cliffs, ravines and sal valleys below a thousand-year-old hill fort. It has three core zones (<strong>Tala, Magadhi and Khitauli</strong>) and buffer routes at Dhamokhar, Johila and Panpatha. The season usually runs from mid-October to mid-June, and the gateway is <strong>Jabalpur</strong> by road or the <strong>Umaria</strong> railhead.',
+    facts: [
+      { label: 'State', value: 'Madhya Pradesh' },
+      { label: 'Core zones', value: 'Tala, Magadhi, Khitauli' },
+      { label: 'Buffer zones', value: 'Dhamokhar, Johila, Panpatha' },
+      { label: 'Season', value: 'Mid-October to mid-June' },
+      { label: 'Gateway', value: 'Jabalpur, or Umaria by rail' },
+    ],
+    knownFor: 'Bandhavgarh packs a lot into a small area. Short distances mean a single drive can cross cliff, meadow and sal valley, and the tiger population is among the densest anywhere in India. Leopard, sloth bear and dhole share the same forest.',
+    season: 'The usual tourism season runs from mid-October to mid-June, set by forest department order each season. The core zones close from 1 July to 30 September.',
+    faqs: [
+      { question: 'Where is Bandhavgarh National Park?', answer: 'Bandhavgarh Tiger Reserve is in Umaria district of Madhya Pradesh. Umaria is the nearest railhead, about 32 km from Tala, and Jabalpur is the most commonly used airport, about four hours by road.' },
+      { question: 'What are the safari zones in Bandhavgarh?', answer: 'The core zones are Tala, Magadhi and Khitauli, each a separate permit. The buffer zones are Dhamokhar, Johila and Panpatha, usually with fewer vehicles.' },
+      { question: 'Is Tala the best zone in Bandhavgarh?', answer: 'Tala is the most famous and the most in demand, but tiger ranges cross zone boundaries. Magadhi and Khitauli are good zones in their own right, and a mix of what is available works better than chasing Tala alone.' },
+      { question: 'Is Bandhavgarh closed on Wednesdays?', answer: 'The afternoon safari in the core zones is closed every Wednesday; the morning drive still runs. Holi and Diwali are also closed days, and the core zones close from 1 July to 30 September.' },
+      { question: 'How many safaris should I book in Bandhavgarh?', answer: 'Four drives over two nights is a useful minimum. Six or more gives better variety across zones for a long-distance or photography trip.' },
+    ],
+    related: [
+      { href: '/blogs/best-time-to-visit-bandhavgarh/', label: 'Best time to visit Bandhavgarh', blurb: 'Month by month, with closures.' },
+      { href: '/blogs/bandhavgarh-tiger-safari-package/', label: 'Bandhavgarh tiger safari package', blurb: 'What a typical trip includes.' },
+      { href: '/pench-vs-bandhavgarh/', label: 'Pench vs Bandhavgarh', blurb: 'Which reserve suits your trip.' },
+      { href: '/pench-to-bandhavgarh-distance/', label: 'Pench to Bandhavgarh distance', blurb: 'Combining the two parks.' },
+    ],
+  },
+}[park];
+
+const related = [
+  { href: `/${booking.slug}/`, label: `${booking.name} safari booking`, blurb: 'Permits, zones and packages.' },
+  { href: `/tours/${park}/`, label: `${booking.name} tour packages`, blurb: 'Our planned itineraries.' },
+  { href: `/resorts/${park}/`, label: `Resorts in ${booking.name}`, blurb: 'Stays by gate and category.' },
+  ...content.related,
+];
+---
+
+<TadobaGuideLayout
+  park={booking.name}
+  parkFullName={booking.fullName}
+  parkState="Madhya Pradesh"
+  title={`${booking.name} National Park Guide: Zones, Best Time & How to Reach`}
+  description={`A practical guide to ${booking.fullName}: core and buffer zones, the best time to visit, weekly closures, how to get there and how to book a safari.`}
+  h1={`${booking.name} National Park Guide`}
+  eyebrow={`${booking.name} park guide · Madhya Pradesh`}
+  canonicalPath={path}
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: `${booking.name} National Park`, href: path }]}
+  hero={[
+    { src: booking.heroImage, alt: booking.heroAlt },
+    { src: booking.zonesImage, alt: booking.zonesAlt, caption: 'Safari zones' },
+    { src: booking.bottomImage, alt: booking.bottomAlt, caption: 'Wildlife' },
+  ]}
+  quickAnswer={content.quickAnswer}
+  facts={content.facts}
+  toc={[
+    { id: 'overview', label: `What ${booking.name} is like` },
+    { id: 'zones', label: 'Safari zones' },
+    { id: 'best-time', label: 'Best time and closures' },
+    { id: 'getting-there', label: 'How to reach' },
+    { id: 'how-to-book', label: 'How to book' },
+    { id: 'tours', label: 'Tour packages' },
+    { id: 'faqs', label: 'FAQs' },
+  ]}
+  faqs={content.faqs}
+  related={related}
+  crmSource={`${park}_park_guide`}
+  enquiryTitle={`Plan your ${booking.name} safari with us`}
+  enquiryInterest={`${booking.name} safari`}
+  published="2026-12-15"
+  updated="2026-12-15"
+  readMins={6}
+>
+  <section class="tg-section" id="overview">
+    <h2>What {booking.name} is like</h2>
+    <p class="tg-lead">{content.knownFor}</p>
+    <ul>
+      {circuit.facts.map(([label, value]) => <li><strong>{label}:</strong> {value}</li>)}
+    </ul>
+  </section>
+
+  <section class="tg-section" id="zones">
+    <h2>{booking.name} safari zones</h2>
+    <p>{booking.zonesIntro}</p>
+    <ul>
+      {booking.zoneBullets.map((item) => <li><strong>{item.label}:</strong> {item.text}</li>)}
+    </ul>
+    <div class="tg-table-wrap">
+      <table class="tg-table">
+        <thead><tr><th>Zone</th><th>Entry</th><th>Visitor pressure</th><th>Best for</th></tr></thead>
+        <tbody>{booking.zoneRows.map((row) => <tr><td><strong>{row.zone}</strong></td><td>{row.gates}</td><td>{row.density}</td><td>{row.bestFor}</td></tr>)}</tbody>
+        <caption>{booking.zoneCaption}</caption>
+      </table>
+    </div>
+    <p>{booking.zoneNote}</p>
+  </section>
+
+  <section class="tg-section" id="best-time">
+    <h2>Best time to visit {booking.name}</h2>
+    <p>{booking.bestTimeIntro}</p>
+    <div class="tg-table-wrap">
+      <table class="tg-table">
+        <thead><tr><th>Months</th><th>What to expect</th></tr></thead>
+        <tbody>{booking.seasons.map((s) => <tr><td><strong>{s.label}</strong></td><td>{s.text}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p>{content.season} {mpClosedDays}</p>
+    <p>Safaris run in a morning and an afternoon shift, with gate times set by daylight and the season. See the <a href={`/blogs/best-time-to-visit-${park}/`}>month-by-month guide</a> for more detail.</p>
+  </section>
+
+  <section class="tg-section" id="getting-there">
+    <h2>How to reach {booking.name}</h2>
+    <p>{booking.reachIntro}</p>
+    <div class="tg-table-wrap">
+      <table class="tg-table">
+        <thead><tr><th>{booking.reachFirstColumn}</th><th>Distance</th><th>Drive time</th></tr></thead>
+        <tbody>{booking.reachRows.map((row) => <tr><td><strong>{row.place}</strong></td><td>{row.distance}</td><td>{row.time}</td></tr>)}</tbody>
+        <caption>{booking.reachCaption}</caption>
+      </table>
+    </div>
+    <p>{booking.reachNote}</p>
+  </section>
+
+  <section class="tg-section" id="how-to-book">
+    <h2>How to book a {booking.name} safari</h2>
+    <p>{booking.howToIntro}</p>
+    <ol class="tg-steps">
+      {booking.howToSteps.map((step) => <li><strong>{step.name}.</strong> {step.text}</li>)}
+    </ol>
+    <p>Permits are sold on the Madhya Pradesh Forest Department’s portal and open up to 120 days ahead. Our team books the permits, vehicle, naturalist and a stay on the right side of the reserve as one plan: see <a href={`/${booking.slug}/`}>{booking.name} safari booking</a>.</p>
+  </section>
+
+  {parkTours.length > 0 && (
+    <section class="tg-section" id="tours">
+      <h2>{booking.name} tour packages</h2>
+      <div class="tg-cards">
+        {parkTours.map((tour) => (
+          <a class="tg-card" href={`/tours/${park}/${tour.slug}/`}>
+            <Image src={tour.image} alt={tour.name} widths={[400, 640]} sizes="(max-width: 767px) 100vw, 300px" format="webp" quality={70} loading="lazy" />
+            <div class="tg-card-body">
+              <h3>{tour.name}</h3>
+              <p>{tour.duration}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</TadobaGuideLayout>
