@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { socialLinks } from '../data/contact';
+import { socialLinks, officeAddress, registrations } from '../data/contact';
 import tripAdvisorLogo from '../../trip_advisor.webp';
 import wildExcursionsLogo from '../../we.logo.webp';
 import upiLogo from '../../upi.svg';
@@ -380,6 +380,16 @@ const paymentBadges = [{ label: 'Visa', text: 'VISA', color: '#1a1f71' }];
 
   <div class="footer-bottom border-t border-brand-carbon/10 dark:border-brand-ivory/10">
     <div class="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-6 text-center text-xs text-brand-carbon/60 dark:text-brand-ivory/60 sm:px-6 lg:px-10">
+      <address class="not-italic">
+        Wild Excursions, {officeAddress.lines.join(', ')}, {officeAddress.city}, {officeAddress.region} {officeAddress.postalCode}
+      </address>
+      {registrations.some((item) => item.value) && (
+        <p>
+          {registrations.filter((item) => item.value).map((item, index) => (
+            <>{index > 0 && <>&nbsp;&middot;&nbsp;</>}{item.label}: {item.value}</>
+          ))}
+        </p>
+      )}
       <p>&copy; {year} Wild Excursions. All rights reserved.</p>
       <p>
         <a href="tel:+917755958493" class="hover:text-brand-gold dark:hover:text-brand-amber">+91 77559 58493</a>
