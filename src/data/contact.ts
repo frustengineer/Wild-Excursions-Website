@@ -49,3 +49,20 @@ export const socialLinks = [
     viewBox: '0 0 576 512',
   },
 ];
+
+/** Registered office, as published in the site's TravelAgency schema (Layout.astro). */
+export const officeAddress = {
+  lines: ['7th Floor, Shreeji Park, Plot No 19, E High Ct Rd', 'Opp. Kachipura, Shankar Nagar, Ramdaspeth'],
+  city: 'Nagpur',
+  region: 'Maharashtra',
+  postalCode: '440010',
+};
+
+/**
+ * Business registrations shown in the footer. Each line appears only once its value is
+ * filled in here, so nothing unconfirmed is ever published. Fill in from the certificates.
+ */
+export const registrations: { label: string; value: string }[] = [
+  { label: 'GSTIN', value: '' },
+  { label: 'Tourism registration', value: '' },
+];

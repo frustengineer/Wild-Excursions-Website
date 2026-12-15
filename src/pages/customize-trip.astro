@@ -104,44 +104,6 @@ const trustBadges = [
             </label>
 
             <label class="customize-field">
-              <span class="customize-label">Email<span class="customize-required">*</span></span>
-              <input type="email" name="email" placeholder="chotamatka@tadoba.com" required class="customize-input" />
-            </label>
-
-            <label class="customize-field">
-              <span class="customize-label">Nationality<span class="customize-required">*</span></span>
-              <select name="nationality" class="customize-input wild-select" required>
-                <option value="Indian" selected>Indian</option>
-                <option value="American">American</option>
-                <option value="British">British</option>
-                <option value="Canadian">Canadian</option>
-                <option value="Australian">Australian</option>
-                <option value="New Zealander">New Zealander</option>
-                <option value="Emirati">Emirati</option>
-                <option value="Saudi Arabian">Saudi Arabian</option>
-                <option value="Qatari">Qatari</option>
-                <option value="Kuwaiti">Kuwaiti</option>
-                <option value="Singaporean">Singaporean</option>
-                <option value="Malaysian">Malaysian</option>
-                <option value="German">German</option>
-                <option value="French">French</option>
-                <option value="Spanish">Spanish</option>
-                <option value="Italian">Italian</option>
-                <option value="Dutch">Dutch</option>
-                <option value="Swiss">Swiss</option>
-                <option value="Japanese">Japanese</option>
-                <option value="Chinese">Chinese</option>
-                <option value="South Korean">South Korean</option>
-                <option value="Russian">Russian</option>
-                <option value="South African">South African</option>
-                <option value="Bangladeshi">Bangladeshi</option>
-                <option value="Sri Lankan">Sri Lankan</option>
-                <option value="Nepali">Nepali</option>
-                <option value="Other">Other</option>
-              </select>
-            </label>
-
-            <label class="customize-field">
               <span class="customize-label">Phone Number<span class="customize-required">*</span></span>
               <div class="customize-input customize-phone">
                 <PhoneCountrySelect class="customize-phone-code" />
@@ -220,11 +182,53 @@ const trustBadges = [
               <input type="hidden" name="children" value="0" data-guest-input="children" />
               <input type="hidden" name="childrenUnder6" value="0" data-guest-input="infants" />
             </div>
+          </div>
+
+          <details class="customize-more">
+            <summary class="customize-more-summary">Add more details (optional)</summary>
+            <div class="customize-grid customize-more-grid">
+            <label class="customize-field">
+              <span class="customize-label">Email</span>
+              <input type="email" name="email" placeholder="chotamatka@tadoba.com" class="customize-input" />
+            </label>
+
+            <label class="customize-field">
+              <span class="customize-label">Nationality</span>
+              <select name="nationality" class="customize-input wild-select">
+                <option value="Indian" selected>Indian</option>
+                <option value="American">American</option>
+                <option value="British">British</option>
+                <option value="Canadian">Canadian</option>
+                <option value="Australian">Australian</option>
+                <option value="New Zealander">New Zealander</option>
+                <option value="Emirati">Emirati</option>
+                <option value="Saudi Arabian">Saudi Arabian</option>
+                <option value="Qatari">Qatari</option>
+                <option value="Kuwaiti">Kuwaiti</option>
+                <option value="Singaporean">Singaporean</option>
+                <option value="Malaysian">Malaysian</option>
+                <option value="German">German</option>
+                <option value="French">French</option>
+                <option value="Spanish">Spanish</option>
+                <option value="Italian">Italian</option>
+                <option value="Dutch">Dutch</option>
+                <option value="Swiss">Swiss</option>
+                <option value="Japanese">Japanese</option>
+                <option value="Chinese">Chinese</option>
+                <option value="South Korean">South Korean</option>
+                <option value="Russian">Russian</option>
+                <option value="South African">South African</option>
+                <option value="Bangladeshi">Bangladeshi</option>
+                <option value="Sri Lankan">Sri Lankan</option>
+                <option value="Nepali">Nepali</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
 
             <div class="customize-field">
-              <span class="customize-label">Budget Per Person<span class="customize-required">*</span></span>
+              <span class="customize-label">Budget Per Person</span>
               <div class="customize-budget">
-                <input type="range" name="budget" min="10000" max="100000" step="5000" value="25000" required class="customize-range" id="customize-budget-range" />
+                <input type="range" name="budget" min="10000" max="100000" step="5000" value="25000" class="customize-range" id="customize-budget-range" />
                 <span class="customize-budget-value" id="customize-budget-value">₹25,000</span>
               </div>
               <div class="customize-budget-scale" aria-hidden="true">
@@ -234,8 +238,8 @@ const trustBadges = [
             </div>
 
             <label class="customize-field">
-              <span class="customize-label">Jeep Safaris<span class="customize-required">*</span></span>
-              <select name="safaris" id="customize-safaris" class="customize-input wild-select" required>
+              <span class="customize-label">Jeep Safaris</span>
+              <select name="safaris" id="customize-safaris" class="customize-input wild-select">
                 <option value="" selected disabled>Select number of safaris</option>
                 {Array.from({ length: 9 }, (_, i) => i + 1).map((n) => <option value={n}>{n}</option>)}
                 <option value="10+">10+</option>
@@ -243,8 +247,8 @@ const trustBadges = [
             </label>
 
             <label class="customize-field">
-              <span class="customize-label">Resort Category<span class="customize-required">*</span></span>
-              <select name="resortTier" id="customize-resort-tier" class="customize-input wild-select" required>
+              <span class="customize-label">Resort Category</span>
+              <select name="resortTier" id="customize-resort-tier" class="customize-input wild-select">
                 <option value="" selected disabled>Select resort category</option>
                 <option value="6000">Deluxe</option>
                 <option value="9000">Semi-Luxury</option>
@@ -253,13 +257,13 @@ const trustBadges = [
             </label>
 
             <label class="customize-field">
-              <span class="customize-label">City Travelling From<span class="customize-required">*</span></span>
-              <input type="text" name="fromCity" placeholder="Mumbai" required class="customize-input" />
+              <span class="customize-label">City Travelling From</span>
+              <input type="text" name="fromCity" placeholder="Mumbai" class="customize-input" />
             </label>
 
             <label class="customize-field">
-              <span class="customize-label">How Did You Hear About Us?<span class="customize-required">*</span></span>
-              <select name="referralSource" class="customize-input wild-select" required>
+              <span class="customize-label">How Did You Hear About Us?</span>
+              <select name="referralSource" class="customize-input wild-select">
                 <option value="" selected disabled>Select an option</option>
                 <option value="Instagram">Instagram</option>
                 <option value="Facebook">Facebook</option>
@@ -275,7 +279,8 @@ const trustBadges = [
               <span class="customize-label">Anything specific in mind?</span>
               <textarea name="notes" placeholder="Tiger sightings, wildlife photography, a honeymoon trip…" rows="3" class="customize-input customize-textarea"></textarea>
             </label>
-          </div>
+            </div>
+          </details>
 
           <p class="customize-consent">
             By submitting, you agree to our <a href="/privacy-policy/">Privacy Policy</a>. We'll never spam you. Promise 🤝
@@ -515,6 +520,23 @@ const trustBadges = [
     .customize-field--full {
       grid-column: 1 / -1;
     }
+  }
+
+  .customize-more {
+    margin-top: 1.25rem;
+    border-top: 1px solid rgba(207, 161, 0, 0.3);
+    padding-top: 1rem;
+  }
+
+  .customize-more-summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #8a6b00;
+  }
+
+  .customize-more-grid {
+    margin-top: 1rem;
   }
 
   .customize-field {
