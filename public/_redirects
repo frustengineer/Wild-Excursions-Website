@@ -1,6 +1,10 @@
 http://www.wildexcursions.in/*  https://wildexcursions.in/:splat  301!
 https://www.wildexcursions.in/*  https://wildexcursions.in/:splat  301!
 http://wildexcursions.in/*  https://wildexcursions.in/:splat  301!
+# Old site's tour pages (trip-details.html?id=NN). Google still lists about 50 of them and they
+# return a 404. There is no record of which old id was which tour, so all of them go to the tours list.
+/trip-details.html  /tours/  301
+/trip-details  /tours/  301
 /tours/karanhdhla/*  /tours/umred-karhandla/:splat  301
 /service  /tours/  301
 /service/  /tours/  301
