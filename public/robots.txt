@@ -1,10 +1,5 @@
-# Googlebot skips the dated departure pages (/tours/{park}/{tour}/{date}/). They are noindex,
-# so crawling them only spends crawl budget that the indexable pages need. Visitors, ads bots
-# and other crawlers are unaffected.
-User-agent: Googlebot
-Disallow: /tours/*/*/*/
-Allow: /
-
+# Dated departure pages (/tours/{park}/{tour}/{date}/) carry a noindex tag, so they stay
+# open to crawlers: Google has to fetch a page to see its noindex and drop it from results.
 User-agent: *
 Allow: /
 
