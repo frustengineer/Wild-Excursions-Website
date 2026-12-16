@@ -229,6 +229,7 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'What is a honey badger?',
+        image: 'honey-badger-stock-01',
         paragraphs: [
           `The honey badger, also called the ratel, is the only living species in the genus <em>Mellivora</em>. Despite the name, it is not closely related to the Eurasian badger. It belongs to the weasel family, Mustelidae, alongside otters, martens and wolverines, and sits in a subfamily of its own.`,
           `It is easy to recognise: a broad, low body, a pale grey to white mantle running from the crown down the back, and jet-black legs and underside. The skin is unusually thick and loose, which lets a honey badger twist round and bite an attacker that has grabbed it. The front claws are long and strong for digging. Adults typically weigh between about 5 and 16 kg, and males are clearly bigger than females.`,
@@ -303,6 +304,7 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'Threats and protection',
+        image: 'honey-badger-stock-02',
         paragraphs: [
           `The honey badger is listed as <strong>Least Concern</strong> globally, but it faces real pressure in India. In some areas it is persecuted because of folklore that it digs up graves, and it is killed for raiding poultry or beehives. Road kills and snares set for other animals take more.`,
           `In India it is protected under <strong>Schedule I of the Wildlife (Protection) Act, 1972</strong>, the highest level of protection, the same as the tiger. Hunting, trapping or trading it is a serious offence. If you find one injured, contact the local forest department rather than handling it: an injured honey badger will defend itself fiercely.`,
@@ -632,6 +634,7 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'How many national parks are there in India?',
+        image: 'satpura-denwa-river-stock-01',
         paragraphs: [
           `According to the Wildlife Institute of India’s national database of protected areas (ENVIS, updated August 2025), India has <strong>106 national parks</strong> covering about <strong>44,402.95 km²</strong>, or about 1.35% of the country’s geographical area.`,
           `You will also see 107 or other figures quoted. That is not an error so much as timing: national parks are notified by state governments, and new ones take a while to appear in every database. The most important recent addition is <strong>Similipal National Park</strong> in Odisha, notified on 24 April 2025, which turned the core of one of eastern India’s great tiger reserves into a national park.`,
@@ -640,6 +643,7 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'National park, wildlife sanctuary or tiger reserve: what is the difference?',
+        image: 'kanha-barasingha-stock-01',
         paragraphs: [
           `The three terms are often mixed up, and many famous places are more than one of them at once.`,
         ],
@@ -662,6 +666,7 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'Records: first, largest and smallest',
+        image: 'corbett-dhikala-grassland-stock-01',
         list: [
           `<strong>First national park:</strong> Hailey National Park in Uttarakhand, established in 1936. It was renamed Ramganga and then, in the 1950s, <strong>Jim Corbett National Park</strong>, after the hunter-turned-conservationist. It was also where Project Tiger was launched in 1973.`,
           `<strong>Largest national park:</strong> <strong>Hemis National Park</strong> in Ladakh, high-altitude cold desert and one of the best places in the world to look for snow leopards.`,
@@ -692,12 +697,14 @@ export const wildlifeGuideArticles: Article[] = [
       {
         headingLevel: 3,
         heading: 'National parks in Maharashtra',
+        image: 'tadoba-leopard-waterhole-stock-01',
         paragraphs: [
           `Maharashtra has six national parks: <a href="/tadoba-national-park/">Tadoba</a>, Pench (Maharashtra side), Navegaon, Gugamal (in Melghat), Chandoli and Sanjay Gandhi National Park in Mumbai, one of the few national parks inside a major city. Other states with several national parks include the Andaman and Nicobar Islands, Assam, Uttarakhand, Kerala and West Bengal; exact counts in each change as new parks are notified.`,
         ],
       },
       {
         heading: 'National parks that are UNESCO World Heritage Sites',
+        image: 'kaziranga-elephants-stock-01',
         paragraphs: [
           `Several Indian national parks are part of natural World Heritage Sites:`,
         ],
@@ -714,6 +721,7 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'Which national park should you visit? Match the park to the animal',
+        image: 'pench-langur-teak-stock-01',
         paragraphs: [
           `Most people choose a national park by the animal they most want to see. This is the shortcut we give our own guests.`,
         ],
