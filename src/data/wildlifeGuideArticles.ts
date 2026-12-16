@@ -9,8 +9,16 @@
  *  - Honey badger density in Tadoba: Chatterjee, Nigam & Habib 2020, Frontiers in Ecology and Evolution 8:585256.
  *  - Eurasian otter in Satpura and Balaghat: Wildlife Conservation Trust camera-trap work (2019) and
  *    Sanctuary Asia, December 2024.
- *  - National park totals: Wildlife Institute of India protected-area database (updated August 2025)
+ *  - National park totals: WII protected-area database (106, 44,402.95 km2) and MoEFCC/EIACP list (Feb 2025, 44,853.09 km2, state-wise list); Sikhna Jwhwlao preliminary notification Mar 2025
  *    and NTCA's tiger reserve list (Madhav, the 58th, notified March 2025).
+ *  - Where-found tables: honey badger (Chatterjee 2020; WII Melghat; Bandhavgarh park site; Pati et al., Indian Forester (Gir);
+ *    JoTT Kachchh; Gupta 2012 Sariska; Small Carnivore Conservation 2026 (Jhalana, Sathyamangalam); Dudhwa news reports;
+ *    JoTT 9209 (2024) Tarai East; Mishra & Bisht 2023 Similipal; Adhya & Dey 2022 Chilika; Aditya 2020 Eastern Ghats;
+ *    Gubbi 2014 and Krishnan 2016 Karnataka). Otters: Joshi 2016 Satpura, Jena 2016 Balaghat, Chhattisgarh 2022, Palei 2024
+ *    Hirakud, Mudappa 2018 Anamalai, Mohan 2023 Kerala, Pal 2021 Bhagirathi, Javid 2024 Gurez, Singh 2023 Neeru, Lepcha 2026
+ *    Sikkim, Bhattacharya 2019 and Bida & Rai 2025 Arunachal, Mishra 2018 Similipal, Kaziranga small-clawed 2024, Hussain &
+ *    Choudhury 1997 Chambal, Gupta 2020 Corbett, Khan 2014 Ganga, Manjrekar & Prabu 2014 Sundarbans, JoTT 10066 Raigad, JoTT 9692
+ *    Cauvery, Utthamapandian 2025 Vellar. Parakeets: park checklists, eBird, Avibase; Bayani & Dandekar, Indian Birds 13(5) (Tadoba).
  * Do not add park-specific species claims without a source.
  */
 import type { Article } from './articles';
@@ -19,8 +27,8 @@ import honeyBadgerHero from '../../home_images/honey-badger-wildlife-01.webp';
 import otterHero from '../assets/stock/smooth-coated-otter-stock-01.webp';
 import parakeetHero from '../assets/stock/rose-ringed-parakeet-stock-01.webp';
 import parksTiger from '../assets/stock/tadoba-tigers-lake-edge.webp';
-import parksRhino from '../assets/stock/kaziranga-rhino-closeup-stock-01.webp';
-import parksLion from '../../home_images/asiatic-lion-wildlife-01.webp';
+import parksRhino from '../assets/stock/kaziranga-rhino-calf-stock-01.webp';
+import parksLion from '../assets/stock/gir-asiatic-lion-stock-01.webp';
 
 const author = { name: 'Hardik Patel', role: 'Founder' };
 const date = 'December 16, 2026';
@@ -76,15 +84,16 @@ export const wildlifeGuideArticles: Article[] = [
         image: 'indian-cobra-stock-01',
         paragraphs: [
           `India’s standard anti-venom is made against four species, which is why doctors call them the Big Four. They are widespread across mainland India, including the farmland and forest edges of Maharashtra and Madhya Pradesh, and they live close to people, which is what makes them dangerous.`,
+          `How much each one matters depends on where you are. In the nationwide <em>eLife</em> study of 2020, where the snake behind a death could be identified, <strong>Russell’s viper caused about 43%</strong>, kraits about 18% and cobras about 12%. The saw-scaled viper caused fewer deaths overall, but it is the main biter in dry, rocky districts where it is abundant.`,
         ],
         table: {
           caption: 'The Big Four venomous snakes of India',
           head: ['Snake', 'How to recognise it', 'Venom and bite', 'Where it lives'],
           rows: [
-            ['<strong>Spectacled cobra</strong><br><em>Naja naja</em>', 'Raises a wide hood when threatened; most have a spectacle-shaped mark on the back of the hood', 'Neurotoxic. Pain and swelling, then drooping eyelids and breathing trouble', 'Almost all of mainland India, from cities to forest'],
-            ['<strong>Common krait</strong><br><em>Bungarus caeruleus</em>', 'Glossy blue-black with thin white bands in pairs; shy and active at night', 'Strongly neurotoxic. Bite may be painless; symptoms can start hours later', 'Most of mainland India; often enters homes at night'],
-            ['<strong>Russell’s viper</strong><br><em>Daboia russelii</em>', 'Heavy body with three rows of dark chain-like spots; loud hiss', 'Haemotoxic. Bleeding, clotting failure and kidney injury', 'Open country, grassland and farmland across most of India'],
-            ['<strong>Saw-scaled viper</strong><br><em>Echis carinatus</em>', 'Small, sandy-brown, rubs its scales to make a sizzling sound', 'Haemotoxic. Bleeding from gums and wounds', 'Drier regions: Deccan plateau, Rajasthan, Maharashtra, Gujarat'],
+            ['<strong>Spectacled cobra</strong><br><em>Naja naja</em>', 'Raises a wide hood when threatened; most have a spectacle-shaped mark on the back of the hood', 'Neurotoxic. Pain and swelling, then drooping eyelids and breathing trouble', 'Almost all of mainland India, from city edges to forest and from the plains into the lower Himalaya. In much of the northeast the monocled cobra is the commoner cobra'],
+            ['<strong>Common krait</strong><br><em>Bungarus caeruleus</em>', 'Glossy blue-black with thin white bands in pairs; shy and active at night', 'Strongly neurotoxic. Bite may be painless; symptoms can start hours later', 'Most of mainland India, from Punjab and Rajasthan east to West Bengal and south to Tamil Nadu, but not the high Himalaya. Often enters village homes at night'],
+            ['<strong>Russell’s viper</strong><br><em>Daboia russelii</em>', 'Heavy body with three rows of dark chain-like spots; loud hiss', 'Haemotoxic. Bleeding, clotting failure and kidney injury', 'Open grassland, scrub and farmland across most of India, from the plains of the north to the south; it avoids dense forest and is common in rice-growing areas'],
+            ['<strong>Saw-scaled viper</strong><br><em>Echis carinatus</em>', 'Small, sandy-brown, rubs its scales to make a sizzling sound', 'Haemotoxic. Bleeding from gums and wounds', 'Dry, open and rocky country: Rajasthan, Gujarat, Maharashtra (very common on the laterite plateaus of the Konkan coast around Ratnagiri and Deogad), the Deccan plateau and Tamil Nadu'],
           ],
         },
       },
@@ -94,7 +103,7 @@ export const wildlifeGuideArticles: Article[] = [
         paragraphs: [
           `There are two honest answers, depending on what you mean.`,
           `<strong>By strength of venom, the common krait.</strong> Drop for drop, its neurotoxin is among the most potent of any Indian land snake. Kraits are timid by day and rarely bite unless pressed, but at night they hunt other snakes and rodents inside houses, and people sleeping on the floor are bitten without waking. That is why mosquito nets and sleeping on a raised bed are some of the best protection in rural India.`,
-          `<strong>By deaths caused, Russell’s viper.</strong> In the national data, Russell’s viper accounts for the largest share of snakebite deaths where the species is known. It is common in farmland, bites readily when stepped on, and its venom causes bleeding and kidney failure that need hospital care, often dialysis.`,
+          `<strong>By deaths caused, Russell’s viper.</strong> In the national data, Russell’s viper accounts for the largest share of snakebite deaths where the species is known, about 43% in the 2020 <em>eLife</em> study. It is common in farmland, bites readily when stepped on, and its venom causes bleeding and kidney failure that need hospital care, often dialysis.`,
           `If you meant the world: the <strong>inland taipan</strong> of central Australia has the most toxic venom measured in laboratory tests. It almost never meets people. The snakes that matter in India are the ones that share our fields and homes.`,
         ],
       },
@@ -107,12 +116,12 @@ export const wildlifeGuideArticles: Article[] = [
           caption: 'Other venomous snakes of India',
           head: ['Snake', 'Scientific name', 'Main region in India', 'Why it matters'],
           rows: [
-            ['King cobra', '<em>Ophiophagus hannah</em> and <em>O. kaalinga</em>', 'Western Ghats, northeast, Himalayan foothills, Andaman Islands', 'World’s longest venomous snake. Split into four species in 2024; the Western Ghats king cobra is now <em>O. kaalinga</em>'],
-            ['Monocled cobra', '<em>Naja kaouthia</em>', 'Eastern and northeastern India', 'Single ring-shaped mark on the hood; neurotoxic'],
-            ['Banded krait', '<em>Bungarus fasciatus</em>', 'East and northeast', 'Bold yellow and black bands; neurotoxic but rarely bites'],
+            ['King cobra', '<em>Ophiophagus hannah</em> and <em>O. kaalinga</em>', 'Western Ghats (Agumbe in Karnataka is the best-studied site), the northeast, the Himalayan foothills of Uttarakhand, the Eastern Ghats of Odisha and the Andaman Islands', 'World’s longest venomous snake. Split into four species in 2024; the Western Ghats king cobra is now <em>O. kaalinga</em>'],
+            ['Monocled cobra', '<em>Naja kaouthia</em>', 'West Bengal, Odisha, Bihar and the northeast, including Assam', 'Single ring-shaped mark on the hood; neurotoxic'],
+            ['Banded krait', '<em>Bungarus fasciatus</em>', 'Mainly the east and northeast, including West Bengal, Odisha and Assam', 'Bold yellow and black bands; neurotoxic but rarely bites'],
             ['Sind krait', '<em>Bungarus sindanus</em>', 'Northwest, including Rajasthan and Punjab', 'Very potent venom; standard anti-venom works less well against it'],
-            ['Hump-nosed pit viper', '<em>Hypnale hypnale</em>', 'Western Ghats', 'Small but a significant cause of bites in the southwest; standard Indian anti-venom does not cover it'],
-            ['Malabar pit viper', '<em>Craspedocephalus malabaricus</em>', 'Western Ghats', 'Colourful forest viper; painful bites, rarely fatal'],
+            ['Hump-nosed pit viper', '<em>Hypnale hypnale</em>', 'Western Ghats, especially Kerala and Karnataka, and the coastal lowlands of Kerala', 'Small but a significant cause of bites in the southwest; standard Indian anti-venom does not cover it'],
+            ['Malabar pit viper', '<em>Craspedocephalus malabaricus</em>', 'Wet forests of the Western Ghats, from southern Maharashtra (Amboli) south to Kerala', 'Colourful forest viper; painful bites, rarely fatal'],
             ['Slender coral snake', '<em>Calliophis melanurus</em>', 'Peninsular India', 'Tiny, secretive, neurotoxic; bites are very rare'],
             ['Beaked sea snake', '<em>Hydrophis schistosus</em>', 'Coasts of India', 'Causes most sea snake bites, usually to fishers handling nets'],
           ],
@@ -200,7 +209,7 @@ export const wildlifeGuideArticles: Article[] = [
     metaDescription: `The honey badger (Mellivora capensis) in India: what it eats, where it lives, its snake-venom resistance, the Tadoba camera-trap study, and where to see one.`,
     category: 'Tadoba',
     date,
-    readTime: '10 min read',
+    readTime: '12 min read',
     theme: 'light',
     author,
     image: honeyBadgerHero,
@@ -216,7 +225,7 @@ export const wildlifeGuideArticles: Article[] = [
         ['Size', 'About 5 to 16 kg; males much larger than females'],
         ['Diet', 'Rodents, snakes, lizards, insects, bee larvae, honey, fruit, carrion'],
         ['Active', 'Mostly at night, with peak activity around midnight in Tadoba'],
-        ['Range in India', 'Patchily across much of the mainland, from desert to forest to coast'],
+        ['Range in India', 'Recorded in at least 11 states, from Gujarat and Rajasthan to Odisha, and from the Terai to Tamil Nadu'],
         ['Status', 'IUCN Least Concern; Schedule I, Wildlife (Protection) Act'],
       ],
     },
@@ -265,15 +274,35 @@ export const wildlifeGuideArticles: Article[] = [
       {
         heading: 'Where honey badgers live in India',
         paragraphs: [
-          `Honey badgers have been recorded across a wide band of habitats in India: dry deciduous forest, scrub jungle, ravines, grassland, desert edges and even coastal wetlands. Records in the scientific literature include:`,
+          `Honey badgers have been recorded in at least eleven Indian states, in dry deciduous forest, thorn scrub, ravines, grassland, desert edges, river banks and even coastal wetlands. The old naturalists’ view still holds: they are commonest in dry and moist deciduous country and in semi-arid land, and they are absent from the high Himalaya and the wettest rainforests.`,
+          `The table lists places where the animal has actually been documented, by camera trap, sighting or study, with the source for each. We have left out places where we could only find unconfirmed claims.`,
         ],
-        list: [
-          `<a href="/tadoba-national-park/"><strong>Tadoba-Andhari Tiger Reserve</strong></a>, Maharashtra, the site of India’s first density estimate (see below).`,
-          `<strong>Melghat Tiger Reserve</strong>, Maharashtra, from camera-trap surveys.`,
-          `<a href="/bandhavgarh-national-park/"><strong>Bandhavgarh</strong></a>, Madhya Pradesh, where the park lists it among its rarer mammals.`,
-          `<strong>Similipal</strong>, Odisha, from camera-trap records.`,
-          `<strong>Chilika lagoon</strong>, Odisha, where a coastal population lives among wetlands and scrub.`,
-          `The <strong>Terai</strong> of Uttarakhand, where a camera trap gave a first record for the area.`,
+        table: {
+          caption: 'Where honey badgers have been recorded in India',
+          head: ['State', 'Place', 'Record'],
+          rows: [
+            ['Maharashtra', '<a href="/tadoba-national-park/">Tadoba-Andhari Tiger Reserve</a>', 'Camera-trap study that gave India’s first density estimate (Chatterjee, Nigam and Habib, 2020)'],
+            ['Maharashtra', 'Melghat Tiger Reserve', 'Camera-trap study of habitat use and density by the Wildlife Institute of India'],
+            ['Madhya Pradesh', '<a href="/bandhavgarh-national-park/">Bandhavgarh Tiger Reserve</a>', 'Listed by the park among its rare species'],
+            ['Gujarat', '<a href="/tours/gir/">Gir</a>', '13 sightings in 1998 to 2000, mostly near rivers (<em>Indian Forester</em>); known locally as <em>ghorkodio</em>, the grave digger'],
+            ['Gujarat', 'Kachchh', 'Published record in the <em>Journal of Threatened Taxa</em>'],
+            ['Rajasthan', 'Sariska Tiger Reserve', 'Record published by Gupta and colleagues (2012)'],
+            ['Rajasthan', 'Jhalana–Amagarh Conservation Reserve, Jaipur', 'Record published in <em>Small Carnivore Conservation</em> (2026)'],
+            ['Uttar Pradesh', 'Dudhwa Tiger Reserve, including Kishanpur Wildlife Sanctuary', 'Camera traps photographed a family, and one was seen in daylight'],
+            ['Uttarakhand', 'Tarai East Forest Division, near Haldwani', 'Camera-trap record along the Sharda canal (<em>Journal of Threatened Taxa</em>, 2024); older records from Dehradun and Lansdowne date to the 1930s'],
+            ['Odisha', 'Similipal Tiger Reserve', 'Record published by Mishra and Bisht (2023)'],
+            ['Odisha', 'Chilika lagoon', 'A coastal population among wetlands and scrub (<em>Journal of Threatened Taxa</em>, 2022)'],
+            ['Andhra Pradesh', 'Northern Eastern Ghats', 'Records published by Aditya and colleagues (<em>Journal of Threatened Taxa</em>, 2020)'],
+            ['Karnataka', 'Bannerghatta National Park and other sites in the state', 'Photographic records from the state (Gubbi and colleagues, 2014) and Bannerghatta (<em>Journal of Threatened Taxa</em>, 2016)'],
+            ['Tamil Nadu', 'Sathyamangalam Tiger Reserve', 'Record published in <em>Small Carnivore Conservation</em> (2026)'],
+          ],
+        },
+      },
+      {
+        headingLevel: 3,
+        heading: 'Honey badgers in central India’s tiger reserves',
+        paragraphs: [
+          `In central India the best-documented populations are in <a href="/tadoba-national-park/">Tadoba</a> and Melghat in Maharashtra and <a href="/bandhavgarh-national-park/">Bandhavgarh</a> in Madhya Pradesh. Pench, Kanha, Satpura, Panna, Tipeshwar and Umred-Karhandla have very similar forest, and honey badgers may well live there too, but we could not find a published record from those parks, so we do not list them. If you photograph one there, the forest department and researchers would like to know.`,
         ],
       },
       {
@@ -312,7 +341,8 @@ export const wildlifeGuideArticles: Article[] = [
       },
     ],
     faqs: [
-      { question: 'Is the honey badger found in India?', answer: 'Yes. The honey badger (Mellivora capensis) lives across much of mainland India, in forest, scrub, ravines, grassland and coastal wetland. It has been recorded in Tadoba, Melghat, Bandhavgarh, Similipal and Chilika, among other places.' },
+      { question: 'Is the honey badger found in India?', answer: 'Yes. The honey badger (Mellivora capensis) lives across much of mainland India, in forest, scrub, ravines, grassland and coastal wetland. It has been recorded in at least 11 states, including Tadoba and Melghat in Maharashtra, Bandhavgarh in Madhya Pradesh, Gir in Gujarat, Sariska in Rajasthan, Dudhwa in Uttar Pradesh, Similipal and Chilika in Odisha, Bannerghatta in Karnataka and Sathyamangalam in Tamil Nadu.' },
+      { question: 'Where can I see a honey badger in India?', answer: 'The best-documented places are Tadoba-Andhari and Melghat tiger reserves in Maharashtra, Bandhavgarh in Madhya Pradesh, Gir in Gujarat and Dudhwa in Uttar Pradesh. Because honey badgers are mostly active at night, even in these parks a sighting on a day safari is a matter of luck.' },
       { question: 'What is the scientific name of the honey badger?', answer: 'Mellivora capensis. It is the only living species in the genus Mellivora and belongs to the weasel family, Mustelidae.' },
       { question: 'What is a honey badger called in Hindi?', answer: 'It is often called bijju in Hindi. In English it is also known as the ratel.' },
       { question: 'Is a honey badger dangerous to humans?', answer: 'Not normally. Honey badgers avoid people and are active mainly at night. Like any wild animal they will defend themselves if cornered or handled, so keep your distance.' },
@@ -338,7 +368,7 @@ export const wildlifeGuideArticles: Article[] = [
     metaDescription: `India's three otters: smooth-coated, Eurasian and Asian small-clawed. How to tell them apart, conservation status, and the rivers and reserves to see them.`,
     category: 'Satpura',
     date,
-    readTime: '10 min read',
+    readTime: '12 min read',
     theme: 'light',
     author,
     image: otterHero,
@@ -348,9 +378,9 @@ export const wildlifeGuideArticles: Article[] = [
       caption: 'Otters in India — at a glance',
       head: ['Species', 'IUCN status', 'Where in India'],
       rows: [
-        ['Smooth-coated otter<br><em>Lutrogale perspicillata</em>', 'Vulnerable', 'Large rivers, reservoirs and mangroves across most of India'],
-        ['Eurasian otter<br><em>Lutra lutra</em>', 'Near Threatened', 'Himalayan and northeastern streams, Western Ghats hills, and central India (Satpura, Balaghat)'],
-        ['Asian small-clawed otter<br><em>Aonyx cinereus</em>', 'Vulnerable', 'Northeast, Himalayan foothills, parts of the east and the Western Ghats'],
+        ['Smooth-coated otter<br><em>Lutrogale perspicillata</em>', 'Vulnerable', 'Large rivers, reservoirs and mangroves across most of India: Chambal, Corbett, Satpura, Sundarbans, Cauvery'],
+        ['Eurasian otter<br><em>Lutra lutra</em>', 'Near Threatened', 'Himalayan streams from Ladakh to Arunachal, Western Ghats hills, and central India (Satpura, Balaghat, Chhattisgarh, Hirakud)'],
+        ['Asian small-clawed otter<br><em>Aonyx cinereus</em>', 'Vulnerable', 'Northeast (Kaziranga, Namdapha), Odisha (Similipal) and the Western Ghats'],
       ],
     },
     sections: [
@@ -392,14 +422,14 @@ export const wildlifeGuideArticles: Article[] = [
         headingLevel: 3,
         heading: 'Eurasian otter',
         paragraphs: [
-          `The Eurasian otter is the same species found across Europe, and in India it was long thought to be limited to the Himalaya, the northeast and a few cold hill streams in the Western Ghats. It is shy, mostly active at dawn, dusk and night, and hard to tell from a smooth-coated otter at a glance.`,
+          `The Eurasian otter is the same species found across Europe, and in India it was long thought to be limited to the Himalaya, the northeast and a few cold hill streams in the Western Ghats. Records now run from Ladakh and Kashmir to Sikkim and Arunachal, south to the Anamalai Hills, and across central India from Satpura to Chhattisgarh and Odisha’s Hirakud reservoir. It is shy, mostly active at dawn, dusk and night, and hard to tell from a smooth-coated otter at a glance.`,
         ],
       },
       {
         headingLevel: 3,
         heading: 'Asian small-clawed otter',
         paragraphs: [
-          `The world’s smallest otter feels its way along stream beds, using sensitive, nimble fingers to find crabs and snails under stones. In India it lives in the northeast, the Himalayan foothills, parts of eastern India and the Western Ghats. It is badly hit by the illegal pet trade in Southeast Asia, which is one reason it was moved to CITES Appendix I in 2019.`,
+          `The world’s smallest otter feels its way along stream beds, using sensitive, nimble fingers to find crabs and snails under stones. In India it lives in the northeast, from Kaziranga to Namdapha, in Odisha’s Similipal and Karlapat, and in hill streams of the Western Ghats. It is badly hit by the illegal pet trade in Southeast Asia, which is one reason it was moved to CITES Appendix I in 2019.`,
         ],
       },
       {
@@ -411,17 +441,58 @@ export const wildlifeGuideArticles: Article[] = [
         ],
       },
       {
-        heading: 'Where to see otters in India',
+        heading: 'Where otters live in India, state by state',
         image: 'smooth-coated-otter-stock-02',
         paragraphs: [
-          `You cannot book an otter, but you can put yourself in the right place. These are good bets for smooth-coated otters, the species most visitors see:`,
+          `Otter surveys in India are patchy, and new records turn up every year, so no list is complete. The table shows places where each species has been documented by camera trap, sighting or study in published sources. We have only listed a place where we found a record.`,
+        ],
+        table: {
+          caption: 'Where India’s otters have been recorded',
+          head: ['Otter', 'State', 'Places with records'],
+          rows: [
+            ['Smooth-coated', 'Madhya Pradesh', '<a href="/tours/satpura/">Satpura Tiger Reserve</a> (Denwa backwaters)'],
+            ['Smooth-coated', 'Madhya Pradesh, Rajasthan, Uttar Pradesh', 'National Chambal Sanctuary, along the Chambal river'],
+            ['Smooth-coated', 'Uttarakhand', '<a href="/tours/jim-corbett/">Corbett Tiger Reserve</a> (Ramganga and Khoh rivers); Nandhaur Wildlife Sanctuary (first photographs, 2025)'],
+            ['Smooth-coated', 'Uttar Pradesh', 'The upper Ganga'],
+            ['Smooth-coated', 'West Bengal', 'Sundarbans Tiger Reserve, in the mangrove creeks'],
+            ['Smooth-coated', 'Maharashtra', 'Mangroves and creeks of the Raigad coast, including the Savitri river'],
+            ['Smooth-coated', 'Karnataka', 'Cauvery Wildlife Sanctuary and the Cauvery and Kabini rivers'],
+            ['Smooth-coated', 'Tamil Nadu', 'Vellar estuary, on the east coast'],
+            ['Eurasian', 'Madhya Pradesh', '<a href="/tours/satpura/">Satpura Tiger Reserve</a> and the Balaghat forests'],
+            ['Eurasian', 'Chhattisgarh', 'First state record, published in 2022'],
+            ['Eurasian', 'Odisha', 'Hirakud reservoir'],
+            ['Eurasian', 'Tamil Nadu and Kerala', 'Hill streams of the Anamalai Hills and the Kerala Western Ghats'],
+            ['Eurasian', 'Uttarakhand', 'Bhagirathi river basin'],
+            ['Eurasian', 'Jammu and Kashmir, Ladakh', 'Gurez valley and the Neeru stream, a tributary of the Chenab; Ladakh'],
+            ['Eurasian', 'Sikkim', 'Hill streams, including near Gangtok'],
+            ['Eurasian', 'Arunachal Pradesh', 'Nyamjang Chu river and Namdapha Tiger Reserve'],
+            ['Small-clawed', 'Odisha', 'Similipal Tiger Reserve, Karlapat Wildlife Sanctuary and the Kotagarh forests'],
+            ['Small-clawed', 'Tamil Nadu', 'Streams in the plantations of the Valparai plateau, beside Anamalai Tiger Reserve'],
+            ['Small-clawed', 'Western Ghats', 'Hill streams of the northern Western Ghats'],
+            ['Small-clawed', 'Assam', '<a href="/tours/kaziranga/">Kaziranga</a> (first record, 2024)'],
+            ['Small-clawed', 'Arunachal Pradesh', 'Namdapha Tiger Reserve'],
+          ],
+        },
+      },
+      {
+        headingLevel: 3,
+        heading: 'Otters in central India',
+        paragraphs: [
+          `Central India is better for otters than most people think. <a href="/tours/satpura/">Satpura</a> has both smooth-coated and Eurasian otters, the Balaghat forests and Chhattisgarh have Eurasian otters, and the Chambal holds smooth-coated otters on its northern edge. We could not find a published otter record from Tadoba, Pench, Kanha or Umred-Karhandla, so we have not listed them, though the rivers and reservoirs there may well hold otters.`,
+        ],
+      },
+      {
+        headingLevel: 3,
+        heading: 'The best places to see otters',
+        paragraphs: [
+          `You cannot book an otter, but you can put yourself in the right place. These are the best bets for smooth-coated otters, the species most visitors see:`,
         ],
         list: [
           `<strong>Satpura Tiger Reserve, Madhya Pradesh:</strong> the Denwa backwaters and river channels. Satpura is one of the few reserves where you can also explore by boat and on foot with a guide, which suits otter watching.`,
           `<strong>Jim Corbett National Park, Uttarakhand:</strong> otters use the Ramganga river, alongside gharial and mugger crocodiles.`,
           `<strong>National Chambal Sanctuary:</strong> the Chambal river, better known for gharial and river dolphins, also has smooth-coated otters.`,
           `<strong>Sundarbans, West Bengal:</strong> otters in the mangrove creeks, seen from boats.`,
-          `<strong>Rivers of the Western Ghats</strong>, such as the Kabini and Cauvery, where smooth-coated otters are regularly seen from boats.`,
+          `<strong>Cauvery and Kabini rivers, Karnataka:</strong> smooth-coated otters are regularly seen from boats.`,
         ],
       },
       {
@@ -459,8 +530,9 @@ export const wildlifeGuideArticles: Article[] = [
       { question: 'How many species of otter are found in India?', answer: 'Three: the smooth-coated otter (Lutrogale perspicillata), the Eurasian otter (Lutra lutra) and the Asian small-clawed otter (Aonyx cinereus).' },
       { question: 'Which is the most common otter in India?', answer: 'The smooth-coated otter. It is the most widespread, lives in family groups along large rivers, reservoirs and mangroves, and is the species most visitors see.' },
       { question: 'Are otters endangered in India?', answer: 'They are threatened. The IUCN lists the smooth-coated and Asian small-clawed otters as Vulnerable and the Eurasian otter as Near Threatened. All three are protected under Indian law and listed on CITES Appendix I.' },
-      { question: 'What is the smallest otter in the world?', answer: 'The Asian small-clawed otter, which usually weighs under 5 kg. In India it lives in the northeast, the Himalayan foothills, parts of the east and the Western Ghats.' },
-      { question: 'Where can I see otters in India?', answer: 'Good places include Satpura Tiger Reserve in Madhya Pradesh, the Ramganga river in Jim Corbett, the National Chambal Sanctuary, the Sundarbans and the rivers of the Western Ghats. Early morning is best.' },
+      { question: 'What is the smallest otter in the world?', answer: 'The Asian small-clawed otter, which usually weighs under 5 kg. In India it has been recorded in the northeast (Kaziranga and Namdapha), in Odisha (Similipal and Karlapat) and in the Western Ghats.' },
+      { question: 'Where can I see otters in India?', answer: 'Good places include Satpura Tiger Reserve in Madhya Pradesh, the Ramganga river in Jim Corbett, the National Chambal Sanctuary, the Sundarbans, and the Cauvery and Kabini rivers in Karnataka. Early morning is best.' },
+      { question: 'Are there otters in central India?', answer: 'Yes. Satpura Tiger Reserve has both smooth-coated and Eurasian otters, Eurasian otters have also been recorded in the Balaghat forests of Madhya Pradesh, in Chhattisgarh and at Hirakud reservoir in Odisha, and smooth-coated otters live along the Chambal.' },
       { question: 'Are there otters in Satpura Tiger Reserve?', answer: 'Yes. Smooth-coated otters live in the Denwa backwaters, and camera traps in Satpura produced the first photographs of the Eurasian otter in central India.' },
       { question: 'Can you keep an otter as a pet in India?', answer: 'No. All Indian otters are protected under the Wildlife (Protection) Act, 1972, and keeping, buying or selling them is illegal.' },
       { question: 'What do otters eat?', answer: 'Mostly fish. Eurasian otters also take frogs and crabs, and the Asian small-clawed otter feeds mainly on crabs and molluscs that it finds by touch.' },
@@ -482,7 +554,7 @@ export const wildlifeGuideArticles: Article[] = [
     metaDescription: `Every parakeet native to India, from rose-ringed to Nicobar: how to identify them, where they live, their status and why keeping one is illegal.`,
     category: 'India',
     date,
-    readTime: '10 min read',
+    readTime: '11 min read',
     theme: 'light',
     author,
     image: parakeetHero,
@@ -542,10 +614,33 @@ export const wildlifeGuideArticles: Article[] = [
         },
       },
       {
+        heading: 'Where to see each parakeet in India',
+        paragraphs: [
+          `Ranges in field guides are broad, so here are named places where each species is listed on park bird checklists, in eBird and Avibase records, or in published surveys. Several are common in the parks we run safaris in.`,
+        ],
+        table: {
+          caption: 'Where to see India’s parakeets',
+          head: ['Parakeet', 'States and regions', 'Parks and places to look'],
+          rows: [
+            ['Rose-ringed', 'All of India', 'Every city and village; in central India <a href="/tadoba-national-park/">Tadoba</a>, <a href="/pench-national-park/">Pench</a> and <a href="/kanha-national-park/">Kanha</a>'],
+            ['Alexandrine', 'Much of India, commonest in the north and centre', '<a href="/tadoba-national-park/">Tadoba</a>, <a href="/pench-national-park/">Pench</a> and <a href="/kanha-national-park/">Kanha</a>'],
+            ['Plum-headed', 'Forested mainland India, from the Himalayan foothills south', '<a href="/tadoba-national-park/">Tadoba</a> (listed as a resident on the park’s revised bird checklist), <a href="/pench-national-park/">Pench</a>, <a href="/kanha-national-park/">Kanha</a> and <a href="/tours/jim-corbett/">Corbett</a>'],
+            ['Malabar', 'Western Ghats, from Maharashtra south to Kerala', 'Periyar, Dandeli, the Biligirirangan (BR) Hills, the Nilgiris and the Palni Hills'],
+            ['Red-breasted', 'Himalayan foothills, the northeast and the Andaman Islands', '<a href="/tours/jim-corbett/">Corbett</a>, Rajaji, <a href="/tours/kaziranga/">Kaziranga</a> and Namdapha'],
+            ['Slaty-headed', 'Himalaya, from Jammu and Kashmir to Arunachal', '<a href="/tours/jim-corbett/">Corbett</a> and Rajaji, and hill forest above them'],
+            ['Blossom-headed', 'The northeast and eastern foothills', '<a href="/tours/kaziranga/">Kaziranga</a> and Namdapha'],
+            ['Grey-headed', 'The northeast', 'Namdapha, Arunachal Pradesh'],
+            ['Long-tailed', 'Andaman and Nicobar Islands', 'Forest and plantations on the islands'],
+            ['Nicobar', 'Nicobar Islands only', 'Great Nicobar and nearby islands'],
+            ['Derbyan', 'Arunachal Pradesh', 'Only a handful of records'],
+          ],
+        },
+      },
+      {
         heading: 'The three parakeets you will see in central India',
         image: 'plum-headed-parakeet-stock-01',
         paragraphs: [
-          `On a safari in the dry deciduous forests of Maharashtra and Madhya Pradesh, including reserves such as <a href="/tadoba-national-park/">Tadoba</a>, <a href="/pench-national-park/">Pench</a> and <a href="/kanha-national-park/">Kanha</a>, three parakeets make up nearly every sighting. Learning them takes a single morning.`,
+          `On a safari in the dry deciduous forests of Maharashtra and Madhya Pradesh, including reserves such as <a href="/tadoba-national-park/">Tadoba</a>, <a href="/pench-national-park/">Pench</a> and <a href="/kanha-national-park/">Kanha</a>, three parakeets make up nearly every sighting. All three appear on the bird checklists of these parks, and the revised checklist of Tadoba-Andhari Tiger Reserve, published in <em>Indian Birds</em>, lists the plum-headed parakeet as a resident. Learning them takes a single morning.`,
         ],
         list: [
           `<strong>Rose-ringed parakeet:</strong> the familiar one. Medium-sized, all green with a red bill. Loud, sharp screeches, usually in flocks.`,
@@ -585,6 +680,8 @@ export const wildlifeGuideArticles: Article[] = [
       { question: 'Which parakeet is found only in India?', answer: 'The Nicobar parakeet lives only on the Nicobar Islands, and the Malabar parakeet is found only in the Western Ghats. The plum-headed parakeet is found only on the Indian subcontinent.' },
       { question: 'Which is the largest parakeet in India?', answer: 'The Alexandrine parakeet, recognised by its heavy red bill and maroon shoulder patches. The Nicobar parakeet is similar in size.' },
       { question: 'Which parakeets can I see in Tadoba, Pench or Kanha?', answer: 'In the forests of central India the three you are most likely to see are the rose-ringed, Alexandrine and plum-headed parakeets.' },
+      { question: 'Where can I see the Malabar parakeet?', answer: 'Only in the Western Ghats, from Maharashtra south to Kerala. Periyar in Kerala, Dandeli in Karnataka, the Biligirirangan Hills, the Nilgiris and the Palni Hills are good places to look.' },
+      { question: 'Where can I see the red-breasted and blossom-headed parakeets?', answer: 'Both are birds of the north and northeast. Kaziranga in Assam and Namdapha in Arunachal Pradesh have both, and the red-breasted parakeet is also found in Corbett and Rajaji in Uttarakhand and on the Andaman Islands.' },
       { question: 'Is a budgie a parakeet?', answer: 'Yes. The budgerigar is a small parakeet from Australia and is the bird usually sold as a pet parakeet. It is not native to India.' },
     ],
     relatedLink: {
@@ -604,25 +701,26 @@ export const wildlifeGuideArticles: Article[] = [
     metaDescription: `How many national parks India has, the first, largest and smallest, state-wise counts, UNESCO sites, tiger reserves, and which park to visit.`,
     category: 'India',
     date,
-    readTime: '14 min read',
+    readTime: '17 min read',
     theme: 'light',
     author,
     image: parksTiger,
     heroImages: [parksTiger, parksRhino, parksLion],
     excerpt: `India has more than a hundred national parks, from Himalayan snow-leopard country to mangrove islands. Here are the facts in one place: how many there are, the first and the largest, which state has the most, how national parks differ from tiger reserves, and which park suits which trip.`,
-    quickAnswer: `India has <strong>106 national parks</strong> covering about <strong>44,403 km²</strong>, roughly 1.35% of the country, according to the Wildlife Institute of India’s protected area database (updated August 2025). Some sources list 107, because newly notified parks such as <strong>Similipal</strong> in Odisha (April 2025) appear in different lists at different times. India’s first national park was <strong>Hailey National Park</strong>, set up in 1936 and now called <strong>Jim Corbett National Park</strong>. The largest is <strong>Hemis National Park</strong> in Ladakh, and <strong>Madhya Pradesh</strong> has the most national parks of any state, with 11. India also has <strong>58 tiger reserves</strong>, which often include a national park as their core. For a first wildlife trip, the best-known parks are <a href="/tadoba-national-park/">Tadoba</a>, <a href="/kanha-national-park/">Kanha</a>, <a href="/bandhavgarh-national-park/">Bandhavgarh</a> and <a href="/pench-national-park/">Pench</a> for tigers, Kaziranga for rhinos and Gir for Asiatic lions.`,
+    quickAnswer: `India has <strong>106 national parks</strong>, covering roughly <strong>44,400 to 44,850 km²</strong>, about 1.35% of the country. The Wildlife Institute of India gives 44,402.95 km², and the Environment Ministry’s protected area list of February 2025 gives 44,853.09 km², because park areas are revised from time to time. Some lists already show 107, because Assam issued a preliminary notification for an eighth park, <strong>Sikhna Jwhwlao</strong>, in March 2025. India’s first national park was <strong>Hailey National Park</strong>, set up in 1936 and now called <strong>Jim Corbett National Park</strong>. The largest is <strong>Hemis National Park</strong> in Ladakh, and <strong>Madhya Pradesh</strong> has the most national parks of any state, with 11, followed by Assam with 7 and six each in Maharashtra, Kerala, Uttarakhand, West Bengal and the Andaman and Nicobar Islands. India also has <strong>58 tiger reserves</strong>, which often include a national park as their core. For a first wildlife trip, the best-known parks are <a href="/tadoba-national-park/">Tadoba</a>, <a href="/kanha-national-park/">Kanha</a>, <a href="/bandhavgarh-national-park/">Bandhavgarh</a> and <a href="/pench-national-park/">Pench</a> for tigers, Kaziranga for rhinos and Gir for Asiatic lions.`,
     factTable: {
       caption: 'National parks in India — key facts',
       head: ['Fact', 'Answer'],
       rows: [
-        ['Total national parks', '106 (Wildlife Institute of India, August 2025); some lists show 107'],
-        ['Area covered', 'About 44,403 km², roughly 1.35% of India'],
+        ['Total national parks', '106; some lists show 107 with Sikhna Jwhwlao, Assam (2025)'],
+        ['Area covered', 'About 44,400 to 44,850 km², roughly 1.35% of India'],
         ['First national park', 'Hailey National Park, 1936 — now Jim Corbett National Park'],
         ['Largest national park', 'Hemis National Park, Ladakh'],
-        ['Smallest national park', 'South Button Island National Park, Andaman Islands'],
-        ['State with the most', 'Madhya Pradesh, with 11'],
+        ['Smallest national park', 'Mandla Plant Fossils National Park, Madhya Pradesh, about 0.27 km²'],
+        ['State with the most', 'Madhya Pradesh, with 11; then Assam, with 7'],
+        ['States with none', 'Punjab, plus Delhi, Chandigarh, Puducherry, Lakshadweep and Dadra and Nagar Haveli and Daman and Diu'],
         ['Tiger reserves', '58, the newest being Madhav (Madhya Pradesh), notified in 2025'],
-        ['Newest major addition', 'Similipal, Odisha, notified as a national park in April 2025'],
+        ['Newest additions', 'Similipal, Odisha (2025); Sikhna Jwhwlao, Assam (preliminary notification, 2025)'],
       ],
     },
     sections: [
@@ -636,9 +734,9 @@ export const wildlifeGuideArticles: Article[] = [
         heading: 'How many national parks are there in India?',
         image: 'satpura-denwa-river-stock-01',
         paragraphs: [
-          `According to the Wildlife Institute of India’s national database of protected areas (ENVIS, updated August 2025), India has <strong>106 national parks</strong> covering about <strong>44,402.95 km²</strong>, or about 1.35% of the country’s geographical area.`,
-          `You will also see 107 or other figures quoted. That is not an error so much as timing: national parks are notified by state governments, and new ones take a while to appear in every database. The most important recent addition is <strong>Similipal National Park</strong> in Odisha, notified on 24 April 2025, which turned the core of one of eastern India’s great tiger reserves into a national park.`,
-          `Altogether, national parks are only one part of India’s protected area network, which also includes several hundred wildlife sanctuaries, conservation reserves and community reserves.`,
+          `India has <strong>106 national parks</strong>. The Wildlife Institute of India’s protected area database gives their total area as <strong>44,402.95 km²</strong>, and the Environment Ministry’s list of February 2025 gives <strong>44,853.09 km²</strong>. Either way it is about 1.35% of the country’s land.`,
+          `You will also see 107 quoted. That is a matter of timing: national parks are notified by state governments, and new ones take a while to appear in every database. Assam issued a preliminary notification for <strong>Sikhna Jwhwlao National Park</strong>, in the Bodoland region, in March 2025, and many lists now count it as Assam’s eighth park. The other important recent addition is <strong>Similipal National Park</strong> in Odisha, declared in 2025, which turned the core of one of eastern India’s great tiger reserves into a national park.`,
+          `National parks are only one part of India’s protected area network, which also includes several hundred wildlife sanctuaries, conservation reserves and community reserves. Some of the best wildlife viewing in central India, such as Tipeshwar and Umred-Karhandla, is in wildlife sanctuaries rather than national parks.`,
         ],
       },
       {
@@ -670,41 +768,68 @@ export const wildlifeGuideArticles: Article[] = [
         list: [
           `<strong>First national park:</strong> Hailey National Park in Uttarakhand, established in 1936. It was renamed Ramganga and then, in the 1950s, <strong>Jim Corbett National Park</strong>, after the hunter-turned-conservationist. It was also where Project Tiger was launched in 1973.`,
           `<strong>Largest national park:</strong> <strong>Hemis National Park</strong> in Ladakh, high-altitude cold desert and one of the best places in the world to look for snow leopards.`,
-          `<strong>Smallest national park:</strong> <strong>South Button Island National Park</strong> in the Andaman Islands, a tiny island park.`,
+          `<strong>Smallest national park:</strong> <strong>Mandla Plant Fossils National Park</strong> in Madhya Pradesh, about 0.27 km², which protects fossilised plants and trees. Older lists name South Button Island in the Andamans, which no longer appears as a separate park in the Environment Ministry’s list.`,
           `<strong>Oldest national park in Maharashtra:</strong> <strong>Tadoba</strong>, declared a national park in 1955, the same year as <strong>Kanha</strong> in Madhya Pradesh.`,
         ],
         paragraphs: [],
       },
       {
         heading: 'Which state has the most national parks?',
+        image: 'pench-langur-teak-stock-01',
         paragraphs: [
-          `<strong>Madhya Pradesh</strong> has the most national parks of any state, with <strong>11</strong>, which is a big reason it is called the tiger state of India. They are:`,
+          `<strong>Madhya Pradesh</strong> has the most national parks of any state, with <strong>11</strong>, which is a big reason it is called the tiger state of India. Assam comes next with 7 (8 if you count Sikhna Jwhwlao), and Maharashtra, Kerala, Uttarakhand, West Bengal and the Andaman and Nicobar Islands have 6 each.`,
+          `Here is the full state-wise list, based on the Environment Ministry’s protected area list. Parks we run safaris to are linked.`,
         ],
-        list: [
-          `<a href="/kanha-national-park/">Kanha</a>`,
-          `<a href="/bandhavgarh-national-park/">Bandhavgarh</a>`,
-          `<a href="/pench-national-park/">Pench</a> (Indira Priyadarshini Pench National Park)`,
-          `<a href="/tours/satpura/">Satpura</a>`,
-          `<a href="/tours/panna/">Panna</a>`,
-          `Madhav`,
-          `Sanjay`,
-          `Kuno, home of India’s cheetah reintroduction`,
-          `Van Vihar, in Bhopal`,
-          `Mandla Plant Fossils National Park`,
-          `Dinosaur Fossils National Park, in Dhar`,
-        ],
+        table: {
+          caption: 'National parks in India, state by state',
+          head: ['State or union territory', 'Number', 'National parks'],
+          rows: [
+            ['Madhya Pradesh', '11', '<a href="/bandhavgarh-national-park/">Bandhavgarh</a>, Dinosaur Fossils (Dhar), Mandla Plant Fossils, <a href="/kanha-national-park/">Kanha</a>, Kuno, Madhav, <a href="/tours/panna/">Panna</a>, <a href="/pench-national-park/">Pench</a> (Indira Priyadarshini), Sanjay, <a href="/tours/satpura/">Satpura</a>, Van Vihar (Bhopal)'],
+            ['Assam', '7 (+1)', 'Dibru-Saikhowa, Dihing Patkai, <a href="/tours/kaziranga/">Kaziranga</a>, Manas, Nameri, Orang, Raimona; plus Sikhna Jwhwlao (preliminary notification, 2025)'],
+            ['Maharashtra', '6', 'Chandoli, Gugamal (Melghat), Navegaon, Pench, Sanjay Gandhi (Mumbai), <a href="/tadoba-national-park/">Tadoba</a>'],
+            ['Kerala', '6', 'Anamudi Shola, Eravikulam, Mathikettan Shola, Pambadum Shola, Periyar, Silent Valley'],
+            ['Uttarakhand', '6', '<a href="/tours/jim-corbett/">Corbett</a>, Gangotri, Govind, Nanda Devi, Rajaji, Valley of Flowers'],
+            ['West Bengal', '6', 'Buxa, Gorumara, Jaldapara, Neora Valley, Singalila, Sundarban'],
+            ['Andaman and Nicobar Islands', '6', 'Campbell Bay, Galathea, Mahatma Gandhi Marine, Mount Harriet, Rani Jhansi Marine, Saddle Peak'],
+            ['Himachal Pradesh', '5', 'Great Himalayan, Inderkila, Khirganga, Pin Valley, Simbalbara'],
+            ['Karnataka', '5', 'Anshi, Bandipur, Bannerghatta, Kudremukh, Nagarahole'],
+            ['Rajasthan', '5', 'Desert, Keoladeo, Mukundra Hills, <a href="/tours/ranthambore/">Ranthambore</a>, Sariska'],
+            ['Tamil Nadu', '5', 'Guindy, Gulf of Mannar Marine, Indira Gandhi (Anamalai), Mudumalai, Mukurthi'],
+            ['Gujarat', '4', '<a href="/tours/gir/">Gir</a>, Marine (Gulf of Kachchh), Vansda, Velavadar Blackbuck'],
+            ['Jammu and Kashmir', '4', 'Dachigam, Kazinag, Kishtwar, Salim Ali'],
+            ['Andhra Pradesh', '3', 'Papikonda, Rajiv Gandhi (Rameswaram), Sri Venkateswara'],
+            ['Chhattisgarh', '3', 'Guru Ghasidas, Indravati, Kanger Valley'],
+            ['Telangana', '3', 'Kasu Brahmananda Reddy, Mahavir Harina Vanasthali, Mrugavani'],
+            ['Arunachal Pradesh', '2', 'Mouling, Namdapha'],
+            ['Haryana', '2', 'Kalesar, Sultanpur'],
+            ['Manipur', '2', 'Keibul Lamjao, Shiroi'],
+            ['Meghalaya', '2', 'Balpakram, Nokrek'],
+            ['Mizoram', '2', 'Murlen, Phawngpui'],
+            ['Odisha', '2', 'Bhitarkanika, Similipal'],
+            ['Tripura', '2', 'Clouded Leopard, Rajbari'],
+            ['Bihar', '1', 'Valmiki'],
+            ['Goa', '1', 'Bhagwan Mahavir (Mollem)'],
+            ['Jharkhand', '1', 'Betla'],
+            ['Ladakh', '1', 'Hemis'],
+            ['Nagaland', '1', 'Intanki'],
+            ['Sikkim', '1', 'Khangchendzonga'],
+            ['Uttar Pradesh', '1', 'Dudhwa'],
+            ['Punjab, Delhi, Chandigarh, Puducherry, Lakshadweep, Dadra and Nagar Haveli and Daman and Diu', '0', 'No national park; these have wildlife sanctuaries or other reserves instead'],
+          ],
+        },
       },
       {
         headingLevel: 3,
-        heading: 'National parks in Maharashtra',
+        heading: 'National parks and sanctuaries in Maharashtra',
         image: 'tadoba-leopard-waterhole-stock-01',
         paragraphs: [
-          `Maharashtra has six national parks: <a href="/tadoba-national-park/">Tadoba</a>, Pench (Maharashtra side), Navegaon, Gugamal (in Melghat), Chandoli and Sanjay Gandhi National Park in Mumbai, one of the few national parks inside a major city. Other states with several national parks include the Andaman and Nicobar Islands, Assam, Uttarakhand, Kerala and West Bengal; exact counts in each change as new parks are notified.`,
+          `Maharashtra has six national parks: <a href="/tadoba-national-park/">Tadoba</a>, Pench (the Maharashtra side), Navegaon, Gugamal (the core of Melghat), Chandoli (in the Sahyadri Tiger Reserve) and Sanjay Gandhi National Park in Mumbai, one of the few national parks inside a major city.`,
+          `Some of the state’s best tiger country is in wildlife sanctuaries rather than national parks. Near Nagpur, <strong>Umred-Pauni-Karhandla</strong> and <strong>Tipeshwar</strong> wildlife sanctuaries, Nagzira in the Navegaon-Nagzira Tiger Reserve, and Bor Tiger Reserve are all within a few hours’ drive, and they are quieter than the big parks.`,
         ],
       },
       {
         heading: 'National parks that are UNESCO World Heritage Sites',
-        image: 'kaziranga-elephants-stock-01',
+        image: 'kaziranga-rhino-calf-stock-01',
         paragraphs: [
           `Several Indian national parks are part of natural World Heritage Sites:`,
         ],
@@ -721,23 +846,29 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'Which national park should you visit? Match the park to the animal',
-        image: 'pench-langur-teak-stock-01',
+        image: 'gir-asiatic-lion-stock-01',
         paragraphs: [
-          `Most people choose a national park by the animal they most want to see. This is the shortcut we give our own guests.`,
+          `Most people choose a national park by the animal they most want to see. This is the shortcut we give our own guests. A few of the best places are wildlife sanctuaries or tiger reserves rather than national parks, and we have marked them.`,
         ],
         table: {
           caption: 'Best national parks in India by wildlife',
           head: ['If you want to see', 'Go to', 'Why'],
           rows: [
-            ['Tigers', '<a href="/tadoba-national-park/">Tadoba</a>, <a href="/bandhavgarh-national-park/">Bandhavgarh</a>, <a href="/kanha-national-park/">Kanha</a>, <a href="/pench-national-park/">Pench</a>', 'High tiger densities and open forest; Tadoba and Pench are close to Nagpur'],
-            ['Tigers in the Himalayan foothills', '<a href="/tours/jim-corbett/">Jim Corbett</a>', 'India’s oldest park, with grassland, river and sal forest'],
-            ['Tigers among ruins', '<a href="/tours/ranthambore/">Ranthambore</a>', 'Dry forest, lakes and a medieval fort'],
-            ['One-horned rhino', '<a href="/tours/kaziranga/">Kaziranga</a>', 'The world’s largest population of the species'],
-            ['Asiatic lion', '<a href="/tours/gir/">Gir</a>', 'The only wild Asiatic lions in the world'],
-            ['Barasingha (swamp deer)', '<a href="/kanha-national-park/">Kanha</a>', 'The hard-ground barasingha was saved from extinction here'],
-            ['Walking, canoeing and quiet', '<a href="/tours/satpura/">Satpura</a>', 'One of the few reserves with guided walks and boat trips'],
-            ['Snow leopard', 'Hemis', 'Winter treks in Ladakh with specialist guides'],
-            ['Birds', 'Keoladeo', 'A world-famous wetland in winter'],
+            ['Tigers', '<a href="/tadoba-national-park/">Tadoba</a> (Maharashtra), <a href="/bandhavgarh-national-park/">Bandhavgarh</a>, <a href="/kanha-national-park/">Kanha</a> and <a href="/pench-national-park/">Pench</a> (Madhya Pradesh)', 'High tiger densities and open forest; Tadoba and Pench are close to Nagpur'],
+            ['Tigers with fewer crowds', 'Umred-Pauni-Karhandla and Tipeshwar wildlife sanctuaries (Maharashtra), <a href="/tours/panna/">Panna</a> (Madhya Pradesh)', 'Smaller, quieter forests with regular tiger sightings'],
+            ['Tigers in the Himalayan foothills', '<a href="/tours/jim-corbett/">Jim Corbett</a> (Uttarakhand)', 'India’s oldest park, with grassland, river and sal forest'],
+            ['Tigers among ruins', '<a href="/tours/ranthambore/">Ranthambore</a> (Rajasthan)', 'Dry forest, lakes and a medieval fort'],
+            ['Tigers in mangroves', 'Sundarban (West Bengal)', 'Seen from boats in the tidal creeks'],
+            ['One-horned rhino', '<a href="/tours/kaziranga/">Kaziranga</a> (Assam); also Orang, Manas and Jaldapara', 'Kaziranga has the world’s largest population of the species'],
+            ['Asiatic lion', '<a href="/tours/gir/">Gir</a> (Gujarat)', 'The only wild Asiatic lions in the world'],
+            ['Barasingha (swamp deer)', '<a href="/kanha-national-park/">Kanha</a> (Madhya Pradesh)', 'The hard-ground barasingha was saved from extinction here'],
+            ['Cheetah', 'Kuno (Madhya Pradesh)', 'Where cheetahs were reintroduced to India from 2022'],
+            ['Walking, canoeing and quiet', '<a href="/tours/satpura/">Satpura</a> (Madhya Pradesh)', 'One of the few reserves with guided walks and boat trips'],
+            ['Elephants', 'Nagarahole and Bandipur (Karnataka), Periyar (Kerala), Corbett', 'Large herds, especially in the dry season'],
+            ['Blackbuck', 'Velavadar (Gujarat)', 'A grassland park made for India’s fastest antelope'],
+            ['Snow leopard', 'Hemis (Ladakh)', 'Winter treks with specialist guides'],
+            ['Red panda', 'Singalila (West Bengal)', 'High forest on the Nepal border'],
+            ['Birds', 'Keoladeo (Rajasthan)', 'A world-famous wetland in winter'],
           ],
         },
       },
@@ -751,23 +882,25 @@ export const wildlifeGuideArticles: Article[] = [
       {
         heading: 'Planning a national park trip from Nagpur',
         paragraphs: [
-          `Nagpur is the gateway to more great national parks than any other city in India. Tadoba, Pench, Umred-Karhandla and Nagzira are a few hours away by road, and Kanha and Satpura are within a day’s drive. That makes it easy to combine two or three parks in one trip and give yourself several chances at a tiger.`,
+          `Nagpur is the gateway to more great national parks than any other city in India. Tadoba, Pench, Umred-Karhandla, Tipeshwar and Nagzira are a few hours away by road, and Kanha and Satpura are within a day’s drive. That makes it easy to combine two or three parks in one trip and give yourself several chances at a tiger.`,
           `Our circuits are built that way: short transfers, multiple safaris per park, and a naturalist with you throughout. Tell us which animals matter most to you and we will suggest the right mix of parks.`,
         ],
         circuitCards: ['tadoba-pench-tiger-safari', 'jungle-book-trail', 'tigers-of-central-india', 'madhya-pradesh-tiger-triangle', 'tiger-heartland-grand-circuit', 'kanha-satpura-tiger-safari'],
       },
     ],
     faqs: [
-      { question: 'How many national parks are there in India?', answer: 'India has 106 national parks covering about 44,403 square kilometres, roughly 1.35% of the country, according to the Wildlife Institute of India database updated in August 2025. Some lists show 107 because new parks such as Similipal take time to appear in every source.' },
+      { question: 'How many national parks are there in India?', answer: 'India has 106 national parks, covering roughly 44,400 to 44,850 square kilometres, about 1.35% of the country. Some lists show 107 because Assam issued a preliminary notification for Sikhna Jwhwlao National Park in March 2025.' },
       { question: 'Which is the first national park in India?', answer: 'Hailey National Park, established in 1936 in present-day Uttarakhand. It is now called Jim Corbett National Park.' },
       { question: 'Which is the largest national park in India?', answer: 'Hemis National Park in Ladakh, a high-altitude park known for snow leopards.' },
-      { question: 'Which is the smallest national park in India?', answer: 'South Button Island National Park in the Andaman Islands.' },
+      { question: 'Which is the smallest national park in India?', answer: 'In the Environment Ministry’s current list it is Mandla Plant Fossils National Park in Madhya Pradesh, about 0.27 square kilometres. Older lists name South Button Island in the Andamans, which no longer appears as a separate park.' },
       { question: 'Which state has the most national parks in India?', answer: 'Madhya Pradesh, with 11 national parks, including Kanha, Bandhavgarh, Pench, Satpura, Panna and Kuno.' },
       { question: 'How many tiger reserves are there in India?', answer: 'India has 58 tiger reserves as of 2025. The newest is Madhav Tiger Reserve in Madhya Pradesh, notified in March 2025.' },
       { question: 'What is the difference between a national park and a wildlife sanctuary?', answer: 'A national park has stricter protection: no grazing, settlement or private rights inside. A wildlife sanctuary protects wildlife but can allow some regulated activities and existing rights.' },
       { question: 'Which national parks in India are UNESCO World Heritage Sites?', answer: 'They include Kaziranga, Keoladeo, Manas, Sundarbans, Nanda Devi and Valley of Flowers, the Great Himalayan National Park and Khangchendzonga, along with parks in the Western Ghats serial site.' },
       { question: 'Which is the best national park in India for seeing tigers?', answer: 'Tadoba, Bandhavgarh, Kanha and Pench in central India are among the best, thanks to high tiger densities and open forest. Ranthambore and Jim Corbett are the best-known options in the north.' },
-      { question: 'How many national parks are in Maharashtra?', answer: 'Six: Tadoba, Pench, Navegaon, Gugamal, Chandoli and Sanjay Gandhi National Park in Mumbai.' },
+      { question: 'How many national parks are in Maharashtra?', answer: 'Six: Tadoba, Pench, Navegaon, Gugamal, Chandoli and Sanjay Gandhi National Park in Mumbai. Umred-Karhandla and Tipeshwar, which are popular for tigers, are wildlife sanctuaries rather than national parks.' },
+      { question: 'Which states have no national park?', answer: 'Punjab has none, and neither do Delhi, Chandigarh, Puducherry, Lakshadweep or Dadra and Nagar Haveli and Daman and Diu. They protect wildlife through sanctuaries and other reserves instead.' },
+      { question: 'How many national parks are in Assam?', answer: 'Seven are in the Environment Ministry list: Kaziranga, Manas, Nameri, Orang, Dibru-Saikhowa, Dihing Patkai and Raimona. Sikhna Jwhwlao, given a preliminary notification in March 2025, makes eight in many lists.' },
     ],
     relatedLink: {
       label: 'Best national parks in India for tiger safari',
