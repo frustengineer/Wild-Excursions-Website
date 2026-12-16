@@ -14,12 +14,10 @@
  * Do not add park-specific species claims without a source.
  */
 import type { Article } from './articles';
-import snakeHero from '../../home_images/forest-safari-road-01.webp';
+import snakeHero from '../assets/stock/indian-cobra-stock-01.webp';
 import honeyBadgerHero from '../../home_images/honey-badger-wildlife-01.webp';
-import otterHero from '../assets/stock/satpura-denwa-river-stock-01.webp';
-import otterKen from '../assets/stock/panna-ken-river-stock-01.webp';
-import otterCorbett from '../assets/stock/corbett-dhikala-grassland-stock-01.webp';
-import parakeetHero from '../../home_images/winter-pench.webp';
+import otterHero from '../assets/stock/smooth-coated-otter-stock-01.webp';
+import parakeetHero from '../assets/stock/rose-ringed-parakeet-stock-01.webp';
 import parksTiger from '../assets/stock/tadoba-tigers-lake-edge.webp';
 import parksRhino from '../assets/stock/kaziranga-rhino-closeup-stock-01.webp';
 import parksLion from '../../home_images/asiatic-lion-wildlife-01.webp';
@@ -75,6 +73,7 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'The Big Four: India’s most dangerous snakes',
+        image: 'indian-cobra-stock-01',
         paragraphs: [
           `India’s standard anti-venom is made against four species, which is why doctors call them the Big Four. They are widespread across mainland India, including the farmland and forest edges of Maharashtra and Madhya Pradesh, and they live close to people, which is what makes them dangerous.`,
         ],
@@ -91,6 +90,7 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'Which is the most venomous snake in India?',
+        image: 'common-krait-stock-01',
         paragraphs: [
           `There are two honest answers, depending on what you mean.`,
           `<strong>By strength of venom, the common krait.</strong> Drop for drop, its neurotoxin is among the most potent of any Indian land snake. Kraits are timid by day and rarely bite unless pressed, but at night they hunt other snakes and rodents inside houses, and people sleeping on the floor are bitten without waking. That is why mosquito nets and sleeping on a raised bed are some of the best protection in rural India.`,
@@ -133,6 +133,7 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'Snakebite first aid: what to do and what not to do',
+        image: 'russells-viper-stock-01',
         paragraphs: [
           `Good first aid for a snakebite is mostly about what you do <em>not</em> do. The goal is to get the person to anti-venom quickly and calmly, without making the bite worse on the way.`,
         ],
@@ -162,6 +163,7 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'Are snakes a risk on a jungle safari?',
+        image: 'saw-scaled-viper-stock-01',
         paragraphs: [
           `Very little. On a safari in <a href="/tadoba-national-park/">Tadoba</a>, <a href="/pench-national-park/">Pench</a> or any other tiger reserve you stay inside an open jeep on forest tracks, and park rules do not allow you to step out except at marked points. Snakes avoid vehicles and people. Seeing one at all is a treat, most often on warm evenings or after the first rains, and your naturalist will keep a respectful distance.`,
           `The sensible precautions are at the lodge, not in the jeep: use a torch when walking after dark, wear closed shoes outdoors at night, and look before putting your hand into dark corners or woodpiles. Forest resorts in central India deal with snakes calmly and know who to call to move one.`,
@@ -338,7 +340,6 @@ export const wildlifeGuideArticles: Article[] = [
     theme: 'light',
     author,
     image: otterHero,
-    heroImages: [otterHero, otterKen, otterCorbett],
     excerpt: `India has three otter species, two of them Vulnerable and one Near Threatened. Here is how to tell them apart, where they live, the Satpura discovery that changed what we know about otters in central India, and the best places to see one in the wild.`,
     quickAnswer: `India has <strong>three species of otter</strong>: the <strong>smooth-coated otter</strong> (<em>Lutrogale perspicillata</em>), the <strong>Eurasian otter</strong> (<em>Lutra lutra</em>) and the <strong>Asian small-clawed otter</strong> (<em>Aonyx cinereus</em>), which is the smallest otter in the world. The smooth-coated and small-clawed otters are listed as <strong>Vulnerable</strong> by the IUCN, and the Eurasian otter as <strong>Near Threatened</strong>. All three are protected in India and listed on CITES Appendix I, which bans international commercial trade. The smooth-coated otter is the one most people see, in family groups along big rivers such as the Chambal, the Ramganga in Corbett and the Denwa backwaters of <strong>Satpura Tiger Reserve</strong>. Satpura is also where camera traps produced the first photographs of the Eurasian otter in central India.`,
     factTable: {
@@ -379,6 +380,7 @@ export const wildlifeGuideArticles: Article[] = [
       {
         headingLevel: 3,
         heading: 'Smooth-coated otter',
+        image: 'smooth-coated-otter-stock-01',
         paragraphs: [
           `This is India’s most widespread otter and the one you are most likely to see. Smooth-coated otters live in family groups that hunt together, herding fish into the shallows. They need large, slow rivers with sandy or rocky banks where they can dig dens and rest, and they also use reservoirs and the mangroves of the Sundarbans.`,
           `They are still turning up in new places. In 2025, a tiger survey in Nandhaur Wildlife Sanctuary in Uttarakhand captured the first confirmed photographs of smooth-coated otters there, a reminder of how little we know about where otters survive.`,
@@ -405,10 +407,10 @@ export const wildlifeGuideArticles: Article[] = [
           `During camera-trap surveys of tigers and leopards in <strong>Satpura Tiger Reserve</strong>, biologists from the Wildlife Conservation Trust found signs that did not fit the smooth-coated otter. They set cameras at the spots the signs pointed to, and photographed Eurasian otters in the reserve’s rugged hill streams, along with records from the <strong>Balaghat</strong> forests nearby. It was the first photographic proof of the species in central India, and it extended the known range of the Eurasian otter by hundreds of kilometres.`,
           `Satpura is also home to smooth-coated otters in the backwaters of the Denwa river. That makes it one of the very few places in India where two otter species share the same reserve, in the same landscape as tigers, leopards, sloth bears and gaur.`,
         ],
-        image: 'satpura-denwa-river-stock-01',
       },
       {
         heading: 'Where to see otters in India',
+        image: 'smooth-coated-otter-stock-02',
         paragraphs: [
           `You cannot book an otter, but you can put yourself in the right place. These are good bets for smooth-coated otters, the species most visitors see:`,
         ],
@@ -431,6 +433,7 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'Why otters are declining in India',
+        image: 'smooth-coated-otter-stock-03',
         paragraphs: [
           `India’s otters face a familiar set of problems, nearly all of them about rivers:`,
         ],
@@ -506,6 +509,7 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'Parrot or parakeet: what is the difference?',
+        image: 'rose-ringed-parakeet-stock-01',
         paragraphs: [
           `All parakeets are parrots, but not all parrots are parakeets. “Parakeet” is an informal name for small to medium parrots with long, tapering tails. India’s parakeets all belong to the <em>Psittacula</em> group. India’s one other native parrot, the tiny <strong>vernal hanging parrot</strong> (<em>Loriculus vernalis</em>), has a short tail and sleeps hanging upside down, so it is not a parakeet.`,
           `A note on names: recent bird taxonomies have split the old genus <em>Psittacula</em> into several genera, so you may also see names such as <em>Palaeornis eupatria</em> for the Alexandrine parakeet or <em>Belocercus longicaudus</em> for the long-tailed parakeet. The birds are the same. We use the familiar names here.`,
@@ -513,6 +517,7 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'All native parakeet species of India',
+        image: 'alexandrine-parakeet-stock-02',
         paragraphs: [
           `Status is from the IUCN Red List. Ranges are the main areas in India where each species is found.`,
         ],
@@ -536,6 +541,7 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'The three parakeets you will see in central India',
+        image: 'plum-headed-parakeet-stock-01',
         paragraphs: [
           `On a safari in the dry deciduous forests of Maharashtra and Madhya Pradesh, including reserves such as <a href="/tadoba-national-park/">Tadoba</a>, <a href="/pench-national-park/">Pench</a> and <a href="/kanha-national-park/">Kanha</a>, three parakeets make up nearly every sighting. Learning them takes a single morning.`,
         ],
@@ -547,6 +553,7 @@ export const wildlifeGuideArticles: Article[] = [
       },
       {
         heading: 'What parakeets eat and how they nest',
+        image: 'rose-ringed-parakeet-stock-02',
         paragraphs: [
           `Indian parakeets eat fruit, seeds, flowers, nectar, buds and grain. That makes them useful seed dispersers in forests and, around farms, unpopular with farmers whose crops they raid.`,
           `All of them nest in holes in trees: old woodpecker holes, natural cavities or holes they chisel into soft or dead wood. That is why the loss of old, hollow trees, in forests and in cities, matters as much for parakeets as trapping does. Large, mature trees are breeding sites, not just scenery.`,
