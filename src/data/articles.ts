@@ -94,6 +94,7 @@ import { resorts as tadobaStays } from './tadobaResorts';
 import { penchResorts as penchStays } from './penchResorts';
 import { monthGuideParks, type MonthGuide, type ParkMonthConfig } from './monthGuides';
 import { bestTimeGuides, type BestTimeGuide } from './bestTimeGuides';
+import { wildlifeGuideArticles } from './wildlifeGuideArticles';
 
 export interface ArticleSection {
   heading?: string;
@@ -530,6 +531,7 @@ const bestTimeArticle = (g: BestTimeGuide): Article => {
 const bestTimeArticles: Article[] = bestTimeGuides.map(bestTimeArticle);
 
 const allArticles: Article[] = [
+  ...wildlifeGuideArticles,
   ...bestTimeArticles,
   {
     slug: 'bandhavgarh-tiger-safari-package',
