@@ -1,0 +1,35 @@
+name: One-time blog photo download (temporary)
+
+on:
+  push:
+    branches:
+      - blog/wildlife-guides-5
+    paths:
+      - .github/commons-fetch/list.json
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: blog/wildlife-guides-5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install sharp in a scratch folder
+        run: |
+          mkdir -p /tmp/fetch && cp .github/commons-fetch/fetch.mjs .github/commons-fetch/list.json /tmp/fetch/
+          cd /tmp/fetch && npm init -y >/dev/null && npm install sharp@0.34 --no-audit --no-fund
+      - name: Download photos
+        run: node /tmp/fetch/fetch.mjs "$GITHUB_WORKSPACE"
+      - name: Commit photos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/assets/stock src/data/stockCredits.json .github/commons-fetch/report.txt
+          git commit -m "Add Commons photos for wildlife guide posts" || echo "nothing to commit"
+          git push origin HEAD:blog/wildlife-guides-5
