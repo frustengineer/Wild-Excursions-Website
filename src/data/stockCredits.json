@@ -519,5 +519,38 @@
       "source": "https://commons.wikimedia.org/wiki/File:Alexandrine_parakeet_(India,_2019).jpg"
     },
     "savedAt": "2026-12-16"
+  },
+  "honey-badger-stock-01": {
+    "alt": "Wild honey badger at Satara camp in Kruger National Park, South Africa",
+    "provider": "commons",
+    "credit": {
+      "author": "Sumeet Moghe",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Honey_Badger.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "honey-badger-stock-02": {
+    "alt": "Wild honey badger carrying her pup in Kgalagadi Transfrontier Park, South Africa",
+    "provider": "commons",
+    "credit": {
+      "author": "Derek Keats from Johannesburg, South Africa",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Honey_badger,_Mellivora_capensis,_carrying_young_pup_in_her_mouth_at_Kgalagadi_Transfrontier_Park,_Northern_Cape,_South_Africa_(34739010541).jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "honey-badger-stock-03": {
+    "alt": "Wild honey badger on the move in Kruger National Park, South Africa",
+    "provider": "commons",
+    "credit": {
+      "author": "Bernard DUPONT from FRANCE",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Day_52_Ratel_(Mellivora_capensis)_on_the_move_..._(53322351341).jpg"
+    },
+    "savedAt": "2026-12-16"
   }
 }
