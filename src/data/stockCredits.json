@@ -541,5 +541,38 @@
       "source": "https://commons.wikimedia.org/wiki/File:Honey_badger,_Mellivora_capensis,_carrying_young_pup_in_her_mouth_at_Kgalagadi_Transfrontier_Park,_Northern_Cape,_South_Africa_(34739010541).jpg"
     },
     "savedAt": "2026-12-16"
+  },
+  "gir-asiatic-lion-stock-01": {
+    "alt": "Asiatic lion in Gir Forest National Park, Gujarat",
+    "provider": "commons",
+    "credit": {
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Asiatic_lion_03.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "gir-asiatic-lion-stock-02": {
+    "alt": "Asiatic lion in Gir Forest National Park, Gujarat",
+    "provider": "commons",
+    "credit": {
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Asiatic_lion_04.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "gir-asiatic-lion-stock-03": {
+    "alt": "Asiatic lion walking along a track in Gir National Park, Gujarat",
+    "provider": "commons",
+    "credit": {
+      "author": "Rohit Sharma",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Asiatic_Lion_Royal_Walk_at_Gir_National_Park,_Gujrat,_India.jpg"
+    },
+    "savedAt": "2026-12-16"
   }
 }
