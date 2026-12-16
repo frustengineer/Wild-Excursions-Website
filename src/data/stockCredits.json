@@ -398,5 +398,203 @@
     "alt": "The dining hall at Camp Serai Tiger near Tadoba, where the package meals are served between safari drives",
     "provider": "supplied",
     "savedAt": "2026-12-11"
+  },
+  "indian-cobra-stock-01": {
+    "alt": "Indian spectacled cobra in India",
+    "provider": "commons",
+    "credit": {
+      "author": "Chayant Gonsalves",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Naja_naja_144167507.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "indian-cobra-stock-02": {
+    "alt": "Indian spectacled cobra in India",
+    "provider": "commons",
+    "credit": {
+      "author": "Chayant Gonsalves",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Naja_naja_147727325.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "common-krait-stock-01": {
+    "alt": "Common krait, Bungarus caeruleus, in Maharashtra",
+    "provider": "commons",
+    "credit": {
+      "author": "Dr. Raju Kasambe",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Common_Krait_Bungarus_caeruleus_by_Dr._Raju_Kasambe_DSCN6488_(3)_06.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "common-krait-stock-02": {
+    "alt": "Common krait in India",
+    "provider": "commons",
+    "credit": {
+      "author": "Raju Kidoor",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Common_Krait.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "russells-viper-stock-01": {
+    "alt": "Russell's viper swimming across a pond in Mangalore, Karnataka",
+    "provider": "commons",
+    "credit": {
+      "author": "Akasmita",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Russell%27s_Viper_-Daboia_russelii.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "russells-viper-stock-02": {
+    "alt": "Russell's viper in India",
+    "provider": "commons",
+    "credit": {
+      "author": "Tushar Mone",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Daboia_russelii_2016.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "saw-scaled-viper-stock-01": {
+    "alt": "Saw-scaled viper in Phansad Wildlife Sanctuary, Maharashtra",
+    "provider": "commons",
+    "credit": {
+      "author": "Tanmay Haldar",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Echis_carinatus(Saw_Scaled_Viper)_Phansad.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "saw-scaled-viper-stock-02": {
+    "alt": "Saw-scaled viper near Nashik, Maharashtra",
+    "provider": "commons",
+    "credit": {
+      "author": "Ninad Bhosale",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Saw-scaled_Viper_(Echis_carinatus).jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "smooth-coated-otter-stock-01": {
+    "alt": "Smooth-coated otter in Kaziranga National Park",
+    "provider": "commons",
+    "credit": {
+      "author": "Tisha Mukherjee",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Smooth-coated_otter_by_Tisha_Mukherjee_01.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "smooth-coated-otter-stock-02": {
+    "alt": "Smooth-coated otter in Kaziranga National Park",
+    "provider": "commons",
+    "credit": {
+      "author": "Tisha Mukherjee",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Smooth-coated_otter_by_Tisha_Mukherjee_02.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "smooth-coated-otter-stock-03": {
+    "alt": "Smooth-coated otter in Kaziranga National Park",
+    "provider": "commons",
+    "credit": {
+      "author": "Tisha Mukherjee",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Smooth-coated_otter_by_Tisha_Mukherjee_04.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "smooth-coated-otter-stock-04": {
+    "alt": "Smooth-coated otter on the Kaveri river near Biligundlu",
+    "provider": "commons",
+    "credit": {
+      "author": "PJeganathan",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Smooth-coated_otter_Lutrogale_perspicillata_from_river_kaveri_near_Biligundlu_JEG3752.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "rose-ringed-parakeet-stock-01": {
+    "alt": "Rose-ringed parakeet in Maharashtra",
+    "provider": "commons",
+    "credit": {
+      "author": "Dr. Raju Kasambe",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Rose-ringed_Parakeet_Psittacula_krameri_by_Dr_Raju_Kasambe_DSCN0760_(2)_06.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "rose-ringed-parakeet-stock-02": {
+    "alt": "Rose-ringed parakeet feeding on copperpod flowers in Maharashtra",
+    "provider": "commons",
+    "credit": {
+      "author": "Dr. Raju Kasambe",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Rose-ringed_Parakeet_Psittacula_krameri_feeding_on_Copperpod_flowers_by_Dr_Raju_Kasambe_DSCN0760_(2)_03.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "plum-headed-parakeet-stock-01": {
+    "alt": "Male plum-headed parakeet in Jim Corbett National Park",
+    "provider": "commons",
+    "credit": {
+      "author": "Giles Laurent",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:027_Male_Plum-headed_parakeet_in_Jim_Corbett_National_Park_Photo_by_Giles_Laurent.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "plum-headed-parakeet-stock-02": {
+    "alt": "Plum-headed parakeet in Kuldiha Wildlife Sanctuary, Odisha",
+    "provider": "commons",
+    "credit": {
+      "author": "Tisha Mukherjee",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Plum-headed_Parakeet_by_Tisha_Mukherjee_03.jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "alexandrine-parakeet-stock-01": {
+    "alt": "Alexandrine parakeet in Yavatmal district, Maharashtra",
+    "provider": "commons",
+    "credit": {
+      "author": "Dr. Raju Kasambe",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Alexandrine_Parakeet_Psittacula_eupatria_by_Dr._Raju_Kasambe_DSCN1240_(19).jpg"
+    },
+    "savedAt": "2026-12-16"
+  },
+  "alexandrine-parakeet-stock-02": {
+    "alt": "Male Alexandrine parakeet in India",
+    "provider": "commons",
+    "credit": {
+      "author": "Drashokk",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Alexandrine_parakeet_(India,_2019).jpg"
+    },
+    "savedAt": "2026-12-16"
   }
 }
