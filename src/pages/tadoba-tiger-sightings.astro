@@ -24,13 +24,23 @@ const months = [
   { m: 'July – September', score: 2, core: 'Closed', note: 'Core closed. Buffer gates run when the weather allows. The forest is glorious, but tigers are hard to find in thick cover.' },
 ];
 
+/** From the live record at /sightings. Bring the figures and the date in the caption up to date together. */
+const record = [
+  ['Nimdhela, Alizanza & Navegaon Ramdegi', 'Buffer', '1,249'],
+  ['Keslaghat, Somnath & Zari Peth', 'Buffer', '801'],
+  ['Belara', 'Buffer', '741'],
+  ['Sirkheda', 'Buffer', '706'],
+  ['Madnapur & Kolara Chauradeo', 'Buffer', '640'],
+  ['Junona, Adegaon & Dewada', 'Buffer', '573'],
+  ['Moharli, Khutwanda, Kolara & Navegaon core gates together', 'Core', '570'],
+];
 const meter = (n: number) => Array.from({ length: 5 }, (_, i) => i < n);
 
 const faqs = [
   { question: 'What is the best month for tiger sightings in Tadoba?', answer: 'April and May are the best months. Water dries up to a few lakes and waterholes, and tigers stay close to them. March and June are also very good. For a balance of comfort and sightings, February and March work well.' },
-  { question: 'Which zone in Tadoba has the most tiger sightings?', answer: 'Over the long run, the Moharli zone (Moharli and Khutwanda core gates) is the most consistent, followed by Kolara and Navegaon. Tiger territories shift every year, so spreading drives across two zones gives the best odds.' },
+  { question: 'Which zone in Tadoba has the most tiger sightings?', answer: 'In the core, the Moharli zone (Moharli and Khutwanda gates) is the most consistent over the long run, followed by Kolara and Navegaon. Among the buffers, Nimdhela, Alizanza and Navegaon Ramdegi have the most sightings in our own daily record. Tiger territories shift every year, so spreading drives across two zones gives the best odds.' },
   { question: 'Is a tiger sighting guaranteed in Tadoba?', answer: 'No. Tadoba has 80+ tigers and some of the best sighting odds in India, but these are wild animals in a large forest. No honest operator can guarantee a sighting. Four to six drives across two zones gives you a strong chance.' },
-  { question: 'Are morning or evening safaris better for tigers in Tadoba?', answer: 'Mornings are generally better, especially in summer, when tigers are active in the cool first hours. In April and May, evening drives near water can also be excellent.' },
+  { question: 'Are morning or evening safaris better for tigers in Tadoba?', answer: 'Both are good. Cool early mornings are when tigers move most, and in April and May evening drives near water can be excellent. In our own record since October 2022, morning and evening sightings are almost level, so take both if you can.' },
   { question: 'Can you see tigers in Tadoba in winter?', answer: 'Yes. December and January often produce lovely sightings of tigers basking on sunny tracks, though the thicker cover makes them a little less frequent than in summer.' },
 ];
 ---
@@ -49,17 +59,18 @@ const faqs = [
     { src: tSummer, alt: 'Tiger walking down a dry forest road', caption: 'Summer' },
     { src: tGreen, alt: 'Green forest track after the rains', caption: 'Monsoon' },
   ]}
-  quickAnswer="The best months for tiger sightings in Tadoba are <strong>April and May</strong>, when water shrinks to a few lakes and waterholes. <strong>March</strong> and <strong>June</strong> are also very good, and <strong>February</strong> balances comfort and sightings. The most consistent zone is <strong>Moharli</strong>, with <strong>Kolara</strong> and <strong>Navegaon</strong> close behind. Go on <strong>morning drives</strong>, spread them over <strong>two zones</strong>, and remember that no sighting is ever guaranteed."
+  quickAnswer="The best months for tiger sightings in Tadoba are <strong>April and May</strong>, when water shrinks to a few lakes and waterholes. <strong>March</strong> and <strong>June</strong> are also very good, and <strong>February</strong> balances comfort and sightings. The most consistent core zone is <strong>Moharli</strong>, with <strong>Kolara</strong> and <strong>Navegaon</strong> close behind. Take <strong>morning and evening drives</strong>, spread them over <strong>two zones</strong>, and remember that no sighting is ever guaranteed."
   facts={[
     { label: 'Best months', value: 'April – May' },
     { label: 'Also very good', value: 'March, June' },
-    { label: 'Best zone (long run)', value: 'Moharli' },
+    { label: 'Best core zone (long run)', value: 'Moharli' },
     { label: 'Best time of day', value: 'Early morning' },
     { label: 'Tigers in reserve', value: '80+' },
   ]}
   toc={[
     { id: 'by-month', label: 'Month-by-month outlook' },
     { id: 'by-zone', label: 'Best zones' },
+    { id: 'our-record', label: 'What our daily record shows' },
     { id: 'behaviour', label: 'Tiger behaviour by season' },
     { id: 'time-of-day', label: 'Time of day' },
     { id: 'no-guarantees', label: 'Why there are no guarantees' },
@@ -75,6 +86,7 @@ const faqs = [
   crmSource="tadoba_guide_tiger_sightings"
   enquiryTitle="Plan your dates around the best sightings"
   enquiryInterest="Tadoba tiger sightings"
+  updated="2026-12-17"
   readMins={7}
   sources={[
     { label: 'Tadoba-Andhari Tiger Reserve: Plan your visit (seasons)', href: 'https://mytadoba.mahaforest.gov.in/touristhub-planyourvisit' },
@@ -117,6 +129,20 @@ const faqs = [
       </div>
       <Image src={waterImg} alt="Sunset over the Irai reservoir" widths={[480, 800]} sizes="(max-width: 767px) 100vw, 360px" format="webp" quality={72} loading="lazy" />
     </div>
+  </section>
+
+  <section class="tg-section" id="our-record">
+    <h2>What our own daily record shows</h2>
+    <p class="tg-lead">Our ground team posts every tiger it hears of after each drive. In that record the buffers lead: they run all year, and far more of our updates come from them than from the core.</p>
+    <div class="tg-table-wrap">
+      <table class="tg-table">
+        <thead><tr><th>Zone</th><th>Type</th><th>Tiger sightings</th></tr></thead>
+        <tbody>{record.map(([zone, type, count]) => <tr><td><strong>{zone}</strong></td><td>{type}</td><td>{count}</td></tr>)}</tbody>
+        <caption>October 2022 to 17 December 2026. One sighting is one zone on one morning or evening with a tiger.</caption>
+      </table>
+    </div>
+    <p>These are sightings sent to us, not success rates: we hear from some zones far more often than others, and drives that saw nothing are not posted. Morning and evening come out almost level, with 3,611 in the morning and 3,700 in the evening.</p>
+    <p>See <a href="/sightings/tadoba">today's Tadoba tiger sightings</a>, with photos, the best zones lately and every named tiger.</p>
   </section>
 
   <section class="tg-section" id="behaviour">

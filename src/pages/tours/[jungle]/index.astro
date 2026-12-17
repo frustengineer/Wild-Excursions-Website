@@ -61,6 +61,7 @@ import conservationWhyIcon from '../../../../conservation.webp';
 import safetyWhyIcon from '../../../../safety.webp';
 import tripAdvisorLogo from '../../../../trip_advisor.webp';
 import wildExcursionsLogo from '../../../../we.logo.webp';
+import { sightingsPage } from '../../../data/sightings';
 
 export function getStaticPaths() {
   const representatives = Array.from(new Map(tours.map((t) => [t.jungle, t])).values());
@@ -367,6 +368,7 @@ const bookingGuideByJungle: Record<string, string> = {
   'jim-corbett': '/jim-corbett-jungle-safari-booking/',
 };
 
+const sightings = sightingsPage(jungle);
 const bookingGuideUrl = bookingGuideByJungle[jungle];
 
 const itemListSchema = {
@@ -533,6 +535,11 @@ const breadcrumbSchema = {
           <p class="tours-intro" data-intro-text>{representative.description}</p>
           <button type="button" class="tours-intro-toggle" data-intro-toggle>Read More</button>
         </>
+      )}
+      {sightings && (
+        <p class="mt-4 text-sm text-white/60">
+          Seen there lately: <a href={sightings} class="font-semibold text-brand-amber underline">{jungleLabel} tiger sightings</a>, zone by zone, from our ground team.
+        </p>
       )}
       {jungle === 'tadoba' && (
         <p class="mt-4 text-sm text-white/60">

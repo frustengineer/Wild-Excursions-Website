@@ -23,11 +23,20 @@ const months = [
   { m: 'June', score: 4, temp: '25–41°C', note: 'Strong until the monsoon arrives (usually mid-June), then animals disperse.' },
   { m: 'July – September', score: 1, temp: '19–34°C', note: 'Core closed in both states.' },
 ];
+/** From the live record at /sightings. Bring the figures and the date in the caption up to date together. */
+const record = [
+  ['Sillari', 'Core, Maharashtra', '480'],
+  ['Khursapar', 'Core, Maharashtra', '378'],
+  ['Khawasa & Teliya', 'Buffer, Madhya Pradesh', '263'],
+  ['Chorbahuli', 'Core, Maharashtra', '193'],
+  ['Rukhad & Masurnala', 'Buffer, Madhya Pradesh', '159'],
+  ['Turia', 'Core, Madhya Pradesh', '114'],
+];
 const meter = (n: number) => Array.from({ length: 5 }, (_, i) => i < n);
 
 const faqs = [
   { question: 'What is the best month for tiger sightings in Pench?', answer: 'April and May are the best, as tigers stay close to the remaining river pools and waterholes. March and June are also very good. The reserve itself recommends November–December and March–May.' },
-  { question: 'Which zone has the most tiger sightings in Pench?', answer: 'Turia core on the MP side is the most consistent. Karmajhiri and Khursapar (Maharashtra) are good, quieter alternatives.' },
+  { question: 'Which zone has the most tiger sightings in Pench?', answer: 'Turia core on the MP side is the most consistent. Karmajhiri and Khursapar (Maharashtra) are good, quieter alternatives. On the Maharashtra side, Sillari and Khursapar have the most sightings in our own daily record.' },
   { question: 'Is a tiger sighting guaranteed in Pench?', answer: `No. Pench had ${penchFacts.tigersMp} tigers on the MP side and ${penchFacts.tigersMh} on the Maharashtra side in the ${penchFacts.tigerYear} estimate, and good odds, but these are wild animals. Four to six drives across two zones gives you a strong chance.` },
   { question: 'How cold is Pench in winter?', answer: 'Very cold at dawn. The reserve\'s FAQ lists January minimums around 1°C, with occasional frost. Bring proper warm layers for open Gypsy drives.' },
 ];
@@ -56,7 +65,7 @@ const faqs = [
     { label: 'Coldest month', value: 'January (~1°C)' },
     { label: 'Core closed', value: 'Jul – Sep' },
   ]}
-  toc={[{ id: 'by-month', label: 'Month by month' }, { id: 'by-zone', label: 'Best zones' }, { id: 'time', label: 'Morning or afternoon' }, { id: 'faqs', label: 'FAQs' }]}
+  toc={[{ id: 'by-month', label: 'Month by month' }, { id: 'by-zone', label: 'Best zones' }, { id: 'our-record', label: 'Our daily record' }, { id: 'time', label: 'Morning or afternoon' }, { id: 'faqs', label: 'FAQs' }]}
   faqs={faqs}
   related={[
     { href: '/best-safari-zone-in-pench/', label: 'Best Safari Zone in Pench', blurb: 'Zones ranked for 2026–27.' },
@@ -66,6 +75,7 @@ const faqs = [
   crmSource="pench_guide_tiger_sightings"
   enquiryTitle="Plan your dates around the best sightings"
   enquiryInterest="Pench tiger sightings"
+  updated="2026-12-17"
   readMins={5}
   sources={[{ label: 'Pench Tiger Reserve FAQ (best time, monthly temperatures, closures)', href: 'https://forest.mponline.gov.in/Images/PenchFAQ.pdf' }]}
 >
@@ -95,6 +105,20 @@ const faqs = [
       <Image src={zoneImg} alt="Sunset over the backwaters near Turia" widths={[480, 800]} sizes="(max-width: 767px) 100vw, 360px" format="webp" quality={72} loading="lazy" />
     </div>
   </section>
+  <section class="tg-section" id="our-record">
+    <h2>What our own daily record shows</h2>
+    <p class="tg-lead">Our ground team posts every tiger it hears of after each drive. Most of our Pench updates come from the Maharashtra side, so Sillari and Khursapar lead this list. It does not mean Turia has fewer tigers.</p>
+    <div class="tg-table-wrap">
+      <table class="tg-table">
+        <thead><tr><th>Zone</th><th>Type</th><th>Tiger sightings</th></tr></thead>
+        <tbody>{record.map(([zone, type, count]) => <tr><td><strong>{zone}</strong></td><td>{type}</td><td>{count}</td></tr>)}</tbody>
+        <caption>October 2022 to 17 December 2026. One sighting is one zone on one morning or evening with a tiger.</caption>
+      </table>
+    </div>
+    <p>These are sightings sent to us, not success rates: we hear from some zones far more often than others, and drives that saw nothing are not posted. Morning and evening come out almost level, with 793 in the morning and 840 in the evening.</p>
+    <p>See <a href="/sightings/pench">today's Pench tiger sightings</a>, with photos, the best zones lately and every named tiger.</p>
+  </section>
+
   <section class="tg-section" id="time">
     <h2>Morning or afternoon?</h2>
     <div class="tg-split">
