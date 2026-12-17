@@ -1,6 +1,12 @@
 http://www.wildexcursions.in/*  https://wildexcursions.in/:splat  301!
 https://www.wildexcursions.in/*  https://wildexcursions.in/:splat  301!
 http://wildexcursions.in/*  https://wildexcursions.in/:splat  301!
+
+# Tiger sightings. A separate app on our own server, shown here under /sightings (200 = the address
+# does not change). The first line is needed: without it the page and the app redirect to each other.
+/sightings  https://sightings.wildexcursions.in/sightings  200
+/sightings/*  https://sightings.wildexcursions.in/sightings/:splat  200
+
 # Merged pages (Dec 2026): the three Tadoba booking pages and the Tadoba resort pages now live on one page each.
 /blogs/tadoba-safari-booking-guide  /tadoba-jungle-safari-booking/  301
 /blogs/tadoba-safari-booking-guide/  /tadoba-jungle-safari-booking/  301

@@ -54,6 +54,12 @@ ${parks.map((p) => `- [${p.jungleLabel} tour packages](${url(`/tours/${p.jungle}
 
 ${circuitLines.join('\n')}
 
+## Tiger sightings, updated daily
+
+- [Tiger sightings today in India](${url('/sightings')}): what our ground team reported after each morning and evening safari, zone by zone, since October 2022
+- [Tadoba tiger sightings today](${url('/sightings/tadoba')})
+- [Pench tiger sightings today](${url('/sightings/pench')})
+
 ## Safari booking guides
 
 - [Tadoba jungle safari booking](${url('/tadoba-jungle-safari-booking/')}): zones, gates, timings and permits

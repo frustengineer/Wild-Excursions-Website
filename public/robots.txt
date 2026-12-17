@@ -4,3 +4,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://wildexcursions.in/sitemap-index.xml
+Sitemap: https://wildexcursions.in/sightings/sitemap.xml
