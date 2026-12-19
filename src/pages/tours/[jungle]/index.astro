@@ -212,7 +212,9 @@ const promoLine = [
   // and shift, and Central India's core zones shut on 1 July, so June is the
   // last month bookable. Deliberately not a claim about how many are "left" --
   // we have no live permit inventory to stand that up.
-  'January–June dates open now · permits are capped per shift, and the core shuts 1 July',
+  // Tadoba is sold out for all of January 2027 (see src/utils/departures.ts), so its bar
+  // starts at February; every other park reopens after the first week of January.
+  `${jungle === 'tadoba' ? 'February' : 'January'}–June dates open now · permits are capped per shift, and the core shuts 1 July`,
 ]
   .filter(Boolean)
   .join('  ·  ');
