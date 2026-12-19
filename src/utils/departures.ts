@@ -28,7 +28,22 @@ const SOLD_OUT_WINDOWS: { start: Date; end: Date }[] = [
 const OCTOBER_SOLDOUT_EXCEPTIONS = ['pench', 'umred-karhandla', 'satpura', 'tipeshwar', 'panna'];
 const OCTOBER_2026 = { start: new Date(2026, 9, 1), end: new Date(2026, 9, 31) };
 
+// Holiday season 2026–27: every park is fully booked through the first week of January, and
+// Tadoba through the whole of January. Any departure that overlaps its window is closed. These
+// are fixed date ranges, so once they pass they stop applying on the next build by themselves.
+const HOLIDAY_SOLD_OUT_ALL_JUNGLES = { start: new Date(2026, 11, 1), end: new Date(2027, 0, 7) }; // Dec 1, 2026 – Jan 7, 2027
+const HOLIDAY_SOLD_OUT_BY_JUNGLE: Record<string, { start: Date; end: Date }> = {
+  tadoba: { start: new Date(2026, 11, 1), end: new Date(2027, 0, 31) }, // Dec 1, 2026 – Jan 31, 2027
+};
+
+function overlaps(start: Date, end: Date, window: { start: Date; end: Date }) {
+  return start <= window.end && end >= window.start;
+}
+
 function isSoldOut(jungle: string, start: Date, end: Date): boolean {
+  if (overlaps(start, end, HOLIDAY_SOLD_OUT_ALL_JUNGLES)) return true;
+  const jungleWindow = HOLIDAY_SOLD_OUT_BY_JUNGLE[jungle];
+  if (jungleWindow && overlaps(start, end, jungleWindow)) return true;
   if (
     !OCTOBER_SOLDOUT_EXCEPTIONS.includes(jungle) &&
     start <= OCTOBER_2026.end &&
