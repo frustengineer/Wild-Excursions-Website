@@ -1,0 +1,41 @@
+name: Deploy Wild Excursions to AWS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Astro website
+        run: npm run build
+
+      - name: Verify production build
+        run: test -f dist/index.html
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::983216004039:role/WildExcursionsGitHubDeployRole
+          aws-region: ap-south-1
+
+      - name: Upload website to Amazon S3
+        run: |
+          aws s3 sync ./dist/ s3://wildexcursions-production-983216004039-ap-south-1-an/
