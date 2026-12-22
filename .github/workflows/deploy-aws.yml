@@ -4,7 +4,13 @@ on:
   push:
     branches:
       - main
-  workflow_dispatch:
+    workflow_dispatch:
+    inputs:
+      refresh_asset_cache_metadata:
+        description: 'Re-upload existing assets to apply Cache-Control'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   id-token: write
@@ -102,8 +108,47 @@ jobs:
           echo "etag=$new_etag" >> "$GITHUB_OUTPUT"
 
       - name: Upload website to Amazon S3
+        shell: bash
+        env:
+          REFRESH_CACHE_METADATA: ${{ inputs.refresh_asset_cache_metadata }}
         run: |
-          aws s3 sync ./dist/ "s3://$S3_BUCKET/" --no-progress
+          set -euo pipefail
+
+          upload_cached() {
+            local cache_control="$1"
+            shift
+
+            if [[ "${REFRESH_CACHE_METADATA:-false}" == "true" ]]; then
+              aws s3 cp ./dist/ "s3://$S3_BUCKET/" \
+                --recursive --no-progress \
+                --cache-control "$cache_control" \
+                --exclude "*" "$@"
+            else
+              aws s3 sync ./dist/ "s3://$S3_BUCKET/" \
+                --no-progress \
+                --cache-control "$cache_control" \
+                --exclude "*" "$@"
+            fi
+          }
+
+          upload_cached "public, max-age=31536000, immutable" \
+            --include "_astro/*"
+
+          upload_cached "public, max-age=2592000" \
+            --include "fonts/*" \
+            --include "payments/*"
+
+          upload_cached "public, max-age=604800" \
+            --include "favicon*" \
+            --include "apple-touch-icon.png"
+
+          aws s3 sync ./dist/ "s3://$S3_BUCKET/" \
+            --no-progress \
+            --exclude "_astro/*" \
+            --exclude "fonts/*" \
+            --exclude "payments/*" \
+            --exclude "favicon*" \
+            --exclude "apple-touch-icon.png"
 
       - name: Publish tested redirect function
         if: steps.routing.outputs.changed == 'true'
