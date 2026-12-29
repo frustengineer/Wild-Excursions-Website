@@ -9,7 +9,7 @@ import photographyImage from '../../home_images/bengal-tiger-wildlife-32.webp';
 import familyImage from '../../travellers_images/traveller-02-large-group.webp';
 import corporateImage from '../../travellers_images/traveller-01-group-at-safari-gate.webp';
 import tadobaChargesImage from '../../tour_images/bengal-tiger-safari-jeep-tour.webp';
-import tadobaZonesImage from '../../home_images/bengal-tiger-wildlife-18.webp';
+import tadobaZonesImage from '../../home_images/bengal-tiger-wildlife-38.webp';
 import tadobaGatesImage from '../../tour_images/forest-safari-road-tour.webp';
 import tadobaVsPenchImage from '../../home_images/bengal-tiger-wildlife-22.webp';
 import bestIndiaSafariImage from '../../home_images/bengal-tiger-wildlife-33.webp';

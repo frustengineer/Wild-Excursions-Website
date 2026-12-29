@@ -51,11 +51,11 @@ import bengalTigerFamilyTour from '../../tour_images/bengal-tiger-family-tour.we
 import bengalTigerWildlife03 from '../../home_images/bengal-tiger-wildlife-03.webp';
 import bengalTigerWildlife05 from '../../home_images/bengal-tiger-wildlife-05.webp';
 import bengalTigerWildlife09 from '../../home_images/bengal-tiger-wildlife-09.webp';
-import bengalTigerWildlife12 from '../../home_images/bengal-tiger-wildlife-12.webp';
-import bengalTigerWildlife13 from '../../home_images/bengal-tiger-wildlife-13.webp';
+import bengalTigerWildlife12 from '../../home_images/bengal-tiger-wildlife-11.webp';
+import bengalTigerWildlife13 from '../../home_images/bengal-tiger-wildlife-32.webp';
 import bengalTigerWildlife14 from '../../home_images/bengal-tiger-wildlife-14.webp';
-import bengalTigerWildlife18 from '../../home_images/bengal-tiger-wildlife-18.webp';
-import bengalTigerWildlife19 from '../../home_images/bengal-tiger-wildlife-19.webp';
+import bengalTigerWildlife18 from '../../home_images/bengal-tiger-wildlife-38.webp';
+import bengalTigerWildlife19 from '../../home_images/bengal-tiger-wildlife-05.webp';
 import bengalTigerWildlife20 from '../../home_images/bengal-tiger-wildlife-20.webp';
 import bengalTigerWildlife22 from '../../home_images/bengal-tiger-wildlife-22.webp';
 import bengalTigerWildlife25 from '../../home_images/bengal-tiger-wildlife-25.webp';
