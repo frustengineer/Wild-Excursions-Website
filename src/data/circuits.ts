@@ -15,7 +15,7 @@ import tigerKanha from '../../home_images/bengal-tiger-wildlife-29.webp';
 import tigerBandhavgarh from '../../home_images/bengal-tiger-wildlife-14.webp';
 import tigerDudhwa from '../../home_images/bengal-tiger-wildlife-06.webp';
 import tigerCorbett from '../../home_images/bengal-tiger-wildlife-15.webp';
-import tigerSanjayDubri from '../../home_images/bengal-tiger-wildlife-12.webp';
+import tigerSanjayDubri from '../../home_images/bengal-tiger-wildlife-11.webp';
 
 export interface Circuit {
   name: string;

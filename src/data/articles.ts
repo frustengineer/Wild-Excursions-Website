@@ -63,6 +63,7 @@ import indiaBarasingha from '../assets/stock/kanha-barasingha-stock-01.webp';
 import kanhaTiger from '../../home_images/bengal-tiger-wildlife-33.webp';
 import kanhaCamp from '../../home_images/kanha-jungle-camp.webp';
 import kanhaMeadow from '../../home_images/spotted-deer-forest-01.webp';
+import elephantTusker from '../../tour_images/asian-elephant-grassland-tour.webp';
 import btBandhavgarh from '../../tour_jungle/bandhavgarh.webp';
 import btPanna from '../../tour_jungle/panna.webp';
 import btSatpura from '../../tour_jungle/satpura.webp';
@@ -534,13 +535,281 @@ const allArticles: Article[] = [
   ...wildlifeGuideArticles,
   ...bestTimeArticles,
   {
+    slug: 'satpura-wildlife-safari-package',
+    title: 'Satpura Wildlife Safari Package: Price, Stay, Safaris and Zones',
+    metaTitle: 'Satpura Wildlife Safari Package – Price, Stay & Tours',
+    metaDescription:
+      'Explore Satpura wildlife safari packages with jeep safaris, guided walks, Denwa boat trips and comfortable stays. Compare prices and plan your trip.',
+    category: 'Satpura',
+    date: 'December 29, 2026',
+    readTime: '10 min read',
+    author: { name: 'Hardik Patel', role: 'Founder' },
+    excerpt:
+      'What a Satpura wildlife safari package covers, what the four published itineraries cost, how walking and boat safaris on the Denwa fit in, and which entry gate to plan around.',
+    quickAnswer:
+      'A Satpura wildlife safari package combines <strong>lodge stay, full-board meals, jeep safaris, forest permits and Bhopal transfers</strong>. Published prices run from <strong>₹12,390 per adult</strong> for 2 days, 1 night and 2 jeep safaris to <strong>₹46,500</strong> for 5 days, 4 nights and 8 jeep safaris. Satpura is one of the few Indian tiger reserves that also offers <strong>walking and water-based safaris</strong>.',
+    factTable: {
+      caption:
+        'Prices are per adult on published group departures with a minimum of four adults. Confirm the current price, dates, inclusions and activity availability before payment.',
+      head: ['Quick fact', 'Detail'],
+      rows: [
+        ['Starting price', '₹12,390 per adult for 2 days, 1 night'],
+        ['Longest package', '5 days, 4 nights with 8 jeep safaris, ₹46,500 per adult'],
+        ['Area', 'About 2,133 sq km, core and buffer'],
+        ['Best-known entry', 'Madhai, on the Denwa backwaters'],
+        ['Core season', 'Generally 1 October to 30 June; closed for the monsoon'],
+        ['Activities', 'Jeep safaris, plus walking, canoe and boat safaris where permitted'],
+        ['Transfers', 'Private AC transfers from Bhopal in selected packages'],
+        ['Rail access', 'Pipariya is a useful station'],
+      ],
+    },
+    image: btSatpura,
+    heroImages: [btSatpura, bkSlothBear],
+    relatedLink: {
+      label: 'Get my Satpura safari quote',
+      href: '/customize-trip/',
+      text: 'Tell us your travel dates, group size and preferred duration, and the team will check availability and send a Satpura package quotation.',
+    },
+    sections: [
+      {
+        paragraphs: [
+          'Satpura Tiger Reserve in Madhya Pradesh offers dense forest, rugged hills, river landscapes and diverse wildlife. Unlike a holiday built only around jeep drives, a Satpura trip can also take you into the forest on foot and onto the Denwa backwaters.',
+          'Whether you are planning a short jungle break, a family holiday or a photography trip, choose your itinerary by the number of days you have and the number of safari drives you want.',
+        ],
+        image: 'satpura-denwa-river-stock-01',
+      },
+      {
+        heading: 'Satpura Safari Package Price and Duration',
+        paragraphs: ['Compare the four published itineraries.'],
+        table: {
+          head: ['Package', 'Duration', 'Jeep safaris', 'Starting price per adult'],
+          rows: [
+            ['Short Break', '2 Days / 1 Night', '2', '₹12,390'],
+            ['Wildlife Safari', '3 Days / 2 Nights', '4', '₹24,290'],
+            ['Extended Safari', '4 Days / 3 Nights', '6', '₹33,190'],
+            ['Grand Safari', '5 Days / 4 Nights', '8', '₹46,500'],
+          ],
+        },
+        tourCards: ['satpura-short-safari', 'satpura-wildlife-safari', 'satpura-extended-safari', 'satpura-grand-safari'],
+      },
+      {
+        paragraphs: [
+          'Prices are for published group departures with a minimum of four adults. The final quotation depends on travel dates, availability and accommodation. Smaller groups can ask for an individual quotation.',
+        ],
+      },
+      {
+        heading: '2 Days and 1 Night: Short Break',
+        headingLevel: 3,
+        paragraphs: [
+          'An introduction for travellers with limited time: one night at a selected lodge, two jeep safaris and a guided walking experience, with permits, vehicle and guide charges, full-board meals and private AC transfers from Bhopal and back.',
+        ],
+      },
+      {
+        heading: '3 Days and 2 Nights: Wildlife Safari',
+        headingLevel: 3,
+        paragraphs: [
+          'Two nights and four jeep safaris, with a guided walking experience and boat time subject to the itinerary and operating conditions. It suits travellers who want more than a quick visit.',
+        ],
+      },
+      {
+        heading: '4 Days and 3 Nights: Extended Safari',
+        headingLevel: 3,
+        paragraphs: [
+          'Three nights and six jeep safaris, with a guided walk and a Denwa boat safari as per the confirmed itinerary. The extra drives give you more time in different habitats.',
+        ],
+      },
+      {
+        heading: '5 Days and 4 Nights: Grand Safari',
+        headingLevel: 3,
+        paragraphs: [
+          'Four nights and eight jeep safaris, plus walking, boat and canoe experiences where permitted and included in the confirmed itinerary. It is the least hurried of the four.',
+        ],
+      },
+      {
+        heading: 'Combine Satpura With Another Tiger Reserve',
+        paragraphs: ['Have about a week? This route pairs Satpura’s walking and water country with the open meadows of Kanha.'],
+        circuitCards: ['kanha-satpura-tiger-safari'],
+      },
+      {
+        heading: 'Why Choose Satpura Tiger Reserve?',
+        paragraphs: [
+          'Satpura sits in the hill range it is named after, with forest, valleys, ravines and river country. What sets it apart is the range of ways to see it. Depending on the confirmed itinerary and forest rules, these can include:',
+        ],
+        list: [
+          'Jeep safaris in open vehicles.',
+          'Guided walking safaris.',
+          'Boat excursions and canoeing on the Denwa backwaters.',
+          'Birdwatching and nature exploration.',
+        ],
+      },
+      {
+        paragraphs: [
+          'Water activities depend on operating schedules, water levels and forest department permission, and have been restricted at times. Confirm them for your dates before you book around them.',
+        ],
+      },
+      {
+        heading: 'What Wildlife Can You See?',
+        paragraphs: ['Species associated with the reserve include:'],
+        list: [
+          'Bengal tiger and Indian leopard.',
+          'Sloth bear, for which Satpura is especially well known.',
+          'Indian gaur, sambar and spotted deer.',
+          'Indian giant squirrel and Indian wild dog.',
+          'Crocodiles, other reptiles and many resident and migratory birds.',
+        ],
+      },
+      {
+        paragraphs: [
+          'Sightings depend on animal movement, weather, habitat and the length of your visit. No tiger or animal sighting can be guaranteed. Photographers should check current camera and lens rules and any equipment charges before travelling.',
+        ],
+      },
+      {
+        heading: 'Satpura Safari Zones and Entry Gates',
+        paragraphs: [
+          'Satpura has core and buffer tourism areas, and the gate on your permit decides where you enter. The forest department controls permits, gate allocation and entry conditions.',
+        ],
+        table: {
+          head: ['Area', 'What to know'],
+          rows: [
+            ['Madhai', 'The best-known entry, linked with the Denwa backwaters'],
+            ['Churna (Bheemkund gate)', 'A different stretch of forest, reached through Bheemkund'],
+            ['Pachmarhi (Panarpani gate)', 'Hills and viewpoints on the Pachmarhi side'],
+            ['Buffer areas', 'Include Jamani Dev, Parsapani and Tamia (Delakhari); access and activities differ'],
+          ],
+        },
+      },
+      {
+        heading: 'Best Time to Visit Satpura',
+        paragraphs: [
+          'The core season generally runs from <strong>1 October to 30 June</strong>. Check the current opening and closure notice before confirming travel.',
+        ],
+      },
+      {
+        heading: 'October to February: Winter',
+        headingLevel: 3,
+        paragraphs: [
+          'Cool mornings, pleasant days and good birdwatching. This is comfortable weather for walking and for families. Carry warm layers for early drives.',
+        ],
+      },
+      {
+        heading: 'March to June: Summer',
+        headingLevel: 3,
+        paragraphs: [
+          'Hotter and drier. Scarcer water can change where animals gather, though sightings stay unpredictable. Carry drinking water, wear light clothing and book permits early.',
+        ],
+      },
+      {
+        heading: 'July to September: Monsoon',
+        headingLevel: 3,
+        paragraphs: [
+          'Core tourism closes for the monsoon. If you plan to visit then, check which areas and activities are officially open.',
+        ],
+      },
+      {
+        heading: 'How to Reach Satpura Tiger Reserve',
+        paragraphs: ['The best route depends on your entry gate and lodge.'],
+        list: [
+          '<strong>By air:</strong> Raja Bhoj Airport, Bhopal, is a useful arrival point for the Madhai side.',
+          '<strong>By train:</strong> Pipariya is an important station for the region.',
+          '<strong>By road:</strong> Drive from Bhopal or other Madhya Pradesh cities.',
+        ],
+      },
+      {
+        paragraphs: [
+          'Before choosing a resort, check its distance from your actual safari gate, not just from the park on a map. See <a href="/resorts/satpura/">resorts in Satpura</a>.',
+        ],
+      },
+      {
+        heading: 'What Is Included in a Satpura Safari Package?',
+        paragraphs: ['Inclusions vary by duration and departure. The published itineraries cover:'],
+        list: [
+          'Lodge accommodation near Satpura.',
+          'The stated number of jeep safaris, with forest permits, vehicle hire and guide charges.',
+          'Full-board meals, timed around arrival and departure.',
+          'Private AC transfers from Bhopal airport or station and back, in selected itineraries.',
+          'Naturalist support and trip assistance.',
+        ],
+      },
+      {
+        heading: 'What Is Not Included?',
+        paragraphs: ['Unless your package says otherwise, expect to pay separately for:'],
+        list: [
+          'Flights and train tickets from your home city.',
+          'Personal expenses and tips for guides and drivers.',
+          'Extra food orders and beverages.',
+          'Camera or lens charges, where they apply.',
+          'Changes in forest department fees, as set out in the booking terms.',
+        ],
+      },
+      {
+        heading: 'How to Book Your Satpura Safari',
+        paragraphs: [],
+        list: [
+          'Choose travel dates inside the operating season.',
+          'Pick the two, three, four or five day package.',
+          'Confirm the number of travellers.',
+          'Check safari permit availability, then the gate and zone on the issued permit.',
+          'Confirm the lodge, meals and Bhopal pickup and drop.',
+          'Read the quotation, payment schedule, inclusions and cancellation terms before paying.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'What is the starting price of a Satpura wildlife safari package?',
+        answer:
+          'The Satpura Short Break starts at ₹12,390 per adult for 2 days and 1 night. Price varies with duration, accommodation, group size and departure availability.',
+      },
+      {
+        question: 'How many days are enough for a Satpura safari?',
+        answer:
+          'Two days give a short introduction. Three, four or five days add jeep safaris and more time for walking and nature exploration.',
+      },
+      {
+        question: 'Which is the best safari zone in Satpura?',
+        answer:
+          'Madhai, Churna and Pachmarhi are the main areas. The right one depends on the activities you want, where you stay, your dates and the permits available.',
+      },
+      {
+        question: 'Can you do a walking safari in Satpura?',
+        answer:
+          'Yes. Guided walking safaris run under forest department rules. Confirm availability in your chosen package.',
+      },
+      {
+        question: 'Is there a boat safari in Satpura?',
+        answer:
+          'Boat experiences are on the Denwa backwaters. They depend on operating conditions, water levels and permission.',
+      },
+      {
+        question: 'Are accommodation, meals and permits included?',
+        answer:
+          'The published packages include accommodation, meals, forest permits, safari vehicle hire and guide charges. Confirm the exact list in your itinerary.',
+      },
+      {
+        question: 'How do I reach Satpura from Bhopal?',
+        answer:
+          'By road to your safari gate. The published packages include Bhopal transfers in their stated itineraries.',
+      },
+      {
+        question: 'Can I book a private Satpura safari tour?',
+        answer:
+          'Yes. Share your dates and group size for a customised quotation.',
+      },
+      {
+        question: 'Are tiger sightings guaranteed in Satpura?',
+        answer:
+          'No. No responsible operator can guarantee a tiger. Satpura is as much about the forest, the river and the walking as any one animal.',
+      },
+    ],
+  },
+  {
     slug: 'bandhavgarh-tiger-safari-package',
     title: 'Bandhavgarh Tiger Safari Package: Price, Stay, Jeep Safaris and Zones',
     metaTitle: 'Bandhavgarh Tiger Safari Package: Price & Tours',
     metaDescription:
       'Compare Bandhavgarh tiger safari packages, prices, jeep safaris, stay options, zones and travel tips. Plan your wildlife trip with Wild Excursions.',
     category: 'Bandhavgarh',
-    date: 'December 14, 2026',
+    date: 'December 28, 2026',
     readTime: '15 min read',
     author: { name: 'Hardik Patel', role: 'Founder' },
     excerpt:
@@ -565,8 +834,8 @@ const allArticles: Article[] = [
         ['Booking authority', 'Madhya Pradesh Forest Department (forest.mponline.gov.in)'],
       ],
     },
-    image: bandhavgarhKolkataHero,
-    heroImages: [bandhavgarhKolkataHero, btBandhavgarh, bandhavgarhKolkataPark],
+    image: elephantTusker,
+    heroImages: [elephantTusker, bandhavgarhKolkataHero, bkTigerOpen],
     relatedLink: {
       label: 'Plan my Bandhavgarh safari package',
       href: '/customize-trip/',
@@ -595,6 +864,7 @@ const allArticles: Article[] = [
             ['5 Days / 4 Nights', '8', '₹47,500'],
           ],
         },
+        tourCards: ['bandhavgarh-short-safari', 'bandhavgarh-tiger-safari', 'bandhavgarh-extended-safari', 'bandhavgarh-grand-safari'],
       },
       {
         paragraphs: [
@@ -690,6 +960,11 @@ const allArticles: Article[] = [
         paragraphs: [
           'The best option depends on your travel dates, budget, group size, interests and permit availability.',
         ],
+      },
+      {
+        heading: 'Combine Bandhavgarh With Other Tiger Reserves',
+        paragraphs: ['Have more than a few days? These multi-park tiger safari tours include Bandhavgarh.'],
+        circuitCards: ['kanha-bandhavgarh-tiger-safari', 'bandhavgarh-panna-tiger-safari', 'madhya-pradesh-tiger-triangle', 'bandhavgarh-sanjay-dubri-tiger-safari'],
       },
       {
         heading: 'Bandhavgarh Safari Zones: Tala, Magadhi, Khitauli and the Buffer',
