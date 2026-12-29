@@ -539,15 +539,15 @@ const allArticles: Article[] = [
     title: 'Satpura Wildlife Safari Package: Price, Stay, Safaris and Zones',
     metaTitle: 'Satpura Wildlife Safari Package – Price, Stay & Tours',
     metaDescription:
-      'Explore Satpura wildlife safari packages with jeep safaris, guided walks, Denwa boat trips and comfortable stays. Compare prices and plan your trip.',
+      'Explore Satpura wildlife safari packages with jeep safaris, guided walks and comfortable stays. Compare prices and plan your trip.',
     category: 'Satpura',
     date: 'December 29, 2026',
     readTime: '10 min read',
     author: { name: 'Hardik Patel', role: 'Founder' },
     excerpt:
-      'What a Satpura wildlife safari package covers, what the four published itineraries cost, how walking and boat safaris on the Denwa fit in, and which entry gate to plan around.',
+      'What a Satpura wildlife safari package covers, what the four published itineraries cost, how walking safaris fit in, and which entry gate to plan around.',
     quickAnswer:
-      'A Satpura wildlife safari package combines <strong>lodge stay, full-board meals, jeep safaris, forest permits and Bhopal transfers</strong>. Published prices run from <strong>₹12,390 per adult</strong> for 2 days, 1 night and 2 jeep safaris to <strong>₹46,500</strong> for 5 days, 4 nights and 8 jeep safaris. Satpura is one of the few Indian tiger reserves that also offers <strong>walking and water-based safaris</strong>.',
+      'A Satpura wildlife safari package combines <strong>lodge stay, full-board meals, jeep safaris, forest permits and Bhopal transfers</strong>. Published prices run from <strong>₹12,390 per adult</strong> for 2 days, 1 night and 2 jeep safaris to <strong>₹46,500</strong> for 5 days, 4 nights and 8 jeep safaris. Satpura is one of the few Indian tiger reserves that also offers <strong>walking safaris</strong>.',
     factTable: {
       caption:
         'Prices are per adult on published group departures with a minimum of four adults. Confirm the current price, dates, inclusions and activity availability before payment.',
@@ -558,9 +558,9 @@ const allArticles: Article[] = [
         ['Area', 'About 2,133 sq km, core and buffer'],
         ['Best-known entry', 'Madhai, on the Denwa backwaters'],
         ['Core season', 'Generally 1 October to 30 June; closed for the monsoon'],
-        ['Activities', 'Jeep safaris, plus walking, canoe and boat safaris where permitted'],
+        ['Activities', 'Jeep safaris, plus walking safaris where permitted'],
         ['Transfers', 'Private AC transfers from Bhopal in selected packages'],
-        ['Rail access', 'Pipariya is a useful station'],
+        ['Rail access', 'Nagpur (NGP)'],
       ],
     },
     image: btSatpura,
@@ -573,7 +573,7 @@ const allArticles: Article[] = [
     sections: [
       {
         paragraphs: [
-          'Satpura Tiger Reserve in Madhya Pradesh offers dense forest, rugged hills, river landscapes and diverse wildlife. Unlike a holiday built only around jeep drives, a Satpura trip can also take you into the forest on foot and onto the Denwa backwaters.',
+          'Satpura Tiger Reserve in Madhya Pradesh offers dense forest, rugged hills, river landscapes and diverse wildlife. Unlike a holiday built only around jeep drives, a Satpura trip can also take you into the forest on foot and along the Denwa backwaters.',
           'Whether you are planning a short jungle break, a family holiday or a photography trip, choose your itinerary by the number of days you have and the number of safari drives you want.',
         ],
         image: 'satpura-denwa-river-stock-01',
@@ -608,21 +608,21 @@ const allArticles: Article[] = [
         heading: '3 Days and 2 Nights: Wildlife Safari',
         headingLevel: 3,
         paragraphs: [
-          'Two nights and four jeep safaris, with a guided walking experience and boat time subject to the itinerary and operating conditions. It suits travellers who want more than a quick visit.',
+          'Two nights and four jeep safaris, with a guided walking experience. It suits travellers who want more than a quick visit.',
         ],
       },
       {
         heading: '4 Days and 3 Nights: Extended Safari',
         headingLevel: 3,
         paragraphs: [
-          'Three nights and six jeep safaris, with a guided walk and a Denwa boat safari as per the confirmed itinerary. The extra drives give you more time in different habitats.',
+          'Three nights and six jeep safaris, with a guided walk. The extra drives give you more time in different habitats.',
         ],
       },
       {
         heading: '5 Days and 4 Nights: Grand Safari',
         headingLevel: 3,
         paragraphs: [
-          'Four nights and eight jeep safaris, plus walking, boat and canoe experiences where permitted and included in the confirmed itinerary. It is the least hurried of the four.',
+          'Four nights and eight jeep safaris, plus a walking experience where permitted and included in the confirmed itinerary. It is the least hurried of the four.',
         ],
       },
       {
@@ -638,13 +638,12 @@ const allArticles: Article[] = [
         list: [
           'Jeep safaris in open vehicles.',
           'Guided walking safaris.',
-          'Boat excursions and canoeing on the Denwa backwaters.',
           'Birdwatching and nature exploration.',
         ],
       },
       {
         paragraphs: [
-          'Water activities depend on operating schedules, water levels and forest department permission, and have been restricted at times. Confirm them for your dates before you book around them.',
+          'Walking safaris run under forest department rules. Confirm availability for your dates before you book around them.',
         ],
       },
       {
@@ -710,7 +709,7 @@ const allArticles: Article[] = [
         paragraphs: ['The best route depends on your entry gate and lodge.'],
         list: [
           '<strong>By air:</strong> Raja Bhoj Airport, Bhopal, is a useful arrival point for the Madhai side.',
-          '<strong>By train:</strong> Pipariya is an important station for the region.',
+          '<strong>By train:</strong> Nagpur (NGP).',
           '<strong>By road:</strong> Drive from Bhopal or other Madhya Pradesh cities.',
         ],
       },
@@ -774,11 +773,6 @@ const allArticles: Article[] = [
         question: 'Can you do a walking safari in Satpura?',
         answer:
           'Yes. Guided walking safaris run under forest department rules. Confirm availability in your chosen package.',
-      },
-      {
-        question: 'Is there a boat safari in Satpura?',
-        answer:
-          'Boat experiences are on the Denwa backwaters. They depend on operating conditions, water levels and permission.',
       },
       {
         question: 'Are accommodation, meals and permits included?',
