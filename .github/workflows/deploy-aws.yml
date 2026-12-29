@@ -45,6 +45,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # npm ci wipes node_modules, so restore after it. Saves re-encoding every image.
+      - name: Cache processed images
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.astro
+          key: astro-images-${{ github.run_id }}
+          restore-keys: astro-images-
+
       - name: Build Astro website
         run: npm run build
 
@@ -125,13 +133,14 @@ jobs:
                 --exclude "*" "$@"
             else
               aws s3 sync ./dist/ "s3://$S3_BUCKET/" \
-                --no-progress \
+                --no-progress ${SYNC_FLAGS:-} \
                 --cache-control "$cache_control" \
                 --exclude "*" "$@"
             fi
           }
 
-          upload_cached "public, max-age=31536000, immutable" \
+          # _astro names contain a content hash, so a same-size file is the same file.
+          SYNC_FLAGS=--size-only upload_cached "public, max-age=31536000, immutable" \
             --include "_astro/*"
 
           upload_cached "public, max-age=2592000" \
