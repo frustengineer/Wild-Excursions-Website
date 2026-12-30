@@ -92,6 +92,7 @@ html:has(.ti-stage.is-full) { overflow:hidden; }
 .ti-park h3 { margin:0; font-size:1.05rem; font-weight:600; line-height:1.3; }
 .ti-park summary span { color:var(--soft); font-size:.86rem; }
 .ti-park summary b { margin-left:auto; color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; }
+.ti-all { display:none; width:100%; min-height:48px; border:1px solid #8f8567; border-radius:8px; background:var(--card); color:var(--ink); font:inherit; font-weight:600; cursor:pointer; }
 .ti-plan { margin:0; padding:.2rem 1.1rem .8rem; font-size:.92rem; font-weight:600; }
 .ti-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 2rem; margin:0; padding:0 1.1rem 1rem; list-style:none; }
 .ti-list li { scroll-margin-top:6rem; padding:1rem 0; border-top:1px solid var(--thin); font-size:.88rem; line-height:1.6; overflow-wrap:anywhere; content-visibility:auto; contain-intrinsic-size:auto 130px; }
@@ -129,12 +130,40 @@ html:has(.ti-stage.is-full) { overflow:hidden; }
 }
 @media (max-width:639px) {
   .ti-cards,.ti-list { grid-template-columns:minmax(0,1fr); }
-  .ti-facts :is(tr,th,td) { display:block; width:auto; }
-  .ti-facts th { padding-bottom:0; border-bottom:0; }
+  .ti-facts th,.tp .tp-side .ti-facts th { width:5.6rem; }
+  .ti-facts :is(th,td) { padding:.6rem .75rem; }
   .ti-tree { height:min(60vh,460px); }
-  .ti-park summary { flex-wrap:wrap; }
-  .ti-park h3 { flex-basis:auto; }
+  .ti .ls-section { padding:2.75rem 0; }
+  .ti-head { margin-bottom:1.5rem; text-align:left; }
+  .ti-head h2 { margin-bottom:.9rem; padding-bottom:.9rem; }
+  .ti-head h2::before,.ti-head h2::after { left:0; transform:none; }
+  /* the famous tigers and the family buttons are swiped, as the portraits above them are */
+  .ti-cards,.ti-quick { display:flex; flex-wrap:nowrap; margin-inline:-1rem; padding-inline:1rem; overflow-x:auto; scroll-padding-inline:1rem; scroll-snap-type:x proximity; }
+  .ti-cards { gap:.75rem; padding-bottom:.25rem; }
+  .ti-card { flex:0 0 min(82vw,21rem); box-shadow:none; scroll-snap-align:start; }
+  .ti-card:not(:has(img)) { align-self:flex-start; }
+  .ti-card-body { padding:1rem 1.1rem .9rem; }
+  .ti-card .ti-credit { font-size:.78rem; }
+  .ti-quick > * { flex:none; }
+  .ti-zoom { flex-wrap:nowrap; gap:.4rem; }
+  .ti-zoom button { flex:0 1 auto; padding:0 .7rem; font-size:.9rem; white-space:nowrap; }
+  .ti-zoom button svg { display:none; }
+  .ti-search { gap:.75rem; }
+  .ti-search .ti-field { flex:1 1 8rem; }
+  .ti-search .ti-grow { flex-basis:100%; }
+  .ti-park summary { gap:.6rem; padding-inline:.9rem; }
+  .ti-park h3 { flex:none; }
+  .ti-park summary span { overflow:hidden; min-width:0; text-overflow:ellipsis; white-space:nowrap; }
+  .is-short .ti-park:nth-of-type(n+13) { display:none; }
+  .is-short + .ti-all { display:block; }
+  .ti-plan { padding-inline:.9rem; }
+  .ti-list { padding:0 .9rem .5rem; }
+  .ti-list .tn a { display:inline-block; padding:.35rem 0; }
+  .ti-list dl { line-height:1.95; }
+  .ti-bars tbody th { width:7.2rem; padding-block:.45rem; }
+  .ti-bars:first-child tbody th { width:3.4rem; }
 }
+@media (hover:none) { .ti-cards,.ti-quick { scrollbar-width:none; } }
 @media (prefers-reduced-motion:reduce) { .ti *,.ti *::after { transition:none !important; animation:none !important; } }
 
 /* One tiger's page */
@@ -190,9 +219,25 @@ html:has(.ti-stage.is-full) { overflow:hidden; }
 .tp-pager small { display:block; color:var(--soft); font-size:.8rem; font-weight:400; }
 .tp-pager [rel=next] { text-align:right; }
 .tp-pager .tp-all { display:flex; align-items:end; text-align:center; }
-@media (max-width:899px) { .tp-grid { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:899px) {
+  /* one column, with the photograph straight after the name */
+  .tp-grid { display:flex; flex-direction:column; gap:0; align-items:stretch; }
+  .tp-main,.tp-side { display:contents; }
+  .tp-main > :is(.ti-meta,h1) { order:-2; }
+  .tp-photo { order:-1; margin-bottom:1.2rem; }
+  .tp-side .ti-facts { margin-top:2rem; }
+}
 @media (max-width:639px) {
-  .tp-dates li { grid-template-columns:minmax(0,1fr); }
+  .tp-dates { display:grid; grid-template-columns:fit-content(8rem) minmax(0,1fr); gap:0 1rem; }
+  .tp-dates li { grid-column:1/-1; grid-template-columns:subgrid; }
+  .tp .tp-top { padding-top:.5rem; }
+  .tp-crumbs ol { margin-bottom:.6rem; }
+  .tp-crumbs [aria-current],.tp-crumbs li:has([aria-current]),.tp-crumbs li[aria-current] { display:none; }
+  .tp-kin,.tp-groups .tp-kin { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
+  .tp-kin li { justify-content:flex-start; padding:.6rem .75rem; }
+  .tp-groups { gap:1.6rem; }
+  /* the tab would sit on the text; the form and WhatsApp are still there */
+  body:has(.tp) .ls-enquire-tab { display:none; }
   .tp-pager { grid-template-columns:1fr 1fr; }
   .tp-pager .tp-all { grid-column:1/-1; grid-row:1; justify-content:center; }
 }

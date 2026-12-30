@@ -44,7 +44,7 @@ export function treeViewer(view, note) {
       view.style.height = '';
       view.replaceChildren(svg);
       // Start on the marked tiger, or on the founder at the middle of the left edge.
-      const start = view.clientWidth < 600 ? 0.65 : 1;
+      const start = view.clientWidth < 600 ? 0.75 : 1;
       size(start);
       // Boxes that grow with their tree keep that height, or zooming would move the page.
       if (view.dataset.treeSlug) view.style.height = `${view.offsetHeight}px`;

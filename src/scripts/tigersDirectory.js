@@ -8,8 +8,12 @@ const rows = groups.flatMap((group) => [...group.querySelectorAll('li')].map((li
 const q = $('tiger-q'), park = $('tiger-park'), status = $('tiger-status'), counter = $('tiger-count'), idle = counter.textContent;
 
 // --- directory search ---
+// Phones start with the twelve largest parks. Any search, filter or deep link brings in the rest.
+const allParks = () => $('tiger-list').classList.remove('is-short');
+$('all-parks').addEventListener('click', () => { allParks(); groups[12].querySelector('summary').focus({ preventScroll: true }); });
 let filtered = false;
 const filter = () => {
+  allParks();
   // "t16" and "T-16" are the same code to a reader.
   const flat = (value) => value.replace(/[\s-]+/g, '');
   const term = q.value.trim().toLowerCase(), code = /^[a-z]{1,3}[\s-]?\d+[a-z]?$/.test(term) ? flat(term) : '';
@@ -43,6 +47,7 @@ const reveal = () => {
   const group = target && target.closest('.ti-park');
   if (!group) return;
   if (target.hidden || group.hidden) { q.value = ''; park.value = ''; status.value = ''; filter(); }
+  allParks();
   group.open = true;
   requestAnimationFrame(() => target.scrollIntoView({ behavior: 'auto', block: target === group ? 'start' : 'center' }));
 };
