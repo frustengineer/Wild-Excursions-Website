@@ -1,0 +1,335 @@
+---
+import TigerWall from '../components/TigerWall.astro';
+import TigerTree from '../components/TigerTree.astro';
+import Layout from '../layouts/Layout.astro';
+import EnquirySection from '../components/EnquirySection.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import { photoImage, photoSet } from '../utils/photo';
+import { lastModified } from '../utils/lastModified';
+import { parks, trees, all, parkLinks, profiles, tigerPath, CONFIDENCE, byId, type Ref, type Tiger } from '../data/indiaTigers';
+import '../styles/tigers-of-india.css';
+import credits from '../data/stockCredits.json';
+import tigerPhotos from '../data/indiaTigerPhotos.json';
+import riddhiPhoto from '../assets/tigers/ranthambore--t-124-riddhi.webp';
+import shubhPhoto from '../assets/tigers/ranthambore--t-2505-shubh.webp';
+import machliPhoto from '../assets/stock/ranthambore-machli-t16-stock-01.webp';
+import krishnaPhoto from '../assets/stock/ranthambore-tiger-safari-gypsy-stock-01.webp';
+import collarwaliPhoto from '../assets/stock/collarwali-queen-of-pench-stock-01.webp';
+import mayaPhoto from '../assets/stock/tadoba-tiger-maya-stock-01.webp';
+import munnaPhoto from '../assets/stock/kanha-munna-t17-stock-01.webp';
+import b2Photo from '../assets/stock/bandhavgarh-b2-stock-01.webp';
+import ustadPhoto from '../assets/stock/ranthambore-ustad-t24-stock-01.webp';
+import arrowheadPhoto from '../assets/stock/ranthambore-arrowhead-t84-stock-01.webp';
+import st2Photo from '../assets/stock/ranthambore-t1-sariska-st2-stock-01.webp';
+import jaiPhoto from '../assets/stock/umred-jai-collared-stock-01.webp';
+
+/**
+ * Every named tiger we could find a record for. Each one also has its own page under this one.
+ *
+ * indiaTigers.json holds facts only (names, codes, years, parents, litters), compiled from
+ * the Tigers of India atlas credited in the Sources section. No text or photograph from that
+ * site is reproduced. The twelve profiles are our own copy, checked against press and
+ * forest-department reports. The family tree is components/TigerTree.astro.
+ */
+const individuals = all.filter((tiger) => !tiger.k);
+const nf = (n: number) => n.toLocaleString('en-IN');
+const count = (test: (tiger: Tiger) => unknown) => individuals.filter(test).length;
+const total = nf(individuals.length);
+const withParent = nf(count((t) => t.m || t.f));
+
+// --- directory rows ---------------------------------------------------------------
+// Built as strings: a thousand rows of small text nodes is far leaner this way.
+const esc = (value: unknown) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const link = (ref: Ref) => (ref[1] ? `<a href="${tigerPath(ref[1])}">${esc(ref[0])}</a>` : esc(ref[0]));
+const parent = (ref?: Ref) => (ref ? link(ref) + (ref[2] ? ' (single source)' : '') : '');
+const row = (tiger: Tiger) => {
+  const born = tiger.b === 'disputed' ? 'Birth year disputed' : tiger.b ? `Born ${tiger.b}` : 'Birth year not recorded';
+  const facts = [tiger.x === 'F' ? 'Female' : tiger.x === 'M' ? 'Male' : tiger.k ? 'Cubs' : 'Sex not recorded', born, tiger.s || 'Status not known'];
+  const kin: [string, string][] = [
+    ['Area', esc(tiger.t ?? '')],
+    ['Moved', esc(tiger.v ?? '')],
+    ['Mother', parent(tiger.m)],
+    ['Father', parent(tiger.f)],
+    ['Littermates', (tiger.s2 ?? []).map(link).join(', ')],
+    ...(tiger.l ?? []).map((litter): [string, string] => [
+      /\d/.test(litter.y) ? `Litter ${esc(litter.y)}` : 'Litter, year unknown',
+      litter.c.map(link).join(', ') + (litter.w.length ? ` with ${link(litter.w)}` : ''),
+    ]),
+  ];
+  const details = kin.filter(([, value]) => value).map(([label, value]) => '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>').join('');
+  return `<li id="${tiger.i.replace('/', '-')}" data-g="${tiger.g}"><p class="tn"><strong><a href="${tigerPath(tiger.i)}">${esc(tiger.n)}</a></strong>${tiger.c ? ` <span>${esc(tiger.c)}</span>` : ''}${tiger.a ? ` <em>${esc(tiger.a)}</em>` : ''}</p>`
+    + `<p>${facts.map(esc).join(' · ')}</p><dl>${details}</dl>`
+    + `<p class="tr">${CONFIDENCE[tiger.r] ?? 'Unrated'} confidence${tiger.nr ? ', name reported only' : ''}${tiger.tr ? ` · <a href="/tigers-of-india/trees/${tiger.tr}.svg" data-tree="${tiger.tr}">Family tree</a>` : ''}</p></li>`;
+};
+
+// --- the twelve profiles ------------------------------------------------------------
+const credit = (slug: string) => (credits as Record<string, { credit: { author: string; license: string; licenseUrl: string; source: string } }>)[slug].credit;
+const famous = await Promise.all([
+  { id: 'ranthambore/t-16-machli', name: 'Machli', code: 'T-16', meta: 'Ranthambore · c. 1997 to 2016', photo: machliPhoto, slug: 'ranthambore-machli-t16-stock-01', alt: 'Machli in October 2015, her left eye clouded with age' },
+  { id: 'pench-mp/t-15-collarwali', name: 'Collarwali', code: 'T-15', meta: 'Pench, Madhya Pradesh · 2005 to 2022', photo: collarwaliPhoto, slug: 'collarwali-queen-of-pench-stock-01', alt: 'Collarwali of Pench resting on a forest track with her radio collar', href: '/pench/famous-tigers/collarwali/' },
+  { id: 'tadoba/t-12-maya', name: 'Maya', code: 'T-12', meta: 'Tadoba · 2010 to 2023', photo: mayaPhoto, slug: 'tadoba-tiger-maya-stock-01', alt: 'Maya walking towards the camera through dry forest in Tadoba', href: '/tadoba/famous-tigers/maya/' },
+  { id: 'kanha/t-17-munna', name: 'Munna', code: 'T-17', meta: 'Kanha · c. 2002 to 2021', photo: munnaPhoto, slug: 'kanha-munna-t17-stock-01', alt: 'Munna walking down a forest track in Kanha' },
+  { id: 'bandhavgarh/b2', name: 'B2', code: '', meta: 'Bandhavgarh · c. 1997 to 2011', photo: b2Photo, slug: 'bandhavgarh-b2-stock-01', alt: 'B2, a dominant male tiger of Bandhavgarh' },
+  { id: 'ranthambore/t-24-ustad', name: 'Ustad', code: 'T-24', meta: 'Ranthambore · 2005 to 2022', photo: ustadPhoto, slug: 'ranthambore-ustad-t24-stock-01', alt: 'Ustad, a large male tiger of Ranthambore' },
+  { id: 'ranthambore/t-84-arrowhead', name: 'Arrowhead', code: 'T-84', meta: 'Ranthambore · 2014 to 2025', photo: arrowheadPhoto, slug: 'ranthambore-arrowhead-t84-stock-01', alt: 'Arrowhead as a young tigress in Ranthambore in 2016', position: 'left' },
+  { id: 'ranthambore/t-1-sharmelee', name: 'Rajmata', code: 'ST-2', meta: 'Sariska · died 2024', photo: st2Photo, slug: 'ranthambore-t1-sariska-st2-stock-01', alt: 'The tigress later known as ST-2, photographed in Ranthambore before her move to Sariska' },
+  { id: 'umred-karhandla/t1-upk-jai', name: 'Jai', code: '', meta: 'Umred Karhandla · missing since 2016', photo: jaiPhoto, slug: 'umred-jai-collared-stock-01', alt: 'Jai, a male tiger of Umred Karhandla, lying in a waterhole with his radio collar' },
+].map(async (tiger) => ({ ...tiger, text: profiles[tiger.id], credit: credit(tiger.slug), image: await photoImage(tiger.photo, { width: 640, height: 480, fit: 'cover', position: tiger.position ?? 'attention', quality: 78 }) })));
+const more = [
+  { id: 'bandhavgarh/sita', name: 'Sita', meta: 'Bandhavgarh · lost in 1998' },
+  { id: 'tipeshwar/t1-c1-walker', name: 'Walker', meta: 'Tipeshwar · last seen 2021' },
+  { id: 'panna/t1', name: 'T1 of Panna', meta: 'Panna · died 2023' },
+].map((tiger) => ({ ...tiger, text: profiles[tiger.id] }));
+const missing = [...famous, ...more].filter((tiger) => !tiger.text || !all.some((entry) => entry.i === tiger.id));
+if (missing.length) throw new Error(`tigers-of-india: no directory entry for ${missing.map((tiger) => tiger.name)}`);
+
+// --- numbers ------------------------------------------------------------------------
+const census = [[2006, 1411], [2010, 1706], [2014, 2226], [2018, 2967], [2022, 3682]];
+const topParks = parks.slice(0, 12);
+const states = new Set(parks.map((park) => park.state)).size;
+const figures: [string, string][] = [
+  [total, `tigers with an entry, plus ${all.length - individuals.length} unnamed litters`],
+  [String(parks.length), `parks and forests in ${states} states`],
+  [String(count((t) => t.g === 'a')), 'listed as alive when last reported'],
+  [String(count((t) => t.g === 'd')), `listed as dead, and ${count((t) => t.g === 'm')} more as missing`],
+  [String(count((t) => t.x === 'F')), `females, with ${count((t) => t.x === 'M')} males and ${count((t) => !t.x)} not recorded`],
+  [withParent, 'with a known mother or father'],
+  [String(trees.length), `family trees, the largest with ${Math.max(...trees.map((tree) => tree.n))} tigers`],
+  ['3,682', 'wild tigers in India, by the 2022 estimate'],
+];
+
+// --- one bloodline, mother to cub ------------------------------------------------------
+const face = (photo: Parameters<typeof photoImage>[0], position: string) => photoImage(photo, { width: 440, height: 550, fit: 'cover', position, quality: 78 });
+const tigerCredit = (id: string) => (tigerPhotos as Record<string, { author: string; license: string; licenseUrl: string; source: string }>)[id];
+const bloodline = [
+  { id: 'ranthambore/machli-i', name: 'Machli I', years: 'born c. 1991', text: 'The first of the line with a record of her own.' },
+  { id: 'ranthambore/t-16-machli', name: 'Machli', years: '1997 to 2016', text: 'Her daughter. She held the lakes and lived to about 19.', image: await face(machliPhoto, 'centre'), alt: 'Machli in October 2015, her left eye clouded with age', credit: credit('ranthambore-machli-t16-stock-01') },
+  { id: 'ranthambore/t-19-krishna', name: 'Krishna', years: '2006 to 2023', text: 'Machli’s daughter, from her last recorded litter.', image: await face(krishnaPhoto, 'right'), alt: 'Krishna walking through dry grass in Ranthambore', credit: credit('ranthambore-tiger-safari-gypsy-stock-01') },
+  { id: 'ranthambore/t-84-arrowhead', name: 'Arrowhead', years: '2014 to 2025', text: 'Krishna’s daughter, with two recorded litters.', image: await face(arrowheadPhoto, 'left'), alt: 'Arrowhead lying at the edge of a drying lake', credit: credit('ranthambore-arrowhead-t84-stock-01') },
+  { id: 'ranthambore/t-124-riddhi', name: 'Riddhi', years: 'born 2018 or 2019', text: 'Arrowhead’s daughter, listed as alive.', image: await face(riddhiPhoto, 'centre'), alt: 'Riddhi resting in green water', credit: tigerCredit('ranthambore/t-124-riddhi') },
+  { id: 'ranthambore/t-2505-shubh', name: 'Shubh', years: 'born 2023', text: 'Riddhi’s son, reported alive. One source names his parents.', image: await face(shubhPhoto, 'centre'), alt: 'Shubh walking down a grassy bank', credit: tigerCredit('ranthambore/t-2505-shubh') },
+];
+// The line must be what the records say: each tiger is the child of the one before.
+bloodline.forEach((tiger, i) => { if (i && byId.get(tiger.id)?.m?.[1] !== bloodline[i - 1].id) throw new Error(`tigers-of-india: ${tiger.name} is not recorded as a cub of ${bloodline[i - 1].name}`); });
+const treeParks = [...new Set(trees.map((tree) => tree.park))];
+const bigTrees = [...trees].sort((a, b) => b.n - a.n).slice(0, 6);
+const firstTree = bigTrees[0];
+
+const faqs = [
+  { question: 'Which is the most famous tiger in India?', answer: 'Machli (T-16) of Ranthambore is usually given that title. She held the park’s lake area, was filmed killing a crocodile in 2003, and died in August 2016 at about 19 years old.' },
+  { question: 'How many tigers are there in India?', answer: 'The 2022 national estimate put the number at 3,682 wild tigers, within a range of 3,167 to 3,925. That was up from 2,967 in 2018. Results of the 2026 count had not been published when this page was compiled.' },
+  { question: 'How many tigers in India have names?', answer: `Nobody keeps an official list of names. This page holds ${total} individually recorded tigers from ${parks.length} parks and forests, and some of those are known only by a code.` },
+  { question: 'Which tigress had the most cubs in India?', answer: 'Collarwali (T-15) of Pench is the best-documented case. She had 29 cubs in eight litters between 2008 and 2018, and 25 of them survived.' },
+  { question: 'What do tiger codes such as T-16 mean?', answer: 'Forest departments give each identified tiger a code. T is for tiger, and the number usually follows the order in which the animal was recorded in that reserve. The same code can exist in several parks, so T-12 in Tadoba and T-12 in Ranthambore are different tigers. ST marks a tiger of Sariska.' },
+  { question: 'How are individual tigers identified?', answer: 'By their stripes. No two tigers have the same pattern, so camera-trap photographs can be compared to tell one animal from another.' },
+  { question: 'Can I see a particular tiger on safari?', answer: 'You can choose the park, and sometimes the zone, where a tiger is usually reported, but no sighting can be promised. Tigers move, lose territory and die, so ask which animals have been seen recently before you book.' },
+];
+
+const shareImage = await photoImage(ustadPhoto, { width: 1200, height: 630, fit: 'cover', position: 'attention', format: 'jpeg' });
+
+const updated = lastModified(Astro.routePattern);
+const updatedLabel = updated ? new Date(`${updated}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+const pageUrl = new URL('/tigers-of-india/', Astro.site).toString();
+const orgId = new URL('/#organization', Astro.site).toString();
+const description = `Tigers of India by name: ${total} recorded tigers across ${parks.length} parks, with family trees, parents, cubs, birth years and the stories of Machli, Maya and Munna.`;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': `${pageUrl}#page`,
+  url: pageUrl,
+  name: 'Tigers of India',
+  description,
+  inLanguage: 'en',
+  ...(updated && { dateModified: updated }),
+  publisher: { '@id': orgId },
+  isBasedOn: 'https://www.ashudumps.info/tigers-of-india',
+  about: { '@type': 'Taxon', name: 'Bengal tiger', taxonRank: 'subspecies', sameAs: 'https://en.wikipedia.org/wiki/Bengal_tiger' },
+  mainEntity: {
+    '@type': 'ItemList',
+    name: 'Famous tigers of India',
+    numberOfItems: famous.length + more.length,
+    itemListElement: [...famous, ...more].map((tiger, i) => ({ '@type': 'ListItem', position: i + 1, name: tiger.name, url: new URL(tigerPath(tiger.id), Astro.site).toString() })),
+  },
+};
+---
+
+<Layout
+  title="Tigers of India: Famous Tigers, Names & Family Trees"
+  description={description}
+  canonicalPath="/tigers-of-india/"
+  image={shareImage.src}
+  breadcrumb="Tigers of India"
+  heroUnderHeader
+  hideFooterCta
+  hideEnquiryBand
+  defaultTheme="light"
+  respectSavedTheme
+>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" />
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+  <div class="luxury-safari ti">
+    <TigerWall total={total} parks={parks.length} />
+
+    <section class="ls-section" id="bloodline" aria-labelledby="bloodline-title">
+      <div class="ls-wrap">
+        <header class="ti-head"><h2 id="bloodline-title">One family, six generations</h2><p>Every tiger in this row is the cub of the one before it. The line starts in Ranthambore in the 1990s and is still going.</p></header>
+        <ol class="tb-line">
+          {bloodline.map((tiger) => (
+            <li>
+              <a href={tigerPath(tiger.id)}>
+                {tiger.image
+                  ? <img class="tb-face" src={tiger.image.src} alt={tiger.alt} width="440" height="550" loading="lazy" />
+                  : <svg class="tb-coat" viewBox="0 0 440 550" aria-hidden="true"><path d="M130 185L310 365M310 185L130 365" stroke="#e5231b" stroke-width="26" stroke-linecap="round" /></svg>}
+                <strong>{tiger.name}</strong>
+              </a>
+              <em>{tiger.years}</em>
+              <p>{tiger.text}</p>
+              <small>{tiger.credit ? <>Photo: <a href={tiger.credit.source} target="_blank" rel="noopener">{tiger.credit.author}</a>, <a href={tiger.credit.licenseUrl} target="_blank" rel="noopener license">{tiger.credit.license}</a></> : 'No free photograph found'}</small>
+            </li>
+          ))}
+        </ol>
+        <p class="tb-more"><a href="#family-trees">See the whole Machli family</a></p>
+      </div>
+    </section>
+
+    <section class="ls-section is-cream" aria-labelledby="overview-title">
+      <div class="ls-wrap tb-record">
+        <div>
+          <h2 id="overview-title">India’s known tigers, in one place</h2>
+          <p class="ti-byline">Compiled by <a href="/about/">Wild Excursions</a>{updatedLabel && <> &middot; Updated <time datetime={updated}>{updatedLabel}</time></>}</p>
+          <p class="ti-lede">The best-known tigers of India include Machli of Ranthambore, Collarwali of Pench, Maya of Tadoba, and Munna of Kanha. Most wild tigers never get a name. The ones that do are usually the tigers that guides, forest staff and photographers have followed for years. This page lists {total} of them, park by park, and shows how they are related.</p>
+          <p>Where a birth year, a parent or a tiger’s fate is not known, its entry says so.</p>
+        </div>
+        <dl class="tb-figures">{figures.map(([value, label]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      </div>
+    </section>
+
+    <section class="ls-section" id="famous-tigers" aria-labelledby="famous-title">
+      <div class="ls-wrap">
+        <header class="ti-head"><h2 id="famous-title">Famous tigers of India</h2><p>Twelve tigers whose lives were followed closely enough to tell. Each card links to that tiger’s own page, with its family and sources.</p></header>
+        <div class="ti-cards">
+          {famous.map((tiger) => (
+            <article class="ti-card">
+              <img src={tiger.image.src} alt={tiger.alt} width="640" height="480" loading="lazy" />
+              <div class="ti-card-body">
+                <p class="ti-meta">{tiger.meta}</p>
+                <h3>{tiger.name}{tiger.code && ` (${tiger.code})`}</h3>
+                <p>{tiger.text}</p>
+                <p class="ti-links"><a href={tigerPath(tiger.id)} aria-label={`Family and full record of ${tiger.name}`}>Family and full record</a>{tiger.href && <a href={tiger.href}>{tiger.name}’s full story</a>}</p>
+                <p class="ti-credit">{tiger.note && <>{tiger.note}. </>}Photo: <a href={tiger.credit.source} target="_blank" rel="noopener">{tiger.credit.author}</a>, <a href={tiger.credit.licenseUrl} target="_blank" rel="noopener license">{tiger.credit.license}</a>, cropped</p>
+              </div>
+            </article>
+          ))}
+          {more.map((tiger) => (
+            <article class="ti-card">
+              <div class="ti-card-body">
+                <p class="ti-meta">{tiger.meta}</p>
+                <h3>{tiger.name}</h3>
+                <p>{tiger.text}</p>
+                <p class="ti-links"><a href={tigerPath(tiger.id)} aria-label={`Family and full record of ${tiger.name}`}>Family and full record</a></p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p class="ti-foot">More on two of these parks: <a href="/tadoba/famous-tigers/">famous tigers of Tadoba</a> and <a href="/pench/famous-tigers/">famous tigers of Pench</a>.</p>
+      </div>
+    </section>
+
+    <section class="ls-section is-cream" id="family-trees" aria-labelledby="trees-title">
+      <div class="ls-wrap">
+        <header class="ti-head"><h2 id="trees-title">Tiger family trees</h2><p>Choose a family. Each tree reads from left to right, one column per generation. Rounded boxes are tigresses and square boxes are males. Scroll or pinch to zoom, drag to move, and select a tiger to open its page.</p></header>
+        <div class="ti-tree-bar">
+          <div class="ti-field">
+            <label for="tree-select">Family</label>
+            <select id="tree-select">
+              {treeParks.map((park) => (
+                <optgroup label={park}>{trees.filter((tree) => tree.park === park).map((tree) => <option value={tree.slug} selected={tree.slug === firstTree.slug}>{tree.name} ({tree.n} tigers, {tree.g} generations)</option>)}</optgroup>
+              ))}
+            </select>
+          </div>
+        </div>
+        <p class="ti-quick"><span>Largest families</span>{bigTrees.map((tree) => <a href={`/tigers-of-india/trees/${tree.slug}.svg`} data-tree={tree.slug}>{tree.name}, {tree.park}</a>)}</p>
+        <TigerTree slug={firstTree.slug} name={firstTree.name} />
+      </div>
+    </section>
+
+    <section class="ls-section" id="directory" aria-labelledby="directory-title">
+      <div class="ls-wrap">
+        <header class="ti-head"><h2 id="directory-title">Directory of tigers by park</h2><p>Search by name or code, or open a park. Every tiger has its own page. Status is what the record said in December 2026, so treat “alive” as last reported.</p></header>
+        <form class="ti-search" id="tiger-search" role="search">
+          <div class="ti-field ti-grow"><label for="tiger-q">Tiger name or code</label><input id="tiger-q" type="search" autocomplete="off" placeholder="Machli or T-16" /></div>
+          <div class="ti-field"><label for="tiger-park">Park</label><select id="tiger-park"><option value="">All parks</option>{[...parks].sort((a, b) => a.name.localeCompare(b.name)).map((park) => <option value={park.slug}>{park.name}</option>)}</select></div>
+          <div class="ti-field"><label for="tiger-status">Status</label><select id="tiger-status"><option value="">Any status</option><option value="a">Alive</option><option value="d">Dead</option><option value="m">Missing</option><option value="ol">Other or not known</option></select></div>
+        </form>
+        <p class="ti-count" id="tiger-count" role="status">{total} tigers in {parks.length} parks</p>
+        <div id="tiger-list">
+          {parks.map((park) => (
+            <details class="ti-park" id={`park-${park.slug}`} data-park={park.slug}>
+              <summary><h3>{park.name}</h3><span>{park.state}</span><b>{park.tigers.length}</b></summary>
+              {parkLinks[park.slug] && <p class="ti-plan"><a href={parkLinks[park.slug].href}>{parkLinks[park.slug].label}</a></p>}
+              <ul class="ti-list" set:html={park.tigers.map(row).join('')} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="ls-section is-cream" id="numbers" aria-labelledby="numbers-title">
+      <div class="ls-wrap">
+        <header class="ti-head"><h2 id="numbers-title">India’s tigers in numbers</h2><p>India’s 2022 estimate was 3,682 wild tigers, more than twice the 1,411 estimated in 2006. The country now has 58 tiger reserves. Corbett had the most tigers of any reserve in 2022, with 260.</p></header>
+        <div class="ti-charts">
+          <table class="ti-bars">
+            <caption>Wild tigers in India, national estimates</caption>
+            <thead><tr><th scope="col">Year</th><th scope="col">Tigers</th></tr></thead>
+            <tbody>{census.map(([year, value]) => <tr><th scope="row">{year}</th><td><i style={`--w:${(value / 3682 * 100).toFixed(1)}%`}></i><b>{nf(value)}</b></td></tr>)}</tbody>
+          </table>
+          <table class="ti-bars">
+            <caption>Tigers in this directory, twelve largest parks</caption>
+            <thead><tr><th scope="col">Park</th><th scope="col">Entries</th></tr></thead>
+            <tbody>{topParks.map((park) => <tr><th scope="row"><a href={`#park-${park.slug}`}>{park.name}</a></th><td><i style={`--w:${(park.tigers.length / topParks[0].tigers.length * 100).toFixed(1)}%`}></i><b>{park.tigers.length}</b></td></tr>)}</tbody>
+          </table>
+        </div>
+        <p class="ti-foot ti-small">The two charts measure different things. The first is the wild population. The second only shows how many tigers people have named and written about, so parks with a long safari history lead it.</p>
+      </div>
+    </section>
+
+    <section class="ls-section" id="names" aria-labelledby="names-title">
+      <div class="ls-wrap">
+        <header class="ti-head"><h2 id="names-title">How India’s tigers get their names</h2></header>
+        <div class="ti-notes">
+          <div><h3>The official code</h3><p>A reserve gives each identified tiger a code, such as T-16. Codes repeat between parks, so always read one together with the park. A tiger that moves can get a new code: T-1 of Ranthambore became ST-2 in Sariska.</p></div>
+          <div><h3>The popular name</h3><p>Guides and photographers often choose a name from something they can see. Collarwali wore a collar. Arrowhead was named for a mark on her face. One name can belong to several tigers, which is why this page always gives the park as well.</p></div>
+          <div><h3>The stripes</h3><p>Every tiger’s stripe pattern is unique. Camera traps photograph passing tigers, and researchers compare the patterns to tell which animal is which. The national estimate relies on the same method.</p></div>
+        </div>
+        <p class="ti-foot">Read more in our <a href="/wildlife/bengal-tiger/">Bengal tiger guide</a>, or compare the <a href="/best-places-to-see-tigers-in-india/">best places to see tigers in India</a>.</p>
+      </div>
+    </section>
+
+    <section class="ls-section is-cream" id="sources" aria-labelledby="sources-title">
+      <div class="ls-wrap">
+        <header class="ti-head"><h2 id="sources-title">Sources and accuracy</h2></header>
+        <div class="ti-notes">
+          <div><h3>Where the records come from</h3><p>The directory and family trees are compiled from <a href="https://www.ashudumps.info/tigers-of-india" target="_blank" rel="noopener">Tigers of India by Ashu Dumps</a>, read on 30 December 2026. Many entries there trace back to news reports, forest-department notes, and photographers’ accounts. We have not checked each one ourselves. To protect living tigers, an area is shown only for tigers listed as dead or missing.</p></div>
+          <div><h3>What the labels mean</h3><p>High, medium and low confidence are that source’s own ratings: {count((t) => t.r === 'H')} records are high, {count((t) => t.r === 'M')} medium and {count((t) => t.r === 'L')} low. “Single source” means only one account names that parent. “Disputed” marks a birth year that conflicts with a parent’s dates.</p></div>
+          <div><h3>What we checked</h3><p>The twelve famous-tiger profiles were checked against press and official reports. National figures come from the government’s tiger estimates and the National Tiger Conservation Authority. Spotted a mistake? <a href="/contact/">Tell us</a> and we will correct it.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ls-section" id="faqs" aria-labelledby="faq-title">
+      <div class="ls-wrap">
+        <header class="ti-head"><h2 id="faq-title">Questions about India’s tigers</h2></header>
+        <div class="ti-faq theme-aware"><FaqAccordion faqs={faqs} schema headingLevel={3} /></div>
+      </div>
+    </section>
+
+    <EnquirySection source="tigers_of_india_enquiry" interest="Tigers of India" />
+  </div>
+</Layout>
+
+<script>
+  import '../scripts/tigersDirectory.js';
+</script>

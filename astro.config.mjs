@@ -9,6 +9,10 @@ import { resolve } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { GERMAN_LIVE } from './src/i18n.mjs';
 
+const indexableTigers = new Set(
+  JSON.parse(readFileSync('src/data/indiaTigers.json', 'utf8')).parks.flatMap((park) => park.tigers).filter((tiger) => tiger.ix).map((tiger) => tiger.i),
+);
+
 /**
  * `astro dev` doesn't serve Netlify functions, so enquiry forms fail locally with
  * "We could not submit your enquiry". This runs the real handler in the dev server.
@@ -96,6 +100,9 @@ export default defineConfig({
           '/tadoba-winter-safari-enquiry-form/',
         ]);
         if (!GERMAN_LIVE && pathname.startsWith('/de/')) return false;
+        // Tiger pages with too little on record are noindex; the same flag decides both.
+        const tiger = pathname.match(/^\/tigers-of-india\/(.+)\/$/);
+        if (tiger) return indexableTigers.has(tiger[1]);
         return !/\/tours\/[^/]+\/[^/]+\/[^/]+\/$/.test(pathname) && !explicitlyNoindex.has(pathname);
       },
       // Do not add a build timestamp as `lastmod`; only trustworthy content-update dates belong there.
@@ -107,6 +114,7 @@ export default defineConfig({
         tadoba: (item) => (/^\/(tadoba|how-to-reach-tadoba)[/-]/.test(new URL(item.url).pathname) ? item : undefined),
         pench: (item) => (/^\/(pench|how-to-reach-pench)[/-]/.test(new URL(item.url).pathname) ? item : undefined),
         resorts: (item) => (/^\/resorts\//.test(new URL(item.url).pathname) ? item : undefined),
+        tigers: (item) => (/^\/tigers-of-india\//.test(new URL(item.url).pathname) ? item : undefined),
         wildlife: (item) => (/^\/(wildlife|wildlife-encyclopedia)\//.test(new URL(item.url).pathname) ? item : undefined),
       },
       serialize(item) {

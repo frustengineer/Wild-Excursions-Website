@@ -50,5 +50,8 @@ const zoneRows = tadobaZones.map((z) => {
   ]}
   sources={[sources.tadobaDiaries, sources.mayaRemains, sources.mayaBook, sources.waghdohDeath, sources.chhotaMatkaRescue, sources.t158Fight, sources.chhotaMatkaSaga, sources.reigningTigers]}
   relatedTitle="Tiger Profiles"
-  related={tigers.map((t) => ({ title: t.name, href: `/tadoba/famous-tigers/${t.slug}/`, label: /^T-\d+/.exec(t.id)?.[0] ?? t.sex }))}
+  related={[
+    { title: 'Tigers of India', href: '/tigers-of-india/', label: 'All parks' },
+    ...tigers.map((t) => ({ title: t.name, href: `/tadoba/famous-tigers/${t.slug}/`, label: /^T-\d+/.exec(t.id)?.[0] ?? t.sex })),
+  ]}
 />
