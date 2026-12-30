@@ -71,6 +71,7 @@ const tigers = allTigers.filter((t) => t.park === 'pench');
   sources={[sources.collarwaliQuint, sources.collarwaliHitavada, sources.langdiPtr, sources.langdiPti, sources.bagheeraPtr, sources.blackLeopardPench, sources.penchMp]}
   relatedTitle="Tiger Profiles and Guides"
   related={[
+    { title: 'Tigers of India', href: '/tigers-of-india/', label: 'All parks' },
     ...tigers.map((t) => ({ title: t.name, href: `/pench/famous-tigers/${t.slug}/`, label: /^T-\d+/.exec(t.id)?.[0] ?? t.sex })),
     { title: 'Black Panther in India', href: '/blogs/black-panther-in-india/', label: 'Guide' },
     { title: 'Pench Tiger Sightings', href: '/pench-tiger-sightings/', label: 'Planning' },

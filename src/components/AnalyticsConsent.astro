@@ -46,7 +46,8 @@ src="https://www.facebook.com/tr?id=1461788362655502&ev=PageView&noscript=1"
       const link = target.closest<HTMLAnchorElement>('a[href]');
       if (!link) return;
 
-      const href = link.href;
+      // Links inside an inline SVG expose href as an object, not a string.
+      const href = String((link.href as unknown as SVGAnimatedString).baseVal ?? link.href);
       const contactMethod = href.startsWith('tel:')
         ? 'phone'
         : href.startsWith('mailto:')

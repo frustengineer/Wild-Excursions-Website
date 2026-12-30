@@ -1,0 +1,102 @@
+---
+/**
+ * Opening of /tigers-of-india/: eight portraits in order of birth, from Machli to a young male
+ * of her line. All the eyes sit on one level. On wide screens one portrait is open and the rest
+ * are narrow; pointing at, tabbing to or tapping one opens it. On smaller screens the row is
+ * swiped. Each portrait is a plain link to that tiger's page, so nothing depends on JavaScript.
+ */
+import { photoSet } from '../utils/photo';
+import { byId, tigerPath } from '../data/indiaTigers';
+import credits from '../data/stockCredits.json';
+import tigerPhotos from '../data/indiaTigerPhotos.json';
+import machli from '../assets/stock/ranthambore-machli-t16-stock-01.webp';
+import munna from '../assets/stock/kanha-munna-t17-stock-01.webp';
+import collarwali from '../assets/stock/collarwali-portrait-stock-01.webp';
+import ustad from '../assets/stock/ranthambore-ustad-t24-face-stock-01.webp';
+import maya from '../assets/stock/tadoba-tiger-maya-stock-01.webp';
+import spotty from '../assets/tigers/bandhavgarh--t41-spotty.webp';
+import magge from '../assets/tigers/nagarhole--magge-female.webp';
+import shubh from '../assets/tigers/ranthambore--t-2505-shubh.webp';
+import '../styles/tigers-wall.css';
+
+interface Props { total: string; parks: number }
+const { total, parks } = Astro.props;
+type Credit = { author: string; license: string; licenseUrl: string; source: string };
+const stock = (slug: string) => (credits as Record<string, { credit: Credit }>)[slug].credit;
+const own = (id: string) => (tigerPhotos as Record<string, Credit>)[id];
+
+// `eye` is what a narrow portrait centres on and `mid` the middle of the face, across the photo;
+// `level` is the height of the eyes, `zoom` the enlargement that lets them reach the shared line,
+// and `tone` evens out photographs taken in very different light.
+const LINE = 0.4;
+const shift = (x: number, share: number) => Math.round(Math.min(1, Math.max(0, (x - share / 2) / (1 - share))) * 100);
+const wall = await Promise.all([
+  { id: 'ranthambore/t-16-machli', name: 'Machli', born: '1997', meta: 'Ranthambore, 1997 to 2016', text: 'She held the lakes of Ranthambore and was filmed killing a crocodile in 2003.', photo: machli, credit: stock('ranthambore-machli-t16-stock-01'), alt: 'Machli in old age, her left eye clouded, sitting among green leaves in Ranthambore', eye: 0.45, mid: 0.5, level: 0.42, zoom: 1.05, tone: 'saturate(.92)' },
+  { id: 'kanha/t-17-munna', name: 'Munna', born: '2002', meta: 'Kanha, 2002 to 2021', text: 'The stripes on his forehead seemed to spell CAT.', photo: munna, credit: stock('kanha-munna-t17-stock-01'), alt: 'Munna walking down a forest track in Kanha', eye: 0.475, mid: 0.475, level: 0.35, zoom: 1.16, tone: 'saturate(1.2) sepia(.14) contrast(1.05)' },
+  { id: 'pench-mp/t-15-collarwali', name: 'Collarwali', born: '2005', meta: 'Pench, 2005 to 2022', text: 'She had 29 cubs in eight litters, and 25 of them survived.', photo: collarwali, credit: stock('collarwali-portrait-stock-01'), alt: 'Collarwali of Pench in warm forest light', eye: 0.56, mid: 0.5, level: 0.36, zoom: 1.13, tone: 'saturate(.7) brightness(1.05)' },
+  { id: 'ranthambore/t-24-ustad', name: 'Ustad', born: 'c. 2005', meta: 'Ranthambore, 2005 or 2006 to 2022', text: 'He was moved out of the wild in 2015, a decision argued over across India.', photo: ustad, credit: stock('ranthambore-ustad-t24-face-stock-01'), alt: 'Ustad, a male tiger of Ranthambore, facing the camera', eye: 0.435, mid: 0.505, level: 0.45, zoom: 1.1, tone: 'saturate(.95)' },
+  { id: 'tadoba/t-12-maya', name: 'Maya', born: '2010', meta: 'Tadoba, 2010 to 2023', text: 'The best-known tigress of Tadoba. Staff last saw her in August 2023.', photo: maya, credit: stock('tadoba-tiger-maya-stock-01'), alt: 'Maya walking through dry forest in Tadoba', eye: 0.355, mid: 0.355, level: 0.51, zoom: 1.5, tone: 'none' },
+  { id: 'bandhavgarh/t41-spotty', name: 'Spotty', born: '2012', meta: 'Bandhavgarh, 2012 to 2022', text: 'Her cub Sundari was the tigress later sent to Satkosia.', photo: spotty, credit: own('bandhavgarh/t41-spotty'), alt: 'Spotty looking out between tree trunks in Bandhavgarh', eye: 0.44, mid: 0.44, level: 0.415, zoom: 1.25, tone: 'saturate(.85) contrast(.94)' },
+  { id: 'nagarhole/magge-female', name: 'Magge female', born: '2018', meta: 'Nagarhole, listed as alive', text: 'Visitors also know her as the Queen of Kabini.', photo: magge, position: 'centre', credit: own('nagarhole/magge-female'), alt: 'The Magge female walking towards the camera in Nagarhole', eye: 0.525, mid: 0.525, level: 0.275, zoom: 1.48, tone: 'saturate(1.05)' },
+  { id: 'ranthambore/t-2505-shubh', name: 'Shubh', born: '2023', meta: 'Ranthambore, reported alive', text: 'Recorded as a great-great-grandson of Machli.', photo: shubh, credit: own('ranthambore/t-2505-shubh'), alt: 'Shubh, a young male, walking down a grassy bank in Ranthambore', eye: 0.445, mid: 0.445, level: 0.47, zoom: 1.25, tone: 'saturate(.85)' },
+].map(async (tiger) => {
+  if (!byId.has(tiger.id) || !tiger.credit) throw new Error(`TigerWall: no record or photo credit for ${tiger.id}`);
+  if (!byId.get(tiger.id)!.b?.includes(tiger.born.slice(-4))) throw new Error(`TigerWall: ${tiger.name} is not recorded as born in ${tiger.born}`);
+  return { ...tiger, image: await photoSet(tiger.photo, tiger.photo.width >= 1600 ? [640, 1140, 1590] : [640, 1140], { height: tiger.photo.width >= 1600 ? 1060 : 760, fit: 'cover', position: tiger.position, quality: 74 }),
+    look: `--z:${tiger.zoom};--top:${((LINE - tiger.level * tiger.zoom) * 100).toFixed(1)}%;--narrow:${shift(tiger.eye, 0.17 / tiger.zoom)}%;--open:${shift(tiger.mid, 0.9 / tiger.zoom)}%;--card:${shift(tiger.mid, 0.6 / tiger.zoom)}%;--tone:${tiger.tone}` };
+}));
+const sizes = '(min-width: 1280px) 900px, 120vw';
+const lead = wall[0].image;
+---
+<link rel="preload" as="image" href={lead.src} imagesrcset={lead.srcset} imagesizes={sizes} type="image/webp" fetchpriority="high" />
+<section class="tw" aria-labelledby="page-title">
+  <div class="tw-top">
+    <div>
+      <h1 id="page-title">Tigers of India</h1>
+      <p>Records of {total} tigers from {parks} parks and forests: their parents, their cubs and, where it is known, what became of them. These eight are in order of birth.</p>
+    </div>
+    <form role="search">
+      <label for="tw-q">Find a tiger by name or code</label>
+      <input id="tw-q" type="search" autocomplete="off" placeholder="Machli or T-16" />
+      <button type="submit">Find</button>
+    </form>
+  </div>
+  <ol class="tw-wall">
+    {wall.map((tiger, i) => (
+      <li class:list={{ 'is-open': i === 0 }}>
+        <a href={tigerPath(tiger.id)}>
+          <span class="tw-name">Born {tiger.born}<strong>{tiger.name}</strong></span>
+          <span class="tw-frame"><img src={tiger.image.src} srcset={tiger.image.srcset} sizes={sizes} width={tiger.image.width} height={tiger.image.height} alt={tiger.alt} style={tiger.look} loading={i ? 'lazy' : undefined} fetchpriority={i ? undefined : 'high'} /></span>
+          <span class="tw-more"><em>{tiger.meta}</em><span>{tiger.text}</span></span>
+        </a>
+        <small>Photo: <a href={tiger.credit.source} target="_blank" rel="noopener">{tiger.credit.author}</a>, <a href={tiger.credit.licenseUrl} target="_blank" rel="noopener license">{tiger.credit.license}</a>, cropped and toned</small>
+      </li>
+    ))}
+  </ol>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('.tw')!;
+  const items = [...root.querySelectorAll<HTMLElement>('.tw-wall li')];
+  const wide = matchMedia('(min-width: 1280px)');
+  const open = (item: HTMLElement) => items.forEach((other) => other.classList.toggle('is-open', other === item));
+  for (const item of items) {
+    let wait = 0;
+    // A short wait, so crossing the row on the way elsewhere does not set everything moving.
+    item.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') wait = window.setTimeout(open, 90, item); });
+    item.addEventListener('pointerleave', () => clearTimeout(wait));
+    item.addEventListener('focusin', () => { if (item.querySelector(':focus-visible')) open(item); });
+    item.querySelector('a')!.addEventListener('click', (event) => {
+      if (!wide.matches || item.classList.contains('is-open')) return;
+      event.preventDefault();
+      open(item);
+    });
+  }
+  root.querySelector('form')!.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const field = document.getElementById('tiger-q') as HTMLInputElement;
+    field.value = root.querySelector<HTMLInputElement>('#tw-q')!.value.trim();
+    field.dispatchEvent(new Event('input'));
+    document.getElementById('directory')!.scrollIntoView({ behavior: 'auto' });
+    field.focus({ preventScroll: true });
+  });
+</script>

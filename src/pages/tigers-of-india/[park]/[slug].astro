@@ -1,0 +1,317 @@
+---
+import TigerTree from '../../../components/TigerTree.astro';
+import type { ImageMetadata } from 'astro';
+import Layout from '../../../layouts/Layout.astro';
+import { photoSet } from '../../../utils/photo';
+import { all, byId, CONFIDENCE, parkLinks, parks, profiles, recordNotes, tigerPath, trees, type Park, type Ref, type Tiger } from '../../../data/indiaTigers';
+import sources from '../../../data/indiaTigerSources.json';
+import photoCredits from '../../../data/indiaTigerPhotos.json';
+import '../../../styles/tigers-of-india.css';
+
+/**
+ * One page per tiger: facts, dates, family, family tree and sources.
+ *
+ * Sentences are generated from the record, except `profiles` and `recordNotes`, which are written
+ * by hand. A page is indexable only when its record says enough to be useful on its own (`ix`);
+ * astro.config.mjs keeps the others out of the sitemap by the same flag.
+ */
+export function getStaticPaths() {
+  return parks.flatMap((park) => park.tigers.map((tiger, index) => ({
+    params: { park: park.slug, slug: tiger.i.split('/')[1] },
+    props: { tiger, park, index },
+  })));
+}
+interface Props { tiger: Tiger; park: Park; index: number }
+const { tiger, park, index } = Astro.props;
+
+const label = tiger.c && !tiger.n.includes(tiger.c) ? `${tiger.n} (${tiger.c})` : tiger.n;
+const possessive = `${tiger.n}’s`;
+const kind = tiger.k ? 'Litter' : tiger.x === 'F' ? 'Tigress' : tiger.x === 'M' ? 'Male tiger' : 'Tiger';
+const [They, their] = tiger.x === 'F' ? ['She', 'her'] : tiger.x === 'M' ? ['He', 'his'] : ['This tiger', 'its'];
+const disputed = tiger.b === 'disputed';
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const list = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+
+// --- family -----------------------------------------------------------------------
+const person = (ref?: Ref) => (ref?.[1] ? byId.get(String(ref[1])) : undefined);
+const same = (a: Ref, b: Ref) => (a[1] || b[1] ? a[1] === b[1] : a[0] === b[0]);
+const unique = (refs: Ref[]) => refs.filter((ref, i) => refs.findIndex((other) => same(ref, other)) === i);
+const life = (ref: Ref) => {
+  const other = person(ref);
+  if (!other) return '';
+  const born = other.b && other.b !== 'disputed' ? `Born ${other.b}` : '';
+  return [born, other.s].filter(Boolean).join(' · ');
+};
+const litters = tiger.l ?? [];
+const cubs = unique(litters.flatMap((litter) => litter.c));
+const mates = unique(litters.map((litter) => litter.w).filter((ref) => ref.length));
+const mother = person(tiger.m), father = person(tiger.f);
+const self: Ref = [tiger.n, tiger.i];
+const brood = tiger.s2 ?? [];
+const otherCubs = (parent?: Tiger) => (parent?.l ?? []).flatMap((litter) => litter.c).filter((ref) => !same(ref, self) && !brood.some((mate) => same(mate, ref)));
+const siblings = unique([...otherCubs(mother), ...otherCubs(father)]);
+const note = (ref: Ref | undefined, text: string) => (ref ? [{ ref, note: ref[2] ? `${text}, single source` : text }] : []);
+const groups = [
+  { title: 'Parents', people: [...note(tiger.m, 'Mother'), ...note(tiger.f, 'Father')] },
+  { title: 'Grandparents', people: [
+    ...note(mother?.m, 'Mother’s mother'), ...note(mother?.f, 'Mother’s father'),
+    ...note(father?.m, 'Father’s mother'), ...note(father?.f, 'Father’s father'),
+  ] },
+  { title: 'Littermates', people: brood.map((ref) => ({ ref, note: '' })) },
+  { title: 'Other brothers and sisters', people: siblings.map((ref) => ({ ref, note: '' })) },
+  { title: mates.length === 1 ? 'Mate' : 'Mates', people: mates.map((ref) => ({ ref, note: '' })) },
+].filter((group) => group.people.length);
+const hasFamily = groups.length > 0 || cubs.length > 0;
+const relatives = [tiger.m, tiger.f, ...brood, ...cubs, ...mates].filter((ref): ref is Ref => Boolean(ref));
+const treeSlug = tiger.tr ?? relatives.map(person).find((other) => other?.tr)?.tr;
+const tree = trees.find((entry) => entry.slug === treeSlug);
+const treeHits = [tiger.i, ...cubs.map((ref) => ref[1]).filter(Boolean)].map((id) => tigerPath(id!)).join(' ');
+
+// --- opening paragraph ------------------------------------------------------------
+const when = (value: string) => {
+  if (/^c\. /.test(value)) return `around ${value.slice(3)}`;
+  if (/^before /.test(value)) return value;
+  const range = value.match(/^(\d{4}) to (\d{4})$/);
+  return range ? `between ${range[1]} and ${range[2]}` : `in ${value}`;
+};
+const fate = () => {
+  const status = tiger.s ?? '';
+  const year = status.match(/\d{4}/)?.[0];
+  const maybe = status.includes('(reported)') ? 'reportedly ' : '';
+  if (status.startsWith('Died')) return `${They} ${maybe}died${year ? ` in ${year}` : ', in a year that is not recorded'}.`;
+  if (status.startsWith('Missing')) return `${They} has ${maybe}been missing since ${year}.`;
+  if (status.startsWith('Last seen')) return `${They} was ${maybe}last seen alive in ${year}.`;
+  if (status.startsWith('In captivity')) return `${They} is ${maybe}held in captivity.`;
+  if (status.startsWith('Dispersed')) return `${They} ${maybe}left for another area${year ? ` in ${year}` : ''}.`;
+  if (status.startsWith('Moved')) return `${They} was ${maybe}moved${year ? ` in ${year}` : ''}.`;
+  if (status.startsWith('Alive')) return `${They} was ${maybe}alive when the record was last updated.`;
+  return `What became of ${tiger.x === 'F' ? 'her' : tiger.x === 'M' ? 'him' : 'the tiger'} is not recorded.`;
+};
+const gone = tiger.g === 'd' || tiger.g === 'm';
+// A tiger missing for a few years may still be alive.
+const past = tiger.g === 'd' || (tiger.g === 'm' && Number(tiger.s?.match(/\d{4}/)?.[0] ?? 0) < 2020);
+const parentNames = [tiger.m, tiger.f].filter((ref): ref is Ref => Boolean(ref)).map((ref) => String(ref[0]));
+const place = park.name.includes(park.state) ? park.name : `${park.name}, ${park.state}`;
+const lede = tiger.k
+  ? [`This page covers a group of cubs from ${place} that ${gone ? 'were' : 'are'} recorded together, because the cubs were not named one by one.`,
+    tiger.b && !disputed ? `They were born ${when(tiger.b)}${parentNames.length ? ` to ${list(parentNames)}` : ''}.` : parentNames.length ? `Their recorded parents are ${list(parentNames)}.` : '']
+  : [`${label} ${past ? 'was' : 'is'} a ${tiger.x === 'F' ? 'wild tigress' : tiger.x === 'M' ? 'wild male tiger' : 'wild tiger'} recorded in ${place}.`,
+    tiger.b && !disputed ? `${They} was born ${when(tiger.b)}${parentNames.length ? ` to ${list(parentNames)}` : ''}.`
+      : parentNames.length ? `${They} was born to ${list(parentNames)}${disputed ? ', and the birth year is disputed' : ''}.` : '',
+    cubs.length ? `The record lists ${plural(cubs.length, 'cub')} in ${plural(litters.length, 'litter')}.` : '',
+    fate()];
+const story = profiles[tiger.i] ?? recordNotes[tiger.i];
+
+// --- facts and dates --------------------------------------------------------------
+const reportedName = tiger.o?.[1] ? ' (reported)' : '';
+const facts = ([
+  ['Name', `${tiger.n}${tiger.nr ? ' (name reported only)' : ''}`],
+  ['Code', tiger.c],
+  ['Other names', tiger.a],
+  ['Named', tiger.o && `${tiger.o[0]}${reportedName}`],
+  ['Park', park.name],
+  ['State', park.state],
+  ['Sex', tiger.k ? 'Several cubs' : tiger.x === 'F' ? 'Female' : tiger.x === 'M' ? 'Male' : 'Not recorded'],
+  ['Born', disputed ? 'Disputed: the recorded year conflicts with a parent’s dates' : tiger.b || 'Not recorded'],
+  ['Status', tiger.s || 'Not known'],
+  ['Moved', tiger.v],
+  ['Area', gone ? tiger.t : undefined],
+  ['Cubs', cubs.length ? `${cubs.length} recorded, in ${plural(litters.length, 'litter')}` : undefined],
+  ['Record confidence', CONFIDENCE[tiger.r] ?? 'Not rated'],
+] as [string, string | undefined][]).filter(([, value]) => value);
+
+const yearOf = (text = '') => Number(text.match(/\d{4}/)?.[0] ?? 0);
+const names = (refs: Ref[]) => refs.map((ref) => ref[0]).join(', ');
+const events = [
+  ...(yearOf(tiger.b) ? [{ year: yearOf(tiger.b), shown: tiger.b!, text: `Born in ${park.name}${parentNames.length ? `, to ${list(parentNames)}` : ''}` }] : []),
+  ...litters.filter((litter) => yearOf(litter.y)).map((litter) => ({ year: yearOf(litter.y), shown: litter.y, text: `Litter: ${names(litter.c)}${litter.w.length ? `, with ${litter.w[0]}` : ''}` })),
+  ...(yearOf(tiger.s) ? [{ year: yearOf(tiger.s), shown: String(yearOf(tiger.s)), text: tiger.s!.replace(/\s*\d{4}/, '') }] : []),
+].sort((a, b) => a.year - b.year);
+
+// --- photo, sources, neighbours ---------------------------------------------------
+const files = import.meta.glob<{ default: ImageMetadata }>('../../../assets/tigers/*.webp', { eager: true });
+const file = files[`../../../assets/tigers/${tiger.i.replace('/', '--')}.webp`]?.default;
+const credit = (photoCredits as Record<string, { author: string; license: string; licenseUrl: string; source: string }>)[tiger.i];
+const photo = file && credit ? await photoSet(file, [480, 760, 1040].filter((width) => width <= file.width).concat(file.width < 480 ? [file.width] : [])) : undefined;
+const bySite = Object.entries(((sources as unknown as Record<string, [string, string][]>)[tiger.i] ?? []).reduce<Record<string, string[]>>((sites, [site, url]) => {
+  (sites[site] ??= []).push(url);
+  return sites;
+}, {}));
+const origin = `https://www.ashudumps.info/tigers-of-india/tiger/${tiger.i}`;
+const previous = park.tigers[index - 1], next = park.tigers[index + 1];
+const kinIds = new Set(relatives.map((ref) => ref[1]));
+const more = park.tigers.filter((other) => other !== tiger && !kinIds.has(other.i) && other !== previous && other !== next)
+  .sort((a, b) => (b.ix ?? 0) - (a.ix ?? 0)).slice(0, 8);
+const plan = parkLinks[park.slug];
+
+// --- head -------------------------------------------------------------------------
+const path = tigerPath(tiger.i);
+const title = `${label}, ${park.name}: ${tree ? 'Family Tree and Life' : 'Record and Sources'}`;
+const description = `${lede.filter(Boolean).slice(0, 3).join(' ')} See ${their} ${tree ? 'family tree, dates and sources' : 'dates, status and sources'}.`.replace('See its', 'See the');
+const url = (to: string) => new URL(to, Astro.site).toString();
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    url: url(path),
+    name: title,
+    description,
+    inLanguage: 'en',
+    isPartOf: { '@id': `${url('/tigers-of-india/')}#page` },
+    isBasedOn: origin,
+    publisher: { '@id': url('/#organization') },
+    about: { '@type': 'Thing', name: label, ...(tiger.a && { alternateName: tiger.a.split(', ') }), description: lede[0], ...(photo && { image: url(photo.src) }) },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [['Home', '/'], ['Tigers of India', '/tigers-of-india/'], [label, path]].map(([name, to], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url(to) })),
+  },
+];
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonicalPath={path}
+  image={photo?.src}
+  noindex={!tiger.ix}
+  enquiryBandSource="tiger_profile_enquiry"
+  hideFooterCta
+  defaultTheme="light"
+  respectSavedTheme
+>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" />
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+  <div class="ti tp">
+    <section class="ls-section is-cream tp-top" aria-labelledby="page-title">
+      <div class="ls-wrap">
+        <nav class="tp-crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li><a href="/tigers-of-india/">Tigers of India</a></li>
+            <li><a href={`/tigers-of-india/#park-${park.slug}`}>{park.name}</a></li>
+            <li aria-current="page">{tiger.n}</li>
+          </ol>
+        </nav>
+        <div class="tp-grid">
+          <div class="tp-main">
+            <p class="ti-meta">{kind} · {park.name}{tiger.s && ` · ${tiger.s}`}</p>
+            <h1 id="page-title">{label}</h1>
+            <p class="ti-lede">{lede.filter(Boolean).join(' ')}</p>
+            {story && <p class="tp-story">{story}</p>}
+            {tiger.own && <p class="tp-own">We have written about this tiger in more depth: <a href={`/${tiger.own}/`}>read {possessive} full story</a>.</p>}
+            <div class="tp-actions">
+              {tree && <a class="tp-btn" href="#family-tree">See the family tree</a>}
+              {plan && <a class:list={['tp-btn', tree && 'is-ghost']} href={plan.href}>{plan.label}</a>}
+            </div>
+            {events.length > 0 && (
+              <>
+                <h2 class="tp-sub">Dates on record</h2>
+                <ol class="tp-dates">{events.map((event) => <li><b>{event.shown}</b><span>{event.text}</span></li>)}</ol>
+              </>
+            )}
+          </div>
+          <div class="tp-side">
+            {photo && credit && (
+              <figure class="tp-photo">
+                <img src={photo.src} srcset={photo.srcset} sizes="(max-width: 899px) 92vw, 480px" alt={`${label}, photographed in the wild`} width={photo.width} height={photo.height} fetchpriority="high" />
+                <figcaption class="ti-credit">Photo: <a href={credit.source} target="_blank" rel="noopener">{credit.author}</a>, <a href={credit.licenseUrl} target="_blank" rel="noopener license">{credit.license}</a></figcaption>
+              </figure>
+            )}
+            <table class="ti-facts">
+              <caption>{tiger.k ? 'Record' : `${tiger.n} at a glance`}</caption>
+              <tbody>{facts.map(([name, value]) => <tr><th scope="row">{name}</th><td>{value}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ls-section" id="family" aria-labelledby="family-title">
+      <div class="ls-wrap">
+        <header class="ti-head"><h2 id="family-title">{tiger.k ? 'Family of this litter' : `${possessive} family`}</h2>{!hasFamily && <p>No parents, mates or cubs are recorded for {tiger.k ? 'this litter' : tiger.n}, so there is no family tree to show.</p>}</header>
+        {groups.length > 0 && (
+          <div class="tp-groups">
+            {groups.map((group) => (
+              <div>
+                <h3>{group.title}</h3>
+                <ul class="tp-kin">
+                  {group.people.map(({ ref, note: role }) => (
+                    <li>{role && <small>{role}</small>}{ref[1] ? <a href={tigerPath(ref[1])}>{ref[0]}</a> : <b>{ref[0]}</b>}{life(ref) && <span>{life(ref)}</span>}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+        {litters.length > 0 && (
+          <div class="tp-litters">
+            <h3>Cubs by litter</h3>
+            {litters.map((litter) => (
+              <div class="tp-litter">
+                <h4>{yearOf(litter.y) ? litter.y : 'Year unknown'}<span>{litter.w.length ? <>with {litter.w[1] ? <a href={tigerPath(litter.w[1])}>{litter.w[0]}</a> : litter.w[0]}</> : 'other parent not recorded'}</span></h4>
+                <ul class="tp-kin">{litter.c.map((ref) => <li>{ref[1] ? <a href={tigerPath(ref[1])}>{ref[0]}</a> : <b>{ref[0]}</b>}{life(ref) && <span>{life(ref)}</span>}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+
+    {tree && (
+      <section class="ls-section is-cream" id="family-tree" aria-labelledby="tree-title">
+        <div class="ls-wrap">
+          <header class="ti-head"><h2 id="tree-title">Family tree</h2><p>The {tree.name} family of {tree.park}: {tree.n} tigers over {plural(tree.g, 'generation')}. It reads from left to right. Rounded boxes are tigresses and square boxes are males. Scroll or pinch to zoom, drag to move, and select a tiger to open its page.</p></header>
+          <TigerTree slug={tree.slug} name={tree.name} hits={treeHits} tiger={tiger.n} />
+        </div>
+      </section>
+    )}
+
+    <section class:list={['ls-section', !tree && 'is-cream']} id="sources" aria-labelledby="sources-title">
+      <div class="ls-wrap tp-sources">
+        <div>
+          <h2 id="sources-title">Where this comes from</h2>
+          <p>The facts come from the <a href={origin} target="_blank" rel="noopener">{tiger.n} record in Tigers of India by Ashu Dumps</a>, read on 30 December 2026, which also keeps dated notes on individual sightings. That record is rated {(CONFIDENCE[tiger.r] ?? 'not').toLowerCase()} {CONFIDENCE[tiger.r] ? 'confidence' : 'rated'} by its author.{profiles[tiger.i] ? ' The short profile was checked against press and official reports.' : ' We have not checked every detail ourselves.'}</p>
+          {!gone && !tiger.k && <p>We do not show where in the forest a living tiger is found, to keep it safe.</p>}
+          <p>Seen a mistake? <a href="/contact/">Tell us</a> and we will correct it.</p>
+        </div>
+        {bySite.length > 0 && (
+          <div>
+            <h3>Reports the record cites</h3>
+            <ul class="tp-cites">
+              {bySite.map(([site, urls]) => (
+                <li><span>{site}</span>{urls.map((href, i) => <a href={href} target="_blank" rel="nofollow noopener" aria-label={`${site}, report ${i + 1}`}>{i + 1}</a>)}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <section class:list={['ls-section', tree && 'is-cream']} aria-labelledby="more-title">
+      <div class="ls-wrap">
+        <header class="ti-head"><h2 id="more-title">More tigers of {park.name}</h2></header>
+        {more.length > 0 && <ul class="tp-kin tp-more">{more.map((other) => <li><a href={tigerPath(other.i)}>{other.n}{other.c && !other.n.includes(other.c) ? ` (${other.c})` : ''}</a>{life([other.n, other.i]) && <span>{life([other.n, other.i])}</span>}</li>)}</ul>}
+        <nav class="tp-pager" aria-label={`Tigers of ${park.name}`}>
+          {previous ? <a href={tigerPath(previous.i)} rel="prev"><small>Previous</small>{previous.n}</a> : <span />}
+          <a class="tp-all" href={`/tigers-of-india/#park-${park.slug}`}>{park.tigers.length > 1 ? `All ${park.tigers.length} in ${park.name}` : `All ${all.length.toLocaleString('en-IN')} entries`}</a>
+          {next ? <a href={tigerPath(next.i)} rel="next"><small>Next</small>{next.n}</a> : <span />}
+        </nav>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  import { treeViewer } from '../../../scripts/tigerTree.js';
+  const view = document.getElementById('tree-view');
+  if (view) {
+    const { treeSlug, hits, name } = view.dataset;
+    const tree = treeViewer(view, document.getElementById('tree-note'));
+    tree.whenNear(() => tree.show(treeSlug, hits!.split(' '), name));
+  }
+</script>
