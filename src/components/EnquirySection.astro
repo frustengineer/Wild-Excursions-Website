@@ -30,6 +30,8 @@ interface Props {
    * reader is already choosing between fixed journeys.
    */
   options?: 'circuits' | 'parks';
+  /** Drops the floating "Inquire now" tab; the form itself stays. */
+  hideTab?: boolean;
 }
 
 const {
@@ -39,6 +41,7 @@ const {
   destination,
   heading = 'Tell us when you want to see a tiger',
   options = 'parks',
+  hideTab = false,
 } = Astro.props;
 
 /**
@@ -76,9 +79,11 @@ const travelMonths = Array.from({ length: 14 }, (_, i) =>
   monthLabel.format(new Date(monthNow.getFullYear(), monthNow.getMonth() + i, 1)));
 ---
 
-<a href={`#${id}`} class="ls-enquire-tab" data-enquire-tab>
-  <span>Inquire now</span>
-</a>
+{!hideTab && (
+  <a href={`#${id}`} class="ls-enquire-tab" data-enquire-tab>
+    <span>Inquire now</span>
+  </a>
+)}
 
 <section class="ls-enquiry" id={id} aria-labelledby={`${id}-title`} style={`--ls-enquiry-bg:url('${enquiryBg.src}')`}>
   <div class="ls-enquiry-wrap ls-enquiry-inner">

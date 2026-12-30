@@ -203,7 +203,7 @@ const schema = {
           <p class="ti-lede">The best-known tigers of India include Machli of Ranthambore, Collarwali of Pench, Maya of Tadoba, and Munna of Kanha. Most wild tigers never get a name. The ones that do are usually the tigers that guides, forest staff and photographers have followed for years. This page lists {total} of them, park by park, and shows how they are related.</p>
           <p>Where a birth year, a parent or a tiger’s fate is not known, its entry says so.</p>
         </div>
-        <dl class="tb-figures">{figures.map(([value, label]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        <dl class="tb-figures">{figures.map(([value, label]) => <div><dt>{label}</dt><dd><span>{value}</span></dd></div>)}</dl>
       </div>
     </section>
 
@@ -265,7 +265,7 @@ const schema = {
           <div class="ti-field"><label for="tiger-status">Status</label><select id="tiger-status"><option value="">Any status</option><option value="a">Alive</option><option value="d">Dead</option><option value="m">Missing</option><option value="ol">Other or not known</option></select></div>
         </form>
         <p class="ti-count" id="tiger-count" role="status">{total} tigers in {parks.length} parks</p>
-        <div id="tiger-list">
+        <div id="tiger-list" class="is-short">
           {parks.map((park) => (
             <details class="ti-park" id={`park-${park.slug}`} data-park={park.slug}>
               <summary><h3>{park.name}</h3><span>{park.state}</span><b>{park.tigers.length}</b></summary>
@@ -274,6 +274,8 @@ const schema = {
             </details>
           ))}
         </div>
+        <button class="ti-all" id="all-parks" type="button">Show all {parks.length} parks</button>
+        <noscript><style is:inline>.is-short .ti-park { display:block !important; } #all-parks { display:none !important; }</style></noscript>
       </div>
     </section>
 
@@ -326,7 +328,7 @@ const schema = {
       </div>
     </section>
 
-    <EnquirySection source="tigers_of_india_enquiry" interest="Tigers of India" />
+    <EnquirySection source="tigers_of_india_enquiry" interest="Tigers of India" hideTab />
   </div>
 </Layout>
 

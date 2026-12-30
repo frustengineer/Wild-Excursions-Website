@@ -57,16 +57,22 @@ interface Props {
 }
 const { themeToggle = true } = Astro.props;
 
-const links: { href: string; label: string; menu?: 'experiences' | 'tours' }[] = [
+const links: { href: string; label: string; menu?: 'experiences' | 'tours' | 'tigers' }[] = [
   { href: '/', label: 'Home' },
   { href: '/about/', label: 'About' },
   { href: '/wildlife-tour-operator-india/', label: 'Why Us' },
   { href: '/tiger-safari-tours/', label: 'Wildlife Experiences', menu: 'experiences' },
   { href: '/tours/', label: 'Tours', menu: 'tours' },
-  { href: '/sightings', label: 'Tiger Sightings' },
+  { href: '/tigers-of-india/', label: 'Tigers', menu: 'tigers' },
   { href: '/blogs/', label: 'Blogs' },
   { href: '/contact/', label: 'Contact' },
 ];
+const tigerLinks = [
+  { href: '/sightings', label: 'Tiger Sightings Today', note: 'Reports from each park, zone by zone' },
+  { href: '/tigers-of-india/', label: 'Tigers of India', note: 'Named tigers, their stories and family trees' },
+];
+// The phone menu has no panels, so it lists the two tiger pages themselves.
+const mobileLinks = links.flatMap((link) => (link.menu === 'tigers' ? tigerLinks : [link]));
 const here = Astro.url.pathname;
 const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(href));
 ---
@@ -109,6 +115,15 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
           <a href="/customize-trip/" class="wild-tours-menu-link">Build your own trip</a>
         </div>
         <a href="/tiger-safari-tours/" class="wild-tours-menu-viewall">See every circuit &rarr;</a>
+      </div>
+        )}
+        {link.menu === 'tigers' && (
+      <div class="wild-tours-menu wild-tours-menu--tigers">
+        <span class="wild-tours-menu-arrow" aria-hidden="true"></span>
+        <p class="wild-tours-menu-heading" id="nav-tigers">Sightings and records</p>
+        <div class="wild-tours-menu-grid" aria-labelledby="nav-tigers">
+          {tigerLinks.map((item) => <a href={item.href} class="wild-tours-menu-link">{item.label}<small>{item.note}</small></a>)}
+        </div>
       </div>
         )}
         {link.menu === 'tours' && (
@@ -178,7 +193,7 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
   </div>
 
   <div id="mobile-navigation" data-mobile-menu class="mobile-menu hidden">
-    {links.map((link) => <a href={link.href} class="mobile-menu-link">{link.label}</a>)}
+    {mobileLinks.map((link) => <a href={link.href} class="mobile-menu-link">{link.label}</a>)}
     <button type="button" data-global-journey-open class="mobile-menu-link">Search</button>
     <a href="tel:+917755958493" class="mobile-menu-link">Call Us</a>
     <a href="/customize-trip/" class="mobile-menu-cta">
@@ -777,6 +792,13 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
     color: #262626;
     transition: background-color 0.15s ease, color 0.15s ease;
   }
+
+  .wild-tours-menu--tigers { width: 21rem; }
+  .wild-tours-menu--tigers .wild-tours-menu-grid { grid-template-columns: 1fr; }
+  .wild-tours-menu-link small { display: block; margin-top: 0.1rem; color: #5f5a4e; font-size: 0.75rem; font-weight: 400; }
+
+  /* Moving to a neighbouring item closes the last panel at once, so two never overlap. */
+  .wild-nav-list:has(.wild-nav-item:hover) .wild-nav-item:not(:hover) .wild-tours-menu { transition-delay: 0s; }
 
   .wild-tours-menu-link:hover {
     background: rgba(253, 203, 8, 0.15);
