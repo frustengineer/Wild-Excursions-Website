@@ -50,13 +50,24 @@ export const socialLinks = [
   },
 ];
 
-/** Registered office, as published in the site's TravelAgency schema (Layout.astro). */
+/** Main office, also in the TravelAgency schema (Layout.astro). */
 export const officeAddress = {
   lines: ['7th Floor, Shreeji Park, Plot No 19, E High Ct Rd', 'Opp. Kachipura, Shankar Nagar, Ramdaspeth'],
   city: 'Nagpur',
   region: 'Maharashtra',
   postalCode: '440010',
+  lat: 21.1352377,
+  lng: 79.0682119,
 };
+export const officeDirections = `https://www.google.com/maps/dir/?api=1&destination=${officeAddress.lat},${officeAddress.lng}`;
+
+/** Second office, as printed on the company's own invoices. */
+export const umredAddress = {
+  street: 'Near Railway Crossing, Bhiwapur Road',
+  full: 'Near Railway Crossing, Bhiwapur Road, Umred, Nagpur, Maharashtra 441203',
+  postalCode: '441203',
+};
+export const umredMap = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(umredAddress.full)}`;
 
 /**
  * Business registrations shown in the footer. Each line appears only once its value is

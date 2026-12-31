@@ -1,0 +1,36 @@
+---
+/** Day-by-day list beside a photograph, one block per reserve, in the luxury-safari theme. */
+import { photoSet } from '../utils/photo';
+import type { Photo } from '../data/r2Images';
+import type { LuxuryLeg } from '../data/luxurySafaris';
+
+interface Props {
+  legs: LuxuryLeg[];
+  photos: { photo: Photo; alt: string }[];
+}
+const { legs, photos } = Astro.props;
+const sets = await Promise.all(
+  photos.map(({ photo }) => photoSet(photo, [700, 1000, 1400], { height: 1000, fit: 'cover', position: 'entropy' }))
+);
+---
+
+<ol class="ls-itin-list">
+  {legs.map((leg, i) => (
+    <li class="ls-itin-leg">
+      <div class="ls-itin-days">
+        {leg.days.map((day) => (
+          <article class="ls-itin-day">
+            <h3>
+              <svg class="ls-itin-paw" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false"><g fill="currentColor"><ellipse cx="9" cy="9.6" rx="3.1" ry="4"/><ellipse cx="16" cy="7.2" rx="3.2" ry="4.2"/><ellipse cx="23" cy="9.6" rx="3.1" ry="4"/><path d="M16 14.2c4.3 0 7.8 3.2 7.8 6.9 0 2.8-2.3 4.6-5.2 4.6-1 0-1.9-.3-2.6-.3s-1.6.3-2.6.3c-2.9 0-5.2-1.8-5.2-4.6 0-3.7 3.5-6.9 7.8-6.9Z"/></g></svg>
+              <span><b>{day.n.includes(' ') ? 'Days' : 'Day'} {day.n}:</b> {day.title}</span>
+            </h3>
+            <p>{day.text}</p>
+          </article>
+        ))}
+      </div>
+      <figure class="ls-itin-photo">
+        <img src={sets[i].src} srcset={sets[i].srcset} sizes="(max-width:900px) 100vw, 44vw" alt={photos[i].alt} width={sets[i].width} height={sets[i].height} loading="lazy" decoding="async" />
+      </figure>
+    </li>
+  ))}
+</ol>

@@ -1,552 +1,324 @@
 ---
-import { personSchema } from '../data/authors';
-import { Image } from 'astro:assets';
-import Layout from '../layouts/Layout.astro';
-import FaqAccordion from '../components/FaqAccordion.astro';
-import { tours } from '../data/tours';
-import heroImage from '../../home_images/bengal-tiger-wildlife-09.webp';
+/**
+ * The luxury pillar: the service first, then five-star lodges, then the trips.
+ * Owner's rules for this page: five-star properties only, no budget trips or budget prices,
+ * no Ranthambore, multi-jungle circuits included. No fixed luxury price or sighting rate,
+ * because neither can be shown to be true.
+ */
+import LuxuryLayout from '../layouts/LuxuryLayout.astro';
+import LsTable from '../components/LsTable.astro';
+import LsDays from '../components/LsDays.astro';
+import { photoImage } from '../utils/photo';
+import { CIRCUIT_PARKS } from '../data/circuitParks';
+import { buildCircuitPlan, circuitBySlug, listPhrase, refundBands } from '../data/circuitContent';
+import { centralIndiaInBrief, centralIndiaLuxuryLegs, luxuryExcluded, luxuryIncluded, luxuryLodges, tadobaLuxuryLegs } from '../data/luxurySafaris';
+import hero from '../../home_images/bengal-tiger-wildlife-14.webp';
+import lakeDinner from '../../home_images/kanha-jungle-camp.webp';
+import khajuraho from '../assets/stock/khajuraho-duladeo-temple-stock-01.webp';
+import stockCredits from '../data/stockCredits.json';
+import breakfast from '../../home_images/safari-breakfast.webp';
+import gypsy from '../../home_images/wild-excursions-jeep-safari.webp';
+import twoTigers from '../../home_images/bengal-tiger-wildlife-36.webp';
+import rockTiger from '../../home_images/bengal-tiger-wildlife-24.webp';
+import openTiger from '../../home_images/bengal-tiger-wildlife-17.webp';
+import naturalist from '../../meta_ads/activity/TJC -42.webp';
+import bonfire from '../../meta_ads/activity/Bonfire.webp';
+import candleDinner from '../../meta_ads/activity/Private Candle light dinner.webp';
+import boat from '../../meta_ads/activity/Boat Safari 02.webp';
 
-const ranthamboreGrand = tours.find((t) => t.slug === 'ranthambore-grand-safari')!;
-const fmt = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+const path = '/luxury-tiger-safaris/';
+const tadobaPath = '/tiger-safari-tours/tadoba-luxury-safari/';
+const centralPath = '/tiger-safari-tours/luxury-central-india-safari/';
+const site = (href: string) => new URL(href, Astro.site).toString();
 
-const title = 'Luxury Tiger Safari Tours in India';
-const excerpt =
-  'A luxury tiger safari in India means private jeeps instead of shared vehicles, boutique lodges chosen for setting rather than price, senior naturalists, and unhurried multi-day itineraries. Here are the three best luxury circuits we run, across Central India and Rajasthan.';
-const date = 'September 16, 2026';
-const readTime = '6 min read';
-const canonicalURL = new URL('/luxury-tiger-safaris/', Astro.site).toString();
-const imageURL = new URL(heroImage.src, Astro.site).toString();
+/** CC BY-SA photo, so the page has to name the photographer and the licence. */
+const templePhoto = stockCredits['khajuraho-duladeo-temple-stock-01'];
+const card = async <T extends { photo: any }>(item: T, height = 480) => ({ ...item, image: await photoImage(item.photo, { width: 720, height, fit: 'cover', quality: 74 }) });
+
+const experiences = await Promise.all([
+  { name: 'A naturalist who stays with you', text: 'The same Wild Excursions naturalist travels with you from the first drive to the last, alongside the forest guide. They read the tracks, the alarm calls and the light, and they learn what you love to see.', photo: naturalist, alt: 'A naturalist and guests watching birds with binoculars and a camera' },
+  { name: 'Sessions between the drives', text: 'On the first evening, sit down with your naturalist and learn how a forest gives a tiger away. After each day you look back at what you saw and plan the next drive together.', photo: bonfire, alt: 'Guests sitting around a bonfire at a lodge after dark' },
+  { name: 'A jeep kept for you', text: 'No strangers and no fixed timetable. Wait an hour at one waterhole, or turn back early for breakfast. It is your drive.', photo: gypsy, alt: 'Two guests with binoculars standing in a green safari Gypsy' },
+  { name: 'Breakfast in the forest', text: 'Tea, fruit and a hot breakfast laid out from the bonnet of your jeep, where the park allows it.', photo: breakfast, alt: 'Breakfast laid out on the bonnet of a green safari Gypsy under a tree' },
+  { name: 'A table for two', text: 'A private candlelit dinner, by the water or on a deck above the trees. Ask us and we arrange it with the lodge.', photo: candleDinner, alt: 'A candlelit dinner table on a lodge deck at night' },
+  { name: 'Sunset on the water', text: 'A quiet boat ride as the light goes, at the reserves that have one. We add it on request.', photo: boat, alt: 'Guests on a boat at sunset on a wide lake' },
+].map((item) => card(item)));
+
+/** The multi-jungle routes whose every reserve has a five-star lodge in luxurySafaris.ts. */
+const circuitRows = ['tigers-of-madhya-pradesh', 'tigers-of-central-india', 'tiger-heartland-grand-circuit'].map((slug) => {
+  const circuit = circuitBySlug(slug);
+  const plan = buildCircuitPlan(circuit);
+  return { circuit, plan, parks: plan.parks.map((park) => park.name) };
+});
+const circuitNotes: Record<string, { text: string; fit: string; photo: any; alt: string }> = {
+  'tigers-of-madhya-pradesh': { text: 'Pench, Kanha, Bandhavgarh and Panna, end to end across Madhya Pradesh, closing beside the Ken river gorges.', fit: 'You want four reserves and the Khajuraho temples nearby', photo: rockTiger, alt: 'A tiger stepping over rocks beside a forest stream' },
+  'tigers-of-central-india': { text: 'Tadoba, Pench, Kanha and Bandhavgarh on one road, with time to settle into each forest.', fit: 'You want Tadoba and the best of Madhya Pradesh together', photo: twoTigers, alt: 'Two tigers walking side by side across a forest track' },
+  'tiger-heartland-grand-circuit': { text: 'Our longest journey. Five reserves in two states, finishing at the Khajuraho temples.', fit: 'You want every great tiger forest of Central India in one holiday', photo: openTiger, alt: 'A tiger standing in green forest, facing the camera' },
+};
+const circuitCards = await Promise.all(circuitRows.map(({ circuit, plan }) => card({ name: circuit.name, href: circuit.href, meta: `${plan.totalNights} nights · ${plan.totalSafaris} private drives`, ...circuitNotes[circuit.slug] }, 470)));
+
+const trip = (name: string, description: string, href: string, days: string[], id: string) => ({
+  '@type': 'TouristTrip', '@id': `${site(path)}#${id}`, name, description, url: site(href),
+  touristType: ['Luxury travellers', 'Wildlife photographers', 'Couples', 'Families'],
+  itinerary: { '@type': 'ItemList', numberOfItems: days.length, itemListElement: days.map((day, i) => ({ '@type': 'ListItem', position: i + 1, name: day })) },
+  provider: { '@id': `${site('/')}#organization` },
+});
+const dayNames = (legs: typeof tadobaLuxuryLegs) => legs.flatMap((leg) => leg.days).map((day) => `Day ${day.n}: ${day.title}`);
+const trips = [
+  trip('Tadoba Luxury Safari', 'Four nights in a five-star lodge at Tadoba with six private jeep safaris and a personal naturalist, starting and ending in Nagpur.', tadobaPath, dayNames(tadobaLuxuryLegs), 'tadoba-trip'),
+  trip('Luxury Central India Safari', 'Ten nights in five-star lodges across Pench, Kanha and Bandhavgarh with thirteen private jeep safaris, from Nagpur to Jabalpur.', centralPath, dayNames(centralIndiaLuxuryLegs), 'central-india-trip'),
+  ...circuitRows.map(({ circuit, plan, parks }) => trip(circuit.name, `${plan.totalNights} nights across ${listPhrase(parks)} with ${plan.totalSafaris} private jeep safaris, from ${plan.startCity} to ${plan.endCity}.`, circuit.href, parks, circuit.slug)),
+];
+const schema = [
+  { '@type': 'ItemList', '@id': `${site(path)}#trips`, name: 'Luxury tiger safaris in India', numberOfItems: trips.length, itemListElement: trips.map((item, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@id': item['@id'] } })) },
+  ...trips,
+];
+
+const lodgeRows = Object.entries(luxuryLodges).flatMap(([park, lodges]) => lodges.map(([name, gate, note]) => [name, park, gate, note]));
 
 const faqs = [
-  {
-    question: 'What actually makes a tiger safari "luxury"?',
-    answer: 'Private jeeps instead of shared vehicles, boutique lodges chosen for comfort and location, senior naturalists, and longer itineraries with room to breathe — rather than a rushed, fixed-template trip.',
-  },
-  {
-    question: 'Which is the best luxury tiger safari circuit in India?',
-    answer: 'It depends on your priorities. Central India (Tadoba, Bandhavgarh, Kanha, Pench) has the country’s highest tiger density. Ranthambore adds a working 10th-century fort inside the reserve itself. Combining Ranthambore with Agra adds the Taj Mahal for travellers who want heritage alongside wildlife.',
-  },
-  {
-    question: 'How many days does a luxury tiger safari trip need?',
-    answer: 'Our luxury itineraries typically run 4-5 days per reserve to allow proper zone rotation without rushing. Combining two regions — Central India and Rajasthan, or Ranthambore and Agra — usually needs 7-10 days total.',
-  },
-  {
-    question: 'Can I combine Central India and Rajasthan in one luxury trip?',
-    answer: 'Yes — tell us your dates and we’ll build a combined itinerary with private transfers between regions, rather than treating them as two separate bookings.',
-  },
-  {
-    question: 'What is the best time of year for a luxury tiger safari?',
-    answer: 'Winter (November to February) is most comfortable across all three circuits. March to May is hotter but brings tigers to waterholes more predictably, which many photographers prefer despite the heat.',
-  },
+  { question: 'What is included in a luxury tiger safari with Wild Excursions?', answer: 'A five-star lodge on full board, a private jeep on every safari, your own naturalist for the whole trip, private car transfers, all permits and park entry, and 24/7 support from our team before and during the trip. The whole plan is made personally for you.' },
+  { question: 'Can everything be personalised?', answer: 'Yes. You do not pick from a fixed package. We plan the safaris, the jeep, the transfers, the lodges, the meals and the pace around you, and you can change the plan before you book.' },
+  { question: 'Which five-star hotels are near India’s tiger reserves?', answer: 'In Central India: Taj Tadoba Resort & Spa at Tadoba, Baghvan at Pench, Banjaar Tola at Kanha, The Oberoi Vindhyavilas and Mahua Kothi at Bandhavgarh, and Pashan Garh at Panna. All belong to the Taj or Oberoi hotel groups.' },
+  { question: 'What does the naturalist do?', answer: 'Your naturalist joins every drive, explains what you see and hears what you miss. Between drives they run short sessions on tracks, alarm calls and tiger behaviour, and they plan the next day with you. The forest guide required by the park comes as well.' },
+  { question: 'What does 24/7 support mean?', answer: 'You can reach our team by phone or WhatsApp at any hour, from the planning stage until the end of your trip. If a flight is late, a plan changes or someone feels unwell, you call one number and we sort it out.' },
+  { question: 'How much does a luxury tiger safari in India cost?', answer: 'Each trip is priced personally, because no two are the same. The lodge and the season matter most, then the number of nights, safaris and guests. Send us your dates and you get a written quote that lists every lodge, drive and transfer.' },
+  { question: 'Which luxury tiger safari is best for a first visit?', answer: 'Tadoba, for most people. It takes only four nights, it is two to three hours from Nagpur airport, and its lakes and open forest make animals easier to see. With ten nights or more, choose Central India or a multi-jungle circuit.' },
+  { question: 'Is a tiger sighting guaranteed?', answer: 'No, and nobody honest will promise one. What improves your chances is more drives, a private jeep that can wait, and a naturalist who knows what an alarm call means.' },
+  { question: 'When is the best time to go?', answer: 'March to June is best for seeing tigers, because the forest is bare and animals stay near water, but May can pass 42°C. November to February is cool and more comfortable. The core zones in Tadoba and Pench close from 1 July to 30 September.' },
+  { question: 'Can I take my phone on safari, or book a night safari?', answer: 'Plan to leave your phone behind. The Supreme Court ruled against phones in the core tourism zones of tiger reserves on 17 November 2025, and stopped night safaris in the reserves. Bring a camera. Your evenings are at the lodge.' },
+  { question: 'Are these trips suitable for children?', answer: 'Yes. A private jeep and a plan made for your family make it easy to keep drives short and afternoons free. Lodges set their own minimum ages, so tell us your children’s ages and we will match the right one.' },
+  { question: 'How far ahead should I book?', answer: 'Four to six months for October to June. Permits for Tadoba and Pench open 120 days ahead, and five-star lodges here have very few rooms.' },
 ];
-
-const postSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'BlogPosting',
-  headline: title,
-  description: excerpt,
-  image: imageURL,
-  datePublished: '2026-09-16',
-  dateModified: '2026-09-16',
-  mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalURL },
-  author: personSchema(),
-  publisher: {
-    '@type': 'Organization',
-    name: 'Wild Excursions',
-    logo: { '@type': 'ImageObject', url: new URL('/apple-touch-icon.png', Astro.site).toString() },
-  },
-};
-
-const atAGlance = [
-  { value: '04', label: 'Curated Circuits' },
-  { value: '2', label: 'Regions' },
-  { value: '4.9', label: 'Avg. Rating' },
-];
-
-const circuits = [
-  {
-    number: '01',
-    title: 'Luxury Central India Safari',
-    region: 'Tadoba · Bandhavgarh · Kanha · Pench',
-    desc: 'Tadoba, Bandhavgarh, Kanha and Pench hold the highest tiger density of any cluster of reserves in India. This circuit runs each of them as its longest, most unhurried itinerary — private jeeps throughout, boutique lodges picked for location and comfort, and enough extra drives that a single missed sighting never defines the trip. The right starting point if raw sighting odds matter most to you.',
-    stat: null,
-    href: '/tiger-safari-tours/luxury-central-india-safari/',
-    cta: 'See the Central India circuit',
-  },
-  {
-    number: '02',
-    title: 'Luxury Ranthambore Safari',
-    region: 'Rajasthan',
-    desc: 'Ranthambore is the one reserve on this list with a genuine historical site inside it — a working 10th-century fort standing in the core zone, alongside open lake systems that give some of the most fully visible tiger sightings in the country. It’s the pick for travellers who want wildlife and a real piece of history in the same drive.',
-    stat: `${ranthamboreGrand.duration} · ${fmt(ranthamboreGrand.price)}/person`,
-    href: `/tours/ranthambore/${ranthamboreGrand.slug}/`,
-    cta: 'See the Ranthambore Grand Safari',
-  },
-  {
-    number: '03',
-    title: 'Ranthambore & Agra Heritage Circuit',
-    region: 'Rajasthan → Uttar Pradesh',
-    desc: 'Ranthambore sits close enough to Agra that combining a tiger safari with the Taj Mahal and Agra Fort is a straightforward add-on rather than a separate trip — both folded into one itinerary, with a single point of contact for the safari and the heritage days on either side of it.',
-    stat: null,
-    href: '/tiger-safari-tours/extension-to-agra/',
-    cta: 'See the Agra extension',
-  },
-  {
-    number: '04',
-    title: 'Tadoba Luxury Safari',
-    region: 'Maharashtra',
-    desc: 'Four nights on the Kolara side of Tadoba, which is the single most reliable reserve in India for a first tiger: six private Gypsy drives across core and buffer, a luxury lodge chosen for its drive time to your permit gate rather than its rate, and one of our own naturalists travelling with you alongside the forest guide. The pick when you have four nights rather than ten and want the best odds of the lot.',
-    stat: null,
-    href: '/tiger-safari-tours/tadoba-luxury-safari/',
-    cta: 'See the Tadoba luxury safari',
-  },
-];
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map((f) => ({
-    '@type': 'Question',
-    name: f.question,
-    acceptedAnswer: { '@type': 'Answer', text: f.answer },
-  })),
-};
 ---
 
-<Layout breadcrumb="Luxury Tiger Safaris"
-  title="Luxury Tiger Safari Tours: Best 03 Luxury Wildlife Safaris"
-  description="Luxury Tiger Safari India Tours & Luxury Wildlife Safaris : Take our luxury wildlife safaris and tours in Central India and Rajasthan."
-  canonicalPath="/luxury-tiger-safaris/"
-  image={heroImage.src}
+<LuxuryLayout
+  title="Luxury Tiger Safari in India: Five-Star Lodges, Private Jeep"
+  description="Personalised luxury tiger safaris in India: five-star Taj and Oberoi lodges, a private jeep, your own naturalist and 24/7 support. Tadoba and Central India."
+  path={path}
+  breadcrumb="Luxury Tiger Safaris"
+  h1="Luxury Tiger Safari Tours in India"
+  hero={hero}
+  subtitle="Five-star lodges, your own naturalist, and every detail arranged around you"
+  strip={[
+    { photo: lakeDinner, alt: 'Dinner laid beside a lake at dusk, with lanterns and a safari jeep' },
+    { photo: hero, alt: 'A tiger resting on a mossy fallen trunk in green forest' },
+    { photo: breakfast, alt: 'Breakfast laid out on the bonnet of a green safari Gypsy under a tree' },
+    { photo: khajuraho, alt: templePhoto.alt },
+  ]}
+  overviewTitle="It begins before the forest wakes"
+  lede={[
+    'It is still dark when you step outside. Your jeep is waiting by the lodge, and there is something hot to drink before you set off. Your naturalist greets you by name. They already know how long you have dreamed of seeing a tiger, because you told us, and we remembered. There is nobody else to wait for. The morning is yours.',
+    'This is what a luxury tiger safari means to us: one private journey, planned around you and the people you love. You sleep in five-star Taj and Oberoi lodges near the forest. The jeep is yours alone on every drive, and the same naturalist stays beside you from the first morning to the last.',
+    `Give us <a href="${tadobaPath}">four nights in Tadoba</a>, or <a href="${centralPath}">ten across Central India</a>. Take the long road through a <a href="#circuits">multi-jungle circuit</a>. Or simply tell us about the trip you have been imagining, and we will begin there.`,
+  ]}
+  points={[
+    { lead: 'We start by listening.', text: 'What do you love? Do you like slow mornings or long days out? Your safaris, your jeep, your transfers and the pace of every day are shaped by what you tell us.' },
+    { lead: 'You come back to comfort.', text: 'After a dusty drive there is a long lunch, a cool room and nothing you need to do until the forest calls again. We choose only five-star lodges.' },
+    { lead: 'You are never with a stranger.', text: 'Your naturalist learns what makes you lean forward in your seat. In the evening you sit together, talk over the day and choose where to go tomorrow.' },
+    { lead: 'We are awake when you need us.', text: 'Call or message at any hour, months before you travel or in the middle of the night at the lodge. One of us will answer and take care of it.' },
+    { lead: 'Your wishes arrive before you do.', text: 'We ask for your permits the day they open. The birthday, the favourite dish and the quiet room are settled with the lodge before you land.' },
+  ]}
+  facts={[
+    ['Stay', 'Five-star lodges, full board'],
+    ['Safaris', 'Private jeep, up to 6 guests'],
+    ['Length', '4 to 15 nights'],
+    ['Season', 'October to June'],
+    ['Price', 'Personal quote for your dates'],
+  ]}
+  secondary={{ label: 'See the trips', href: '#trips' }}
+  toc={[
+    { id: 'experience', label: 'The experience' },
+    { id: 'personal', label: 'Service and support' },
+    { id: 'lodges', label: 'Five-star lodges' },
+    { id: 'trips', label: 'Trips' },
+    { id: 'tadoba', label: 'Tadoba' },
+    { id: 'central-india', label: 'Central India' },
+    { id: 'circuits', label: 'Multi-jungle circuits' },
+    { id: 'when', label: 'When to go' },
+    { id: 'booking', label: 'Booking' },
+    { id: 'faq', label: 'Questions' },
+  ]}
+  faqTitle="Questions about luxury tiger safaris"
+  faqs={faqs}
+  sources={[
+    { label: 'Travel Trade Journal: Taj Tadoba Resort & Spa opens', href: 'https://traveltradejournal.com/taj-tadoba-resort-and-spa-nagpur-opens-its-doors/' },
+    { label: 'Tata: 20 years of Taj Safaris wilderness lodges', href: 'https://www.tata.com/newsroom/business/20-years-taj-safaris-wilderness-retreats' },
+    { label: 'The Oberoi Vindhyavilas, Bandhavgarh: hotel page', href: 'https://www.oberoihotels.com/hotels-in-bandhavgarh-vindhyavilas-resort/' },
+    { label: 'Tadoba-Andhari Tiger Reserve: official booking site', href: 'https://mytadoba.mahaforest.gov.in' },
+    { label: 'Pench Tiger Reserve, Madhya Pradesh: official FAQ (PDF)', href: 'https://forest.mponline.gov.in/Images/PenchFAQ.pdf' },
+  ]}
+  sourcesNote={`Lodge details, permit dates and closing dates come from the sources below, checked in December 2026. We confirm both the lodge and the park rules again before you pay. Khajuraho temple photo: <a href="${templePhoto.credit.source}" rel="nofollow noopener" target="_blank">${templePhoto.credit.author}</a>, <a href="${templePhoto.credit.licenseUrl}" rel="nofollow noopener" target="_blank">${templePhoto.credit.license}</a>, cropped.`}
+  askTitle="Plan your luxury tiger safari"
+  crmSource="Luxury Tiger Safaris"
+  interest="Luxury tiger safari"
+  schema={schema}
 >
-  <script type="application/ld+json" set:html={JSON.stringify(postSchema)} />
-  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
-
-  <article class="blog-post bg-black px-4 py-16 text-brand-ivory sm:px-6 lg:px-10 lg:py-20">
-    <div class="mx-auto max-w-3xl lg:max-w-6xl">
-      <a href="/tiger-safari-tours/" class="blog-post-back">&larr; Back to Tiger Safari Tours</a>
-
-      <p class="blog-post-meta mt-6">{date} &middot; {readTime}</p>
-      <p class="blog-post-category">Luxury Safaris</p>
-      <h1 class="blog-post-title mt-3 lg:max-w-4xl">{title}</h1>
-      <p class="blog-post-excerpt mt-4 lg:max-w-2xl lg:text-lg">{excerpt}</p>
-
-      <div class="blog-post-hero mt-8 lg:mt-10">
-        <Image src={heroImage} alt="Two Bengal tigers at dusk in a Central India tiger reserve" width={1600} height={800} format="webp" quality={85} loading="eager" fetchpriority="high" class="blog-post-hero-slide is-active" />
-      </div>
-
-      <div class="lts-glance">
-        {atAGlance.map((s) => (
-          <div class="lts-glance-stat">
-            <b>{s.value}</b>
-            <span>{s.label}</span>
-          </div>
+  <section class="ls-section ls-inex" id="experience" aria-labelledby="experience-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="experience-title">What your days feel like</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">The lodge is only half of it. This is what you get from us once you arrive.</p>
+      <ul class="lx-exp">
+        {experiences.map((item) => (
+          <li>
+            <img src={item.image.src} width="720" height="480" alt={item.alt} loading="lazy" decoding="async" />
+            <h3>{item.name}</h3>
+            <p>{item.text}</p>
+          </li>
         ))}
-      </div>
+      </ul>
+    </div>
+  </section>
 
-      <div class="blog-post-layout mt-10 lg:mt-14">
-        <div class="blog-post-body">
-          <h2>What Actually Makes a Tiger Safari "Luxury"?</h2>
-          <p>It isn't a thread count or a spa menu. On the ground, a luxury tiger safari comes down to four practical differences from a standard trip: private jeeps instead of vehicles shared with strangers, boutique lodges chosen for their setting and service rather than proximity to the park gate, senior naturalists who track territory daily rather than seasonal drivers reciting a script, and itineraries with enough nights and drives built in that one quiet zone doesn't define the whole trip. Everything below follows from those four things, not from a marketing label.</p>
-
-          <h2>The Best 3 Luxury Circuits</h2>
-          <div class="lts-circuits">
-            {circuits.map((c) => (
-              <a href={c.href} class="lts-circuit-card">
-                <span class="lts-circuit-number">{c.number}</span>
-                <div class="lts-circuit-body">
-                  <p class="lts-circuit-region">{c.region}</p>
-                  <h3>{c.title}</h3>
-                  <p class="lts-circuit-desc">{c.desc}</p>
-                  {c.stat && <p class="lts-circuit-stat">{c.stat}</p>}
-                  <span class="lts-circuit-cta">{c.cta} <span aria-hidden="true">&rarr;</span></span>
-                </div>
-              </a>
-            ))}
-          </div>
-
-          <h2>Which Luxury Circuit Should You Choose?</h2>
-          <p>If sighting odds are the priority, start with Central India. If you want a working historical site inside the reserve itself, Ranthambore is the only one of the three that offers it. If this is a once-in-a-while India trip and you want the Taj Mahal included without planning two separate holidays, the Ranthambore and Agra circuit does both in one itinerary. All three run on private jeeps with senior naturalists, so the choice comes down to what you want alongside the tigers, not the level of comfort.</p>
-
-          <div class="blog-post-related-link">
-            <p>Want to see every safari package we run, not just the luxury picks?</p>
-            <a href="/tiger-safari-tours/">Browse all tiger safari tours &rarr;</a>
-          </div>
-
-          <section class="blog-post-faq">
-            <h2>Frequently Asked Questions</h2>
-            <FaqAccordion faqs={faqs} />
-          </section>
-
-          <div class="blog-post-cta mt-14 lg:hidden">
-            <p class="blog-post-cta-text">Ready to plan your luxury safari?</p>
-            <a href="/customize-trip/" class="blog-post-cta-btn">Get a Free Custom Quote</a>
-          </div>
+  <section class="ls-section ls-book" id="personal" aria-labelledby="personal-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="personal-title">Everything arranged personally, day and night</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Tell us how you like to travel. We curate the whole trip to match, then stay beside you until you are home.</p>
+      <div class="lx-care">
+        <div>
+          <h3>Made for you</h3>
+          <ul>
+            <li>Safaris chosen for what you want to see, with the zones and drive times to suit.</li>
+            <li>A jeep set up for your party, whether that is a couple, a family or a photographer with long lenses.</li>
+            <li>Private transfers timed to your flights, with stops where you want them.</li>
+            <li>Rooms, meals and celebrations arranged with the lodge before you arrive.</li>
+          </ul>
         </div>
-
-        <aside class="blog-post-sidebar hidden lg:block">
-          <div class="blog-post-sidebar-card">
-            <p class="blog-post-sidebar-label">In this article</p>
-            <ul class="blog-post-toc">
-              <li>What Makes a Safari "Luxury"?</li>
-              <li>1. Luxury Central India Safari</li>
-              <li>2. Luxury Ranthambore Safari</li>
-              <li>3. Ranthambore &amp; Agra Heritage Circuit</li>
-              <li>Which Circuit Should You Choose?</li>
-            </ul>
-          </div>
-
-          <div class="blog-post-sidebar-card blog-post-sidebar-cta">
-            <p class="blog-post-cta-text">Ready to plan your luxury safari?</p>
-            <a href="/customize-trip/" class="blog-post-cta-btn">Get a Free Custom Quote</a>
-          </div>
-        </aside>
+        <div>
+          <h3>24/7 support</h3>
+          <ul>
+            <li>Before you travel: one person plans your trip and answers your questions, at any hour.</li>
+            <li>While you are here: call or message us day or night, and we deal with it.</li>
+            <li>Late flight, sudden change of plan, lost bag or a doctor needed: it is one call to us, not five.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Priority service</h3>
+          <ul>
+            <li>Your permits are requested the day they open, 120 days ahead in Tadoba and Pench.</li>
+            <li>Your room requests go to the lodge with the booking, not on arrival.</li>
+            <li>Changes and special requests from our luxury guests are handled first.</li>
+          </ul>
+        </div>
       </div>
     </div>
-  </article>
-</Layout>
+  </section>
 
-<style>
-  .blog-post-back {
-    display: inline-block;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: rgba(255, 251, 235, 0.55);
-    transition: color 0.2s ease;
-  }
+  <section class="ls-section ls-inex" id="lodges" aria-labelledby="lodges-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="lodges-title">Five-star lodges beside the tiger reserves</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">We plan these trips only around five-star properties. Your quote names the exact lodge and room for each night.</p>
+      <LsTable caption="Five-star lodges by reserve" head={['Lodge', 'Reserve', 'Where it is', 'What it is like']} rows={lodgeRows} />
+      <p class="ls-parks-foot ls-inex-foot">Forest lodges rarely hold a government star rating, so we go by the hotel group. Every lodge here is run by Taj or Oberoi.</p>
+    </div>
+  </section>
 
-  .blog-post-back:hover {
-    color: #fdcb08;
-  }
+  <section class="ls-section ls-book" id="trips" aria-labelledby="trips-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="trips-title">Choose your luxury safari</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Five starting points, from one forest to five. We change any of them to fit you.</p>
+      <LsTable
+        caption="Our luxury tiger safaris and multi-jungle circuits side by side"
+        head={['Trip', 'Nights', 'Private drives', 'Reserves', 'Start and finish', 'Choose it if']}
+        rows={[
+          ['<a href="#tadoba">Tadoba Luxury Safari</a>', '4', '6', 'Tadoba', 'Nagpur, both ways', 'You want one great forest and a short transfer'],
+          ['<a href="#central-india">Luxury Central India Safari</a>', '10', '13', 'Pench, Kanha, Bandhavgarh', 'Nagpur to Jabalpur', 'You want three different forests at an unhurried pace'],
+          ...circuitRows.map(({ circuit, plan, parks }) => [`<a href="${circuit.href}">${circuit.name}</a>`, String(plan.totalNights), String(plan.totalSafaris), parks.join(', '), `${plan.startCity} to ${plan.endCity}`, circuitNotes[circuit.slug].fit]),
+        ]}
+      />
+    </div>
+  </section>
 
-  .blog-post-meta {
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: rgba(253, 203, 8, 0.85);
-  }
+  <section class="ls-section ls-inex" id="tadoba" aria-labelledby="tadoba-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="tadoba-title">Tadoba Luxury Safari: 4 nights</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Four nights in one five-star lodge, with six private drives in the core and buffer zones and your naturalist beside you. Tadoba’s lakes keep animals in the open, so it is the trip we suggest first.</p>
+      <LsDays legs={tadobaLuxuryLegs} photos={[{ photo: CIRCUIT_PARKS.Tadoba.photo, alt: CIRCUIT_PARKS.Tadoba.alt }]} />
+      <p class="ls-parks-foot ls-inex-foot">The core zone is closed on Tuesdays and the buffer on Wednesdays, so we choose your arrival day around them.</p>
+      <p class="ls-link-row"><a class="ls-link" href={tadobaPath}>See the full Tadoba luxury safari</a></p>
+    </div>
+  </section>
 
-  .blog-post-category {
-    display: inline-block;
-    margin-top: 0.75rem;
-    border: 1px solid rgba(253, 203, 8, 0.35);
-    border-radius: 999px;
-    padding: 0.3rem 0.7rem;
-    color: #fdcb08;
-    font-size: 0.7rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
+  <section class="ls-section ls-itin" id="central-india" aria-labelledby="central-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="central-title">Luxury Central India Safari: 10 nights</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Three nights in Pench, four in Kanha and three in Bandhavgarh, with thirteen private drives. You land in Nagpur and fly out of Jabalpur, so no road is driven twice.</p>
+      <LsDays legs={centralIndiaInBrief} photos={(['Pench', 'Kanha', 'Bandhavgarh'] as const).map((park) => ({ photo: CIRCUIT_PARKS[park].photo, alt: CIRCUIT_PARKS[park].alt }))} />
+      <p class="ls-link-row"><a class="ls-link" href={centralPath}>See the full Central India safari</a></p>
+    </div>
+  </section>
 
-  .blog-post-faq {
-    margin-top: 3rem;
-  }
+  <section class="ls-section ls-inex" id="circuits" aria-labelledby="circuits-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="circuits-title">Luxury multi-jungle circuits</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Four or five forests on one private journey, with a five-star lodge at every reserve and the same naturalist all the way.</p>
+      <ul class="ls-cards">
+        {circuitCards.map((item) => (
+          <li class="ls-more-card">
+            <a href={item.href}>
+              <img src={item.image.src} width="720" height="470" alt={item.alt} loading="lazy" decoding="async" />
+              <div class="ls-more-body">
+                <p class="ls-more-meta">{item.meta}</p>
+                <h3>{item.name}</h3>
+                <p class="ls-more-text">{item.text}</p>
+                <span class="ls-more-cta" aria-hidden="true">View circuit &rarr;</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="ls-parks-foot ls-inex-foot">Ask for the luxury version when you enquire, and we plan it with the five-star lodges above.</p>
+    </div>
+  </section>
 
-  .blog-post-related-link {
-    margin-top: 2.5rem;
-    border-radius: 1rem;
-    border: 1px solid rgba(253, 203, 8, 0.3);
-    background: rgba(253, 203, 8, 0.08);
-    padding: 1.25rem 1.5rem;
-  }
+  <section class="ls-section ls-book" id="when" aria-labelledby="when-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="when-title">When is the best time to go?</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">March to June is best for tigers. November to February is best for comfort.</p>
+      <LsTable
+        caption="Central India through the year"
+        head={['Months', 'What it is like', 'Good for']}
+        rows={[
+          ['October and November', 'Green after the rains, mild days', 'Landscapes, birds and quieter lodges'],
+          ['December to February', 'Cold early drives, clear light', 'Families, first visits and photography'],
+          ['March to June', 'Hot and dry, above 42°C at times in May', 'The best chance of a tiger, with long afternoons by the pool'],
+          ['July to September', 'Monsoon. Core zones are closed', 'Planning your next trip'],
+        ]}
+      />
+      <div class="ls-prose">
+        <h3>Phones and night safaris</h3>
+        <p>On 17 November 2025 the Supreme Court ruled against phones in the core tourism zones of tiger reserves, and stopped night safaris inside them. Bring a camera for the drives. We tell you exactly what each gate allows before you travel, and your naturalist looks after the rest.</p>
+      </div>
+    </div>
+  </section>
 
-  .blog-post-related-link p {
-    margin-top: 0 !important;
-    font-size: 0.92rem !important;
-    color: rgba(255, 251, 235, 0.75) !important;
-  }
-
-  .blog-post-related-link a {
-    display: inline-block;
-    margin-top: 0.6rem;
-    font-weight: 800;
-    color: #fdcb08;
-  }
-
-  .blog-post-related-link a:hover {
-    text-decoration: underline;
-  }
-
-  .blog-post-title {
-    font-size: 2rem;
-    font-weight: 900;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-  }
-
-  @media (min-width: 640px) {
-    .blog-post-title {
-      font-size: 2.75rem;
-    }
-  }
-
-  .blog-post-excerpt {
-    max-width: 42rem;
-    font-size: 1rem;
-    line-height: 1.65;
-    color: rgba(255, 251, 235, 0.6);
-  }
-
-  .blog-post-hero {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    border-radius: 1rem;
-  }
-
-  .blog-post-hero img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .blog-post-hero-slide {
-    opacity: 1;
-  }
-
-  @media (min-width: 1024px) {
-    .blog-post-hero {
-      aspect-ratio: 21 / 8;
-    }
-  }
-
-  .lts-glance {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2rem;
-    margin-top: 2rem;
-    padding: 1.25rem 1.5rem;
-    border-radius: 1rem;
-    border: 1px solid rgba(253, 203, 8, 0.2);
-    background: rgba(253, 203, 8, 0.05);
-    max-width: 42rem;
-  }
-
-  .lts-glance-stat {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .lts-glance-stat b {
-    font-size: 1.6rem;
-    font-weight: 900;
-    color: #fdcb08;
-    line-height: 1;
-  }
-
-  .lts-glance-stat span {
-    margin-top: 0.3rem;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: rgba(255, 251, 235, 0.55);
-  }
-
-  .lts-circuits {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    margin-top: 1.5rem;
-  }
-
-  .lts-circuit-card {
-    display: flex;
-    gap: 1.25rem;
-    text-decoration: none;
-    color: inherit;
-    border-radius: 1rem;
-    border: 1px solid rgba(255, 251, 235, 0.1);
-    background: #111111;
-    padding: 1.5rem;
-    transition: border-color 0.25s ease, transform 0.25s ease;
-  }
-
-  .lts-circuit-card:hover {
-    border-color: rgba(253, 203, 8, 0.4);
-    transform: translateY(-2px);
-  }
-
-  .lts-circuit-number {
-    flex-shrink: 0;
-    font-size: 1.8rem;
-    font-weight: 900;
-    color: rgba(253, 203, 8, 0.3);
-    line-height: 1;
-  }
-
-  .lts-circuit-region {
-    margin: 0 0 0.3rem !important;
-    font-size: 0.68rem !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: #fdcb08 !important;
-  }
-
-  .lts-circuit-body h3 {
-    margin: 0 0 0.6rem;
-    font-size: 1.1rem;
-    font-weight: 800;
-    color: #ffffff;
-  }
-
-  .lts-circuit-desc {
-    margin: 0 0 0.75rem !important;
-    font-size: 0.9rem !important;
-    line-height: 1.65 !important;
-    color: rgba(255, 251, 235, 0.65) !important;
-  }
-
-  .lts-circuit-stat {
-    margin: 0 0 0.75rem !important;
-    font-size: 0.85rem !important;
-    font-weight: 700 !important;
-    color: rgba(255, 251, 235, 0.85) !important;
-  }
-
-  .lts-circuit-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: #fdcb08;
-  }
-
-  .blog-post-body {
-    max-width: 42rem;
-  }
-
-  .blog-post-body h2 {
-    margin-top: 2.25rem;
-    margin-bottom: 0.85rem;
-    font-size: 1.35rem;
-    font-weight: 800;
-    color: #ffffff;
-  }
-
-  .blog-post-body h2:first-child {
-    margin-top: 0;
-  }
-
-  .blog-post-body p {
-    margin-top: 1rem;
-    font-size: 1rem;
-    line-height: 1.8;
-    color: rgba(255, 251, 235, 0.7);
-  }
-
-  .blog-post-body p a {
-    color: #fdcb08;
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  .blog-post-body p a:hover {
-    color: #fff;
-  }
-
-  .blog-post-cta {
-    max-width: 42rem;
-    border-top: 1px solid rgba(255, 251, 235, 0.1);
-    padding-top: 2rem;
-    text-align: center;
-  }
-
-  .blog-post-cta-text {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #ffffff;
-  }
-
-  .blog-post-cta-btn {
-    display: inline-block;
-    margin-top: 1rem;
-    border-radius: 999px;
-    background: #fdcb08;
-    padding: 0.75rem 2rem;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #111111;
-    transition: background 0.2s ease;
-  }
-
-  .blog-post-cta-btn:hover {
-    background: #cfa100;
-  }
-
-  @media (min-width: 1024px) {
-    .blog-post-layout {
-      display: grid;
-      grid-template-columns: 1fr 20rem;
-      gap: 4rem;
-      align-items: start;
-    }
-
-    .blog-post-body {
-      max-width: none;
-      font-size: 1.05rem;
-    }
-
-    .blog-post-body p {
-      font-size: 1.05rem;
-    }
-
-    .blog-post-sidebar {
-      position: sticky;
-      top: 6rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    .blog-post-sidebar-card {
-      border-radius: 1rem;
-      border: 1px solid rgba(255, 251, 235, 0.1);
-      background: #111111;
-      padding: 1.5rem;
-    }
-
-    .blog-post-sidebar-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: rgba(253, 203, 8, 0.85);
-    }
-
-    .blog-post-toc {
-      margin-top: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .blog-post-toc li {
-      font-size: 0.88rem;
-      font-weight: 600;
-      line-height: 1.4;
-      color: rgba(255, 251, 235, 0.65);
-    }
-
-    .blog-post-sidebar-cta {
-      text-align: left;
-      background: linear-gradient(160deg, rgba(253, 203, 8, 0.12) 0%, #111111 70%);
-    }
-
-    .blog-post-sidebar-cta .blog-post-cta-text {
-      font-size: 1rem;
-    }
-
-    .blog-post-sidebar-cta .blog-post-cta-btn {
-      display: block;
-      text-align: center;
-    }
-  }
-</style>
+  <section class="ls-section ls-inex" id="booking" aria-labelledby="booking-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="booking-title">What is included, and how to book</h2></header>
+      <div class="ls-inex-grid">
+        <article class="ls-inex-card is-in"><h3>Included</h3><ul class="ls-inex-list">{luxuryIncluded.map((item) => <li>{item}</li>)}</ul></article>
+        <article class="ls-inex-card is-ex"><h3>Not included</h3><ul class="ls-inex-list">{luxuryExcluded.map((item) => <li>{item}</li>)}</ul></article>
+      </div>
+      <div class="ls-book-grid">
+        <article class="ls-book-col">
+          <h3>How a booking works</h3>
+          <ol class="ls-book-steps">
+            <li><h4>Tell us about you</h4><p>Your dates, who is coming and what would make the trip special.</p></li>
+            <li><h4>We design your trip</h4><p>You get a personal plan and a written quote that names every lodge, drive and transfer. We change it until it is right.</p></li>
+            <li><h4>Pay the advance</h4><p>That holds the rooms and the permits. Nothing is reserved before it.</p></li>
+            <li><h4>Send photo ID and travel</h4><p>Permits are issued in those names. From here on you have our 24/7 number.</p></li>
+          </ol>
+        </article>
+        <article class="ls-book-col">
+          <h3>If you cancel</h3>
+          <table class="ls-book-table">
+            <caption>Refund by the notice we receive in writing</caption>
+            <thead><tr><th scope="col">Notice before departure</th><th scope="col">Refund</th></tr></thead>
+            <tbody>{refundBands.map(([band, refund]) => <tr><th scope="row">{band}</th><td>{refund}</td></tr>)}</tbody>
+          </table>
+          <p>Everything else is in our <a href="/terms/">booking terms</a>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</LuxuryLayout>

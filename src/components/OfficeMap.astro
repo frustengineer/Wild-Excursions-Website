@@ -1,0 +1,27 @@
+---
+/** Google map with a pin on the Nagpur office. Loads only when scrolled near. */
+import { officeAddress, officeDirections } from '../data/contact';
+---
+
+<figure class="office-map">
+  <iframe
+    src={`https://maps.google.com/maps?q=${officeAddress.lat},${officeAddress.lng}&z=16&output=embed`}
+    title="Map showing the Wild Excursions main office in Ramdaspeth, Nagpur"
+    loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+  <figcaption>
+    <span>Wild Excursions, {officeAddress.lines.join(', ')}, {officeAddress.city} {officeAddress.postalCode}</span>
+    <a href={officeDirections} target="_blank" rel="noopener">Get directions</a>
+  </figcaption>
+</figure>
+
+<style>
+  .office-map { margin: 0; overflow: hidden; border: 1px solid #ecdfb8; border-radius: 14px; background: #fff; }
+  .office-map iframe { display: block; width: 100%; height: clamp(300px, 34vw, 420px); border: 0; background: #eee6d2; }
+  .office-map figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding: 1rem 1.4rem; color: #4b463b; font-size: .95rem; line-height: 1.6; }
+  .office-map figcaption a { flex: 0 0 auto; padding: .7rem 1.3rem; border-radius: 999px; background: #fdcb08; color: #171717; font-weight: 600; text-decoration: none; }
+  .office-map figcaption a:hover { background: #ffd83d; }
+  .office-map figcaption a:focus-visible { outline: 3px solid #171717; outline-offset: 2px; }
+  :global(html.dark) .office-map { border-color: #3a3425; background: #17150f; }
+  :global(html.dark) .office-map figcaption { color: #d2cab1; }
+  :global(html.dark) .office-map figcaption a:focus-visible { outline-color: #fffbeb; }
+</style>

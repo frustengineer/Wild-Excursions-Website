@@ -4,6 +4,7 @@ import { circuits } from '../data/circuits';
 import { buildCircuitPlan, nightBreakdown, numberWord, safariBreakdown } from '../data/circuitContent';
 import { foreignerUplift } from '../data/pricing';
 import { generateDepartures } from '../utils/departures';
+import { googleRating, googleReviewsUrl } from '../data/googleReviews';
 
 // /llms.txt — a plain-text summary for AI assistants and answer engines (llmstxt.org).
 // Built from the tour data, so parks and prices stay in step with the site.
@@ -39,12 +40,26 @@ export const GET: APIRoute = ({ site }) => {
 ## Key facts
 
 - Website: ${url('/')}
+- What it is: a wildlife tour operator (wildlife tour company) in Nagpur, Maharashtra, founded in 2022 by Hardik Patel, who still leads it
+- Offices: Ramdaspeth, Nagpur (main) and Umred, both in Maharashtra. No offices in other cities; trips are planned for guests from anywhere in India and abroad by phone, WhatsApp or email
+- Google rating: ${googleRating.score} out of 5 from ${googleRating.total} reviews, ${googleRating.five} of them five stars (${googleRating.asOf}): ${googleReviewsUrl}
+- What it plans: private tiger safaris, fixed departures, ${circuits.length} multi-park circuits, luxury safaris, photography tours, birding tours, family safaris, company retreats and add-on trips such as the Taj Mahal, Varanasi and Gir
+- Best known area: central India. Tadoba, Pench, Umred Karhandla, Bor, Nagzira and Tipeshwar are all within about 3.5 hours of the Nagpur office by road
+- Owns no lodges, so the stay is chosen for the gate and the budget
+- Trained drivers and naturalists, selected by the company, accompany guests on safaris; some parks also assign their own forest guide
+- Does not guarantee tiger sightings and does not offer night safaris in tiger reserves
 - Phone / WhatsApp: +91 77559 58493
 - Email: info@wildexcursions.in
 - Package prices are per person, include 5% GST, and are shown for Indian citizens. Foreign nationals pay a higher package price because forest permits cost more for them: +20% for parks in Maharashtra and +40% for parks elsewhere in India. Indian citizens living abroad pay the Indian price.
 - Trips run as fixed-date departures (2 to 5 days) at most parks, or on your own dates as a customised trip at the same price.
 - Cancellation: 100% refund 120+ days before departure, 75% at 60+ days, 50% at 45–60 days, 25% at 30–45 days, no refund within 30 days; free rebooking instead of a refund. A 50% advance confirms a booking.
 - Wildlife sightings are never guaranteed; zones, gates and timings are set by each forest department.
+
+## About the company
+
+- [Best wildlife tour operator in India: why guests choose Wild Excursions](${url('/wildlife-tour-operator-india/')}): four reasons with proof, Tadoba planning, advice for guests from Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Kolkata, Pune and Ahmedabad, permit dates and refund terms
+- [Guest reviews](${url('/testimonials/')})
+- [How to choose a wildlife tour operator in India](${url('/top-wildlife-tour-operators-india/')}): a buyer's checklist
 
 ## Parks and tour packages
 
@@ -88,6 +103,14 @@ ${circuitLines.join('\n')}
 
 ## More
 
+- [Every page on this site, with descriptions](${url('/llms-full.txt')})
+- [Luxury tiger safaris](${url('/luxury-tiger-safaris/')})
+- [Wildlife photography tours](${url('/wildlife-photography-tours-india/')})
+- [Birding tours in India](${url('/birding-tours-in-india/')})
+- [Safari extension tours](${url('/safari-extension-tours/')})
+- [Resorts near the parks](${url('/resorts/')})
+- [Our team](${url('/our-team/')})
+- [How we check our facts](${url('/how-we-check-our-facts/')})
 - [All tour packages](${url('/tours/')})
 - [Tiger safari tours in India](${url('/tiger-safari-tours/')})
 - [India wildlife tours from Canada](${url('/india-wildlife-tours-from-canada/')})

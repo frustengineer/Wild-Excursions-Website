@@ -12,7 +12,6 @@ const fromLine = (jungle: string, label: string) => `<a href="/tours/${jungle}/"
 const priceRow = (jungle: string, label: string, note: string) => [`<a href="/tours/${jungle}/">${label}</a>`, from(jungle), note];
 
 const HARDIK = { prefix: 'Written by', name: 'Hardik Patel', role: 'Founder' } as const;
-const NAGENDRA = { prefix: 'Reviewed by', name: 'Nagendra Soni', role: 'Sales Head' } as const;
 
 /** Census and status sources, checked 17 Oct 2026. */
 const SRC = {
@@ -601,7 +600,7 @@ export const headTermPages: SeoClusterPageData[] = [
     h1: 'Night Safari in Tadoba and Pench: What’s Allowed in 2026–27', breadcrumb: 'Night Safari Tadoba & Pench', eyebrow: 'Rules update · 2026–27 season',
     hero: 'stock/tadoba-tiger-wild-boar-stock-01.webp', heroFocus: '47% 42%', heroTag: 'Tiger and wild boar · Tadoba', heroStats: [{ value: '17 Nov 2025', label: 'Supreme Court night-tourism ban' }, { value: '7:00 pm', label: 'latest legal exit (May–June)' }, { value: 'Day only', label: 'safari slots in 2026–27' }], heroAlt: 'Tiger tackling a wild boar in Tadoba',
     commercial: false, schemaType: 'Article', published: '2026-10-17',
-    authors: [HARDIK, NAGENDRA], bylineNote: 'Based on the Supreme Court order of 17 November 2025 and the current Tadoba portal.',
+    authors: [HARDIK], bylineNote: 'Based on the Supreme Court order of 17 November 2025 and the current Tadoba portal.',
     intro: 'No. For the 2026–27 season there is no night safari we can book in Tadoba or Pench. On 17 November 2025 the Supreme Court ordered a complete ban on night tourism in India’s tiger reserves, and both parks are tiger reserves. The latest legal drive is the evening slot, which ends between 6:00 and 7:00 pm.',
     ctaLabel: 'Plan a last-light safari', ctaHref: '/customize-trip/',
     closingHeading: 'Get the most out of dusk',
@@ -698,7 +697,7 @@ export const headTermPages: SeoClusterPageData[] = [
     h1: 'Full Day Safari in Tadoba and Pench', breadcrumb: 'Full Day Safari Tadoba & Pench', eyebrow: 'Photographer’s guide · 2026–27 fees',
     hero: 'stock/tadoba-tiger-pond-stock-01.webp', heroFocus: '55% 56%', heroTag: 'Midday cool-off · Tadoba', heroStats: [{ value: inr(fullDayIndian), label: 'per vehicle, Indian visitors' }, { value: inr(fullDayForeign), label: 'per vehicle, foreign visitors' }, { value: '4 guests', label: 'max in a core Gypsy' }], heroAlt: 'Tiger lying in a muddy pond to cool off in Tadoba',
     commercial: true, schemaType: 'Article', published: '2026-10-17',
-    authors: [HARDIK, NAGENDRA], bylineNote: 'Fees from the official Tadoba portal; costs compared by our sales team.',
+    authors: [HARDIK], bylineNote: 'Fees from the official Tadoba portal; costs compared by our sales team.',
     intro: `A full-day safari in Tadoba costs ${inr(fullDayIndian)} per vehicle for Indian visitors and ${inr(fullDayForeign)} for foreign visitors, for either the buffer or a core photography permit. You keep one Gypsy from morning opening to evening closing. It suits photographers and serious trackers; for most guests, four regular drives give better value.`,
     ctaLabel: 'Ask about a full-day permit', ctaHref: '/tadoba-jungle-safari-booking/',
     closingHeading: 'Is a full day right for you?',

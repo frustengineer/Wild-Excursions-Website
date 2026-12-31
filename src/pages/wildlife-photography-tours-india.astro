@@ -1,0 +1,383 @@
+---
+/**
+ * Everything we offer photographers on one page: subjects, trips, the Tadoba and Pench plans,
+ * light, lenses and rules. The two park pages stay live for detail and are linked from here.
+ * Fees and gate times come from tadobaOfficial.ts and penchOfficial.ts. No sighting rates.
+ */
+import LuxuryLayout from '../layouts/LuxuryLayout.astro';
+import LsTable from '../components/LsTable.astro';
+import LsDays from '../components/LsDays.astro';
+import { photoImage } from '../utils/photo';
+import { buildCircuitPlan, circuitBySlug, listPhrase, refundBands } from '../data/circuitContent';
+import type { LuxuryLeg } from '../data/luxurySafaris';
+import { coreTimings, fullDayFees, inr, officialSource } from '../data/tadobaOfficial';
+import { mpGateQuota, mpTimings, penchSources } from '../data/penchOfficial';
+import tigressCubs from '../../home_images/bengal-tiger-wildlife-29.webp';
+import leopardFace from '../../home_images/indian-leopard-wildlife-07.webp';
+import leopardTree from '../../home_images/indian-leopard-wildlife-04.webp';
+import dholes from '../../home_images/indian-wild-dog-dhole-01.webp';
+import shelduck from '../../home_images/ruddy-shelduck-waterbird-01.webp';
+import tigerFamily from '../../home_images/bengal-tiger-wildlife-07.webp';
+import blackLeopard from '../../home_images/black-leopard-wildlife-01.webp';
+// These two files are misnamed: 02 shows wolves, and tiger 27 is a leopard.
+import wolves from '../../home_images/indian-wild-dog-dhole-02.webp';
+import rhino from '../../home_images/one-horned-rhinoceros-wildlife-01.webp';
+import lion from '../../home_images/asiatic-lion-wildlife-01.webp';
+import stork from '../../home_images/painted-stork-wetland-bird-01.webp';
+import tigerWater from '../../home_images/bengal-tiger-wildlife-25.webp';
+import leopardTrack from '../../home_images/bengal-tiger-wildlife-27.webp';
+import twoTigers from '../../home_images/bengal-tiger-wildlife-36.webp';
+import tigerRocks from '../../home_images/bengal-tiger-wildlife-24.webp';
+import marten from '../../home_images/yellow-throated-marten-wildlife-01.webp';
+
+const path = '/wildlife-photography-tours-india/';
+const tadobaPath = '/tadoba-photography-safari/';
+const penchPath = '/pench-photography-safari/';
+const site = (href: string) => new URL(href, Astro.site).toString();
+const card = async <T extends { photo: any }>(item: T, height = 480) => ({ ...item, image: await photoImage(item.photo, { width: 720, height, fit: 'cover', position: 'attention', quality: 76 }) });
+
+const subjects = await Promise.all([
+  { name: 'Tigers, and the family behind them', text: 'A cub leaning on its mother says more than any portrait. For tigers we begin with <a href="/tours/tadoba/">Tadoba</a> and <a href="/tours/bandhavgarh/">Bandhavgarh</a>.', photo: tigerFamily, alt: 'A tigress and her cubs resting among the roots of a large tree' },
+  { name: 'Leopards, spotted and black', text: 'Shy, quick and gone in a breath. The buffer forests of Tadoba and the quieter gates of <a href="/tours/pench/">Pench</a> give you room to wait. A black leopard is a rare gift, never a plan.', photo: blackLeopard, alt: 'A black leopard sitting at the edge of the forest' },
+  { name: 'Wild dogs on the move', text: 'A dhole pack is all energy: ears, dust and eye contact. Look for them in Pench, Tadoba and <a href="/tours/satpura/">Satpura</a>.', photo: dholes, alt: 'A pack of Indian wild dogs sitting together and looking at the camera' },
+  { name: 'Rhinos in the mist', text: 'Tall grass, wide sky and an animal that looks carved from stone. We take you to <a href="/tours/kaziranga/">Kaziranga</a> in Assam.', photo: rhino, alt: 'A one-horned rhinoceros walking down a forest track towards the camera' },
+  { name: 'The last Asiatic lions', text: '<a href="/tours/gir/">Gir</a> in Gujarat is their only wild home. The dry golden forest suits the coat of a lion better than any backdrop you could choose.', photo: lion, alt: 'Close portrait of a male Asiatic lion in warm light' },
+  { name: 'Birds, from storks to hornbills', text: 'Wetlands and lakes in every tiger reserve, and rainforest species in the Western Ghats. See our <a href="/birding-tours-in-india/">birding tours in India</a>.', photo: stork, alt: 'A painted stork by a lake, with a crocodile resting behind it' },
+].map((item) => card(item)));
+
+const tadobaLegs: LuxuryLeg[] = [{ park: 'Tadoba', days: [
+  { n: '1', title: 'Nagpur to Tadoba, first drive', text: 'Two to three hours by private car. The afternoon drive is for settling in: your seat, your bean bag, your settings, and a first feel for the light.' },
+  { n: '2', title: 'The lakes, morning and afternoon', text: 'Two drives in the core. In the warm months tigers rest near water, so we give the lakes time. In the evening you look through the day’s frames with your naturalist.' },
+  { n: '3', title: 'One long day, or two drives', text: 'With a full-day permit you stay in the forest through the quiet middle hours, when other jeeps have left. Without it, you take a morning and an afternoon drive.' },
+  { n: '4', title: 'A change of scene', text: 'Two drives from another gate. Belara’s open ground gives clean backgrounds, and the hills of Navegaon Ramdegi suit wide habitat frames.' },
+  { n: '5', title: 'One last morning', text: 'A final drive for the picture that is still missing, then the road back to Nagpur.' },
+] }];
+const quota = (gate: string) => mpGateQuota.find((row) => row.gate === gate)!.perShift;
+const penchLegs: LuxuryLeg[] = [{ park: 'Pench', days: [
+  { n: '1', title: 'Nagpur to Pench, first drive', text: 'About two and a half hours to your lodge near Turia gate, then an afternoon drive among the teak.' },
+  { n: '2', title: 'Turia, morning and afternoon', text: 'Turia is the busiest side, and the one we choose first for tigers. The morning drive runs until 11:00 or 11:30, so you keep working after the first rush has passed.' },
+  { n: '3', title: 'The quiet gates', text: `Karmajhiri lets in ${quota('Karmajhiri')} vehicles a shift and Jamtara ${quota('Jamtara')}, against ${quota('Turia')} at Turia. Fewer jeeps means cleaner frames and time to wait.` },
+  { n: '4', title: 'Back to what is working', text: 'By now you and your naturalist know where the animals are moving. Both drives follow that.' },
+  { n: '5', title: 'One last morning', text: 'A final drive, a slow breakfast, and the road back to Nagpur.' },
+] }];
+
+const circuitNotes: Record<string, { best: string; text: string; photo: any; alt: string }> = {
+  'tadoba-pench-tiger-safari': { best: 'Tigers at water, then leopards and river light', text: 'Our two photography forests in one journey. Tadoba for tigers at the lakes, Pench for long mornings and quiet gates.', photo: leopardTrack, alt: 'A leopard on a forest track between walls of green grass' },
+  'kanha-bandhavgarh-tiger-safari': { best: 'Wide meadows, barasingha and cliff country', text: 'Mist over the meadows of Kanha, then tigers against rock and old fort country in Bandhavgarh.', photo: twoTigers, alt: 'Two tigers walking side by side across a forest track' },
+  'kanha-satpura-tiger-safari': { best: 'Eye-level frames on foot and by canoe', text: 'After Kanha, Satpura lets you leave the jeep. You can walk and canoe here, which changes the height of every picture.', photo: marten, alt: 'A yellow-throated marten standing alert in low sunlight' },
+  'tigers-of-central-india': { best: 'A full portfolio from four forests', text: 'Tadoba, Pench, Kanha and Bandhavgarh on one road. Four kinds of forest, four kinds of light.', photo: tigerRocks, alt: 'A tiger stepping over rocks beside a forest stream' },
+};
+const circuitRows = Object.keys(circuitNotes).map((slug) => {
+  const circuit = circuitBySlug(slug);
+  const plan = buildCircuitPlan(circuit);
+  return { circuit, plan, parks: plan.parks.map((park) => park.name), ...circuitNotes[slug] };
+});
+const circuitCards = await Promise.all(circuitRows.slice(0, 3).map(({ circuit, plan, text, photo, alt }) => card({ name: circuit.name, href: circuit.href, meta: `${plan.totalNights} nights · ${plan.totalSafaris} drives`, text, photo, alt }, 470)));
+
+/** "6:00 am – 10:00 am" to minutes, so the hours in the table always match the gate times. */
+const clock = (time: string) => { const [, h, m, half] = time.match(/(\d+):(\d+) (am|pm)/)!; return ((Number(h) % 12) + (half === 'pm' ? 12 : 0)) * 60 + Number(m); };
+const span = (slot: string) => { const [from, to] = slot.split(' – '); return clock(to) - clock(from); };
+const short = (slot: string) => slot.replace(/ (am|pm)/g, '').replace(' – ', '–');
+const hours = (row: { morning: string; evening: string }) => {
+  const total = span(row.morning) + span(row.evening);
+  const minutes = total % 60;
+  return `<strong>${Math.floor(total / 60)} h${minutes ? ` ${minutes} min` : ''}</strong> (${short(row.morning)}, ${short(row.evening)})`;
+};
+const lightRows = [
+  ['October', coreTimings[0], mpTimings[0], 'Clean air and deep green after the rains'],
+  ['December and January', coreTimings[1], mpTimings[1], 'Mist, cold breath and low golden light'],
+  ['March', coreTimings[2], mpTimings[2], 'Flame-orange palash flowers, thinning leaves'],
+  ['May and June', coreTimings[3], mpTimings[3], 'Tigers at water. Dust, heat and hard light by mid-morning'],
+].map(([month, tadoba, pench, light]: any) => [month, hours(tadoba), hours(pench), light]);
+
+const [, , coreDayIndian, coreDayForeign] = fullDayFees;
+const plans = [
+  { name: 'Tadoba Photography Safari', id: 'tadoba-photo', nights: 4, drives: 8, parks: ['Tadoba'], legs: tadobaLegs, url: tadobaPath, from: 'Nagpur', to: 'Nagpur' },
+  { name: 'Pench Photography Safari', id: 'pench-photo', nights: 4, drives: 8, parks: ['Pench'], legs: penchLegs, url: penchPath, from: 'Nagpur', to: 'Nagpur' },
+];
+const trip = (id: string, name: string, description: string, url: string, stops: string[]) => ({
+  '@type': 'TouristTrip', '@id': `${site(path)}#${id}`, name, description, url: site(url), touristType: ['Wildlife photographers', 'Birders'],
+  itinerary: { '@type': 'ItemList', numberOfItems: stops.length, itemListElement: stops.map((stop, i) => ({ '@type': 'ListItem', position: i + 1, name: stop })) },
+  provider: { '@id': `${site('/')}#organization` },
+});
+const trips = [
+  ...plans.map((plan) => trip(plan.id, plan.name, `${plan.nights} nights and ${plan.drives} private jeep safaris in ${plan.parks[0]}, planned for wildlife photographers, starting and ending in Nagpur.`, plan.url, plan.legs[0].days.map((day) => `Day ${day.n}: ${day.title}`))),
+  ...circuitRows.map(({ circuit, plan, parks }) => trip(circuit.slug, circuit.name, `${plan.totalNights} nights across ${listPhrase(parks)} with ${plan.totalSafaris} jeep safaris.`, circuit.href, parks)),
+];
+const schema = [
+  { '@type': 'ItemList', '@id': `${site(path)}#trips`, name: 'Wildlife photography tours in India', numberOfItems: trips.length, itemListElement: trips.map((item, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@id': item['@id'] } })) },
+  ...trips,
+];
+
+const faqs = [
+  { question: 'Which is the best park in India for tiger photography?', answer: 'Tadoba, for most photographers. The forest is dry and open from March, tigers use the lakes, and the reserve sells a full-day photography permit. Choose Bandhavgarh for rock and cliff backdrops, Kanha for misty meadows, and Pench for long mornings and leopards.' },
+  { question: 'How many safaris should a photographer book?', answer: 'Plan six to eight drives in one reserve. Seeing a tiger and making a picture you love are two different things. More drives give you different light, different behaviour and a second chance.' },
+  { question: 'What is a full-day photography safari, and what does it cost?', answer: `It is a Tadoba core permit that keeps one Gypsy in the forest from 15 minutes before opening until 15 minutes after closing. The reserve charges ${inr(coreDayIndian.total)} per Gypsy for Indian visitors and ${inr(coreDayForeign.total)} for foreign visitors. It takes up to four guests, only three are allowed a day, and it cannot be refunded.` },
+  { question: 'What lens should I bring for a tiger safari?', answer: 'A 100–400 mm or 150–600 mm zoom covers most sightings from a jeep. Add a 24–70 mm for the forest itself. A bean bag on the rail is more useful than a tripod, which does not fit.' },
+  { question: 'When is the best time for wildlife photography in India?', answer: 'April and May for tigers at water. November to February for mist and soft light. March for colour, with flowering palash and better sightings each week. Core zones in Tadoba and Pench close from July to September.' },
+  { question: 'Do I get a private jeep?', answer: 'Yes. The jeep is for your party only, so you choose where to sit, where your bag goes and how long to wait, within the park rules. We suggest no more than three photographers in one jeep.' },
+  { question: 'Is there a camera fee?', answer: 'Pench in Madhya Pradesh does not charge for still or video cameras on regular safaris. Other reserves set their own rules, and we list any fee in your quote. Professional filming needs separate permission everywhere.' },
+  { question: 'Can I use my phone, a drone or flash?', answer: 'No to all three. The Supreme Court ruled against phones in the core tourism zones of tiger reserves on 17 November 2025. Drones need forest department permission that visitors do not get, and flash disturbs the animals.' },
+  { question: 'I am a beginner. Is this trip for me?', answer: 'Yes. Your naturalist shows you where to look and when to be ready, and we keep the pace gentle. A bridge camera or a small zoom is enough to begin.' },
+  { question: 'Can someone who does not take photographs come with me?', answer: 'Of course. They see everything you see, and on any drive they would rather miss, the lodge is there. Tell us who is coming and we plan the days for both of you.' },
+  { question: 'Can you guarantee a tiger photograph?', answer: 'No, and please be careful with anyone who does. We can give you more time, a private jeep and a naturalist who reads the forest. The tiger decides the rest.' },
+];
+---
+
+<LuxuryLayout
+  title="Wildlife Photography Tours in India: Tiger Photo Safaris"
+  description="Private wildlife photography tours in India: Tadoba and Pench tiger photo safaris, full-day permits, light hours by month, lenses and a naturalist beside you."
+  path={path}
+  breadcrumb="Wildlife Photography Tours"
+  h1="Wildlife Photography Tours in India"
+  hero={tigressCubs}
+  subtitle="Your own jeep, a naturalist beside you, and time to wait for the light"
+  strip={[
+    { photo: tigressCubs, alt: 'A tigress and two cubs walking down a forest track towards the camera' },
+    { photo: leopardTree, alt: 'A leopard resting on the branch of a large tree' },
+    { photo: wolves, alt: 'Two Indian wolves standing close together on open ground' },
+    { photo: shelduck, alt: 'A ruddy shelduck lifting its wings above still water' },
+  ]}
+  overviewTitle="For the picture you already carry in your mind"
+  lede={[
+    'You know the one. The tiger lifts its head from the water, the light is low and gold, and for a second it looks straight at you. You have thought about that frame for years. We would love to help you make it.',
+    'Our wildlife photography tours are private journeys built around your camera. The jeep is yours alone. A naturalist sits beside you, watching the light as closely as the forest. If a tigress is asleep in the shade, nobody asks you to move on. You wait with her for as long as the park allows.',
+    `Begin with <a href="#tadoba">Tadoba</a>, where tigers come to the lakes. Spend slow mornings in <a href="#pench">Pench</a>. Or <a href="#trips">join several forests</a> and go home with a story in many kinds of light.`,
+  ]}
+  points={[
+    { lead: 'Tell us the picture first.', text: 'A tiger in mist, a leopard in a tree, your first sharp bird in flight. We choose the forest, the month and the gate from there.' },
+    { lead: 'There is room for your lenses, and for you.', text: 'No stranger’s elbow in the frame. You decide where to sit, where the bag goes and when to leave.' },
+    { lead: 'Someone is reading the forest while you look through the lens.', text: 'Your naturalist hears the alarm call, guesses where the tiger will cross and has you ready before it does.' },
+    { lead: 'The day does not end at the gate.', text: 'In the evening you go through your frames together, talk about what nearly worked, and plan tomorrow around it.' },
+    { lead: 'We look after everything else.', text: 'Permits, transfers, early breakfasts and a charged battery before dawn. Call us at any hour, before the trip or during it.' },
+  ]}
+  facts={[
+    ['Best for tigers', '<a href="#tadoba">Tadoba</a>, April and May'],
+    ['Best for soft light', 'November to February'],
+    ['Drives to plan', '6 to 8 in one reserve'],
+    ['Jeep', 'Private, up to 6 guests'],
+    ['Main lens', '100–400 or 150–600 mm'],
+    ['Full-day permit', `Tadoba, from ${inr(coreDayIndian.total)} a jeep`],
+  ]}
+  secondary={{ label: 'See the trips', href: '#trips' }}
+  toc={[
+    { id: 'subjects', label: 'What to photograph' },
+    { id: 'trips', label: 'Trips' },
+    { id: 'tadoba', label: 'Tadoba' },
+    { id: 'pench', label: 'Pench' },
+    { id: 'full-day', label: 'Full-day permit' },
+    { id: 'light', label: 'Light by month' },
+    { id: 'lenses', label: 'Lenses and settings' },
+    { id: 'rules', label: 'Rules' },
+    { id: 'booking', label: 'Booking' },
+    { id: 'faq', label: 'Questions' },
+  ]}
+  faqTitle="Questions photographers ask us"
+  faqs={faqs}
+  sources={[
+    { label: 'Tadoba-Andhari Tiger Reserve: official safari portal, fees and timings', href: officialSource.url },
+    { label: 'Pench Tiger Reserve, Madhya Pradesh: official FAQ on cameras, filming and vehicle limits (PDF)', href: penchSources.mpFaq },
+    { label: 'Supreme Court ruling of 17 November 2025 on tiger reserves (SCC Times summary)', href: 'https://www.scconline.com/blog/post/2025/11/18/supreme-court-directions-tiger-safari-jim-corbett-tiger-reserve-restoration/' },
+    { label: 'MPOnline: Madhya Pradesh safari timings', href: penchSources.mpPortal },
+  ]}
+  sourcesNote="Fees, gate times and vehicle limits come from the official pages below, checked in October 2026. The photographs on this page are by photographers who have let us use their work. We confirm every rule again for your dates."
+  askTitle="Tell us the picture you want to make"
+  crmSource="Wildlife Photography Tours"
+  interest="Wildlife photography tour"
+  parks={['Tadoba', 'Pench', 'Kanha', 'Bandhavgarh', 'Satpura', 'Panna', 'Kaziranga', 'Gir']}
+  schema={schema}
+>
+  <section class="ls-section ls-inex" id="subjects" aria-labelledby="subjects-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="subjects-title">What would you love to photograph?</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Start with the animal, and the forest chooses itself.</p>
+      <ul class="lx-exp">
+        {subjects.map((item) => (
+          <li>
+            <img src={item.image.src} width="720" height="480" alt={item.alt} loading="lazy" decoding="async" />
+            <h3>{item.name}</h3>
+            <p class="ls-parks-foot" set:html={item.text} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="trips" aria-labelledby="trips-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="trips-title">Our wildlife photography tours</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Six journeys to begin from. Each one is private, and we reshape it around you and your camera.</p>
+      <LsTable
+        caption="Photography tours side by side"
+        head={['Trip', 'Nights', 'Drives', 'Reserves', 'Start and finish', 'Best for']}
+        rows={[
+          ['<a href="#tadoba">Tadoba Photography Safari</a>', '4', '8', 'Tadoba', 'Nagpur, both ways', 'Tigers at water, and the full-day permit'],
+          ['<a href="#pench">Pench Photography Safari</a>', '4', '8', 'Pench', 'Nagpur, both ways', 'Long mornings, leopards and quiet gates'],
+          ...circuitRows.map(({ circuit, plan, parks, best }) => [`<a href="${circuit.href}">${circuit.name}</a>`, String(plan.totalNights), String(plan.totalSafaris), parks.join(', '), `${plan.startCity} to ${plan.endCity}`, best]),
+        ]}
+      />
+      <ul class="ls-cards">
+        {circuitCards.map((item) => (
+          <li class="ls-more-card">
+            <a href={item.href}>
+              <img src={item.image.src} width="720" height="470" alt={item.alt} loading="lazy" decoding="async" />
+              <div class="ls-more-body">
+                <p class="ls-more-meta">{item.meta}</p>
+                <h3>{item.name}</h3>
+                <p class="ls-more-text">{item.text}</p>
+                <span class="ls-more-cta" aria-hidden="true">View trip &rarr;</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="tadoba" aria-labelledby="tadoba-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="tadoba-title">Tadoba Photography Safari: 4 nights, 8 drives</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">If you have one trip and one dream of a tiger, come here. The forest thins from March, the lakes draw the animals in, and you have time to wait beside them.</p>
+      <LsDays legs={tadobaLegs} photos={[{ photo: tigerWater, alt: 'A tiger yawning at the edge of the water' }]} />
+      <p class="ls-parks-foot ls-inex-foot">The core is closed on Tuesdays and the buffer on Wednesdays, so we choose your arrival day around them.</p>
+      <p class="ls-link-row"><a class="ls-link" href={tadobaPath}>Read the Tadoba photography guide</a></p>
+    </div>
+  </section>
+
+  <section class="ls-section ls-itin" id="pench" aria-labelledby="pench-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="pench-title">Pench Photography Safari: 4 nights, 8 drives</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Pench is for photographers who like to breathe between frames. Mornings run long, cameras are free on regular safaris, and two of its gates let in very few jeeps.</p>
+      <LsDays legs={penchLegs} photos={[{ photo: leopardFace, alt: 'A leopard standing in green undergrowth and looking at the camera' }]} />
+      <p class="ls-parks-foot ls-inex-foot">This plan uses the Madhya Pradesh side. Its core has no afternoon safari on Wednesdays, so we plan around that day.</p>
+      <p class="ls-link-row"><a class="ls-link" href={penchPath}>Read the Pench photography guide</a></p>
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="full-day" aria-labelledby="full-day-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="full-day-title">A whole day with the forest almost to yourself</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">By mid-morning the other jeeps have gone back for breakfast. With Tadoba’s full-day photography permit, you stay.</p>
+      <LsTable
+        caption="Tadoba full-day permits, per Gypsy"
+        head={['', 'Core photography permit', 'Buffer full day']}
+        rows={[
+          ['Indian visitors', inr(coreDayIndian.total), inr(fullDayFees[0].total)],
+          ['Foreign visitors', inr(coreDayForeign.total), inr(fullDayFees[1].total)],
+          ['Guests in one Gypsy', 'Up to 4', 'Up to 6'],
+          ['Time in the forest', '15 minutes before opening to 15 minutes after closing', 'Opening to closing'],
+          ['Limit', '3 Gypsies a day', 'Subject to availability'],
+          ['How it is booked', 'Application to the Field Director, with a valid regular booking', 'On the official portal'],
+          ['Refund', 'None', 'None'],
+        ]}
+      />
+      <p class="ls-parks-foot ls-inex-foot">These are the reserve’s own charges. We suggest one or two regular drives first, so that you know the zone before your long day. See our <a href="/full-day-safari-tadoba-pench/">full-day safari guide</a>.</p>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="light" aria-labelledby="light-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="light-title">How much light do you get, month by month?</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">These are the hours you can be inside the forest each day if you take both drives. In May and June, Pench gives you an hour more than Tadoba, thanks to its longer mornings.</p>
+      <LsTable caption="Safari hours a day: morning drive, then afternoon drive" head={['Month', 'Tadoba core', 'Pench core (Madhya Pradesh)', 'The light']} rows={lightRows} />
+      <p class="ls-parks-foot ls-inex-foot">The core zones of both reserves are closed from 1 July to 30 September.</p>
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="lenses" aria-labelledby="lenses-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="lenses-title">What to pack, and where to start your settings</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">You do not need the biggest lens. You need one you can lift quickly, before the moment goes.</p>
+      <LsTable
+        caption="Starting points for common moments on safari"
+        head={['The moment', 'Lens', 'Start here']}
+        rows={[
+          ['A tiger walking towards you', '100–400 or 150–600 mm', '1/1000 second, auto ISO, focus on the near eye'],
+          ['An animal resting in shade', '100–400 or 150–600 mm', '1/250 second or slower on a bean bag, lens wide open'],
+          ['A bird taking off', '400 mm or longer', '1/2000 second or faster, continuous focus'],
+          ['The forest and the light', '24–70 mm', 'f/8, and expose for the brightest part of the sky'],
+          ['Harsh sun in April and May', 'Any', 'Protect the highlights, and look for shade or silhouettes'],
+        ]}
+      />
+      <div class="ls-prose">
+        <h3>In the jeep with you</h3>
+        <p>Bring a bean bag, two or three batteries, spare cards, a blower and a cloth to keep the dust off. Two bodies save you from changing lenses on a dusty track. Leave the tripod at home. Our <a href="/blogs/wildlife-photography-safari-guide/">field guide to photography on safari</a> goes further.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="rules" aria-labelledby="rules-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="rules-title">The rules that keep the forest wild</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">A relaxed animal makes the better picture. We follow these on every drive, and we will never ask a driver to push.</p>
+      <div class="lx-care">
+        <div>
+          <h3>Around animals</h3>
+          <ul>
+            <li>Tadoba asks vehicles to stay at least 20 metres from any animal.</li>
+            <li>A jeep may spend up to 15 minutes at one sighting there.</li>
+            <li>We never block a path, call out or bait for a pose.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Your equipment</h3>
+          <ul>
+            <li>Cameras are welcome. Phones, drones and flash are not.</li>
+            <li>The Supreme Court ruled against phones in core tourism zones on 17 November 2025.</li>
+            <li>Night safaris in tiger reserves stopped with the same ruling.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Professional filming</h3>
+          <ul>
+            <li>Commercial work needs written permission from the Field Director.</li>
+            <li>Pench charges most applicants ₹40,000 a day for each camera operator in the first week.</li>
+            <li>Tell us early, because approval takes time.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="booking" aria-labelledby="booking-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="booking-title">How your photography tour comes together</h2></header>
+      <div class="ls-inex-grid">
+        <article class="ls-inex-card is-in"><h3>Included</h3><ul class="ls-inex-list">
+          <li>A route planned personally around the pictures you want.</li>
+          <li>A private jeep for your party on every drive.</li>
+          <li>Your own naturalist, with time to review your frames between drives.</li>
+          <li>Permits, park entry and the forest guide.</li>
+          <li>Your lodge with all meals, and private transfers.</li>
+          <li>24/7 support, before and during the trip.</li>
+        </ul></article>
+        <article class="ls-inex-card is-ex"><h3>Not included</h3><ul class="ls-inex-list">
+          <li>Flights, visas and travel insurance.</li>
+          <li>Full-day and filming permits, unless your quote lists them.</li>
+          <li>Camera equipment and its insurance.</li>
+          <li>Alcohol, laundry and tips.</li>
+        </ul></article>
+      </div>
+      <div class="ls-book-grid">
+        <article class="ls-book-col">
+          <h3>From first message to first frame</h3>
+          <ol class="ls-book-steps">
+            <li><h4>Tell us the picture</h4><p>The animal, the mood, your dates and the camera you use.</p></li>
+            <li><h4>We design the trip around it</h4><p>You get a personal plan and a written quote that names every lodge, gate and drive.</p></li>
+            <li><h4>Pay the advance</h4><p>Regular permits open 120 days ahead. We ask for yours as soon as they do.</p></li>
+            <li><h4>Pack your bag and come</h4><p>We send you a short kit list for your forest and your month.</p></li>
+          </ol>
+        </article>
+        <article class="ls-book-col">
+          <h3>If you cancel</h3>
+          <table class="ls-book-table">
+            <caption>Refund by the notice we receive in writing</caption>
+            <thead><tr><th scope="col">Notice before departure</th><th scope="col">Refund</th></tr></thead>
+            <tbody>{refundBands.map(([band, refund]) => <tr><th scope="row">{band}</th><td>{refund}</td></tr>)}</tbody>
+          </table>
+          <p>Full-day permits are never refunded by the reserve. Everything else is in our <a href="/terms/">booking terms</a>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</LuxuryLayout>

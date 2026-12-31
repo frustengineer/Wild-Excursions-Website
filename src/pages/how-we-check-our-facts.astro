@@ -1,0 +1,82 @@
+---
+/** Editorial policy, linked from articles and the footer. */
+import LuxuryLayout from '../layouts/LuxuryLayout.astro';
+import jeep from '../../home_images/wild-excursions-jeep-safari.webp';
+import tigers from '../../home_images/bengal-tiger-wildlife-36.webp';
+import leopard from '../../home_images/indian-leopard-wildlife-04.webp';
+import gatePhoto from '../assets/guests/guests-moharli-gate-tadoba.webp';
+
+const faqs = [
+  { question: 'Who writes the articles on this website?', answer: 'The Wild Excursions team. The name on each article is the person responsible for it, and it links to their profile on our team page.' },
+  { question: 'Where do your park timings and fees come from?', answer: 'From the forest department or the reserve’s own website whenever it publishes them. Rules change during the season, so we confirm them again before you pay for a trip.' },
+  { question: 'What do you do when two sources disagree?', answer: 'We say so, or we leave the number out. For example, we do not publish distances or animal counts that we cannot confirm.' },
+  { question: 'I found a mistake. What should I do?', answer: 'Please write to info@wildexcursions.in with the page and the correct information. We check it and correct the page.' },
+];
+---
+
+<LuxuryLayout
+  title="How We Check Our Facts: Our Editorial Policy"
+  description="How Wild Excursions writes its safari guides: official forest sources first, two sources for important facts, no sighting guarantees, and how to report a mistake."
+  path="/how-we-check-our-facts/"
+  breadcrumb="How We Check Our Facts"
+  pageType="WebPage"
+  h1="How We Check Our Facts"
+  subtitle="A wrong gate can cost you a safari. So we look twice"
+  hero={jeep}
+  strip={[
+    { photo: jeep, alt: 'Guest and naturalist looking for birds from a Wild Excursions jeep' },
+    { photo: tigers, alt: 'Two tigers walking side by side across a forest track' },
+    { photo: gatePhoto, alt: 'Guests in front of the Moharli gate of Tadoba Andhari Tiger Reserve', position: 'centre' },
+    { photo: leopard, alt: 'A leopard resting on the branch of a large tree' },
+  ]}
+  overviewTitle="You plan real days with our words"
+  lede={[
+    'Someone reads one of our pages, books a train, and stands at a gate at five in the morning. If we were careless, that person pays for it. We keep this in mind when we write.',
+    'Our rule is simple. For timings, fees, closed days and permits we go to the forest department or the reserve first. For important facts we look for a second source. When we cannot confirm something, we leave it out or say that we are not sure.',
+  ]}
+  points={[
+    { lead: 'Official sources first.', text: 'Forest departments, tiger reserves, court orders and national counts.' },
+    { lead: 'Links you can follow.', text: 'Our newer guides list their sources at the end, so you can check us.' },
+    { lead: 'No sighting percentages.', text: 'Nobody can measure your chance of a tiger honestly, so we do not print one.' },
+  ]}
+  facts={[
+    ['Written by', '<a href="/our-team/">Our team</a>'],
+    ['First source', 'Forest departments and reserves'],
+    ['Report a mistake', '<a href="mailto:info@wildexcursions.in">info@wildexcursions.in</a>'],
+  ]}
+  primary={{ label: 'Report a mistake', href: 'mailto:info@wildexcursions.in?subject=Correction' }}
+  secondary={{ label: 'Meet the team', href: '/our-team/' }}
+  toc={[
+    { id: 'method', label: 'How we work' },
+    { id: 'limits', label: 'What we leave out' },
+    { id: 'faq', label: 'Questions' },
+  ]}
+  faqTitle="Questions about our writing"
+  faqs={faqs}
+  schema={[]}
+>
+  <section class="ls-section ls-inex" id="method" aria-labelledby="method-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="method-title">How a page is made</h2></header>
+      <div class="lx-care">
+        <div><h3>Facts</h3><ul><li>We start with the official website of the reserve or the forest department.</li><li>Tiger numbers come from national counts and say which year.</li><li>Rules carry the date on which we checked them.</li></ul></div>
+        <div><h3>Photographs</h3><ul><li>Many pictures are our own, or come from photographers who gave us permission.</li><li>Others come from free libraries, with the name and licence shown where it is needed.</li><li>A tiger photo on a park page may come from another forest. If you want to know where, ask us.</li></ul></div>
+        <div><h3>Corrections</h3><ul><li>Parks change zones, timings and prices every season.</li><li>When we learn of a change, we correct the page.</li><li>Before you pay, we confirm your own dates again.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="limits" aria-labelledby="limits-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="limits-title">What we leave out, and why</h2></header>
+      <div class="ls-prose">
+        <h3>Where a living tiger is</h3>
+        <p>On our <a href="/tigers-of-india/">Tigers of India</a> pages we do not name the exact area of a living tiger. It helps the wrong people more than it helps you.</p>
+        <h3>Promises</h3>
+        <p>We do not write that a park will show you a tiger. We tell you which season, gate and number of drives make sense, and why.</p>
+        <h3>Our own interest</h3>
+        <p>We sell safaris, and you should know that when you read us. We still name closed days, hot months and quiet parks, because a guest who was told the truth comes back.</p>
+      </div>
+    </div>
+  </section>
+</LuxuryLayout>

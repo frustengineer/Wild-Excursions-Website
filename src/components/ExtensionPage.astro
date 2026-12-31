@@ -1,0 +1,118 @@
+---
+/** One safari extension tour, drawn from data/extensions.ts in the same layout as the luxury pages. */
+import LuxuryLayout from '../layouts/LuxuryLayout.astro';
+import LsDays from './LsDays.astro';
+import { extensionById, photoCredits } from '../data/extensions';
+
+interface Props { id: string }
+const tour = extensionById[Astro.props.id];
+const site = (href: string) => new URL(href, Astro.site).toString();
+const url = site(tour.href);
+const hub = '/safari-extension-tours/';
+const nights = tour.days - 1;
+const length = `${tour.days} days, ${nights} ${nights === 1 ? 'night' : 'nights'}`;
+const related = tour.related.map((id) => extensionById[id]);
+
+/** Names in "goes well with" that have a page of their own; the page's own name is never linked. */
+const pages: Record<string, string> = {
+  Tadoba: '/tours/tadoba/', Pench: '/tours/pench/', Kanha: '/tours/kanha/', Bandhavgarh: '/tours/bandhavgarh/', Panna: '/tours/panna/',
+  Ranthambore: extensionById.ranthambore.href, Corbett: extensionById.corbett.href, Bharatpur: extensionById.bharatpur.href, Agra: extensionById.agra.href,
+  'Golden Triangle': extensionById['golden-triangle'].href, Khajuraho: extensionById.khajuraho.href, Kaziranga: extensionById.kaziranga.href,
+  Hollongapar: extensionById.gibbon.href, Majuli: extensionById.majuli.href,
+};
+const pairs = tour.pairs.split(', ').map((name) => (pages[name] ? `<a href="${pages[name]}">${name}</a>` : name)).join(', ');
+
+const shots = [...tour.strip, tour.planPhoto];
+const credits = photoCredits([...shots, ...related.map((item) => item.strip[0])]);
+
+const schema = [{
+  '@type': 'TouristTrip', '@id': `${url}#trip`, name: tour.h1, description: tour.description, url,
+  itinerary: { '@type': 'ItemList', numberOfItems: tour.plan.length, itemListElement: tour.plan.map((day, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'TouristDestination', name: `Day ${day.n}: ${day.title}`, description: day.text } })) },
+  provider: { '@id': `${site('/')}#organization` },
+}];
+---
+
+<LuxuryLayout
+  title={tour.title}
+  description={tour.description}
+  path={tour.href}
+  breadcrumb={tour.name}
+  h1={tour.h1}
+  hero={tour.strip[0].photo}
+  subtitle={tour.subtitle}
+  strip={tour.strip}
+  overviewTitle={tour.overviewTitle}
+  lede={tour.lede}
+  points={tour.points}
+  facts={[['Length', length], ['Start and finish', tour.route], ['Best months', tour.months], ...tour.facts, ['Goes well with', pairs], ['Price', 'Personal quote for your dates']]}
+  secondary={{ label: 'See the day plan', href: '#itinerary' }}
+  toc={[
+    { id: 'itinerary', label: 'Day by day' },
+    { id: 'places', label: 'What you will see' },
+    { id: 'planning', label: 'Good to know' },
+    { id: 'included', label: 'What is included' },
+    { id: 'more-tours', label: 'More extensions' },
+    { id: 'faq', label: 'Questions' },
+  ]}
+  more={related.map((item) => ({ name: item.name, meta: `${item.days} days · ${item.route}`, text: item.subtitle, href: item.href, cta: 'View the full plan', photo: item.strip[0].photo, alt: item.strip[0].alt }))}
+  moreTitle="Still have a few days?"
+  moreIntro={`These join up well with this trip. You can also <a href="${hub}#compare">compare all 17 extensions</a>.`}
+  faqTitle="Your questions, answered"
+  faqs={tour.faqs}
+  sources={tour.sources}
+  sourcesNote={`Distances, seasons and rules were checked in December 2026. We confirm them again before you pay.${credits ? ` Photo credits, all cropped: ${credits}.` : ''}`}
+  askTitle="Shall we add it to your safari?"
+  crmSource={tour.h1}
+  interest={`${tour.h1}, ${length}`}
+  parks={['Tadoba', 'Pench', 'Kanha', 'Bandhavgarh', 'Panna', 'Satpura', 'Nagzira', 'Ranthambore', 'Jim Corbett', 'Kaziranga', 'Gir']}
+  schema={schema}
+>
+  <section class="ls-section ls-inex" id="itinerary" aria-labelledby="itinerary-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="itinerary-title">Your {tour.days} days, one by one</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">This is where we start. Add a night, slow a day down or change the order, and we write it again for you.</p>
+      <LsDays legs={[{ park: tour.name, days: tour.plan }]} photos={[tour.planPhoto]} />
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="places" aria-labelledby="places-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="places-title">{tour.placesTitle}</h2></header>
+      <div class="lx-care">
+        {tour.places.map(([name, text]) => <div><h3>{name}</h3><p>{text}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="planning" aria-labelledby="planning-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="planning-title">Good to know before you go</h2></header>
+      <div class="lx-care">
+        <div><h3>Getting there</h3><ul>{tour.reach.map((text) => <li set:html={text} />)}</ul></div>
+        <div><h3>When to come</h3><ul>{tour.when.map((text) => <li>{text}</li>)}</ul></div>
+        <div><h3>Small things that help</h3><ul>{tour.know.map((text) => <li>{text}</li>)}</ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="included" aria-labelledby="included-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="included-title">What we arrange for you</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Everything is private, planned around you, and joined to your safari in one written quote.</p>
+      <div class="ls-inex-grid">
+        <article class="ls-inex-card is-in"><h3>Included</h3><ul class="ls-inex-list">
+          {tour.included.map((text) => <li>{text}</li>)}
+          <li>Your own air-conditioned car and driver for the transfers.</li>
+          <li>24/7 support from our team, before and during the trip.</li>
+        </ul></article>
+        <article class="ls-inex-card is-ex"><h3>Not included</h3><ul class="ls-inex-list">
+          <li>Flights and train tickets, unless your quote names them.</li>
+          <li>Visas and travel insurance.</li>
+          <li>Meals your quote does not name, drinks and laundry.</li>
+          <li>Camera fees and tips.</li>
+        </ul></article>
+      </div>
+      <p class="ls-parks-foot ls-inex-foot">See the <a href={`${hub}#booking`}>booking steps and refund table</a>, or read our <a href="/terms/">booking terms</a>.</p>
+    </div>
+  </section>
+</LuxuryLayout>

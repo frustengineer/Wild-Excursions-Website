@@ -31,16 +31,14 @@
  */
 import Layout from '../../layouts/TadobaGuideLayout.astro';
 import { bufferFees, coreFees, fullDayFees, inr, reserveFacts } from '../../data/tadobaOfficial';
-import { tours } from '../../data/tours';
 import hero from '../../../home_images/bengal-tiger-wildlife-22.webp';
-import tLodge from '../../../meta_ads/pench/luxury/image/pench-jungle-camp-turia-pench-32.webp';
+import tNaturalist from '../../../meta_ads/activity/TJC -42.webp';
 import tGypsy from '../../../tour_images/forest-safari-road-tour.webp';
 import tTigerWater from '../../../home_images/bengal-tiger-wildlife-26.webp';
 import tTigerOpen from '../../../home_images/bengal-tiger-wildlife-17.webp';
 
 const path = '/tiger-safari-tours/tadoba-luxury-safari/';
 
-const grand = tours.find((t) => t.slug === 'tadoba-grand-safari');
 const coreLow = inr(Math.min(...coreFees.map((f) => f.total)));
 const coreHigh = inr(Math.max(...coreFees.map((f) => f.total)));
 const bufferLow = inr(Math.min(...bufferFees.map((f) => f.total)));
@@ -71,11 +69,11 @@ const extraSchema = [
 const faqs = [
   {
     question: 'What makes this a luxury Tadoba safari rather than a standard one?',
-    answer: 'Four things, and only one of them is the hotel. A private Gypsy on every drive rather than a shared seat, so nobody else decides when you leave a sighting. A Wild Excursions naturalist travelling with you in addition to the compulsory forest guide. A lodge chosen for its distance to your permit gate rather than its rate. And permits booked at the moment the window opens rather than whatever is left.',
+    answer: 'Four things, and only one of them is the hotel. A private Gypsy on every drive rather than a shared seat, so nobody else decides when you leave a sighting. A Wild Excursions naturalist travelling with you in addition to the compulsory forest guide. A private villa in a five-star Taj resort. And permits booked at the moment the window opens rather than whatever is left.',
   },
   {
     question: 'How much does a luxury Tadoba safari cost?',
-    answer: `It is quoted per trip rather than sold at a fixed rate, because the lodge tier and the mix of core, buffer and full-day drives move the number substantially. For reference, the permit side alone is published by the reserve: a core Gypsy runs ${coreLow} to ${coreHigh} depending on how far ahead you book and whether it is a weekend, a buffer Gypsy ${bufferLow} to ${bufferHigh}, and a full-day drive ${fullDayIndian} for Indian visitors. Those are per vehicle for up to six guests, before the lodge, the naturalist and transfers. Share your dates and we will send an itemised quote.`,
+    answer: `It is quoted per trip rather than sold at a fixed rate, because the season and the mix of core, buffer and full-day drives move the number substantially. For reference, the permit side alone is published by the reserve: a core Gypsy runs ${coreLow} to ${coreHigh} depending on how far ahead you book and whether it is a weekend, a buffer Gypsy ${bufferLow} to ${bufferHigh}, and a full-day drive ${fullDayIndian} for Indian visitors. Those are per vehicle for up to six guests, before the lodge, the naturalist and transfers. Share your dates and we will send an itemised quote.`,
   },
   {
     question: 'Is a tiger sighting guaranteed?',
@@ -87,11 +85,11 @@ const faqs = [
   },
   {
     question: 'Which lodge will I stay in?',
-    answer: 'We use the luxury lodges on the Kolara side, where the gate is closest to Nagpur: Svasara Jungle Lodge, roughly 300 m from Kolara gate; The Bamboo Forest Safari Lodge on Lake Masal, about 6 km before the gate; and WelcomHeritage Tadoba Vanya Villas Resort & Spa on the Kolara gate road. Mahua Tola and Trees N Tigers are the other two we book. Which one depends on your dates and availability, and we name it in the quote rather than after you have paid.',
+    answer: 'Taj Tadoba Resort & Spa, the five-star resort beside the reserve. It opened in August 2026 with 35 private villas and a spa on 17 acres. We book your villa when you confirm, and your quote names it.',
   },
   {
-    question: 'Why does the gate matter when choosing a lodge?',
-    answer: 'Because the permit names a gate and a reporting time, and Tadoba is large enough that the wrong side of it costs you sleep every morning. A lodge marketed as "near Tadoba" can be well over an hour from the gate on your permit. We fix the gate first, then the stay — never the other way round.',
+    question: 'What support do we get before and during the trip?',
+    answer: 'Our team is on call 24 hours a day by phone and WhatsApp, from planning until you fly home. Your naturalist is with you on every drive and runs short sessions at the lodge in between. Your permits, room requests and any changes are handled first.',
   },
   {
     question: 'Is a full-day safari worth adding?',
@@ -106,8 +104,8 @@ const faqs = [
     answer: 'No. Tadoba’s conduct rules bar phone use on a drive, with a penalty of up to ₹5,000 for banned electronics, and the Supreme Court’s 17 November 2025 judgment separately prohibits phones in the tourism zones of core habitat. Bring a dedicated camera. Night safaris are banned in tiger reserves by the same judgment, so no operator can legally sell you one here.',
   },
   {
-    question: 'Can you customise the trip?',
-    answer: 'Yes — that is the normal case rather than the exception. Three-night and five-night versions, a different lodge tier, extra drives, a full-day safari, a photography-led pace, or Pench, Kanha and Bandhavgarh added on. Tell us what the trip is for and we will build it around that.',
+    question: 'Is the trip personalised?',
+    answer: 'Yes, all of it. The safaris, the jeep, the transfers, the meals and the pace are arranged around you. That can mean three or five nights, extra drives, a full-day safari, a photography-led pace, or Pench, Kanha and Bandhavgarh added on. Tell us what the trip is for and we will build it around that.',
   },
   {
     question: 'Do you book the permits, or do I?',
@@ -121,7 +119,7 @@ const faqs = [
   parkFullName="Tadoba-Andhari Tiger Reserve"
   parkState="Maharashtra"
   title="Tadoba Luxury Safari Package: 4 Nights, Private Gypsy"
-  description="An all-inclusive luxury Tadoba safari: 4 nights in a top lodge, 6 private core and buffer safaris, a naturalist with you and Nagpur transfers. Request a quote."
+  description="An all-inclusive luxury Tadoba safari: 4 five-star nights, 6 private core and buffer safaris, a naturalist with you and Nagpur transfers. Request a quote."
   h1="Tadoba Luxury Safari: 4 Nights, All Inclusive"
   eyebrow="Private luxury tiger safari"
   canonicalPath={path}
@@ -132,12 +130,12 @@ const faqs = [
   ]}
   hero={[
     { src: hero, alt: 'A large male Bengal tiger walking a forest road in Tadoba' },
-    { src: tLodge, alt: 'Luxury safari lodge suite', caption: 'The lodge' },
+    { src: tNaturalist, alt: 'A naturalist and guests watching birds with binoculars and a camera', caption: 'Your naturalist' },
     { src: tGypsy, alt: 'Open Gypsy on a forest track', caption: 'Private Gypsy' },
     { src: tTigerWater, alt: 'Tiger cooling in water', caption: 'Summer at the water' },
     { src: tTigerOpen, alt: 'Tiger in open grassland', caption: 'Open sightlines' },
   ]}
-  quickAnswer={`A <strong>4-night, 5-day private luxury safari</strong> in Tadoba-Andhari Tiger Reserve: a <strong>top lodge on the Kolara side</strong>, <strong>six private Gypsy drives</strong> across core and buffer zones, a <strong>Wild Excursions naturalist travelling with you</strong> alongside the forest guide, and <strong>private Nagpur transfers</strong> both ways. Group size is <strong>1–6 guests, always private</strong> — no shared seats and nobody else deciding when you leave a sighting. Tadoba holds <strong>${reserveFacts.tigers.split(',')[0]}</strong> and its open, dry terrain gives longer sightlines than the sal forests of Central India, which is why it is the most reliable reserve in the country for a first tiger. The trip is <strong>quoted per booking</strong> rather than sold at a fixed rate. <a href="#plan">Request a quote</a> · <a href="/best-resorts-in-tadoba/#luxury">See the lodges</a>`}
+  quickAnswer={`A <strong>4-night, 5-day private luxury safari</strong> in Tadoba-Andhari Tiger Reserve: <strong>five-star stays at Taj Tadoba Resort &amp; Spa</strong>, <strong>six private Gypsy drives</strong> across core and buffer zones, a <strong>Wild Excursions naturalist travelling with you</strong> alongside the forest guide, and <strong>private Nagpur transfers</strong> both ways. Group size is <strong>1–6 guests, always private</strong> — no shared seats and nobody else deciding when you leave a sighting. Tadoba holds <strong>${reserveFacts.tigers.split(',')[0]}</strong> and its open, dry terrain gives longer sightlines than the sal forests of Central India, which is why it is the most reliable reserve in the country for a first tiger. The trip is <strong>quoted per booking</strong> rather than sold at a fixed rate. <a href="#plan">Request a quote</a> · <a href="#lodges">See the lodge</a>`}
   facts={[
     { label: 'Duration', value: '4 nights / 5 days' },
     { label: 'Safaris', value: '6 private Gypsy drives' },
@@ -148,7 +146,7 @@ const faqs = [
   toc={[
     { id: 'what-makes-it-luxury', label: 'What makes it luxury' },
     { id: 'itinerary', label: 'The itinerary' },
-    { id: 'lodges', label: 'The lodges we use' },
+    { id: 'lodges', label: 'Your five-star lodge' },
     { id: 'cost', label: 'What it costs' },
     { id: 'included', label: "What's included" },
     { id: 'sightings', label: 'What we promise' },
@@ -158,7 +156,7 @@ const faqs = [
   ]}
   faqs={faqs}
   related={[
-    { href: '/best-resorts-in-tadoba/#luxury', label: 'Best Luxury Resorts in Tadoba', blurb: 'Every luxury lodge, rated and compared.' },
+    { href: '/luxury-tiger-safaris/', label: 'Luxury Tiger Safaris in India', blurb: 'Every luxury trip, lodge and cost compared.' },
     { href: '/tours/tadoba/', label: 'All Tadoba Packages', blurb: 'Shorter and standard-tier itineraries.' },
     { href: '/tours/tadoba-pench-tiger-safari/', label: 'Tadoba + Pench', blurb: 'Add the black panther forest, 5 hours away.' },
     { href: '/best-safari-zone-in-tadoba/', label: 'Best Safari Zone in Tadoba', blurb: 'Which zone to ask for on your permit.' },
@@ -179,9 +177,9 @@ const faqs = [
   <section class="tg-section" id="what-makes-it-luxury">
     <h2>What makes this a luxury safari</h2>
     <p>
-      Most “luxury safari” pages mean one thing by it: a nicer hotel. The hotel is the
-      least important of the four things that actually change your days in Tadoba, and
-      three of the four happen before you arrive.
+      Most “luxury safari” pages mean one thing by it: a nicer hotel. You get
+      the five-star villa here too, but the hotel is only one part of it. The whole trip is planned
+      personally for you, and our team is on call day and night, before and during your stay.
     </p>
     <div class="tg-table-wrap">
       <table class="tg-table">
@@ -191,7 +189,7 @@ const faqs = [
           <tr><td><strong>Leaving a sighting</strong></td><td>When the group or the schedule says</td><td>When you have the photograph you came for</td></tr>
           <tr><td><strong>Who is with you</strong></td><td>The compulsory forest guide</td><td>The forest guide plus our own naturalist, all four days</td></tr>
           <tr><td><strong>The permits</strong></td><td>Whatever is still available</td><td>Booked the moment the 120-day window opens</td></tr>
-          <tr><td><strong>The lodge</strong></td><td>Chosen on rate</td><td>Chosen on drive time to the gate on your permit</td></tr>
+          <tr><td><strong>The lodge</strong></td><td>Chosen on rate</td><td>A five-star Taj villa for all four nights</td></tr>
           <tr><td><strong>Who you deal with</strong></td><td>A booking desk</td><td>One person, from the Nagpur pickup to the drop-off</td></tr>
         </tbody>
       </table>
@@ -214,8 +212,8 @@ const faqs = [
     </p>
     <ol class="tls-days">
       <li>
-        <b>Day 1 — Nagpur to Tadoba.</b> Private transfer to the lodge, about 2 to 2.5 hours
-        to the Kolara side. Lunch, then your first drive in a buffer zone in the afternoon.
+        <b>Day 1 — Nagpur to Tadoba.</b> Private transfer to the lodge, about 2 to 3 hours
+        by road. Lunch, then your first drive in a buffer zone in the afternoon.
         Evening briefing with your naturalist: what is being seen, where, and the plan for
         the morning.
       </li>
@@ -248,29 +246,17 @@ const faqs = [
   </section>
 
   <section class="tg-section" id="lodges">
-    <h2>The lodges we use</h2>
+    <h2>Your five-star lodge</h2>
     <p>
-      All on the <strong>Kolara side</strong>, the northern approach, which is the closest of
-      Tadoba’s gates to Nagpur at about 110 km. That saves roughly an hour each way against
-      the Moharli side and matters more than it sounds when the reporting time is before dawn.
+      You stay at <strong>Taj Tadoba Resort &amp; Spa</strong>, the five-star resort close to
+      the main safari gates. It opened in August 2026 with 35 private villas and a spa, spread
+      over 17 acres. All four nights are in the same villa, so you unpack once.
     </p>
-    <div class="tg-table-wrap">
-      <table class="tg-table">
-        <thead><tr><th>Lodge</th><th>Where</th><th>Why we use it</th></tr></thead>
-        <tbody>
-          <tr><td><strong>Svasara Jungle Lodge</strong></td><td>About 300 m from Kolara gate</td><td>The shortest pre-dawn transfer of any Tadoba lodge</td></tr>
-          <tr><td><strong>The Bamboo Forest Safari Lodge</strong></td><td>Masal Tukum, on Lake Masal, about 6 km before the gate</td><td>The setting — lakeside, and quiet</td></tr>
-          <tr><td><strong><a href="/resorts/tadoba/welcome-heritage-tadoba-vanya-villas-resort-and-spa/">WelcomHeritage Tadoba Vanya Villas</a></strong></td><td>Chaiti Tukum, Kolara gate road</td><td>Spa and pool; the softest landing for a first safari</td></tr>
-          <tr><td><strong>Mahua Tola</strong></td><td>About 6 km from Kolara gate, on a seasonal river</td><td>Small, design-led, adults tend to prefer it</td></tr>
-          <tr><td><strong><a href="/resorts/tadoba/trees-n-tigers-resorts/">Trees N Tigers</a></strong></td><td>Manemohadi, Chimur side, about 15 minutes out</td><td>Good value at the top tier, strong food</td></tr>
-        </tbody>
-      </table>
-    </div>
     <p>
-      Which one you get depends on your dates and availability, and we <strong>name it in the
-      quote</strong> rather than after you have paid. If you have a preference, say so when you
-      enquire — on peak-season dates the lodge is often the harder booking, not the permit.
-      Full comparison: <a href="/best-resorts-in-tadoba/#luxury">best luxury resorts in Tadoba</a>.
+      Tell us how you like your room, what you eat and what you are celebrating, and we settle
+      it with the resort before you arrive. Forest lodges rarely hold a government star rating,
+      so we go by the hotel group. See the
+      <a href="/luxury-tiger-safaris/#lodges">five-star lodges we use at every reserve</a>.
     </p>
   </section>
 
@@ -278,7 +264,7 @@ const faqs = [
     <h2>What a luxury Tadoba safari actually costs</h2>
     <p>
       We quote this trip per booking rather than publishing a headline rate, because the
-      lodge tier and the mix of drives move the total far more than any “from” price would
+      season and the mix of drives move the total far more than any “from” price would
       suggest. What we can do is show you the part that is fixed and published, so you can
       see where the money goes.
     </p>
@@ -308,11 +294,8 @@ const faqs = [
     </p>
     <p>
       On top of the permits sit the lodge, the private Gypsy premium, our naturalist and the
-      Nagpur transfers. For a sense of scale at the standard tier, our
-      {grand ? <a href="/tours/tadoba/tadoba-grand-safari/">four-night Grand Safari</a> : 'four-night Grand Safari'}
-      runs eight drives from {grand ? inr(grand.price) : '₹45,500'} per person on twin sharing.
-      The luxury build costs more than that, and we will show you the difference line by line
-      rather than as a single number.
+      Nagpur transfers. Your quote
+      lists each of them line by line rather than as a single number.
     </p>
   </section>
 
@@ -320,7 +303,9 @@ const faqs = [
     <h2>What’s included</h2>
     <div class="tg-split">
       <ul class="tls-inc">
-        <li><b>4 nights</b> at a luxury lodge, all meals</li>
+        <li><b>4 nights</b> in a private villa at a five-star lodge, all meals</li>
+        <li><b>A plan made personally for you</b>: safaris, jeep, transfers, meals and pace</li>
+        <li><b>24/7 support</b> from our team, before and during the trip</li>
         <li><b>6 private Gypsy safaris</b> — permits, forest guide and driver</li>
         <li><b>A Wild Excursions naturalist</b> with you for the whole trip</li>
         <li><b>Private air-conditioned transfers</b> from and to Nagpur</li>
@@ -397,8 +382,8 @@ const faqs = [
         been photographed — see <a href="/blogs/black-panther-in-india/">black panthers in India</a>.
       </li>
       <li>
-        <b>Add Kanha or Bandhavgarh</b> for a 9–10 night Central India circuit, usually flying
-        out of Jabalpur rather than backtracking to Nagpur.
+        <b><a href="/tiger-safari-tours/luxury-central-india-safari/">Add Pench, Kanha and Bandhavgarh</a>.</b> Ten more nights
+        in luxury lodges, flying out of Jabalpur so you never backtrack to Nagpur.
       </li>
       <li>
         <b><a href="/tours/tadoba-tipeshwar-tiger-safari/">Add Tipeshwar</a>.</b> Only 24

@@ -552,3 +552,12 @@ export const circuitBySlug = (slug: string): Circuit => {
   if (!found) throw new Error(`No circuit with slug "${slug}"`);
   return found;
 };
+
+/** The company's standard cancellation policy, the same one every tour page carries. */
+export const refundBands = [
+  ['120 days or more before departure', '100% refund'],
+  ['60 to 120 days before departure', '75% refund'],
+  ['45 to 60 days before departure', '50% refund'],
+  ['30 to 45 days before departure', '25% refund'],
+  ['Under 30 days, or no-show', 'No refund'],
+];

@@ -1,0 +1,149 @@
+---
+/** Payment, refund and permit safety. Terms match /terms/; registrations appear once filled in data/contact.ts. */
+import LuxuryLayout from '../layouts/LuxuryLayout.astro';
+import LsTable from '../components/LsTable.astro';
+import { refundBands } from '../data/circuitContent';
+import { registrations } from '../data/contact';
+import friendsPhoto from '../assets/guests/family-on-open-safari-jeep.webp';
+import gatePhoto from '../assets/guests/guests-moharli-gate-tadoba.webp';
+import stopPhoto from '../assets/guests/safari-breakfast-stop-tadoba.webp';
+import dogPhoto from '../assets/guests/guests-with-golden-retriever-safari-trip.webp';
+
+const confirmed = registrations.filter(({ value }) => value);
+const faqs = [
+  { question: 'Is Wild Excursions a real company?', answer: 'Yes. We have worked since 2022, with a main office at Shreeji Park, Ramdaspeth, Nagpur, and a second office on Bhiwapur Road, Umred. You can call us, visit us, and read reviews by named guests on Google.' },
+  { question: 'How much do I pay to confirm a booking?', answer: 'Half of the trip price confirms your booking. The other half is due at least 30 days before you travel.' },
+  { question: 'What happens if I cancel?', answer: 'You receive a refund that depends on how early you tell us by email, from 100% at 120 days or more, to nothing in the last 30 days. We can also move your trip to a later date with no change fee.' },
+  { question: 'How long does a refund take?', answer: 'Seven to eight working days after we approve it, to your bank account, less any bank charges.' },
+  { question: 'How do I know that my safari permit is real?', answer: 'Ask for a copy. It should show the reserve, gate, date, morning or afternoon drive, and the names of the travellers. Those names must match the original ID that you carry to the gate.' },
+  { question: 'Can you guarantee that I will see a tiger?', answer: 'No, and please be careful with anyone who does. We can give you the right gate, enough drives and good people. The rest belongs to the tiger.' },
+];
+---
+
+<LuxuryLayout
+  title="Book With Confidence: Safe Payments and Real Permits"
+  description="How to book a tiger safari safely with Wild Excursions: when you pay, how refunds work, how to check that a permit is real, and the warning signs of a scam."
+  path="/book-with-confidence/"
+  breadcrumb="Book With Confidence"
+  pageType="WebPage"
+  h1="Book With Confidence"
+  subtitle="Know who you are paying, and what for"
+  hero={friendsPhoto}
+  strip={[
+    { photo: friendsPhoto, alt: 'A family of guests standing on and around an open safari jeep', position: 'centre' },
+    { photo: gatePhoto, alt: 'Guests in front of the Moharli gate of Tadoba Andhari Tiger Reserve', position: 'centre' },
+    { photo: stopPhoto, alt: 'Guests sharing breakfast beside two safari jeeps under tall trees', position: 'centre' },
+    { photo: dogPhoto, alt: 'A group of guests with their golden retriever before the drive home', position: 'bottom' },
+  ]}
+  overviewTitle="You are trusting us with a holiday. We take that seriously"
+  lede={[
+    'You are about to send money to people you may never have met, for a forest you have not seen. It is right to ask questions. We would ask them too.',
+    'Booking with Wild Excursions works like this. You receive a written plan and price. You pay 50% to confirm, and the rest at least 30 days before you travel. If you cancel 120 days or more before departure, you get 100% back. You can ask for a copy of your safari permits at any time.',
+  ]}
+  points={[
+    { lead: 'Everything in writing.', text: 'What is included, what is not, and the total, before you pay anything.' },
+    { lead: 'Call before you pay.', text: 'Ring +91 77559 58493 and confirm the payment details with us in person.' },
+    { lead: 'Permits you can check.', text: 'They carry your names, and we show you how to read them.' },
+  ]}
+  facts={[
+    ['To confirm', '50% of the trip price'],
+    ['Balance', 'At least 30 days before travel'],
+    ['Full refund', '120 days or more before departure'],
+    ['Refund time', '7 to 8 working days once approved'],
+    ['Change of dates', 'No change fee, instead of a refund'],
+    ...confirmed.map(({ label, value }): [string, string] => [label, value]),
+  ]}
+  primary={{ label: 'Ask us anything', href: '#enquire' }}
+  secondary={{ label: 'Read the full terms', href: '/terms/' }}
+  toc={[
+    { id: 'steps', label: 'How booking works' },
+    { id: 'permits', label: 'Check a permit' },
+    { id: 'warning', label: 'Warning signs' },
+    { id: 'faq', label: 'Questions' },
+  ]}
+  faqTitle="Questions about booking safely"
+  faqs={faqs}
+  askTitle="Ask us before you decide"
+  crmSource="Book With Confidence"
+  interest="General enquiry"
+  sources={[
+    { label: 'Tadoba Andhari Tiger Reserve: official booking site', href: 'https://mytadoba.mahaforest.gov.in/' },
+    { label: 'Madhya Pradesh Forest Department: safari booking', href: 'https://forest.mponline.gov.in/' },
+    { label: 'Corbett Tiger Reserve: official site', href: 'https://www.corbettgov.org/' },
+    { label: 'Gujarat Forest Department: Gir', href: 'https://girlion.gujarat.gov.in/AboutGir.aspx' },
+  ]}
+  sourcesNote="These are the government sites that issue or explain safari permits. Our payment and refund rules are the same as in our <a href='/terms/'>booking terms</a>, which apply to every trip."
+  schema={[]}
+>
+  <section class="ls-section ls-book" id="steps" aria-labelledby="steps-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="steps-title">How a booking works</h2></header>
+      <div class="ls-book-grid">
+        <article class="ls-book-col">
+          <h3>From first call to first safari</h3>
+          <ol class="ls-book-steps">
+            <li><h4>We talk</h4><p>You tell us your dates and what you hope for. This costs nothing.</p></li>
+            <li><h4>You get a written plan</h4><p>Days, gates, stay, transfers, what is included and one total.</p></li>
+            <li><h4>You pay half</h4><p>Only when you are happy. Then we book your permits and rooms.</p></li>
+            <li><h4>You pay the balance</h4><p>At least 30 days before you travel. After that, you pack.</p></li>
+          </ol>
+        </article>
+        <article class="ls-book-col">
+          <h3>If your plans change</h3>
+          <table class="ls-book-table">
+            <caption>Refund by the notice we receive by email</caption>
+            <thead><tr><th scope="col">Notice before departure</th><th scope="col">Refund</th></tr></thead>
+            <tbody>{refundBands.map(([band, refund]) => <tr><th scope="row">{band}</th><td>{refund}</td></tr>)}</tbody>
+          </table>
+          <p>You can also move your trip to another date instead, with no change fee.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="permits" aria-labelledby="permits-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="permits-title">How to check a safari permit</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Every legal safari in India needs a permit from the forest department. These are the official places they come from.</p>
+      <LsTable
+        caption="Official safari permit websites"
+        head={['Reserve', 'Official website', 'Run by']}
+        rows={[
+          ['Tadoba', '<a href="https://mytadoba.mahaforest.gov.in/" rel="noopener" target="_blank">mytadoba.mahaforest.gov.in</a>', 'Maharashtra Forest Department'],
+          ['Pench, Kanha, Bandhavgarh, Panna, Satpura', '<a href="https://forest.mponline.gov.in/" rel="noopener" target="_blank">forest.mponline.gov.in</a>', 'Madhya Pradesh Forest Department'],
+          ['Jim Corbett', '<a href="https://www.corbettgov.org/" rel="noopener" target="_blank">corbettgov.org</a>', 'Corbett Tiger Reserve'],
+          ['Gir', '<a href="https://girlion.gujarat.gov.in/AboutGir.aspx" rel="noopener" target="_blank">girlion.gujarat.gov.in</a>', 'Gujarat Forest Department'],
+        ]}
+      />
+      <div class="lx-care">
+        <div><h3>Read the details</h3><ul><li>The reserve and the gate.</li><li>The date, and morning or afternoon.</li><li>Core or buffer zone.</li></ul></div>
+        <div><h3>Check the names</h3><ul><li>Every traveller should be listed.</li><li>The names must match your ID.</li><li>Carry the original ID to the gate, not a photo of it.</li></ul></div>
+        <div><h3>Ask if unsure</h3><ul><li>Ask us to go through it with you, line by line.</li><li>Compare it with your written plan. Gate, date and drive should be the same.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="warning" aria-labelledby="warning-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="warning-title">Good signs and warning signs</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Use this list with any safari company, including ours.</p>
+      <div class="ls-inex-grid">
+        <article class="ls-inex-card is-in"><h3>Good signs</h3><ul class="ls-inex-list">
+          <li>An office address and a phone that someone answers.</li>
+          <li>A written quote that names the gate and the zone.</li>
+          <li>Reviews by named guests, over several years.</li>
+          <li>They ask for your ID details, because permits need them.</li>
+          <li>They tell you what can go wrong.</li>
+        </ul></article>
+        <article class="ls-inex-card is-ex"><h3>Warning signs</h3><ul class="ls-inex-list">
+          <li>A promised tiger, or “100% sighting”.</li>
+          <li>Night safaris in a tiger reserve. They are banned.</li>
+          <li>Pressure to pay everything today.</li>
+          <li>A price far below everyone else’s.</li>
+          <li>New bank details sent by message at the last minute.</li>
+        </ul></article>
+      </div>
+      <p class="ls-parks-foot ls-inex-foot">Has someone used our name and it feels wrong? Call <a href="tel:+917755958493">+91 77559 58493</a> before you pay.</p>
+    </div>
+  </section>
+</LuxuryLayout>

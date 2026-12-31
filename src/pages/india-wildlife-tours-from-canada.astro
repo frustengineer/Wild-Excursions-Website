@@ -3,11 +3,11 @@ import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import { COUNTRY_CODES } from '../data/countryCodes';
 import heroImage from '../../home_images/bengal-tiger-wildlife-30.webp';
-import authorImage from '../../hardik.webp';
+import authorImage from '../assets/team/hardik-patel-founder-wild-excursions.webp';
 
 const pageUrl = new URL('/india-wildlife-tours-from-canada/', Astro.site).toString();
 const orgId = new URL('/#organization', Astro.site).toString();
-const authorId = new URL('/about/#hardik-patel', Astro.site).toString();
+const authorId = new URL('/our-team/#hardik-patel', Astro.site).toString();
 
 const published = '2026-09-08';
 const modified = '2026-10-15';
@@ -371,7 +371,7 @@ const schemaGraph = {
 
         <section id="trust" aria-labelledby="trust-title">
           <h2 id="trust-title">Reviews and track record</h2>
-          <p>Wild Excursions holds a <strong>4.9-star</strong> guest rating across 1,000+ verified reviews, and is listed on <a href="https://www.tripadvisor.in/Attraction_Review-g662323-d27514308-Reviews-Wild_Excursions-Nagpur_Nagpur_District_Maharashtra.html" rel="nofollow noopener" target="_blank">Tripadvisor</a>. You can read guest experiences on our <a href="/about/">about page</a> and on individual tour pages.</p>
+          <p>Wild Excursions holds a <strong>4.9-star</strong> rating on Google, with 1,000+ guest reviews collected across platforms and in person, and is listed on <a href="https://www.tripadvisor.in/Attraction_Review-g662323-d27514308-Reviews-Wild_Excursions-Nagpur_Nagpur_District_Maharashtra.html" rel="nofollow noopener" target="_blank">Tripadvisor</a>. You can read guest experiences on our <a href="/about/">about page</a> and on individual tour pages.</p>
           <div class="note"><strong>Canadian guests:</strong> if you have travelled with us from Canada and would let us feature a short quote here, please tell your trip planner — we would like this section to speak directly to travellers from home.</div>
         </section>
 
@@ -392,7 +392,7 @@ const schemaGraph = {
           <div class="author-card">
             <img class="author-photo" src={authorImage.src} width="86" height="86" loading="lazy" decoding="async" alt="Hardik Patel, Founder of Wild Excursions" />
             <div>
-              <strong><a href="/about/">Hardik Patel</a> · Founder &amp; Safari Route Planner</strong>
+              <strong><a href="/our-team/#hardik-patel">Hardik Patel</a> · Founder &amp; Safari Route Planner</strong>
               <p>Hardik founded Wild Excursions in 2022 and coordinates permits, gates, stays, safari vehicles and road transfers for Indian wildlife journeys, including private trips for international travellers across central India. This guide was written for Canadian travellers and last updated on 8 September 2026.</p>
             </div>
           </div>

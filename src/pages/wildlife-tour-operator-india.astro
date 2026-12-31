@@ -1,463 +1,476 @@
 ---
-import { Image } from 'astro:assets';
-import Layout from '../layouts/Layout.astro';
-import FaqAccordion from '../components/FaqAccordion.astro';
-import heroImage from '../../bengal-tiger-under-tree-01.webp';
+/**
+ * Targets "best wildlife tour operator in India", plus "company", Tadoba, city and animal searches.
+ * The buyer's guide is /top-wildlife-tour-operators-india/; keep "how to choose" advice there.
+ * City travel times match data/tadobaCityRoutes.ts. We have offices only in Nagpur and Umred: never imply others.
+ * Figures are read from the data files. Ratings: data/googleReviews.ts. Refunds: /terms/.
+ */
+import LuxuryLayout from '../layouts/LuxuryLayout.astro';
+import LsTable from '../components/LsTable.astro';
+import { photoImage } from '../utils/photo';
+import { tours } from '../data/tours';
+import { circuits } from '../data/circuits';
+import { all } from '../data/indiaTigers';
+import { googleRating, googleReviews, googleReviewsUrl } from '../data/googleReviews';
+import founder from '../../hardik_main.webp';
+import birders from '../../home_images/wild-excursions-jeep-safari.webp';
+import tigress from '../../home_images/bengal-tiger-wildlife-29.webp';
+import luxuryPhoto from '../../home_images/safari-breakfast.webp';
+import tigerPhoto from '../../bengal-tiger-under-tree-01.webp';
+import sunrise from '../assets/google-reviews/safari-jeeps-grassland-sunrise.webp';
+import usaPhoto from '../assets/guests/usa-guests-tadoba-safari.webp';
+import gatePhoto from '../assets/guests/guests-moharli-gate-tadoba.webp';
+import lodgePhoto from '../assets/guests/guests-and-team-safari-lodge-steps.webp';
+import familyPhoto from '../assets/guests/family-on-open-safari-jeep.webp';
+import hornbill from '../assets/birds/malabar-pied-hornbill.webp';
 
-const parks = [
-  {
-    name: 'Tadoba-Andhari Tiger Reserve',
-    region: 'Maharashtra',
-    href: '/tours/tadoba/',
-    description: 'A flagship Central India reserve with a wide choice of core and buffer gates.',
-  },
-  {
-    name: 'Pench Tiger Reserve',
-    region: 'Madhya Pradesh & Maharashtra',
-    href: '/tours/pench/',
-    description: 'Teak forest, open meadows and strong access from Nagpur for short or combined safaris.',
-  },
-  {
-    name: 'Kanha Tiger Reserve',
-    region: 'Madhya Pradesh',
-    href: '/tours/kanha/',
-    description: 'A vast sal-forest landscape known for tigers, barasingha and rewarding multi-day drives.',
-  },
-  {
-    name: 'Bandhavgarh Tiger Reserve',
-    region: 'Madhya Pradesh',
-    href: '/tours/bandhavgarh/',
-    description: 'Compact safari zones, dramatic terrain and one of India’s best-known tiger landscapes.',
-  },
-  {
-    name: 'Nawegaon-Nagzira Tiger Reserve',
-    region: 'Maharashtra',
-    href: '/tours/nagzira/',
-    description: 'A quieter forest circuit suited to travellers who value birdlife and lower vehicle density.',
-  },
-  {
-    name: 'Ranthambore Tiger Reserve',
-    region: 'Rajasthan',
-    href: '/tours/ranthambore/',
-    description: 'Historic ruins, lakes and dry forest create one of India’s most distinctive tiger settings.',
-  },
-  {
-    name: 'Gir National Park',
-    region: 'Gujarat',
-    href: '/tours/gir/',
-    description: 'The essential Indian safari landscape for wild Asiatic lions and dry-forest wildlife.',
-  },
-  {
-    name: 'Kaziranga National Park',
-    region: 'Assam',
-    href: '/tours/kaziranga/',
-    description: 'Floodplain grasslands known for one-horned rhinos, elephants, birds and tigers.',
-  },
+/** Same count as /tigers-of-india/: tigers with an entry, without unnamed litters. */
+const individuals = all.filter((tiger) => !tiger.k);
+
+const knownFor: Record<string, string> = {
+  'Madhya Pradesh': 'Tigers, swamp deer, and the forests of The Jungle Book',
+  Maharashtra: 'Tigers, and short drives from Nagpur',
+  Rajasthan: 'Tigers among old ruins, and leopards on bare rock',
+  'Uttar Pradesh': 'Tall grass, swamp deer and tigers near the Nepal border',
+  Uttarakhand: 'Tigers and wild elephants below the Himalaya',
+  Assam: 'One-horned rhinos, elephants and river grassland',
+  Gujarat: 'The only wild home of the Asiatic lion',
+  Karnataka: 'Elephants, gaur and tigers of the south',
+  'West Bengal': 'Mangrove tigers, looked for by boat',
+};
+const states = Object.keys(knownFor).map((state) => ({
+  state,
+  parks: [...new Map(tours.filter((tour) => tour.region === state).map((tour) => [tour.jungle, tour.jungleLabel]))],
+}));
+const reserves = states.reduce((sum, { parks }) => sum + parks.length, 0);
+const inr = (value: number) => `₹${value.toLocaleString('en-IN')}`;
+const fromPrice = inr(Math.min(...tours.map((tour) => tour.price)));
+
+/** Road times from Nagpur, as given on our park and city-route pages. Nearest first. */
+const nearNagpur = [
+  ['umred-karhandla', 'Under 2 hours'],
+  ['pench', 'About 2 hours'],
+  ['bor', 'About 2 hours'],
+  ['tadoba', '2 to 2.5 hours'],
+  ['nagzira', 'About 3 hours'],
+  ['tipeshwar', 'About 3.5 hours'],
+].map(([slug, time]) => {
+  const parkTours = tours.filter((tour) => tour.jungle === slug);
+  return { slug, time, name: parkTours[0].jungleLabel, price: inr(Math.min(...parkTours.map((tour) => tour.price))) };
+});
+
+const park = (slug: string) => `<a href="/tours/${slug}/">${tours.find((tour) => tour.jungle === slug)!.jungleLabel}</a>`;
+const tadobaFrom = inr(Math.min(...tours.filter((tour) => tour.jungle === 'tadoba').map((tour) => tour.price)));
+
+/** India's eight tier 1 cities. */
+const cities = ([
+  ['Mumbai', `Fly to Nagpur in about 1 hour 30 minutes, then drive to ${park('tadoba')} or ${park('pench')}. An overnight train works too, so a long weekend is enough.`],
+  ['Delhi', `${park('ranthambore')} and ${park('jim-corbett')} are the easy first choices. For Tadoba, fly to Nagpur in about 1 hour 45 minutes, and add Pench while you are there.`],
+  ['Bengaluru', `Go to ${park('bandipur')} for elephants and a short trip by road. For tigers in Tadoba, the flight to Nagpur takes about 1 hour 45 minutes.`],
+  ['Hyderabad', `You can drive to ${park('tadoba')} without taking a flight. The Moharli gate is 430 to 450 km away, about 8 to 9 hours, or take a train to Chandrapur.`],
+  ['Chennai', `Fly to Nagpur in about 1 hour 50 minutes, then drive to ${park('tadoba')}. If you like to stay in the south, choose ${park('bandipur')}.`],
+  ['Kolkata', `The ${park('sunderban')} is your nearest tiger forest, and you see it by boat. For Tadoba, fly to Nagpur in about 1 hour 45 minutes.`],
+  ['Pune', `Fly to Nagpur in about 1 hour 20 minutes, then drive 2 to 2.5 hours to the nearest gates of ${park('tadoba')}. By road it is a full day, so we do not advise it for a weekend.`],
+  ['Ahmedabad', `See the lions of ${park('gir')} in your own state first. For tigers, fly to Nagpur in about 1 hour 35 minutes and go to Tadoba.`],
+] as [string, string][]).map(([city, text]) => ({ city, text, from: city.toLowerCase() }));
+
+const animals = [
+  ['Bengal tiger', [park('tadoba'), park('kanha'), park('bandhavgarh'), park('ranthambore')].join(', '), 'More drives give you more chances. Nobody can promise one.'],
+  ['Leopard', [park('jhalana'), park('jawai-bera')].join(', '), 'Jhalana lies beside Jaipur city. In Jawai, leopards live on bare rock hills.'],
+  ['Asiatic lion', park('gir'), 'Gir and the land around it are the only wild home of this lion.'],
+  ['One-horned rhino', [park('kaziranga'), park('manas')].join(', '), 'Look for them in the tall, wet grassland of Assam.'],
+  ['Wild elephant', [park('jim-corbett'), park('rajaji'), park('bandipur')].join(', '), 'Herds, often with calves. We always keep our distance.'],
+  ['Swamp deer', [park('kanha'), park('dudhwa')].join(', '), 'Kanha’s own kind, the barasingha, lives on its open meadows.'],
+  ['Birds', '<a href="/birding-tours-in-india/">Our birding tours</a>', 'From the Western Ghats to Ladakh, with a local bird guide.'],
 ];
 
-const comparisonPoints = [
-  {
-    title: 'Independence',
-    text: 'Ask whether the company owns a lodge or is steering every traveller toward the same fixed inventory.',
-  },
-  {
-    title: 'Gate-first planning',
-    text: 'The stay should fit the confirmed safari gate and drive schedule, not force long transfers before dawn.',
-  },
-  {
-    title: 'Clear inclusions',
-    text: 'Permits, vehicle fees, guide charges, stays and transfers should be explained before you pay.',
-  },
-  {
-    title: 'Responsible advice',
-    text: 'A trustworthy operator improves the plan without pretending that a wild-animal sighting is guaranteed.',
-  },
+const record = [
+  { figure: `${googleRating.score}/5`, text: `on Google, from ${googleRating.total} reviews`, href: googleReviewsUrl, link: 'Read them on Google' },
+  { figure: String(googleRating.five), text: `of those ${googleRating.total} reviews give five stars`, href: '/testimonials/', link: 'Meet the guests' },
+  { figure: String(reserves), text: `reserves in ${states.length} Indian states`, href: '#reserves', link: 'See the list' },
+  { figure: '2022', text: 'founded by Hardik Patel, who still leads it', href: '/about/', link: 'Read our story' },
+  { figure: '0', text: 'lodges owned, so we have no room to push', href: '/resorts/', link: 'Compare the stays' },
+  { figure: '2', text: 'offices, in Nagpur and Umred', href: '/about/#offices', link: 'Find us on the map' },
+  { figure: '100%', text: 'refund if you cancel 120 days or more before departure', href: '/book-with-confidence/', link: 'Read the refund rules' },
+  { figure: individuals.length.toLocaleString('en-IN'), text: 'tigers, past and present, in our free directory', href: '/tigers-of-india/', link: 'Open the directory' },
 ];
 
-const included = [
-  'Safari permits and practical gate or zone selection',
-  'Handpicked stays suited to the confirmed safari plan',
-  'Airport, railway and local road transfers',
-  'Naturalist-led drives and experienced local teams',
-  'On-trip coordination and support throughout the journey',
+const quote = (name: string) => googleReviews.find((review) => review.name === name)!;
+/** The company's own four reasons; each one ends in something the reader can check. */
+const reasons = [
+  { title: 'We live in tiger country', text: 'Our office is in Nagpur. Six tiger reserves, Tadoba and Pench among them, are less than four hours away by road. When something changes at a gate, we can go and see it, not only phone someone.', proof: 'Two offices you can visit, in Nagpur and Umred.', href: '/about/#offices', link: 'See where we are' },
+  { title: 'We keep track of every park ourselves', text: `Zones close, rules change, and a quiet gate can become a busy one. Our own team follows all ${reserves} reserves, so your plan is built on this season, not last year’s.`, proof: 'We publish our park notes, with the sources.', href: '/how-we-check-our-facts/', link: 'See how we check' },
+  { title: 'We choose the people in your jeep', text: 'A good naturalist hears an alarm call and knows where to wait. So trained drivers and naturalists, selected by us, are with you on every drive. Where a park also sends its own guide, they work side by side.', proof: '“Our guide was incredibly knowledgeable and passionate about wildlife.” Joshua Linhares, Google review.', href: '/testimonials/', link: 'Read more reviews' },
+  { title: 'We shape every safari around you', text: 'Your dates, your pace, your food, your early mornings or your slow ones. A family with a small child and a photographer should never get the same plan. We own no lodges, so we have no room to push.', proof: 'You see the full plan and one total before you pay.', href: '/book-with-confidence/', link: 'See how booking works' },
 ];
+
+const steps = [
+  { title: 'Your days come first', text: 'We ask when you can travel, who is coming, and what you hope to see. Then we tell you which forest fits, even if it is not the famous one.' },
+  { title: 'Then the gate and the permit', text: 'Every drive is tied to one gate, one date and one shift. We book it through the forest department’s own system, with the names on your ID.' },
+  { title: 'Then the jeep and the naturalist', text: 'We pick the driver and the naturalist for your drives. You know before you pay whether the jeep is private or shared, and how many drives you get.' },
+  { title: 'The room comes last', text: 'We look for a stay close to your gate and right for your budget. An extra hour of sleep matters when the jeep leaves in the dark.' },
+  { title: 'One number for the whole trip', text: 'Late train, tired child, sudden rain. You call the people who planned your trip, not a helpline.' },
+];
+
+const quotes = ['Kumar Siva', 'Nimmy George', 'GP 1005'].map(quote);
+
+const [plan, founderImage, bandImage] = await Promise.all([
+  photoImage(birders, { width: 960, height: 1120, fit: 'cover', position: 'centre', quality: 78 }),
+  photoImage(founder, { width: 760, height: 900, fit: 'cover', position: 'centre', quality: 80 }),
+  photoImage(tigress, { width: 1800, quality: 72 }),
+]);
 
 const faqs = [
-  {
-    question: 'What is the best wildlife tour operator in India?',
-    answer: 'The best operator for your trip is one whose recommendations align with your safari goals. Wild Excursions is an independent concierge that owns no lodges and builds itineraries around permits, gates, season, stay location and on-ground support across parks such as Tadoba, Pench, Kanha and Bandhavgarh.',
-  },
-  {
-    question: 'Which national parks does Wild Excursions cover?',
-    answer: 'Wild Excursions plans safaris across Indian reserves including Tadoba, Pench, Kanha, Bandhavgarh, Nagzira, Satpura, Panna, Ranthambore, Kaziranga and more. The recommended park depends on your dates, travel route, interests and permit availability.',
-  },
-  {
-    question: 'Are tiger sightings guaranteed on a safari?',
-    answer: 'No responsible wildlife tour operator can guarantee a tiger sighting. Wild Excursions improves the plan through careful permit, gate, season and timing choices while keeping expectations honest about wildlife in a natural habitat.',
-  },
-  {
-    question: 'What does a wildlife safari with Wild Excursions include?',
-    answer: 'Packages can include safari permits, vehicle and guide charges, suitable stays, airport or railway transfers, naturalist-led drives and on-trip support. Exact inclusions are shown clearly in the itinerary before booking.',
-  },
-  {
-    question: 'How is Wild Excursions different from other tour operators?',
-    answer: 'Wild Excursions is an independent, Nagpur-based safari company with no lodge inventory to push. The team plans the safari gate and route first, then matches the stay and logistics to the traveller’s dates, budget and priorities.',
-  },
-  {
-    question: 'When is the best time to go on a tiger safari in India?',
-    answer: 'October to February is generally cooler and comfortable, while the warmer months from March to June can improve visibility near water. Conditions and closure dates differ by reserve, so the best window should be chosen park by park.',
-  },
-  {
-    question: 'Where is Wild Excursions based?',
-    answer: 'Wild Excursions is based in Nagpur, Maharashtra, a practical gateway for Tadoba, Pench, Nagzira, Umred-Karhandla and several other Central India wildlife circuits.',
-  },
-  {
-    question: 'How do I book a safari with Wild Excursions?',
-    answer: 'Share your dates, group size and interests through the enquiry form, WhatsApp or phone. The team will recommend suitable parks, check the route and permit plan, and prepare a tailored itinerary with clear inclusions.',
-  },
+  { question: 'Which is the best wildlife tour operator in India?', answer: `There is no official ranking of wildlife tour operators in India. Guests choose Wild Excursions for four reasons. We are based in Nagpur, in the middle of tiger country. We follow all ${reserves} reserves ourselves. We select trained drivers and naturalists for every drive. And we plan each safari around the guest. We are rated ${googleRating.score} out of 5 from ${googleRating.total} Google reviews (${googleRating.asOf}).` },
+  { question: 'Who will be with me on the safari?', answer: 'A trained driver and a naturalist chosen by Wild Excursions are with you on every drive. Some reserves also assign their own forest guide at the gate, and that guide joins you in the jeep.' },
+  { question: 'Which is the best company to travel to Tadoba with?', answer: `Pick a company that books the permit in your name, tells you the gate before you pay, and has people near the forest. Wild Excursions does all three. Our Nagpur office is 2 to 3.5 hours from the Tadoba gates by road, and our Tadoba tours start at ${tadobaFrom} per person for Indian citizens, in a group of four.` },
+  { question: 'Do you plan wildlife tours from Mumbai, Delhi, Hyderabad, Bengaluru and other cities?', answer: 'Yes. We plan trips for guests from Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad and every other city in India. Our offices are in Nagpur and Umred, close to the forests, so we plan with you by phone, WhatsApp or email and meet you where your safari begins.' },
+  { question: 'What does a wildlife tour company or operator do?', answer: 'A wildlife tour operator plans the whole safari trip: the right park and season, the forest permit, the jeep, the naturalist, the stay near your gate, and the transfers. You get one plan, one price and one team to call.' },
+  { question: 'What kinds of wildlife tours does Wild Excursions offer?', answer: `Private tiger safaris on your own dates, fixed departures, and ${circuits.length} routes that join several parks. We also plan luxury safaris, photography tours, birding tours, family safaris and company retreats, and can add places such as the Taj Mahal, Varanasi or Gir to your trip.` },
+  { question: 'How much does a wildlife tour in India cost?', answer: `Our packages start at ${fromPrice} per person for Indian citizens, when four people travel together. Foreign nationals pay 20% more in Maharashtra and 40% more in other states, because forest permits cost more for them. Your written plan shows one total before you pay.` },
+  { question: 'How early should I book a safari in India?', answer: 'Four months ahead is a good plan. Permits for Tadoba and the Madhya Pradesh parks open 120 days before the drive, and popular weekends go quickly. Corbett opens 45 days ahead, and Ranthambore opens in three-month blocks.' },
+  { question: 'Can I book a safari myself, without an operator?', answer: 'Yes. Every state has an official website for permits, and we link to them on this page. An operator helps most when you want several parks, travel from abroad, or have fixed dates.' },
+  { question: 'Do you arrange safaris for travellers from other countries?', answer: 'Yes. We plan trips for guests from abroad, with airport pickup, permits booked on passport details, and prices shown for foreign nationals. Tell us your country and dates, and we reply with a plan.' },
+  { question: 'Do you guarantee a tiger sighting?', answer: 'No, and no honest operator can. We can give you a good gate, the right season and enough drives. A wild tiger decides the rest.' },
+  { question: 'Do you offer night safaris in tiger reserves?', answer: 'No. India’s Supreme Court stopped night tourism in tiger reserves in November 2025. If a company offers you one inside a reserve, please say no.' },
+  { question: 'Where is Wild Excursions based?', answer: 'Our main office is in Ramdaspeth, Nagpur, and our second office is in Umred, Maharashtra. Call or message +91 77559 58493, or write to info@wildexcursions.in.' },
 ];
 
-const organizationId = new URL('/#organization', Astro.site).toString();
 const pageUrl = new URL('/wildlife-tour-operator-india/', Astro.site).toString();
-const pageSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  '@id': `${pageUrl}#webpage`,
+const schema = [{
+  '@type': 'Service',
+  '@id': `${pageUrl}#service`,
+  name: 'Wildlife tours and tiger safaris in India',
+  alternateName: 'Wildlife tour company in India',
+  serviceType: 'Wildlife tour operator',
+  provider: { '@id': new URL('/#organization', Astro.site).toString() },
+  areaServed: states.map(({ state }) => ({ '@type': 'State', name: `${state}, India` })),
   url: pageUrl,
-  name: 'Wildlife Tour Operator in India | Custom Safari Tours',
-  description: 'Wild Excursions is an independent wildlife tour operator in India, creating custom tiger safaris with permits, stays and transfers.',
-  about: { '@id': organizationId },
-  provider: { '@id': organizationId },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).toString() },
-      { '@type': 'ListItem', position: 2, name: 'Wildlife Tour Operator in India', item: pageUrl },
-    ],
-  },
-};
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map((faq) => ({
-    '@type': 'Question',
-    name: faq.question,
-    acceptedAnswer: { '@type': 'Answer', text: faq.answer },
-  })),
-};
+}];
 ---
 
-<Layout
-  title="Wildlife Tour Operator in India | Custom Safari Tours"
-  description="Wild Excursions is India's independent wildlife safari concierge — expert-led tiger safaris, permits, stays and transfers across Tadoba, Pench, Kanha and more."
-  image={heroImage.src}
-  canonicalPath="/wildlife-tour-operator-india/"
+<LuxuryLayout
+  title={`Best Wildlife Tour Operator in India | Rated ${googleRating.score} on Google`}
+  description={`Looking for the best wildlife tour operator or company in India? Wild Excursions, Nagpur: ${reserves} reserves, Tadoba to Kaziranga, rated ${googleRating.score}. See why.`}
+  path="/wildlife-tour-operator-india/"
+  breadcrumb="Wildlife Tour Operator in India"
+  pageType="WebPage"
+  h1="Best Wildlife Tour Operator in India"
+  subtitle="Our record, and where you can check it"
+  hero={tigerPhoto}
+  strip={[
+    { photo: usaPhoto, alt: 'Guests from the USA with forest staff and the Wild Excursions team in Tadoba', position: 'centre' },
+    { photo: tigerPhoto, alt: 'A Bengal tiger walking out from under dark forest trees', position: 'centre' },
+    { photo: sunrise, alt: 'A safari jeep in open grassland as the sun comes up', position: 'centre' },
+    { photo: gatePhoto, alt: 'Guests in front of the Moharli gate of Tadoba Andhari Tiger Reserve', position: 'centre' },
+  ]}
+  overviewTitle="Who we are, in one minute"
+  lede={[
+    `Wild Excursions is a wildlife tour company in Nagpur, founded by Hardik Patel in 2022 and rated ${googleRating.score} out of 5 by ${googleRating.total} guests on Google. We plan tiger safaris and wildlife tours in ${reserves} reserves across ${states.length} states, for couples, families, photographers, birders, companies and guests from abroad.`,
+    'Every trip is one plan and one price: the permits, the jeep, the naturalist, the stay and the transfers. Tell us what you love, and we will tell you which of these fits.',
+  ]}
+  points={[
+    { lead: 'Tiger safaris.', text: `<a href="/tours/">Private trips on your own dates</a>, or fixed departures if you like to join a set date.` },
+    { lead: 'Several forests in one trip.', text: `<a href="/tiger-safari-tours/">${circuits.length} ready routes</a>, such as Tadoba with Pench, or Kanha with Bandhavgarh.` },
+    { lead: 'Trips for what you love.', text: '<a href="/luxury-tiger-safaris/">Luxury safaris</a>, <a href="/wildlife-photography-tours-india/">photography tours</a>, <a href="/birding-tours-in-india/">birding tours</a>, <a href="/family-wildlife-safari-india/">family safaris</a> and <a href="/corporate-wildlife-tours-india/">company retreats</a>.' },
+    { lead: 'More of India, after the forest.', text: '<a href="/safari-extension-tours/">Add the Taj Mahal, Varanasi, Khajuraho or the lions of Gir</a> to your safari.' },
+  ]}
+  facts={[
+    ['Founded', '2022, by <a href="/our-team/#hardik-patel">Hardik Patel</a>'],
+    ['Main office', 'Ramdaspeth, Nagpur'],
+    ['Where we go', `${reserves} reserves in ${states.length} states`],
+    ['Multi-park routes', `<a href="/tours/">${circuits.length} ready circuits</a>, or your own`],
+    ['Guest rating', `${googleRating.score} out of 5, all platforms`],
+    ['Prices from', `${fromPrice} per person, Indian citizen, group of four`],
+  ]}
+  primary={{ label: 'Plan my safari', href: '#enquire' }}
+  secondary={{ label: 'See all tours', href: '/tours/' }}
+  toc={[
+    { id: 'why', label: 'Why we are the best' },
+    { id: 'record', label: 'Our record' },
+    { id: 'planning', label: 'How we plan' },
+    { id: 'fit', label: 'Are we right for you?' },
+    { id: 'tadoba', label: 'Travelling to Tadoba' },
+    { id: 'reserves', label: `The ${reserves} reserves` },
+    { id: 'cities', label: 'From your city' },
+    { id: 'animals', label: 'By animal' },
+    { id: 'permits', label: 'When permits open' },
+    { id: 'guests', label: 'What guests say' },
+    { id: 'people', label: 'Who plans it' },
+    { id: 'faq', label: 'Questions' },
+  ]}
+  faqTitle="Questions people ask before they choose"
+  faqs={faqs}
+  askTitle="Tell us your dates. We will tell you the right forest"
+  moreTitle="Choose the safari that sounds like you"
+  moreIntro='Still comparing companies? Read <a href="/top-wildlife-tour-operators-india/">how to choose the best wildlife tour operator in India</a>, and use it on us too.'
+  more={[
+    { name: 'Tiger safaris', href: '/tiger-safari-tour-operator-india/', photo: tigress, alt: 'A tigress and two cubs on a red forest road', meta: 'The big one', text: 'Parks, zones and enough drives, planned around the tiger.', cta: 'Plan a tiger safari' },
+    { name: 'Custom tours', href: '/custom-wildlife-tours-india/', photo: birders, alt: 'A guest with binoculars in a Wild Excursions jeep beside a lake', meta: 'Your dates', text: 'Your own days, your own pace, and only the people you choose.', cta: 'Build your own' },
+    { name: 'Luxury safaris', href: '/luxury-tiger-safaris/', photo: luxuryPhoto, alt: 'Breakfast laid on the bonnet of a safari jeep under a large tree', meta: 'Five-star', text: 'The finest lodges, private drives, and someone who thinks ahead for you.', cta: 'See luxury safaris' },
+    { name: 'Family safaris', href: '/family-wildlife-safari-india/', photo: familyPhoto, alt: 'A family of guests standing on and around an open safari jeep', meta: 'With children', text: 'Easy drives and parks that keep young eyes busy.', cta: 'Plan with family' },
+    { name: 'Company retreats', href: '/corporate-wildlife-tours-india/', photo: lodgePhoto, alt: 'A large group of guests on the steps of a safari lodge', meta: 'With your team', text: 'Rooms, jeeps and permits for a full office, handled together.', cta: 'Plan a retreat' },
+    { name: 'Birding tours', href: '/birding-tours-in-india/', photo: hornbill, alt: 'A Malabar pied hornbill on a branch', meta: 'For quiet mornings', text: 'Twelve trips for people who look up before they look for stripes.', cta: 'See birding tours' },
+  ]}
+  crmSource="Wildlife Tour Operator India"
+  interest="General enquiry"
+  sources={[
+    { label: 'Tadoba Andhari Tiger Reserve: official safari booking', href: 'https://mytadoba.mahaforest.gov.in/' },
+    { label: 'Madhya Pradesh Forest Department: official safari booking', href: 'https://forest.mponline.gov.in/' },
+    { label: 'Ranthambore Tiger Reserve: official safari booking', href: 'https://booking.forestrajasthan.com/' },
+    { label: 'Corbett Tiger Reserve: official booking process', href: 'https://corbettgov.org/process.html' },
+    { label: 'Wild Excursions reviews on Google', href: googleReviewsUrl },
+  ]}
+  sourcesNote="Permit dates were checked on 31 December 2026, and our Google rating on the same day. Forest departments can change their rules, so we check again before we book for you."
+  schema={schema}
 >
-  <script type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
-  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
-
-  <section class="operator-hero">
-    <Image
-      src={heroImage}
-      alt="Bengal tiger resting beneath a tree in an Indian forest"
-      width={1920}
-      height={1080}
-      format="webp"
-      quality={88}
-      class="operator-hero-image"
-      loading="eager"
-      fetchpriority="high"
-    />
-    <div class="operator-hero-scrim" aria-hidden="true"></div>
-    <div class="operator-shell operator-hero-content">
-      <p class="operator-eyebrow">Independent India safari concierge</p>
-      <h1>Leading Wildlife Tour Operator in India</h1>
-      <p class="operator-definition">
-        <strong>Wild Excursions is an independent wildlife safari concierge and tour operator based in Nagpur, India, specialising in expert-led tiger safaris across India’s premier national parks — including Tadoba, Pench, Kanha, Bandhavgarh and Nagzira.</strong>
-      </p>
-      <p class="operator-intro">
-        As a specialist wildlife tour company in India, we are not tied to a single lodge or fixed package. Each itinerary is planned around the safari first: permits, gates, season, stay location and transfers working together as one journey.
-      </p>
-      <p class="operator-intro"><strong>Written by Hardik Patel, Founder</strong> — Wild Excursions has run safaris across 24 Indian reserves since 2022.</p>
-      <div class="operator-actions">
-        <a href="/customize-trip/" class="operator-button operator-button-primary">Plan my safari <span aria-hidden="true">→</span></a>
-        <a href="/tours/" class="operator-button operator-button-secondary">Explore safari tours</a>
-      </div>
-    </div>
+  <section class="op-best" id="why" slot="copy" aria-labelledby="why-title">
+    <h2 id="why-title">Why we are the best wildlife tour operator in India</h2>
+    <p>Many wildlife tour companies in India say this about themselves, so we will explain it. Guests choose us for four reasons, and you can check each one.</p>
+    <ol class="op-why">
+      {reasons.map((reason) => (
+        <li><h3>{reason.title}</h3><p>{reason.text}</p><p class="op-proof">{reason.proof} <a href={reason.href}>{reason.link}</a></p></li>
+      ))}
+    </ol>
   </section>
 
-  <section class="operator-proof" aria-label="Wild Excursions at a glance">
-    <div class="operator-shell operator-proof-grid">
-      <div><strong>5.0★</strong><span>Google</span></div>
-      <div><strong>4.9★</strong><span>JustDial</span></div>
-      <div><strong>4.9★</strong><span>1,082+ verified guests</span></div>
-      <div><strong>24 reserves</strong><span>Planned across India</span></div>
-    </div>
-  </section>
+  <div class="lx-card" slot="side">
+    <h3>Closest to our Nagpur office</h3>
+    <dl>
+      {nearNagpur.map((park) => <div><dt>{park.time} by road</dt><dd><a href={`/tours/${park.slug}/`}>{park.name}</a>, from {park.price}</dd></div>)}
+    </dl>
+  </div>
 
-  <section class="operator-section operator-section-light">
-    <div class="operator-shell operator-two-column">
-      <div>
-        <p class="operator-kicker">The operator’s role</p>
-        <h2>What a wildlife tour operator actually does</h2>
-      </div>
-      <div class="operator-copy">
-        <p>Booking a wildlife safari in India involves limited permits, fixed reporting times, gate-specific stays, long forest routes and local transfers. A capable wildlife safari tour operator connects those moving parts before they become problems for the traveller.</p>
-        <p>The work is not simply reserving a hotel and a vehicle. It is choosing a realistic park and route for your dates, checking where you must report for each drive, matching accommodation to that gate, arranging the required permit details and keeping support available when plans change.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="operator-section operator-section-dark">
-    <div class="operator-shell">
-      <div class="operator-heading-row">
-        <div>
-          <p class="operator-kicker">Choose with confidence</p>
-          <h2>How to compare top wildlife tour operators and companies</h2>
-        </div>
-        <p>“Top” should describe the quality of the planning, not a marketing promise. Use these practical checks before choosing a safari company in India.</p>
-      </div>
-      <p class="operator-comparison-link">For a deeper, non-ranking buyer’s checklist, read <a href="/top-wildlife-tour-operators-india/">how to choose a wildlife tour operator in India</a>.</p>
-      <div class="operator-card-grid">
-        {comparisonPoints.map((point, index) => (
-          <article class="operator-card">
-            <span>0{index + 1}</span>
-            <h3>{point.title}</h3>
-            <p>{point.text}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="operator-section operator-section-amber">
-    <div class="operator-shell operator-two-column">
-      <div>
-        <p class="operator-kicker operator-kicker-dark">The concierge difference</p>
-        <h2>Why independence matters</h2>
-      </div>
-      <div class="operator-copy operator-copy-dark">
-        <p>Wild Excursions owns no lodges and does not need to force every traveller into one property or one template. That changes the order in which a safari is built.</p>
-        <ul class="operator-check-list">
-          <li><strong>We plan the safari first.</strong> Park, gate, permit and schedule come before the room choice.</li>
-          <li><strong>We match the stay to the journey.</strong> Location, budget, group size and comfort all matter.</li>
-          <li><strong>We keep advice honest.</strong> Sightings cannot be guaranteed, but avoidable planning mistakes can be reduced.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="operator-section operator-section-dark" id="parks">
-    <div class="operator-shell">
-      <div class="operator-heading-row">
-        <div>
-          <p class="operator-kicker">Where we operate</p>
-          <h2>India safari destinations planned park by park</h2>
-        </div>
-        <p>These are representative circuits across Central India, Rajasthan, Gujarat and Assam. You can also browse <a href="/tours/">all wildlife tours across India</a>.</p>
-      </div>
-      <div class="operator-park-list">
-        {parks.map((park) => (
-          <a href={park.href} class="operator-park-row">
-            <span class="operator-park-name"><strong>{park.name}</strong><small>{park.region}</small></span>
-            <span>{park.description}</span>
-            <span class="operator-park-arrow" aria-hidden="true">↗</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="operator-section operator-section-light">
-    <div class="operator-shell">
-      <div class="operator-heading-row operator-heading-row-dark">
-        <div>
-          <p class="operator-kicker">Better safari planning</p>
-          <h2>How we improve your chance of a rewarding sighting</h2>
-        </div>
-        <p>Wildlife remains unpredictable. The plan can still improve the time you spend in the right habitat under the right conditions.</p>
-      </div>
-      <ol class="operator-levers">
-        <li><span>01</span><div><h3>Permits</h3><p>Check quota, dates, ID requirements and gate availability early enough to preserve good options.</p></div></li>
-        <li><span>02</span><div><h3>Gates and zones</h3><p>Choose practical entry points and keep the stay close enough for fixed morning and afternoon reporting times.</p></div></li>
-        <li><span>03</span><div><h3>Season and timing</h3><p>Balance weather, visibility, forest closures, family comfort and the species you most want to encounter.</p></div></li>
-      </ol>
-      <p class="operator-note">Across logged drives last winter, approximately 98.7% of our guests saw a tiger. This is a historical, multi-drive trip result—not a single-drive probability or permanent guarantee. No ethical wildlife operator in India can guarantee a sighting.</p>
-    </div>
-  </section>
-
-  <section class="operator-section operator-section-dark">
-    <div class="operator-shell">
-      <div class="operator-heading-row">
-        <div><p class="operator-kicker">Choose your safari style</p><h2>Specialist planning for different travellers</h2></div>
-        <p>Start with the experience that matches your intent, then use the live itinerary builder when you are ready.</p>
-      </div>
-      <div class="operator-card-grid">
-        <article class="operator-card"><span>01</span><h3>Tiger safaris</h3><p>Permit, zone and multi-drive planning by a <a href="/tiger-safari-tour-operator-india/">tiger safari specialist</a>.</p></article>
-        <article class="operator-card"><span>02</span><h3>Custom journeys</h3><p>Private dates, pace and circuits through our <a href="/custom-wildlife-tours-india/">custom wildlife tours</a>.</p></article>
-        <article class="operator-card"><span>03</span><h3>Luxury safaris</h3><p>Premium camps, private movement and naturalists on <a href="/luxury-wildlife-tours-india/">luxury wildlife tours</a>.</p></article>
-        <article class="operator-card"><span>04</span><h3>Corporate retreats</h3><p>Permits, rooms and group logistics for <a href="/corporate-wildlife-tours-india/">corporate wildlife retreats</a>.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <section class="operator-section operator-section-dark">
-    <div class="operator-shell operator-two-column">
-      <div>
-        <p class="operator-kicker">One coordinated journey</p>
-        <h2>What we can arrange, end to end</h2>
-        <p class="operator-side-copy">The exact inclusions depend on the park and package. Your itinerary shows what is included before you confirm.</p>
-      </div>
-      <ul class="operator-included-list">
-        {included.map((item, index) => (
-          <li><span>{String(index + 1).padStart(2, '0')}</span><strong>{item}</strong></li>
+  <section class="ls-section ls-inex" id="record" aria-labelledby="record-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="record-title">Our record, and where to check it</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Eight facts about Wild Excursions. Each one has a link, so you do not have to take our word for it.</p>
+      <ul class="op-record">
+        {record.map((item) => (
+          <li><strong>{item.figure}</strong><span>{item.text}</span><a href={item.href} {...(item.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{item.link}</a></li>
         ))}
       </ul>
     </div>
   </section>
 
-  <section class="operator-section operator-section-light">
-    <div class="operator-shell">
-      <div class="operator-centered-heading">
-        <p class="operator-kicker">How it works</p>
-        <h2>From first conversation to first safari drive</h2>
-      </div>
-      <div class="operator-steps">
-        <article><span>1</span><h3>Tell us your dates and interests</h3><p>Share your group size, departure city, preferred comfort level and wildlife priorities.</p></article>
-        <article><span>2</span><h3>We design the itinerary</h3><p>We connect the park, permits, gates, stay and transfers into a realistic day-by-day plan.</p></article>
-        <article><span>3</span><h3>You travel; we coordinate</h3><p>Local teams deliver the journey while Wild Excursions remains available for on-trip support.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <section class="operator-section operator-section-dark" id="faqs">
-    <div class="operator-shell operator-faq-grid">
+  <section class="ls-section ls-book" id="planning" aria-labelledby="planning-title">
+    <div class="ls-wrap op-plan">
+      <img src={plan.src} width="960" height="1120" alt="A guest and a naturalist with binoculars in a green Wild Excursions safari jeep" loading="lazy" decoding="async" />
       <div>
-        <p class="operator-kicker">Straight answers</p>
-        <h2>Wildlife tour operator FAQs</h2>
-        <p>Need advice for specific dates? <a href="/contact/">Contact our safari team</a> for a practical recommendation.</p>
+        <h2 id="planning-title">How we plan a wildlife tour</h2>
+        <p class="op-lead">Most trips begin with a hotel. Ours begin with a gate.</p>
+        <ol>{steps.map((step) => <li><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol>
       </div>
-      <FaqAccordion faqs={faqs} />
     </div>
   </section>
 
-  <section class="operator-final-cta">
-    <div class="operator-shell">
-      <p class="operator-kicker operator-kicker-dark">Your safari, planned properly</p>
-      <h2>Planning a wildlife safari in India?</h2>
-      <p>Let Wild Excursions build the trip around the parks, permits and route that make sense for you.</p>
-      <div class="operator-actions operator-actions-center">
-        <a href="/customize-trip/" class="operator-button operator-button-dark">Plan my safari <span aria-hidden="true">→</span></a>
-        <a href="https://wa.me/917755958493" target="_blank" rel="noopener" class="operator-button operator-button-outline-dark">Ask on WhatsApp</a>
-      </div>
+  <section class="ls-section ls-inex" id="fit" aria-labelledby="fit-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="fit-title">Tour operator, lodge, or on your own?</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">All three can work well. If you know one park and your dates are free, booking on your own may be enough. If you want several parks, or are coming from abroad, an operator saves you the most trouble.</p>
+      <LsTable
+        caption="Three ways to book a wildlife safari in India"
+        head={['What you need', 'With Wild Excursions', 'Through a lodge', 'On your own']}
+        rows={[
+          ['Safari permit', 'We book it with your ID details', 'Often arranged for you; ask who books it, and when', 'You book on the state’s official website'],
+          ['Choice of park', `${reserves} reserves`, 'Usually the reserve beside the lodge', 'Any reserve'],
+          ['Place to stay', 'A stay near your gate; we own none', 'Its own rooms', 'You compare and book'],
+          ['Several parks in one trip', 'Planned as one route', 'Usually a separate booking for each', 'You join the pieces'],
+          ['When something changes', 'One number to call', 'Help with the lodge’s own part', 'You call each supplier'],
+          ['Good for', 'First safaris, several parks, guests from abroad, groups', 'A slow stay in one forest', 'Repeat visitors with free dates'],
+        ]}
+      />
     </div>
   </section>
-</Layout>
+
+  <section class="op-band" style={`--op-photo:url(${bandImage.src})`} aria-label="What we promise">
+    <div class="ls-wrap">
+      <p>We never promise a tiger. We promise a good gate, good people, and the truth.</p>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="tadoba" aria-labelledby="tadoba-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="tadoba-title">The company to travel to Tadoba with</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Tadoba is the forest our guests ask for most, and it is close to our office. A good Tadoba trip depends on six small things. Here is how we take care of each one.</p>
+      <LsTable
+        caption="Planning a Tadoba safari with Wild Excursions"
+        head={['What matters', 'What to know', 'What we do']}
+        rows={[
+          ['Permit', 'Opens 120 days before the drive', 'We book it with the names on your ID'],
+          ['Gate', 'Moharli, Kolara, Navegaon, and Pangdi and Zari each have their own', 'We fix the gate first, then find a stay near it'],
+          ['Weekly closing', 'Core gates close on Tuesday, buffer gates on Wednesday', 'We plan your days around both'],
+          ['Monsoon', 'The core closes from 1 July to 30 September', 'We offer buffer drives, or a better month'],
+          ['The road', 'Nearest gates are 2 to 2.5 hours from Nagpur, Moharli 3 to 3.5', 'We arrange the car from the airport or station'],
+          ['Price', `From ${tadobaFrom} per person, Indian citizen, group of four`, 'You see one written total before you pay'],
+        ]}
+      />
+      <p class="ls-parks-foot ls-inex-foot">Read next: <a href="/tours/tadoba/">Tadoba tour packages</a>, <a href="/best-safari-zone-in-tadoba/">the best zone in Tadoba</a> and <a href="/how-many-safaris-in-tadoba/">how many safaris you need</a>.</p>
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="reserves" aria-labelledby="reserves-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="reserves-title">Where we plan safaris: {reserves} reserves</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Choose a name to see its tours and prices. Not sure? Pench and Kanha are gentle first safaris, and Tadoba is an easy drive from our office.</p>
+      <LsTable
+        caption="Reserves by state"
+        head={['State', 'Reserves', 'Known for']}
+        rows={states.map(({ state, parks }) => [state, parks.map(([slug, label]) => `<a href="/tours/${slug}/">${label}</a>`).join(', '), knownFor[state]])}
+      />
+      <p class="ls-parks-foot ls-inex-foot">Pench lies in both Madhya Pradesh and Maharashtra. We plan safaris on both sides.</p>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="cities" aria-labelledby="cities-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="cities-title">Best wildlife tour operator for guests from any city in India</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">You do not need a tour company in your own city. You need one near the forest. Our offices are in Nagpur and Umred, and we plan trips from every city by phone, WhatsApp or email.</p>
+      <ul class="op-why">
+        {cities.map(({ city, text, from }) => (
+          <li><h3>Wildlife tours from {city}</h3><p set:html={text} /><p class="op-proof">Route guides: <a href={`/how-to-reach-tadoba/${from}-to-tadoba/`}>{city} to Tadoba</a>, <a href={`/how-to-reach-pench/${from}-to-pench/`}>{city} to Pench</a></p></li>
+        ))}
+      </ul>
+      <p class="ls-parks-foot ls-inex-foot">Your city is not here? <a href="#enquire">Tell us where you start</a>, and we will suggest the easiest forest. Coming from abroad? <a href="/how-to-reach-tadoba/international-travellers/">Read this first</a>.</p>
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="animals" aria-labelledby="animals-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="animals-title">Wildlife safaris in India, by animal</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Not everyone comes for the tiger. Tell us which animal you dream about, and start here.</p>
+      <LsTable caption="Which reserve to choose for which animal" head={['Animal', 'Where we take you', 'Good to know']} rows={animals} />
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="permits" aria-labelledby="permits-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="permits-title">When safari permits open</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">This is the part that decides many trips. Seats are limited, and the forest department sells them on fixed days.</p>
+      <LsTable
+        caption="Advance booking for safari permits, checked 31 December 2026"
+        head={['Reserve', 'Permits open', 'Official website']}
+        rows={[
+          ['Tadoba', '120 days before the drive, at midnight', '<a href="https://mytadoba.mahaforest.gov.in/" rel="noopener" target="_blank">mytadoba.mahaforest.gov.in</a>'],
+          ['Pench, Kanha, Bandhavgarh, Panna and Satpura (Madhya Pradesh)', '120 days before the drive, at 11 am', '<a href="https://forest.mponline.gov.in/" rel="noopener" target="_blank">forest.mponline.gov.in</a>'],
+          ['Ranthambore', 'At noon on 1 August for October to December, 1 November for January to March, and 1 February for April to June', '<a href="https://booking.forestrajasthan.com/" rel="noopener" target="_blank">booking.forestrajasthan.com</a>'],
+          ['Jim Corbett', 'Up to 45 days before the drive', '<a href="https://corbettgov.org/process.html" rel="noopener" target="_blank">corbettgov.org</a>'],
+        ]}
+      />
+      <p class="ls-parks-foot ls-inex-foot">Names on the permit must match the ID you carry. <a href="/book-with-confidence/#permits">See how to check a permit</a>.</p>
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="guests" aria-labelledby="guests-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="guests-title">What guests say about the planning</h2></header>
+      <ul class="op-quotes">
+        {quotes.map((quote) => (
+          <li><blockquote>&ldquo;{quote.text}&rdquo;</blockquote><p>{quote.name}<span>Google review, {quote.year}</span></p></li>
+        ))}
+      </ul>
+      <p class="ls-parks-foot ls-inex-foot"><a href="/testimonials/">Read {googleReviews.length} guest reviews, with their own photos</a></p>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="people" aria-labelledby="people-title">
+    <div class="ls-wrap op-people">
+      <div>
+        <h2 id="people-title">The people behind your trip</h2>
+        <p>Hardik Patel leads a small team from Nagpur, and plans many of the trips personally. Our naturalists and drivers come from the towns and villages around the forests.</p>
+        <ul>
+          <li><strong>We give back.</strong> Ten per cent of our income goes to village schools and environmental work near the reserves. <a href="/our-csr-initiative/">See what we do</a>.</li>
+          <li><strong>We follow the forest’s rules.</strong> No night safaris, no off-road driving, and no pushing the driver to go closer.</li>
+          <li><strong>We check what we publish.</strong> Fees and timings come from forest department sources. <a href="/how-we-check-our-facts/">See how we check our facts</a>.</li>
+        </ul>
+        <p><a class="lx-text" href="/our-team/">Meet the team</a></p>
+      </div>
+      <img src={founderImage.src} width="760" height="900" alt="Hardik Patel, founder of Wild Excursions, sitting on a log in the forest with a camera" loading="lazy" decoding="async" />
+    </div>
+  </section>
+</LuxuryLayout>
 
 <style>
-  .operator-shell { width: min(1160px, calc(100% - 2rem)); margin-inline: auto; }
-  .operator-hero { position: relative; min-height: 760px; display: flex; align-items: flex-end; overflow: hidden; background: #080808; }
-  .operator-hero-image { position: absolute; inset: 0 0 0 auto; width: 62%; height: 100%; object-fit: cover; object-position: center 35%; }
-  .operator-hero-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.96) 0%, rgba(0,0,0,.78) 48%, rgba(0,0,0,.18) 78%), linear-gradient(0deg, #000 0%, transparent 38%); }
-  .operator-hero-content { position: relative; z-index: 1; padding-block: 7rem 5.5rem; }
-  .operator-eyebrow, .operator-kicker { margin: 0 0 1rem; color: #fdcb08; font-size: .72rem; font-weight: 900; letter-spacing: .22em; text-transform: uppercase; }
-  .operator-hero h1 { max-width: 820px; margin: 0; font-size: clamp(3.3rem, 8vw, 7.2rem); font-weight: 950; line-height: .85; letter-spacing: -.055em; text-transform: uppercase; }
-  .operator-definition { max-width: 780px; margin: 2rem 0 0; font-size: clamp(1.05rem, 1.8vw, 1.35rem); line-height: 1.55; color: rgba(255,255,255,.92); }
-  .operator-intro { max-width: 730px; margin: 1rem 0 0; color: rgba(255,255,255,.65); line-height: 1.75; }
-  .operator-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem; }
-  .operator-button { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem; padding: .8rem 1.5rem; border-radius: 999px; font-size: .78rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; transition: transform .2s ease, background .2s ease, color .2s ease; }
-  .operator-button:hover { transform: translateY(-2px); }
-  .operator-button-primary { background: #fdcb08; color: #111; }
-  .operator-button-secondary { border: 1px solid rgba(255,255,255,.35); color: #fff; }
-  .operator-proof { background: #000; border-top: 1px solid rgba(255,255,255,.1); border-bottom: 1px solid rgba(255,255,255,.1); }
-  .operator-proof-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
-  .operator-proof-grid div { padding: 1.6rem; border-right: 1px solid rgba(255,255,255,.1); }
-  .operator-proof-grid div:last-child { border-right: 0; }
-  .operator-proof-grid strong, .operator-proof-grid span { display: block; }
-  .operator-proof-grid strong { color: #fdcb08; font-size: .84rem; text-transform: uppercase; letter-spacing: .1em; }
-  .operator-proof-grid span { margin-top: .35rem; color: rgba(255,255,255,.54); font-size: .78rem; }
-  .operator-section { padding-block: clamp(4.5rem, 9vw, 8rem); }
-  .operator-section-light { background: #fffbeb; color: #202020; }
-  .operator-section-dark { background: #050505; color: #fffbeb; }
-  .operator-section-amber { background: #fdcb08; color: #171717; }
-  .operator-two-column { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(2rem, 8vw, 7rem); align-items: start; }
-  .operator-section h2, .operator-final-cta h2 { margin: 0; max-width: 720px; font-size: clamp(2.2rem, 5vw, 4.7rem); font-weight: 950; line-height: .95; letter-spacing: -.045em; text-transform: uppercase; }
-  .operator-copy { display: grid; gap: 1.25rem; color: #4c4c47; font-size: 1.05rem; line-height: 1.85; }
-  .operator-copy p { margin: 0; }
-  .operator-copy-dark { color: rgba(0,0,0,.72); }
-  .operator-kicker-dark { color: rgba(0,0,0,.58); }
-  .operator-heading-row { display: flex; justify-content: space-between; gap: 3rem; align-items: end; }
-  .operator-heading-row > p { max-width: 410px; margin: 0; color: rgba(255,255,255,.58); line-height: 1.7; }
-  .operator-heading-row a, .operator-faq-grid a { color: #fdcb08; text-decoration: underline; text-underline-offset: 3px; }
-  .operator-heading-row-dark > p { color: #5b5b55; }
-  .operator-card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 3.5rem; }
-  .operator-card { min-height: 260px; padding: 1.5rem; border: 1px solid rgba(255,255,255,.13); border-radius: 1.35rem; background: rgba(255,255,255,.035); }
-  .operator-card > span { color: #fdcb08; font-size: .72rem; font-weight: 900; letter-spacing: .16em; }
-  .operator-card h3 { margin: 4.5rem 0 .8rem; font-size: 1.25rem; text-transform: uppercase; }
-  .operator-card p { margin: 0; color: rgba(255,255,255,.58); line-height: 1.65; font-size: .9rem; }
-  .operator-check-list { display: grid; gap: 1rem; margin: .5rem 0 0; padding: 0; list-style: none; }
-  .operator-check-list li { padding: 1.1rem 0 1.1rem 2.1rem; border-bottom: 1px solid rgba(0,0,0,.18); position: relative; }
-  .operator-check-list li::before { content: '✓'; position: absolute; left: 0; top: 1rem; font-weight: 950; }
-  .operator-park-list { margin-top: 3.5rem; border-top: 1px solid rgba(255,255,255,.14); }
-  .operator-park-row { display: grid; grid-template-columns: 1.1fr 1.5fr auto; gap: 2rem; align-items: center; padding: 1.45rem .3rem; border-bottom: 1px solid rgba(255,255,255,.14); transition: color .2s ease, padding .2s ease; }
-  .operator-park-row:hover { color: #fdcb08; padding-inline: .8rem; }
-  .operator-park-name strong, .operator-park-name small { display: block; }
-  .operator-park-name strong { font-size: 1.05rem; text-transform: uppercase; }
-  .operator-park-name small { margin-top: .3rem; color: rgba(255,255,255,.45); }
-  .operator-park-row > span:nth-child(2) { color: rgba(255,255,255,.56); line-height: 1.55; font-size: .9rem; }
-  .operator-park-arrow { font-size: 1.3rem; }
-  .operator-levers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 3.5rem 0 0; padding: 0; list-style: none; }
-  .operator-levers li { display: flex; gap: 1.2rem; padding: 1.6rem; border: 1px solid rgba(0,0,0,.14); border-radius: 1.3rem; }
-  .operator-levers > li > span { color: #b58c00; font-size: .75rem; font-weight: 900; }
-  .operator-levers h3 { margin: 0; font-size: 1.15rem; text-transform: uppercase; }
-  .operator-levers p { margin: .7rem 0 0; color: #5b5b55; line-height: 1.65; font-size: .9rem; }
-  .operator-note { margin: 1.5rem 0 0; font-size: .85rem; font-weight: 800; color: #6b5a18; }
-  .operator-side-copy { max-width: 430px; color: rgba(255,255,255,.55); line-height: 1.7; }
-  .operator-included-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(255,255,255,.15); }
-  .operator-included-list li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1.35rem 0; border-bottom: 1px solid rgba(255,255,255,.15); }
-  .operator-included-list span { color: #fdcb08; font-size: .72rem; }
-  .operator-included-list strong { font-size: 1rem; }
-  .operator-centered-heading { display: grid; justify-items: center; text-align: center; }
-  .operator-centered-heading h2 { max-width: 850px; }
-  .operator-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 3.5rem; }
-  .operator-steps article { padding: 2rem; border-radius: 1.4rem; background: #efe8cf; }
-  .operator-steps span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #202020; color: #fdcb08; font-weight: 900; }
-  .operator-steps h3 { margin: 2.8rem 0 .8rem; font-size: 1.2rem; text-transform: uppercase; }
-  .operator-steps p { margin: 0; color: #5b5b55; line-height: 1.65; }
-  .operator-faq-grid { display: grid; grid-template-columns: .75fr 1.25fr; gap: clamp(2rem, 8vw, 7rem); }
-  .operator-faq-grid > div > p:last-child { max-width: 360px; color: rgba(255,255,255,.55); line-height: 1.7; }
-  .operator-final-cta { padding-block: clamp(5rem, 10vw, 9rem); background: #fdcb08; color: #151515; text-align: center; }
-  .operator-final-cta h2 { margin-inline: auto; max-width: 900px; }
-  .operator-final-cta p:not(.operator-kicker) { max-width: 680px; margin: 1.2rem auto 0; font-size: 1.05rem; line-height: 1.7; }
-  .operator-actions-center { justify-content: center; }
-  .operator-button-dark { background: #151515; color: #fff; }
-  .operator-button-outline-dark { border: 1px solid rgba(0,0,0,.4); color: #151515; }
+  h2 { margin: 0; color: #4a3f2a; font-size: clamp(1.6rem, 2.8vw, 2.4rem); line-height: 1.2; text-wrap: balance; }
+  ul, ol { margin: 0; padding: 0; list-style: none; }
+  a:focus-visible { outline: 3px solid #a17d00; outline-offset: 3px; }
 
-  @media (max-width: 900px) {
-    .operator-hero { min-height: 720px; }
-    .operator-hero-image { inset: 0 0 auto; width: 100%; height: 52%; object-position: center 35%; }
-    .operator-hero-scrim { background: linear-gradient(0deg, #000 0%, rgba(0,0,0,.84) 58%, rgba(0,0,0,.12) 100%); }
-    .operator-proof-grid, .operator-card-grid { grid-template-columns: repeat(2, 1fr); }
-    .operator-proof-grid div:nth-child(2) { border-right: 0; }
-    .operator-proof-grid div:nth-child(-n+2) { border-bottom: 1px solid rgba(255,255,255,.1); }
-    .operator-two-column, .operator-faq-grid { grid-template-columns: 1fr; }
-    .operator-heading-row { display: grid; align-items: start; }
-    .operator-levers, .operator-steps { grid-template-columns: 1fr; }
-  }
 
-  @media (max-width: 640px) {
-    .operator-shell { width: min(100% - 1.5rem, 1160px); }
-    .operator-hero { min-height: 760px; }
-    .operator-hero-content { padding-block: 5.5rem 3.5rem; }
-    .operator-definition { font-size: 1rem; }
-    .operator-actions { display: grid; }
-    .operator-button { width: 100%; }
-    .operator-proof-grid, .operator-card-grid { grid-template-columns: 1fr; }
-    .operator-proof-grid div { border-right: 0; border-bottom: 1px solid rgba(255,255,255,.1); }
-    .operator-proof-grid div:last-child { border-bottom: 0; }
-    .operator-card { min-height: auto; }
-    .operator-card h3 { margin-top: 2.5rem; }
-    .operator-park-row { grid-template-columns: 1fr auto; gap: .8rem; }
-    .operator-park-row > span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .op-best { margin-top: 2.8rem; padding-top: 2.2rem; border-top: 1px solid #eadfc2; scroll-margin-top: 7rem; }
+  .op-best > p { margin: 0; color: #4b463b; font-size: 1.02rem; line-height: 1.75; }
+  .op-why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(1.6rem, 3vw, 2.6rem); margin-top: 1.8rem; }
+  .op-why li { padding-top: 1.1rem; border-top: 2px solid #cfa100; }
+  .op-why h3 { margin: 0 0 .6rem; color: #202020; font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
+  .op-why p { margin: 0 0 .9rem; color: #4b463b; font-size: 1.02rem; line-height: 1.75; }
+  .op-why .op-proof { margin: 0; color: #6b5d3f; font-size: .94rem; }
+  .op-why :global(a) { color: #7a6200; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+
+  .op-record { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 2.4rem; border: 1px solid #e4d9b7; border-width: 1px 0 0 1px; background: #fff; }
+  .op-record li { display: flex; flex-direction: column; padding: 1.7rem 1.5rem 1.1rem; border: 1px solid #e4d9b7; border-width: 0 1px 1px 0; }
+  .op-record strong { color: #4a3f2a; font: 700 clamp(2.3rem, 3.9vw, 3.3rem)/1 'Bodoni Moda', Georgia, serif; font-optical-sizing: none; font-variation-settings: 'opsz' 11; font-variant-numeric: lining-nums; }
+  .op-record span { margin: .8rem 0 .5rem; color: #4b463b; font-size: .98rem; line-height: 1.6; }
+  .op-record a { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; margin-top: auto; color: #7a6200; font-size: .92rem; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+
+  .op-plan { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .op-plan img, .op-people img { display: block; width: 100%; height: auto; border-radius: 14px; object-fit: cover; }
+  .op-lead { margin: .8rem 0 1.4rem; color: #7a5910; font-size: 1.15rem; font-weight: 500; line-height: 1.5; }
+  .op-plan ol { counter-reset: step; }
+  .op-plan li { position: relative; padding: 1.1rem 0 1.1rem 3.2rem; border-top: 1px solid #e4d9b7; counter-increment: step; }
+  .op-plan li::before { position: absolute; top: 1rem; left: 0; color: #8a6413; font: 700 1.6rem/1.2 'Bodoni Moda', Georgia, serif; font-optical-sizing: none; font-variation-settings: 'opsz' 11; content: counter(step); }
+  .op-plan h3 { margin: 0 0 .25rem; color: #202020; font-size: 1.1rem; font-weight: 600; line-height: 1.4; }
+  .op-plan li p { margin: 0; color: #4b463b; font-size: .98rem; line-height: 1.7; }
+
+  .op-band { display: grid; min-height: max(380px, 48vw); align-items: end; background: linear-gradient(180deg, rgba(0,0,0,0) 62%, rgba(10,8,2,.88)), var(--op-photo) center 62% / cover #1c1a14; }
+  .op-band p { margin: 0 0 clamp(1.4rem, 2.4vw, 2.4rem); color: #fffbeb; font: 700 clamp(1.2rem, 2.1vw, 1.9rem)/1.3 'Bodoni Moda', Georgia, serif; font-optical-sizing: none; font-variation-settings: 'opsz' 11; text-align: center; text-wrap: balance; }
+
+  .op-quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; margin-top: 2.4rem; }
+  .op-quotes li { display: flex; flex-direction: column; justify-content: space-between; gap: 1.4rem; padding: 1.6rem 1.6rem 1.4rem; border: 1px solid #e4d9b7; border-radius: 14px; background: #fff; }
+  .op-quotes blockquote { margin: 0; color: #35312a; font-size: 1.05rem; line-height: 1.7; }
+  .op-quotes p { margin: 0; color: #202020; font-weight: 600; }
+  .op-quotes span { display: block; color: #6b5d3f; font-size: .88rem; font-weight: 400; }
+
+  .op-people { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .op-people > div > p { margin: 1rem 0 0; color: #4b463b; font-size: 1.05rem; line-height: 1.75; }
+  .op-people ul { display: grid; gap: 1rem; margin: 1.6rem 0 0; }
+  .op-people li { padding-left: 1.1rem; border-left: 2px solid #cfa100; color: #4b463b; line-height: 1.7; }
+  .op-people li strong { color: #202020; font-weight: 600; }
+  .op-people li a { color: #7a6200; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+
+  :global(html.dark) h2,
+  :global(html.dark) .op-why h3,
+  :global(html.dark) .op-record strong,
+  :global(html.dark) .op-plan h3,
+  :global(html.dark) .op-quotes p,
+  :global(html.dark) .op-people li strong { color: #fffbeb; }
+  :global(html.dark) .op-record,
+  :global(html.dark) .op-quotes li { background: #161616; }
+  :global(html.dark) .op-record,
+  :global(html.dark) .op-record li,
+  :global(html.dark) .op-quotes li,
+  :global(html.dark) .op-plan li { border-color: #5e4e1b; }
+  :global(html.dark) .op-best > p,
+  :global(html.dark) .op-why p,
+  :global(html.dark) .op-why .op-proof,
+  :global(html.dark) .op-record span,
+  :global(html.dark) .op-plan li p,
+  :global(html.dark) .op-quotes blockquote,
+  :global(html.dark) .op-quotes span,
+  :global(html.dark) .op-people > div > p,
+  :global(html.dark) .op-people li { color: #d2cab1; }
+  :global(html.dark) .op-why :global(a),
+  :global(html.dark) .op-record a,
+  :global(html.dark) .op-people li a,
+  :global(html.dark) .op-lead,
+  :global(html.dark) .op-plan li::before { color: #e6c15a; }
+
+  :global(html.dark) .op-best { border-color: #2e2718; }
+
+  @media (max-width: 1000px) { .op-record { grid-template-columns: repeat(2, minmax(0, 1fr)); } .op-quotes { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) {
+    .op-why,
+    .op-plan, .op-people { grid-template-columns: minmax(0, 1fr); }
+    .op-plan img { aspect-ratio: 4 / 3; }
+    .op-people img { order: -1; aspect-ratio: 1; }
+    .op-record li { padding: 1.2rem 1rem .6rem; }
   }
 </style>

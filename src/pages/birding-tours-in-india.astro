@@ -1,0 +1,325 @@
+---
+/**
+ * Birding across India: the 12 trips, the places and the months, with the Western Ghats as its
+ * own section (this page replaced /tiger-safari-tours/birding-in-western-ghats/, which redirects
+ * here). Trips and seasons come from our own birding site, rewritten so the two do not compete.
+ */
+import LuxuryLayout from '../layouts/LuxuryLayout.astro';
+import LsTable from '../components/LsTable.astro';
+import LsDays from '../components/LsDays.astro';
+import { photoImage } from '../utils/photo';
+import { refundBands } from '../data/circuitContent';
+import type { LuxuryLeg } from '../data/luxurySafaris';
+import kingfisher from '../assets/birds/common-kingfisher-with-fish.webp';
+import piedHornbill from '../assets/birds/malabar-pied-hornbill.webp';
+import flamingosFlying from '../assets/birds/flamingos-in-flight.webp';
+import storkSun from '../assets/birds/stork-against-the-sun.webp';
+import flamingo from '../assets/birds/greater-flamingo.webp';
+import sarus from '../assets/birds/sarus-crane.webp';
+import owlets from '../assets/birds/spotted-owlets.webp';
+import storkBilled from '../assets/birds/stork-billed-kingfisher.webp';
+import weaver from '../assets/birds/baya-weaver-at-nest.webp';
+import racketTail from '../assets/birds/racket-tailed-drongo.webp';
+import hoopoe from '../assets/birds/eurasian-hoopoe.webp';
+import greyHornbills from '../../home_images/malabar-grey-hornbill-thattekad.webp';
+
+const path = '/birding-tours-in-india/';
+const site = (href: string) => new URL(href, Astro.site).toString();
+
+const birds = await Promise.all([
+  { name: 'Flamingos at first light', text: 'You are on the water before the sun. Then a pink line wakes up in front of the boat. Bhigwan, two hours from Pune, is the easiest place to see it.', photo: flamingo, alt: 'A greater flamingo walking through shallow water' },
+  { name: 'Sarus cranes, always in twos', text: 'The tallest flying bird in the world pairs for life, and it dances. Look for sarus in the fields around Bharatpur and in the rice country east of Nagpur.', photo: sarus, alt: 'A sarus crane walking along a green bank', position: 'top' },
+  { name: 'Owls that know you are there', text: 'A good local guide knows which hole in which tree. Spotted owlets watch you from the villages, and brown fish owls sleep above shaded streams.', photo: owlets, alt: 'Two spotted owlets side by side on a branch', position: 'center' },
+  { name: 'Kingfishers, large and small', text: 'India has a kingfisher for every kind of water. The Sundarbans is their kingdom, and you meet them there from a slow boat.', photo: storkBilled, alt: 'A stork-billed kingfisher on a branch above dark water' },
+  { name: 'Weavers in the rain', text: 'When the monsoon comes, the male baya turns yellow and ties hundreds of knots to win a mate. The best theatre of July is in a field near Nagpur.', photo: weaver, alt: 'A yellow baya weaver building its hanging nest' },
+  { name: 'The drongo that copies everyone', text: 'Two long tail feathers and a voice full of borrowed songs. You will hear a racket-tailed drongo in Kanha, Kabini and Thattekad, often before you see it.', photo: racketTail, alt: 'A greater racket-tailed drongo on a branch', position: 'top' },
+].map(async (item) => ({ ...item, image: await photoImage(item.photo, { width: 720, height: 480, fit: 'cover', position: item.position ?? 'attention', quality: 76 }) })));
+
+/** name, days, start and finish, months, walking, birds, id of its section on this page */
+const tours: [string, number, string, string, string, string, string?][] = [
+  ['First Birds of India', 7, 'Delhi, both ways', 'November to February', 'Easy', 'Storks, sarus cranes and owls at Keoladeo, skimmers on the Chambal'],
+  ['Forest Birds of Central India', 9, 'Nagpur to Bhopal', 'November to April', 'Easy to moderate', 'Hornbills, owls, woodpeckers and river birds', 'central-india'],
+  ['Kerala and the Western Ghats', 8, 'Kochi, both ways', 'November to March', 'Easy to moderate', 'Sri Lanka frogmouth, Malabar trogon and birds found only in these hills', 'western-ghats'],
+  ['Flamingos near Pune', 3, 'Pune, both ways', 'December to April', 'Easy', 'Flamingos, eagles, larks and nightjars'],
+  ['Monsoon Birds near Nagpur', 4, 'Nagpur, both ways', 'July to early September', 'Easy, wet paths', 'Weavers, Jacobin cuckoos, jacanas and sarus cranes'],
+  ['Kumaon Hills and Corbett', 10, 'Delhi, both ways', 'November, February to April', 'Moderate', 'Forktails, pheasants, blue magpies and great hornbills'],
+  ['Birds of Assam', 11, 'Guwahati, both ways', 'November to April', 'Easy to moderate', 'White-winged duck, pelicans and the Bengal florican'],
+  ['Eaglenest Expedition', 12, 'Guwahati, both ways', 'March to May, November', 'Moderate to long', 'Bugun liocichla, Ward’s trogon and grandala'],
+  ['Singalila and its Tragopans', 8, 'Bagdogra, both ways', 'April, May and November', 'Moderate, at height', 'Satyr tragopan, blood pheasant and rufous-necked hornbill'],
+  ['Desert Birds of Rajasthan', 9, 'Jaipur to Jaisalmer', 'November to February', 'Easy', 'Harriers, vultures, demoiselle cranes and the great Indian bustard'],
+  ['Chilika and the Sundarbans', 8, 'Bhubaneswar to Kolkata', 'November to February', 'Very easy, by boat', 'Godwits, ducks, flamingos and kingfishers'],
+  ['Cranes of Ladakh', 10, 'Leh, both ways', 'June to August', 'Slow, at great height', 'Black-necked crane, ibisbill and snowcock'],
+];
+
+const keralaLegs: LuxuryLeg[] = [{ park: 'Western Ghats', days: [
+  { n: '1', title: 'Kochi to Thattekad', text: 'Under two hours by car. Tea with the family of your home stay, and a first walk by the river.' },
+  { n: '2', title: 'The frogmouth’s tree', text: 'Into the forest at six with a village guide who knows where the pairs sleep by day. Trogons, treepies, and an owl walk before dinner.' },
+  { n: '3', title: 'The quiet corners', text: 'Another part of the forest, for black baza, heart-spotted woodpecker and blue-eared kingfisher. After lunch, let the garden bird bath come to you.' },
+  { n: '4', title: 'Up to Munnar', text: 'Sixty kilometres of waterfalls and tea slopes. The air turns cool, and all the birds change.' },
+  { n: '5', title: 'Morning in the shola', text: 'Old, small, mossy forest. Black-and-orange flycatcher, white-bellied sholakili and Nilgiri wood pigeon live here.' },
+  { n: '6', title: 'High grassland', text: 'Nilgiri pipit and kestrels above the tree line, or the dry side near Chinnar if the national park is closed.' },
+  { n: '7 and 8', title: 'Down to the sea', text: 'Terns and kites over the backwater, an evening in Fort Kochi, and a last wetland at sunrise if your flight leaves late.' },
+] }];
+const centralLegs: LuxuryLeg[] = [{ park: 'Central India', days: [
+  { n: '1', title: 'Nagpur, our home', text: 'If you arrive in time, we take you to one of the city lakes for jacanas, swamphens and winter ducks.' },
+  { n: '2 and 3', title: 'Pench', text: 'Open teak forest. Rollers and orioles on a buffer walk, a fish owl by a shaded stream, and a morning by jeep with long stops at the pools.' },
+  { n: '4 to 6', title: 'Kanha', text: 'Mist over the meadows until nine, peafowl on the branches in the first sun. One jeep drive, one walk in the buffer, and time to do nothing.' },
+  { n: '7 and 8', title: 'Satpura', text: 'A silent boat at sunrise for black storks and terns, a guided walk in the late afternoon, and an owl search on the way back.' },
+  { n: '9', title: 'Satpura to Bhopal', text: 'A last hour in the garden with hornbills crossing the river, then three and a half hours to Bhopal.' },
+] }];
+
+const schema = [
+  {
+    '@type': 'ItemList', '@id': `${site(path)}#trips`, name: 'Birding tours in India', numberOfItems: tours.length,
+    itemListElement: tours.map(([name, days, route, months, , seen], i) => ({
+      '@type': 'ListItem', position: i + 1,
+      item: { '@type': 'TouristTrip', name, description: `${days}-day private birding tour, ${route}. Best time: ${months}. ${seen}.`, touristType: ['Birders', 'Wildlife photographers'], provider: { '@id': `${site('/')}#organization` } },
+    })),
+  },
+];
+
+const faqs = [
+  { question: 'What is the best time for birding in India?', answer: 'November to March for lakes, grassland and most forests. March to May for the Himalaya and the north-east. June to August for Ladakh. If you can choose only one month, choose February: the winter birds are still here, the fog has gone, and the forest birds have begun to sing.' },
+  { question: 'How many bird species are there in India?', answer: 'More than 1,300. The Zoological Survey of India counts 79 that live in no other country. The Western Ghats have the most of these, with 28.' },
+  { question: 'Where should I go on my first birding trip?', answer: 'Keoladeo at Bharatpur, with one or two nights on the Chambal river. It is flat, close to Delhi and Agra, and full of large birds that are easy to see. If you are flying to Nagpur or Mumbai, start with central India or with the flamingos near Pune.' },
+  { question: 'Is the Western Ghats good for birding?', answer: 'It is one of the best places in India. Thattekad in Kerala covers only 25 square kilometres, and BirdLife International lists 271 species there. In a normal week in Thattekad and Munnar, a birder can hope for around twenty of the birds that live only in these hills.' },
+  { question: 'Do I need experience or special equipment?', answer: 'No. A pair of 8 x 42 binoculars and quiet clothes are enough. Your guide begins with twenty common birds, and the rest follows.' },
+  { question: 'Can I combine birding with a tiger safari?', answer: 'Yes, and many guests do. Pench, Kanha, Satpura, Tadoba and Panna all have fine birds. We can give the mornings to tigers and the afternoons to walks, lakes and owls, or add two birding days to any safari.' },
+  { question: 'Are the tours private?', answer: 'Yes. You travel on your own dates, with your own car and birding guide. In a forest jeep we take four guests at most, so that everybody has a side to look out from.' },
+  { question: 'How much walking is there?', answer: 'You choose. The Chilika and Sundarbans trip is almost all by boat. Keoladeo is flat, and a rickshaw can carry you. Eaglenest asks for six to nine kilometres a day.' },
+  { question: 'Will I certainly see the bird I am coming for?', answer: 'No, and we will say so honestly. Some birds, like the flamingos, depend on the water level, and we can move your dates. Others, like the satyr tragopan, need several mornings, so we plan several.' },
+  { question: 'Do you play recorded calls to bring birds closer?', answer: 'We avoid it. A bird that answers a recording leaves its nest and its food. We walk slowly and wait instead, and it is usually the better memory.' },
+  { question: 'Can children or friends who are not birders come?', answer: 'Yes. Boats and rickshaws are usually their favourite part, and nobody has to join every outing. Tell us who is coming and we plan for each of you.' },
+];
+---
+
+<LuxuryLayout
+  title="Birding Tours in India: 12 Trips, Best Places and Months"
+  description="Private birding tours in India with a local bird guide: 12 trips from the Western Ghats to Ladakh, the best birding places by region, and where to go each month."
+  path={path}
+  breadcrumb="Birding Tours in India"
+  h1="Birding Tours in India"
+  hero={piedHornbill}
+  subtitle="Quiet mornings, a guide who knows the calls, and all the time you need"
+  strip={[
+    { photo: kingfisher, alt: 'A common kingfisher on a stone with a fish in its bill' },
+    { photo: piedHornbill, alt: 'A Malabar pied hornbill among green leaves' },
+    { photo: flamingosFlying, alt: 'A flock of flamingos flying across a clear blue sky' },
+    { photo: storkSun, alt: 'A stork on its nest in front of the setting sun' },
+  ]}
+  overviewTitle="Come and sit with us until it sings"
+  lede={[
+    'There is a moment, just before sunrise, when the first bird calls and another one answers. Your guide smiles and raises one finger. You stop walking. For a while there is nothing else you need to do.',
+    'We plan private birding tours across India for people who love that moment, whether you have kept a list for thirty years or have never held binoculars. You have your own car, your own bird guide and your own pace. If one tree is full of life, we stay at that tree.',
+    'India is home to more than 1,300 kinds of birds. Meet the flamingos near Pune, walk in the old forests of the <a href="#western-ghats">Western Ghats</a>, or let us show you the birds of <a href="#central-india">our own home, Central India</a>.',
+  ]}
+  points={[
+    { lead: 'Tell us the bird you dream about.', text: 'Or tell us only that you like quiet places. Both are good beginnings, and we choose the region and the month from there.' },
+    { lead: 'You walk with people who live there.', text: 'Village guides, boatmen and rickshaw men who know where the owl sleeps. Your birding guide travels with you all the way.' },
+    { lead: 'Nobody hurries you.', text: 'Out at sunrise, a long rest at noon, out again in the soft light. You can stay in the garden whenever you like.' },
+    { lead: 'We are honest about luck.', text: 'Some birds are nearly certain and some are a gift. We tell you which is which before you book.' },
+    { lead: 'We are one call away.', text: 'Rooms, food, transfers and permits are arranged around you, and our team answers at any hour, before the trip and during it.' },
+  ]}
+  facts={[
+    ['Best months', 'November to March'],
+    ['Himalaya', 'March to May'],
+    ['Best first trip', 'Keoladeo and the Chambal'],
+    ['Trips', '12 private tours, 3 to 12 days'],
+    ['Bird species in India', 'More than 1,300'],
+    ['Found only in India', '79'],
+  ]}
+  secondary={{ label: 'See the 12 tours', href: '#tours' }}
+  toc={[
+    { id: 'birds', label: 'Birds' },
+    { id: 'tours', label: 'Tours' },
+    { id: 'western-ghats', label: 'Western Ghats' },
+    { id: 'central-india', label: 'Central India' },
+    { id: 'places', label: 'Best places' },
+    { id: 'months', label: 'Month by month' },
+    { id: 'day', label: 'A birding day' },
+    { id: 'booking', label: 'Booking' },
+    { id: 'faq', label: 'Questions' },
+  ]}
+  faqTitle="Questions before a first birding trip"
+  faqs={faqs}
+  sources={[
+    { label: 'Zoological Survey of India: checklist of birds, 2025 (PDF)', href: 'https://zsi.gov.in/public/uploads/documents/importantLinks/hindi/120_Aves_V2_2025_PR2_compressed.pdf' },
+    { label: 'BirdLife International: Thattekkad Wildlife Sanctuary', href: 'https://datazone.birdlife.org/site/factsheet/thattekkad-wildlife-sanctuary-iba-india' },
+    { label: 'eBird: bird records for India', href: 'https://ebird.org/region/IN' },
+  ]}
+  sourcesNote={'Species numbers come from the sources below, checked in December 2026. Counts differ a little between checklists. Malabar grey hornbill photo: Gannu03, Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="nofollow noopener" target="_blank">CC BY-SA 4.0</a>, cropped.'}
+  askTitle="Which bird shall we look for first?"
+  crmSource="Birding Tours in India"
+  interest="Birding tour"
+  parks={['Tadoba', 'Pench', 'Kanha', 'Satpura', 'Panna', 'Nagzira', 'Jim Corbett', 'Kaziranga', 'Sunderban', 'Bandipur']}
+  schema={schema}
+>
+  <section class="ls-section ls-inex" id="birds" aria-labelledby="birds-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="birds-title">Birds worth waking up for</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">You do not have to know their names yet. By the second morning, you will.</p>
+      <ul class="lx-exp">
+        {birds.map((item) => (
+          <li>
+            <img src={item.image.src} width="720" height="480" alt={item.alt} loading="lazy" decoding="async" />
+            <h3>{item.name}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="tours" aria-labelledby="tours-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="tours-title">12 birding tours in India</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">From a weekend by the water to twelve days on one mountain road. Each is private, and we change it to suit your dates, your pace and your list.</p>
+      <LsTable
+        caption="Our birding tours side by side"
+        head={['Tour', 'Days', 'Start and finish', 'Best time', 'Walking', 'Birds you go for']}
+        rows={tours.map(([name, days, route, months, walking, seen, id]) => [id ? `<a href="#${id}">${name}</a>` : name, String(days), route, months, walking, seen])}
+      />
+      <p class="ls-parks-foot ls-inex-foot">Foreign guests need a Protected Area Permit for Eaglenest. We arrange it and tell you the exact cost first.</p>
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="western-ghats" aria-labelledby="ghats-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="ghats-title">Birding in the Western Ghats: 8 days</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">These hills were cut off from other mountains for so long that 28 kinds of birds live here and nowhere else. This is the trip we plan to meet them.</p>
+      <LsDays legs={keralaLegs} photos={[{ photo: greyHornbills, alt: 'A pair of Malabar grey hornbills, a bird of the Western Ghats, in the forest at Thattekad' }]} />
+      <div class="ls-prose">
+        <h3>Where to go in the Western Ghats</h3>
+        <p><strong>Thattekad</strong> is the lowland forest Salim Ali called the richest bird habitat in peninsular India. <strong>Munnar</strong> has the high shola birds. At <strong>Periyar</strong> you can watch birds from a boat on a forest lake. <strong>Wayanad</strong> joins the forests of <a href="/tours/bandipur/">Bandipur</a>, where birds and tigers fit into one trip. <strong>Dandeli</strong>, further north, has four kinds of hornbills, and the forests of <strong>Goa</strong> are an hour from the beach.</p>
+        <h3>Birds found only here</h3>
+        <p>Look for the Malabar grey hornbill, Nilgiri wood pigeon, white-bellied treepie, Nilgiri flycatcher, black-and-orange flycatcher, white-bellied blue flycatcher, Palani laughingthrush, Wayanad laughingthrush and Nilgiri pipit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-itin" id="central-india" aria-labelledby="central-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="central-title">Forest birds of Central India: 9 days</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">This is home for us. Three tiger forests, each of a different kind, seen slowly: by jeep where it is required, and on foot or by boat wherever it is allowed.</p>
+      <LsDays legs={centralLegs} photos={[{ photo: hoopoe, alt: 'A Eurasian hoopoe standing on the ground with its crest folded' }]} />
+      <p class="ls-parks-foot ls-inex-foot">Short of time? <a href="/tours/pench/">Pench</a> and <a href="/tours/kanha/">Kanha</a> alone make a good six days from Nagpur. Our <a href="/blogs/birds-of-pench/">guide to the birds of Pench</a> shows what you may meet.</p>
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="places" aria-labelledby="places-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="places-title">The best birding places in India, by region</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Every region has its own light, its own food and its own birds.</p>
+      <LsTable
+        caption="Where to go birding in India"
+        head={['Region', 'Places we love', 'Best months', 'Look for']}
+        rows={[
+          ['Himalaya', 'Pangot and Sattal, Chopta, Singalila, Ladakh', 'March to May, October and November. Ladakh June to August', 'Himalayan monal, satyr tragopan, forktails, black-necked crane'],
+          ['North India', 'Keoladeo, the Chambal, <a href="/tours/jim-corbett/">Corbett</a>, <a href="/tours/dudhwa/">Dudhwa</a>, Harike and Pong', 'November to March', 'Painted stork, sarus crane, Indian skimmer, bar-headed goose'],
+          ['North-east India', '<a href="/tours/kaziranga/">Kaziranga</a>, <a href="/tours/manas/">Manas</a>, Nameri, Eaglenest, Mishmi Hills, Maguri Beel', 'November to April. Hill forests March to May', 'White-winged duck, Bengal florican, Ward’s trogon'],
+          ['East India', 'Chilika and Mangalajodi, <a href="/tours/sunderban/">Sundarbans</a>', 'November to February', 'Godwits, flamingos, brown-winged kingfisher'],
+          ['West India', 'Tal Chhapar, Desert National Park, Little Rann of Kutch, Bhigwan', 'November to March', 'Harriers, great Indian bustard, cranes, flamingos'],
+          ['Central India', '<a href="/tours/tadoba/">Tadoba</a>, <a href="/tours/pench/">Pench</a>, <a href="/tours/kanha/">Kanha</a>, <a href="/tours/satpura/">Satpura</a>, <a href="/tours/panna/">Panna</a>, <a href="/tours/nagzira/">Nagzira</a>, Nagpur lakes', 'November to June', 'Malabar pied hornbill, brown fish owl, Indian pitta, Indian vulture'],
+          ['South India and islands', 'Thattekad, Munnar, Dandeli, Kabini, Ranganathittu, Goa, Andaman Islands', 'November to March', 'Sri Lanka frogmouth, Malabar trogon, river terns, island birds'],
+        ]}
+      />
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="months" aria-labelledby="months-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="months-title">Where are the birds this month?</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">There is a good place to be in every month of the year, even in the rain.</p>
+      <LsTable
+        caption="Birding in India, month by month"
+        head={['When', 'Go to', 'Because']}
+        rows={[
+          ['November', 'Keoladeo, Corbett, Eaglenest', 'Ducks and geese arrive, the Himalaya is clear, and nights are cool without fog'],
+          ['December and January', 'Chilika, Tal Chhapar, Thattekad', 'Winter birds are at their peak. Fog can cover the northern plains until late morning'],
+          ['February', 'Almost anywhere', 'Mild days, winter birds still here, and flowering trees full of orioles and sunbirds'],
+          ['March', 'Manas, Satpura, Kanha', 'The florican displays, hornbills nest, and forest birds sing'],
+          ['April and May', 'Eaglenest, Singalila, Pangot', 'The hills are in flower and full of song while the plains grow hot'],
+          ['June', 'Pench, Tadoba, Nagzira, Dandeli', 'The Indian pitta calls from every shaded valley before the forests close'],
+          ['July and August', 'Fields near Nagpur, Ladakh', 'Weavers build in the rain, and cranes raise their chicks on the high lakes'],
+          ['September and October', 'Keoladeo, Tal Chhapar, then Pench and Kanha', 'Stork colonies are full, harriers arrive, and green forests reopen on 1 October'],
+        ]}
+      />
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="day" aria-labelledby="day-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="day-title">How a birding day feels</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Two hours of magic, a long and lazy middle, and a soft evening.</p>
+      <div class="lx-care">
+        <div>
+          <h3>Your day</h3>
+          <ul>
+            <li>Tea in the dark, and you are in place when the first birds call.</li>
+            <li>Breakfast in the field or back at the lodge, whichever you prefer.</li>
+            <li>From noon to three the birds rest, and so do you.</li>
+            <li>A second outing until dusk, the first owl, and the bird list over dinner.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>What to bring</h3>
+          <ul>
+            <li>Binoculars, 8 x 42 if you are buying your first pair.</li>
+            <li>Clothes in soft greens and browns, and layers for winter mornings.</li>
+            <li>Leech socks and a light rain jacket for the Western Ghats and the north-east.</li>
+            <li>A camera if you like. Many guests are happier without one.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>What we promise the birds</h3>
+          <ul>
+            <li>We keep our distance from nests and never move a branch for a picture.</li>
+            <li>We do not put a flock to flight, and we tell our boatmen so.</li>
+            <li>We wait instead of playing recorded calls.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="booking" aria-labelledby="booking-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="booking-title">How your birding trip comes together</h2></header>
+      <div class="ls-inex-grid">
+        <article class="ls-inex-card is-in"><h3>Included</h3><ul class="ls-inex-list">
+          <li>A route planned personally around your birds, your dates and your pace.</li>
+          <li>Your own birding guide, with local guides and boatmen on the way.</li>
+          <li>Private car and driver, with tolls and parking.</li>
+          <li>Lodges and home stays we know, with the meals named in your quote.</li>
+          <li>Park entries, jeep drives, boats and walks as written in your plan.</li>
+          <li>24/7 support, before and during the trip.</li>
+        </ul></article>
+        <article class="ls-inex-card is-ex"><h3>Not included</h3><ul class="ls-inex-list">
+          <li>Flights, trains, visas and travel insurance.</li>
+          <li>Protected Area Permits for foreign guests in Arunachal Pradesh.</li>
+          <li>Camera fees, drinks, laundry and tips.</li>
+        </ul></article>
+      </div>
+      <div class="ls-book-grid">
+        <article class="ls-book-col">
+          <h3>From first message to first bird</h3>
+          <ol class="ls-book-steps">
+            <li><h4>Tell us about you</h4><p>When you can travel, how far you like to walk, and a bird or two you hope for.</p></li>
+            <li><h4>We write your plan</h4><p>A personal route with a written price, and an honest word about each bird on your list.</p></li>
+            <li><h4>Pay the advance</h4><p>Good bird guides and small lodges fill early. Three to four months ahead is safe for February.</p></li>
+            <li><h4>Pack light and come</h4><p>We send you a packing note and a short list of the first birds to learn.</p></li>
+          </ol>
+        </article>
+        <article class="ls-book-col">
+          <h3>If you cancel</h3>
+          <table class="ls-book-table">
+            <caption>Refund by the notice we receive in writing</caption>
+            <thead><tr><th scope="col">Notice before departure</th><th scope="col">Refund</th></tr></thead>
+            <tbody>{refundBands.map(([band, refund]) => <tr><th scope="row">{band}</th><td>{refund}</td></tr>)}</tbody>
+          </table>
+          <p>Everything else is in our <a href="/terms/">booking terms</a>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</LuxuryLayout>

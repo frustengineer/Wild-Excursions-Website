@@ -3,11 +3,11 @@ import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import { COUNTRY_CODES } from '../../data/countryCodes';
 import heroImage from '../../../stock/ethical-safari-operator-evaluation-hero.webp';
-import authorImage from '../../../hardik.webp';
+import authorImage from '../../assets/team/hardik-patel-founder-wild-excursions.webp';
 
 const pageUrl = new URL('/guides/ethical-safari-operator-evaluation/', Astro.site).toString();
 const orgId = new URL('/#organization', Astro.site).toString();
-const authorId = new URL('/about/#hardik-patel', Astro.site).toString();
+const authorId = new URL('/our-team/#hardik-patel', Astro.site).toString();
 
 const faqs = [
   {
@@ -249,7 +249,7 @@ const schemaGraph = {
           <div class="author-card">
             <img class="author-photo" src={authorImage.src} width="86" height="86" loading="lazy" decoding="async" alt="Hardik Patel, Founder of Wild Excursions" />
             <div>
-              <strong><a href="/about/">Hardik Patel</a> · Founder &amp; Safari Route Planner</strong>
+              <strong><a href="/our-team/#hardik-patel">Hardik Patel</a> · Founder &amp; Safari Route Planner</strong>
               <p>Hardik founded Wild Excursions in 2022 and handles the operational side of Indian wildlife trips directly — booking forest-department permits, working with locally hired guides, and setting cancellation terms in writing. This guide was reviewed and updated on 4 September 2026.</p>
             </div>
           </div>

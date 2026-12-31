@@ -1,0 +1,345 @@
+---
+/**
+ * Shell for the luxury safari pages: the same hero, overview, cards and FAQ the circuit
+ * pages use, from the same stylesheet, with the page's own sections in the slot.
+ */
+import type { ImageMetadata } from 'astro';
+import Layout from './Layout.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import EnquirySection from '../components/EnquirySection.astro';
+import LsByline from '../components/LsByline.astro';
+import weLogo from '../../we.logo.webp';
+import luxuryCss from '../styles/luxury-safari.css?raw';
+import { photoImage, photoSet } from '../utils/photo';
+import { lastModified } from '../utils/lastModified';
+import { personSchema } from '../data/authors';
+import { googleReviewsUrl } from '../data/googleReviews';
+import type { LuxuryLink } from '../data/luxurySafaris';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  breadcrumb: string;
+  h1: string;
+  /** One line under the H1. */
+  subtitle: string;
+  /** Used for the share image only. */
+  hero: ImageMetadata;
+  /** The row of photographs that opens the page. */
+  strip: { photo: ImageMetadata; alt: string; position?: string; /** Set on every photo for the eight-photo mosaic. */ shape?: 'tall' | 'wide'; /** CSS object-position, mosaic only. */ focus?: string }[];
+  overviewTitle: string;
+  /** The direct answer to the page's main question. */
+  lede: string | string[];
+  points: { lead: string; text: string }[];
+  facts: [string, string][];
+  secondary: { label: string; href: string };
+  toc: { id: string; label: string }[];
+  /** Onward cards; leave out when the page already links on. */
+  more?: LuxuryLink[];
+  moreTitle?: string;
+  moreIntro?: string;
+  faqTitle: string;
+  faqs: { question: string; answer: string }[];
+  /** Leave out on pages about the company itself, which cite nobody. */
+  sources?: { label: string; href: string }[];
+  sourcesNote?: string;
+  /** The enquiry form at the foot shows only when askTitle is given. */
+  askTitle?: string;
+  crmSource?: string;
+  interest?: string;
+  /** The yellow button; the enquiry form by default. */
+  primary?: { label: string; href: string };
+  /** schema.org type of the page. */
+  pageType?: string;
+  /** Jungles offered in the enquiry form. */
+  parks?: string[];
+  /** Extra nodes for the page's graph, beside the WebPage node written here. */
+  schema: Record<string, unknown>[];
+}
+
+const p = Astro.props;
+const more = p.more ?? [];
+const pageUrl = new URL(p.path, Astro.site).toString();
+const orgId = `${new URL('/', Astro.site).toString()}#organization`;
+const [strip, badge, og, moreImages] = await Promise.all([
+  Promise.all(p.strip.map(({ photo, position, shape }) => shape ? photoSet(photo, [480, 900], { quality: 76 }) : photoSet(photo, [420, 920], { height: 720, fit: 'cover', position: position ?? 'attention', quality: 74 }))),
+  photoImage(weLogo, { width: 264, height: 264, fit: 'contain' }),
+  photoImage(p.hero, { width: 1200, height: 630, fit: 'cover', format: 'jpeg', quality: 82 }),
+  Promise.all(more.map((item) => photoImage(item.photo, { width: 640, height: 420, fit: 'cover', quality: 74 }))),
+]);
+const updated = lastModified(Astro.routePattern);
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': p.pageType ?? 'CollectionPage',
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: p.h1,
+      description: p.description,
+      inLanguage: 'en',
+      primaryImageOfPage: new URL(og.src, Astro.site).toString(),
+      ...(updated ? { dateModified: updated } : {}),
+      author: personSchema('Hardik Patel', 'Founder'),
+      publisher: { '@id': orgId },
+    },
+    ...p.schema,
+  ],
+};
+---
+
+<Layout
+  title={p.title}
+  description={p.description}
+  canonicalPath={p.path}
+  image={og.src}
+  breadcrumb={p.breadcrumb}
+  heroUnderHeader
+  hideEnquiryBand
+  defaultTheme="light"
+  respectSavedTheme
+>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Poppins:wght@400;500;600;700;800&display=swap" />
+  <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+
+  <div class="luxury-safari ls-lux">
+    <section class="lx-open" aria-labelledby="page-title">
+      <ul class:list={['lx-strip', p.strip[0].shape && 'lx-mosaic']}>
+        {strip.map((image, i) => (
+          <li class={p.strip[i].shape}><img style={p.strip[i].focus && `object-position:${p.strip[i].focus}`} src={image.src} srcset={image.srcset} sizes={p.strip[i].shape ? '(max-width:1000px) 440px, 28vw' : '(max-width:760px) 50vw, 25vw'} width={image.width} height={image.height} alt={p.strip[i].alt} fetchpriority={i === 0 ? 'high' : undefined} /></li>
+        ))}
+      </ul>
+      <header class="lx-title">
+        <img src={badge.src} width="132" height="132" alt="Wild Excursions" />
+        <h1 id="page-title">{p.h1}</h1>
+        <p>{p.subtitle}</p>
+      </header>
+      <div class="lx-body">
+        <div class="lx-copy">
+          <h2>{p.overviewTitle}</h2>
+          {!p.pageType && <LsByline />}
+          {[p.lede].flat().map((text) => <p class="ls-overview-lede" set:html={text} />)}
+          <ul class="ls-overview-points">
+            {p.points.map((point) => <li><strong>{point.lead}{point.lead.endsWith('.') ? '' : ':'}</strong> <Fragment set:html={point.text} /></li>)}
+          </ul>
+          <p class="lx-actions"><a class="lx-cta" href={p.primary?.href ?? '#enquire'} {...(p.primary?.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{p.primary?.label ?? 'Request a quote'}</a><a class="lx-text" href={p.secondary.href}>{p.secondary.label}</a></p>
+          <slot name="copy" />
+        </div>
+        <aside class="lx-side" aria-label="Trip facts and reviews">
+          <div class="lx-card lx-review">
+            <div class="lx-score">
+              <svg viewBox="0 0 48 48" width="34" height="34" role="img" aria-label="Google"><path fill="#ffc107" d="M43.6 20.1H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#ff3d00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4caf50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976d2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
+              <p><b>4.9 out of 5</b><span class="lx-stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span></p>
+            </div>
+            <figure>
+              <blockquote>&ldquo;From start to finish Hardik and his team made sure our trip was top-notch.&rdquo;</blockquote>
+              <figcaption>Dominique Jacoy, Google review</figcaption>
+            </figure>
+            <figure>
+              <blockquote>&ldquo;The nature there is pristine and beautiful; the organization and accommodation were impeccable.&rdquo;</blockquote>
+              <figcaption>Alex, Google review, translated from German</figcaption>
+            </figure>
+            <a href={googleReviewsUrl} target="_blank" rel="noopener">Read our Google reviews</a>
+          </div>
+          <div class="lx-card">
+            <h3>At a glance</h3>
+            <dl>{p.facts.map(([label, value]) => <div><dt>{label}</dt><dd set:html={value} /></div>)}</dl>
+          </div>
+          <slot name="side" />
+        </aside>
+      </div>
+    </section>
+
+    <div class="ls-toc-band">
+      <nav class="ls-wrap ls-toc" aria-label="On this page">
+        <ul>{p.toc.map((item) => <li><a href={`#${item.id}`}>{item.label}</a></li>)}</ul>
+      </nav>
+    </div>
+
+    <slot />
+
+    {more.length > 0 && <section class="ls-section ls-more" id="more-tours" aria-labelledby="more-title">
+      <div class="ls-wrap">
+        <header class="ls-parks-head"><h2 id="more-title">{p.moreTitle}</h2></header>
+        <p class="ls-parks-intro ls-inex-intro" set:html={p.moreIntro} />
+        <ul class="ls-cards">
+          {more.map((item, i) => (
+            <li class="ls-more-card">
+              <a href={item.href}>
+                <img src={moreImages[i].src} width="640" height="420" alt={item.alt} loading="lazy" decoding="async" />
+                <div class="ls-more-body">
+                  <p class="ls-more-meta">{item.meta}</p>
+                  <h3>{item.name}</h3>
+                  <p class="ls-more-text">{item.text}</p>
+                  <span class="ls-more-cta" aria-hidden="true">{item.cta} &rarr;</span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>}
+
+    <section class="ls-section ls-faq" id="faq" aria-labelledby="faq-title">
+      <div class="ls-wrap">
+        <header class="ls-parks-head"><h2 id="faq-title">{p.faqTitle}</h2></header>
+        <div class="ls-faq-list theme-aware"><FaqAccordion faqs={p.faqs} schema headingLevel={3} /></div>
+        {p.sources && <div class="ls-sources" id="sources">
+          <h2>Where these facts come from</h2>
+          <p set:html={p.sourcesNote} />
+          <ul>{p.sources.map((source) => <li><a href={source.href} rel="noopener" target="_blank">{source.label}</a></li>)}</ul>
+        </div>}
+      </div>
+    </section>
+
+    {p.askTitle && <EnquirySection source={p.crmSource ?? p.h1} id="enquire" interest={p.interest ?? p.h1} heading={p.askTitle} parks={p.parks ?? ['Tadoba', 'Pench', 'Kanha', 'Bandhavgarh', 'Panna']} />}
+  </div>
+</Layout>
+
+<style is:inline set:html={luxuryCss}></style>
+<style is:inline>
+  .ls-toc-band { padding-bottom:clamp(2.5rem,5vw,4rem); }
+
+  /* Opening: a row of clean photographs, then everything centred on white. */
+  /* A small optical size keeps the thin strokes thick enough to read on screens. */
+  .ls-lux :is(h1,h2),.lx-title p { font-family:'Bodoni Moda',Georgia,serif; font-optical-sizing:none; font-variation-settings:'opsz' 11; }
+  .ls-lux :is(.ls-parks-head,.lx-copy) h2 { color:#4a3f2a; font-weight:700; letter-spacing:0; }
+  /* Experience cards: photo first, no link, no frame. */
+  .lx-exp { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2.25rem 1.6rem; margin:2.4rem 0 0; padding:0; list-style:none; }
+  .lx-exp img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
+  .lx-exp h3 { margin:1.1rem 0 .35rem; color:#202020; font-size:1.18rem; font-weight:600; line-height:1.35; }
+  .lx-exp p { margin:0; color:#4b463b; font-size:.98rem; line-height:1.7; }
+  .lx-exp p.ls-parks-foot { margin:0; text-align:left; }
+  .lx-care { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.6rem clamp(1.6rem,3vw,3rem); margin:2.4rem 0 0; }
+  .lx-care > div { padding-top:1.3rem; border-top:2px solid #cfa100; }
+  .lx-care h3 { margin:0 0 .8rem; color:#202020; font-size:1.25rem; font-weight:600; line-height:1.3; }
+  .lx-care p { margin:0; color:#4b463b; font-size:.98rem; line-height:1.7; }
+  .lx-care ul { display:grid; gap:.7rem; margin:0; padding:0; list-style:none; color:#4b463b; font-size:.98rem; line-height:1.65; }
+  html.dark :is(.lx-exp,.lx-care) h3 { color:#fffbeb; }
+  html.dark :is(.lx-exp p,.lx-care p,.lx-care ul) { color:#d2cab1; }
+  @media (max-width:900px) { .lx-exp { grid-template-columns:repeat(2,minmax(0,1fr)); } .lx-care { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:560px) { .lx-exp { grid-template-columns:minmax(0,1fr); } }
+  body:has(.lx-open) .wild-navbar--glass { background:#111; }
+  .lx-open { padding:6.75rem 0 clamp(2rem,4vw,3rem); }
+  .lx-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin:0; padding:0 clamp(.75rem,1.1vw,1.25rem); list-style:none; }
+  .lx-strip img { display:block; width:100%; height:auto; aspect-ratio:23/18; background:#eee6d2; object-fit:cover; }
+  .lx-title { width:min(100% - 2rem,1100px); margin:clamp(2.5rem,5vw,5rem) auto 0; text-align:center; }
+  .lx-title img { display:block; width:132px; height:132px; margin:0 auto 1.25rem; }
+  .lx-title h1 { margin:0; color:#5a4a2c; font-size:clamp(2rem,3.4vw,3rem); font-weight:700; line-height:1.15; text-wrap:balance; }
+  .lx-title p { margin:.9rem 0 0; color:#8a6413; font-size:clamp(1.2rem,1.9vw,1.65rem); font-weight:600; line-height:1.35; text-wrap:balance; }
+  .lx-body { display:grid; width:min(100% - 2rem,1180px); grid-template-columns:minmax(0,1fr) 20rem; gap:2rem clamp(2rem,4vw,3.75rem); margin:clamp(2.25rem,4vw,3.5rem) auto 0; align-items:start; }
+  .lx-copy h2 { margin:0 0 1rem; font-size:clamp(1.5rem,2.3vw,2rem); line-height:1.25; }
+  .lx-copy .ls-byline { margin-top:0; }
+  .lx-actions { display:flex; flex-wrap:wrap; gap:.5rem 1.6rem; margin:1.9rem 0 0; }
+  .lx-cta,.lx-text { display:inline-flex; align-items:center; min-height:48px; font-weight:500; }
+  .lx-cta { padding:0 1.6rem; border-radius:999px; background:#fdcb08; color:#16130a; text-decoration:none; transition:background-color .18s ease; }
+  .lx-cta:hover { background:#ffd93f; }
+  .lx-text { color:#4a3f2a; text-decoration:underline; text-decoration-color:#cfa100; text-underline-offset:5px; }
+  .lx-side { display:grid; gap:1rem; }
+  .lx-card { padding:1.25rem 1.35rem; border:1px solid #e4d9b7; background:#fff; color:#4b463b; }
+  .lx-review figure { margin:0; }
+  .lx-review figure + figure { margin-top:1rem; padding-top:.1rem; border-top:1px solid rgba(122,98,0,.22); }
+  .lx-score { display:flex; align-items:center; gap:.85rem; }
+  .lx-score p { display:grid; margin:0; line-height:1.3; }
+  .lx-score b { color:#202020; font-size:1.1rem; font-weight:600; }
+  .lx-stars { color:#e7a100; font-size:1.05rem; letter-spacing:.08em; }
+  .lx-review blockquote { margin:.9rem 0 .5rem; color:#35312a; font-size:.97rem; line-height:1.6; }
+  .lx-review figcaption { font-size:.88rem; }
+  .lx-review a { display:inline-flex; align-items:center; min-height:44px; color:#7a6200; font-size:.95rem; font-weight:500; text-decoration:underline; text-underline-offset:3px; }
+  .lx-card h3 { margin:0 0 .5rem; color:#202020; font-size:1.05rem; font-weight:600; }
+  .lx-card dl { margin:0; }
+  .lx-card dl div { padding:.65rem 0; border-top:1px solid #f0e8d6; }
+  .lx-card dl div:last-child { padding-bottom:0; }
+  .lx-card dt { font-size:.85rem; line-height:1.5; }
+  .lx-card dd { margin:0; color:#202020; font-size:.97rem; font-weight:500; line-height:1.5; }
+  .lx-open a:focus-visible { outline:3px solid #a17d00; outline-offset:3px; }
+  html.dark .ls-lux :is(.ls-parks-head,.lx-copy) h2,html.dark .lx-title h1 { color:#fffbeb; }
+  html.dark .lx-title p { color:#e8c65a; }
+  html.dark .lx-text { color:#fffbeb; }
+  html.dark .lx-card { border-color:#5e4e1b; background:#161616; color:#c3b998; }
+  html.dark .lx-review blockquote { color:#e1dfd5; }
+  html.dark .lx-review a { color:#fdcb08; }
+  html.dark .lx-card dl div { border-top-color:#2a2616; }
+  html.dark .lx-card :is(h3,b,dd) { color:#fffbeb; }
+  .ls-toc { padding-top:1.4rem; border-top:1px solid #eadfc2; }
+  .ls-toc ul { display:flex; flex-wrap:wrap; gap:.6rem; margin:0; padding:0; list-style:none; }
+  .ls-toc a { display:inline-flex; align-items:center; min-height:44px; padding:0 1.05rem; border:1px solid #e4d9b7; border-radius:999px; color:#4b463b; font-size:.9rem; font-weight:500; text-decoration:none; transition:background-color .18s ease,border-color .18s ease; }
+  .ls-toc a:hover { border-color:#cfa100; background:#fffbeb; }
+  .ls-lux :is(.ls-toc a,.ls-prose a,.ls-cmp a,.ls-sources a,.ls-link):focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+
+  .ls-prose { max-width:820px; margin:0 auto 2rem; }
+  .ls-prose p { margin:0 0 1rem; color:#4b463b; font-size:1rem; line-height:1.75; }
+  .ls-prose h3,.ls-sub { margin:2.4rem 0 .9rem; color:#202020; font-size:clamp(1.15rem,2vw,1.4rem); font-weight:700; letter-spacing:-.01em; line-height:1.3; }
+  .ls-lux :is(.ls-prose,.ls-cmp,.ls-overview-lede,.ls-overview-points,.lx-card dl,.ls-inex-list,.ls-parks-foot,.ls-parks-intro,.ls-book-col) a { color:#7a6200; font-weight:500; text-decoration:underline; text-underline-offset:2px; }
+  .ls-lux .ls-parks-foot { margin-top:1.8rem; }
+  .ls-link { display:inline-flex; align-items:center; min-height:44px; padding:0 1.4rem; border:1.5px solid #8a6413; border-radius:7px; background:#8a6413; color:#fff; font-size:.92rem; font-weight:600; text-decoration:none; transition:background-color .18s ease; }
+  .ls-link:hover { background:#6d4f0e; }
+  .ls-link-row { margin:2rem 0 0; text-align:center; }
+
+  .ls-cmp { width:100%; margin:0; border:1px solid #e4d9b7; border-radius:14px; border-collapse:separate; border-spacing:0; overflow:hidden; background:#fff; font-size:.94rem; line-height:1.6; }
+  .ls-cmp caption { padding:0 0 .8rem; color:#6b5d3f; font-size:.86rem; line-height:1.5; text-align:left; }
+  .ls-cmp th,.ls-cmp td { padding:.85rem 1rem; border-bottom:1px solid #f0e8d6; text-align:left; vertical-align:top; }
+  .ls-cmp tr:last-child > * { border-bottom:0; }
+  .ls-cmp thead th { border-bottom:1px solid #e4d9b7; background:#faf0dc; color:#4b463b; font-size:.84rem; font-weight:600; }
+  .ls-cmp tbody th { color:#202020; font-weight:600; }
+  .ls-cmp td { color:#4b463b; font-variant-numeric:tabular-nums; }
+  .ls-cmp-label { display:none; }
+  /* The enquiry form's jungle picker is also called .ls-parks; keep the section band off it. */
+  .ls-lux fieldset.ls-parks { background:transparent; }
+  .ls-parks-intro + .ls-itin-list,.ls-parks-intro + .ls-cmp,.ls-cmp + .ls-prose { margin-top:2rem; }
+
+  .ls-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:1.4rem; margin:2.2rem 0 0; padding:0; list-style:none; }
+  .ls-sources { max-width:62rem; margin:2.6rem auto 0; padding-top:1.6rem; border-top:1px solid #eadfc2; color:#4b463b; font-size:.92rem; line-height:1.7; }
+  .ls-sources h2 { margin:0 0 .5rem; color:#202020; font-size:1.1rem; font-weight:700; }
+  .ls-sources p { margin:0 0 .7rem; }
+  .ls-sources ul { display:grid; gap:.35rem; margin:0; padding-left:1.1rem; list-style:disc; }
+  .ls-sources a { color:#7a6200; text-decoration:underline; text-underline-offset:2px; }
+
+  html.dark :is(.ls-toc,.ls-sources) { border-top-color:#2e2718; }
+  html.dark .ls-toc a { border-color:#5e4e1b; color:#d2cab1; }
+  html.dark .ls-toc a:hover { border-color:#fdcb08; background:#1c1a14; }
+  html.dark :is(.ls-prose h3,.ls-sub,.ls-cmp tbody th,.ls-sources h2) { color:#fffbeb; }
+  html.dark :is(.ls-prose p,.ls-cmp td,.ls-sources) { color:#d2cab1; }
+  html.dark .ls-lux :is(.ls-prose,.ls-cmp,.ls-overview-lede,.ls-overview-points,.lx-card dl,.ls-inex-list,.ls-parks-foot,.ls-parks-intro,.ls-book-col,.ls-sources) a { color:#fdcb08; }
+  html.dark .ls-cmp { border-color:#5e4e1b; background:#161616; }
+  html.dark .ls-cmp caption { color:#c3b998; }
+  html.dark .ls-cmp thead th { border-bottom-color:#5e4e1b; background:#1c1a14; color:#e6dcc0; }
+  html.dark .ls-cmp :is(tbody th,td) { border-bottom-color:#2a2616; }
+
+  /* Eight photos in the area of four: tall ones fill both rows, wide ones stack in pairs. */
+  .lx-mosaic { grid-template:repeat(2,minmax(0,1fr)) / repeat(6,minmax(0,1fr)); grid-auto-flow:column; aspect-ratio:5.1; }
+  .lx-mosaic li { min-width:0; min-height:0; }
+  .lx-mosaic .tall { grid-row:span 2; }
+  .lx-mosaic img { height:100%; aspect-ratio:auto; }
+  @media (max-width:1000px) {
+    .lx-mosaic { height:320px; aspect-ratio:auto; grid-template-columns:repeat(6,240px); overflow-x:auto; scroll-snap-type:x proximity; scroll-padding-left:.75rem; scrollbar-width:none; }
+    .lx-mosaic li { scroll-snap-align:start; }
+  }
+
+  @media (max-width:900px) { .lx-body { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:760px) {
+    .lx-open { padding-top:5.75rem; }
+    .lx-strip { gap:6px; }
+    .lx-strip:not(.lx-mosaic) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .lx-title { margin-top:2rem; }
+    .lx-mosaic { height:290px; }
+    .lx-title img { width:96px; height:96px; margin-bottom:.9rem; }
+    .ls-cmp { border:0; border-radius:0; background:transparent; overflow:visible; }
+    html.dark .ls-cmp { background:transparent; }
+    .ls-cmp thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .ls-cmp :is(tbody,tr,tbody th,td,caption) { display:block; }
+    .ls-cmp tbody tr { margin:0 0 .9rem; padding:1rem 1.05rem; border:1px solid #e4d9b7; border-radius:12px; background:#fff; }
+    .ls-cmp :is(tbody th,tbody td) { padding:0; border:0; }
+    .ls-cmp tbody th { margin-bottom:.5rem; font-size:1.02rem; }
+    .ls-cmp tbody td { display:grid; grid-template-columns:6.4rem minmax(0,1fr); gap:.7rem; padding:.3rem 0; overflow-wrap:anywhere; }
+    .ls-cmp-label { display:block; color:#6b5d3f; font-size:.84rem; font-weight:500; }
+    html.dark .ls-cmp tbody tr { border-color:#5e4e1b; background:#161616; }
+    html.dark .ls-cmp-label { color:#c3b998; }
+    .ls-toc { overflow-x:auto; scrollbar-width:none; }
+    .ls-toc ul { width:max-content; flex-wrap:nowrap; }
+  }
+</style>

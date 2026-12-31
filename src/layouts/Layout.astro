@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { socialLinks, phoneDisplay, phoneE164, contactEmail } from '../data/contact';
+import { socialLinks, phoneDisplay, phoneE164, contactEmail, officeAddress, umredAddress } from '../data/contact';
 import WildNavbar from '../components/WildNavbar.astro';
 import Footer from '../components/Footer.astro';
 import EnquirySection from '../components/EnquirySection.astro';
@@ -245,6 +245,11 @@ const WINTER_THEME = true;
       '@type': 'TravelAgency',
       '@id': new URL('/#organization', Astro.site).toString(),
       name: 'Wild Excursions',
+      description: 'Wild Excursions is a wildlife tour operator based in Nagpur, India. It plans tiger safaris and wildlife tours in Indian national parks, including permits, jeeps, naturalists, stays and transfers.',
+      areaServed: { '@type': 'Country', name: 'India' },
+      knowsAbout: ['Tiger safaris in India', 'Tadoba Andhari Tiger Reserve', 'Pench Tiger Reserve', 'Kanha Tiger Reserve', 'Bandhavgarh Tiger Reserve', 'Ranthambore Tiger Reserve', 'Safari permits in India', 'Wildlife photography tours', 'Birding tours in India'],
+      foundingDate: '2022',
+      founder: { '@id': new URL('/our-team/#hardik-patel', Astro.site).toString() },
       url: Astro.site,
       logo: new URL('/images/wild-excursions-logo.webp', Astro.site).toString(),
       image: new URL('/images/wild-excursions-logo.webp', Astro.site).toString(),
@@ -259,6 +264,9 @@ const WINTER_THEME = true;
         postalCode: '440010',
         addressCountry: 'IN',
       },
+      geo: { '@type': 'GeoCoordinates', latitude: officeAddress.lat, longitude: officeAddress.lng },
+      hasMap: `https://www.google.com/maps/search/?api=1&query=${officeAddress.lat},${officeAddress.lng}`,
+      location: { '@type': 'Place', name: 'Wild Excursions, Umred office', address: { '@type': 'PostalAddress', streetAddress: umredAddress.street, addressLocality: 'Umred', addressRegion: 'Maharashtra', postalCode: umredAddress.postalCode, addressCountry: 'IN' } },
       sameAs: [
         'https://www.instagram.com/wildexcursions.in/',
         'https://www.facebook.com/wildexcursions.in',

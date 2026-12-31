@@ -1,0 +1,748 @@
+
+  .luxury-safari { --ls-navy:#213b52; --ls-deep:#16283a; --ls-gold:#a78700; --ls-cream:#fff8df; --ls-text:#444; color:var(--ls-text); background:#fff; font-family:Poppins,Arial,sans-serif; font-size:1rem; line-height:1.7; }
+  html.dark .luxury-safari { color:#e1dfd5; background:#0b0b0b; }
+  .luxury-safari .ls-wrap { width:min(100% - 2rem,1180px); margin-inline:auto; }
+  .luxury-safari .ls-section { scroll-margin-top:5.5rem; padding:clamp(3.5rem,7vw,5rem) 0; }
+
+
+  /* Hero: photograph, a scrim over it, then the page's one h1. The scrim is two gradients
+     rather than a flat tint — darkest bottom-left where the type sits, nearly clear top-right
+     so the tiger is still a photograph and not a grey wash. */
+  .ls-hero { position:relative; display:grid; overflow:hidden; align-items:center; background:var(--ls-deep); }
+  .ls-hero-image { display:block; width:100%; height:clamp(400px,76svh,820px); grid-area:1/1; object-fit:cover; object-position:center center; }
+  /* A single bottom-up fade, no side scrim: it carries the copy on the narrow crops,
+     where the text lands on the tiger's lit flank, and leaves the top of the frame clear. */
+  /* Two scrims, because the copy sits in the left column on a wide screen: a side fade
+     carries the text without flattening the right of the frame, where the animal usually
+     is. Measured over every hero photograph the eighteen circuits use — worst case for the
+     dek is 4.65:1, above the 4.5:1 AA floor, with no failing pixels. */
+  .ls-hero::after { position:absolute; z-index:1; inset:0; background:linear-gradient(90deg,rgb(8 10 7 / 66%) 0%,rgb(8 10 7 / 60%) 44%,rgb(8 10 7 / 22%) 70%,transparent 88%),linear-gradient(0deg,rgb(8 10 7 / 58%) 0%,rgb(8 10 7 / 54%) 45%,rgb(8 10 7 / 40%) 74%,transparent 95%); content:''; pointer-events:none; }
+  /* Under 900px the copy spans the full width, so a side fade cannot reach it: one
+     stronger bottom-up fade instead, which clears AA on all eighteen at 390px and 820px. */
+  @media (max-width:899px) {
+    .ls-hero::after { background:linear-gradient(0deg,rgb(8 10 7 / 90%) 0%,rgb(8 10 7 / 82%) 50%,rgb(8 10 7 / 58%) 80%,rgb(8 10 7 / 40%) 100%); }
+  }
+  /* Vertically centred in the frame, with the floating navbar's height added on top so the
+     block reads as centred to the eye rather than to the box. */
+  .ls-hero-inner { position:relative; z-index:2; width:100%; max-width:1180px; box-sizing:border-box; margin-inline:auto; padding:4.5rem 1rem 0; grid-area:1/1; align-self:center; }
+  .ls-hero h1 { max-width:15ch; margin:0 0 .85rem; color:#fff; font-size:clamp(1.85rem,4vw,3.05rem); font-weight:700; letter-spacing:-.03em; line-height:1.08; text-shadow:0 2px 24px rgb(0 0 0 / 45%); text-wrap:balance; }
+  .ls-hero-dek { max-width:50ch; margin:0 0 1.45rem; color:rgb(255 255 255 / 88%); font-size:clamp(.88rem,1.05vw,.97rem); line-height:1.62; text-shadow:0 1px 14px rgb(0 0 0 / 50%); }
+  .ls-hero-actions { display:flex; flex-wrap:wrap; gap:.65rem; }
+  .ls-hero-btn { display:inline-flex; align-items:center; padding:.76rem 1.4rem; border:1.5px solid #8a6413; border-radius:7px; background:#8a6413; color:#fff; font-size:.74rem; font-weight:700; letter-spacing:.085em; text-decoration:none; text-transform:uppercase; transition:background .2s ease,border-color .2s ease,transform .2s ease; }
+  .ls-hero-btn:hover { border-color:#6d4f0e; background:#6d4f0e; transform:translateY(-2px); }
+  .ls-hero-btn:focus-visible { outline:3px solid #fdcb08; outline-offset:3px; }
+  .ls-hero-btn.is-ghost { border-color:rgb(255 255 255 / 72%); background:transparent; }
+  .ls-hero-btn.is-ghost:hover { border-color:#fff; background:rgb(255 255 255 / 14%); }
+  @media (width < 768px) {
+    .ls-hero {
+      display:block;
+      background:transparent;
+    }
+    .ls-hero::after { content:none; }
+    .ls-hero-image {
+      height:clamp(340px,105vw,540px);
+    }
+    .ls-hero-inner {
+      padding:1.1rem clamp(1rem,5vw,2rem) 2rem;
+      text-align:center;
+    }
+    .ls-hero h1 {
+      max-width:none;
+      color:inherit;
+      padding-top:.5rem;
+      margin-bottom:.65rem;
+      font-size:clamp(1.85rem,7.6vw,2.5rem);
+      text-shadow:none;
+      text-align:center;
+    }
+    .ls-hero-dek { display:none; }
+    .ls-hero-actions { flex-wrap:nowrap; align-items:center; justify-content:center; gap:.25rem; }
+    .ls-hero-btn {
+      flex:0 0 auto;
+      min-height:44px;
+      justify-content:center;
+      padding:.55rem .9rem;
+      background:#fdcb08;
+      border-color:transparent;
+      color:#202020;
+      text-transform:none;
+      font-size:.84rem;
+      letter-spacing:0;
+      white-space:nowrap;
+    }
+    .ls-hero-btn:hover { background:#ffda4c; border-color:transparent; }
+    .ls-hero-btn.is-ghost {
+      flex:0 0 auto;
+      padding-inline:.2rem;
+      border-color:transparent;
+      color:inherit;
+      text-decoration:underline;
+      text-underline-offset:.25em;
+    }
+  }
+  @media (prefers-reduced-motion:reduce) { .ls-hero-btn { transition:none; } .ls-hero-btn:hover { transform:none; } }
+
+  /* The tour name is still the page's one h1 for search engines, but the band that showed it
+     was removed by request, so it is taken out of the visual flow rather than deleted. */
+
+  .ls-overview { background:#fff; }
+  html.dark .ls-overview { background:#0b0b0b; }
+  .ls-overview-grid { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:clamp(2rem,4vw,3.75rem); align-items:start; }
+  .ls-overview-copy { padding-left:clamp(1rem,2vw,1.75rem); border-left:2px solid #e6d49a; }
+  html.dark .ls-overview-copy { border-left-color:#4a3f17; }
+  .ls-overview-copy h2 { margin:0 0 1.1rem; color:#202020; font-size:clamp(1.85rem,3.4vw,2.8rem); font-weight:700; letter-spacing:-.025em; line-height:1.1; }
+  html.dark .ls-overview-copy h2 { color:#fffbeb; }
+  .ls-byline { margin:-.5rem 0 1.1rem; color:#6b5d3f; font-size:.84rem; line-height:1.6; }
+  .ls-byline a { color:#7a6200; font-weight:600; text-decoration:underline; text-underline-offset:2px; }
+  .ls-byline a:hover { color:#202020; }
+  html.dark .ls-byline { color:#c3b998; }
+  html.dark .ls-byline a { color:#fdcb08; }
+  .ls-overview-lede { margin:0 0 1.6rem; color:#4b463b; font-size:1.03rem; line-height:1.85; }
+  html.dark .ls-overview-lede { color:#d2cab1; }
+  .ls-overview-points { display:grid; gap:.9rem; margin:0; padding:0; list-style:none; }
+  .ls-overview-toggle { display:none; }
+  @media (width < 768px) {
+    .ls-overview-toggle {
+      display:inline-flex;
+      align-items:center;
+      min-height:44px;
+      color:inherit;
+      font:inherit;
+      font-weight:600;
+      text-decoration:underline;
+      text-underline-offset:.2em;
+      cursor:pointer;
+    }
+    .ls-overview-toggle[aria-expanded="false"] + #overview-details { display:none; }
+  }
+  .ls-overview-points li { position:relative; padding-left:1.7rem; color:#4b463b; font-size:.97rem; line-height:1.7; }
+  .ls-overview-points li::before { position:absolute; top:0; left:0; color:#cfa100; font-size:1rem; line-height:1.7; content:'✦'; }
+  .ls-overview-points strong { color:#202020; font-weight:600; }
+  html.dark .ls-overview-points li { color:#d2cab1; }
+  html.dark .ls-overview-points li::before { color:#fdcb08; }
+  html.dark .ls-overview-points strong { color:#fffbeb; }
+  /* Pinned to the top of its column and shorter than the copy, so it travels down with the
+     reader and releases at the end of the list. `align-self:start` is what gives the sticky
+     box room to move: a stretched grid item has nowhere to stick. `top` clears the fixed navbar. */
+  .ls-overview-figure { position:sticky; top:6rem; align-self:start; margin:0; }
+  .ls-overview-figure img { display:block; width:100%; height:clamp(460px,66vh,680px); object-fit:cover; border-radius:14px; background:#16283a; box-shadow:0 18px 40px rgb(32 32 32 / 14%); }
+  html.dark .ls-overview-figure img { box-shadow:0 18px 40px rgb(0 0 0 / 45%); }
+  .ls-parks { background:#fffbeb; }
+  html.dark .ls-parks { background:#111; }
+  .ls-parks-head { margin:0 0 1.9rem; text-align:center; }
+  .ls-parks-head h2 { position:relative; margin:0; padding-bottom:1.1rem; color:#202020; font-size:clamp(1.55rem,3vw,2.3rem); font-weight:700; letter-spacing:-.015em; line-height:1.2; }
+  .ls-parks-head h2::before,.ls-parks-head h2::after { position:absolute; bottom:0; left:50%; content:''; transform:translateX(-50%); }
+  .ls-parks-head h2::before { width:7.5rem; height:1px; background:#ddd1a6; }
+  .ls-parks-head h2::after { width:2.5rem; height:3px; background:#fdcb08; }
+  html.dark .ls-parks-head h2 { color:#fffbeb; }
+  html.dark .ls-parks-head h2::before { background:#4a3f17; }
+  .ls-parks-lead { margin:0 0 .35rem; color:#202020; font-size:1rem; font-weight:700; }
+  .ls-parks-intro,.ls-parks-foot { margin:0; color:#4b463b; font-size:1rem; line-height:1.7; }
+  .ls-parks-foot { margin-top:1.4rem; }
+  html.dark .ls-parks-lead { color:#fffbeb; }
+  html.dark :is(.ls-parks-intro,.ls-parks-foot) { color:#d2cab1; }
+
+  /* `stretch` (the default) rather than `start`, so the panel column matches the height of the
+     reserve list instead of ending at its own text. */
+  .ls-parks-picker { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:1.4rem; margin-top:1.1rem; }
+  /* a grid, so the one panel that is not [hidden] fills the column it is given */
+  .ls-parks-panels { display:grid; }
+  /* One framed list rather than five identical boxes: hairline dividers carry the grouping,
+     so the filled row is the only thing competing for attention. The leading number replaces
+     the decorative pin and tells the reader where the reserve falls in the route. */
+  .ls-parks-tabs { align-self:start; overflow:hidden; border:1px solid #e4d9b7; border-radius:12px; background:#fff; }
+  .ls-parks-tab { display:grid; width:100%; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.85rem; padding:.8rem 1rem; border:0; border-bottom:1px solid #f1e8ce; border-left:3px solid transparent; background:transparent; color:#3f3a31; font:inherit; text-align:left; cursor:pointer; transition:background .2s ease,border-color .2s ease,color .2s ease; }
+  .ls-parks-tab:last-child { border-bottom:0; }
+  .ls-parks-tab:hover { background:#fffaea; }
+  .ls-parks-tab:focus-visible { outline:3px solid #a17d00; outline-offset:-3px; }
+  .ls-parks-tab.is-active { border-left-color:#cfa100; background:#fff7dd; color:#202020; }
+
+  .ls-parks-num { display:grid; width:2rem; height:2rem; flex:0 0 auto; place-items:center; border:1px solid #e2cf8d; border-radius:50%; color:#a17d00; font-size:.74rem; font-weight:700; letter-spacing:-.01em; transition:background .2s ease,border-color .2s ease,color .2s ease; }
+  .ls-parks-tab.is-active .ls-parks-num { border-color:#cfa100; background:#fdcb08; color:#202020; }
+  .ls-parks-name strong { display:block; font-size:.94rem; font-weight:600; line-height:1.3; }
+  .ls-parks-name > span { display:block; color:#68635a; font-size:.72rem; font-weight:500; line-height:1.4; }
+  .ls-parks-tab.is-active .ls-parks-name > span { color:#8a6b00; }
+  .ls-parks-chev { color:#cfa100; opacity:0; transform:translateX(-5px); transition:opacity .2s ease,transform .2s ease; }
+  .ls-parks-tab.is-active .ls-parks-chev { opacity:1; transform:none; }
+
+  html.dark .ls-parks-tabs { border-color:#5e4e1b; background:#171717; }
+  html.dark .ls-parks-tab { border-bottom-color:#2e2718; color:#e1dfd5; }
+  html.dark .ls-parks-tab:hover { background:#1f1f1f; }
+  html.dark .ls-parks-tab.is-active { border-left-color:#fdcb08; background:#241f12; color:#fffbeb; }
+  html.dark .ls-parks-num { border-color:#6b5a22; color:#fdcb08; }
+  html.dark .ls-parks-tab.is-active .ls-parks-num { border-color:#fdcb08; background:#fdcb08; color:#202020; }
+  html.dark .ls-parks-name > span { color:#c8c2ae; }
+  html.dark .ls-parks-tab.is-active .ls-parks-name > span { color:#e8d98f; }
+  html.dark .ls-parks-chev { color:#fdcb08; }
+
+  /* Capped at the height of the reserve list (the custom property is measured in script, so
+     it follows the list rather than a guessed pixel value); the rest opens on See more. */
+  .ls-parks-panel { display:flex; max-height:var(--ls-parks-h,none); flex-direction:column; padding:1.4rem 1.5rem 1.4rem; border:1px solid #e9dfc0; border-radius:10px; background:#fffdf5; box-shadow:0 10px 24px rgb(32 32 32 / 6%); }
+  .ls-parks-panel.is-open { max-height:none; }
+  .ls-parks-body { position:relative; min-height:0; flex:1 1 auto; overflow:hidden; }
+  .ls-parks-panel.is-open .ls-parks-body { overflow:visible; }
+  .ls-parks-panel.is-clipped:not(.is-open) .ls-parks-body::after { position:absolute; right:0; bottom:0; left:0; height:3.4rem; background:linear-gradient(to bottom,rgb(255 253 245 / 0%),#fffdf5 88%); content:''; pointer-events:none; }
+  html.dark .ls-parks-panel.is-clipped:not(.is-open) .ls-parks-body::after { background:linear-gradient(to bottom,rgb(22 22 22 / 0%),#161616 88%); }
+  .ls-parks-more { flex:0 0 auto; align-self:flex-start; margin-top:.75rem; padding:.42rem .85rem; border:1px solid #d4c48f; border-radius:999px; background:#fff; color:#765b00; font:inherit; font-size:.8rem; font-weight:700; cursor:pointer; transition:background .2s ease,border-color .2s ease; }
+  .ls-parks-more:hover { border-color:#a17d00; background:#fff5d2; }
+  .ls-parks-more:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  html.dark .ls-parks-more { border-color:#77662e; background:transparent; color:#fdcb08; }
+  html.dark .ls-parks-more:hover { background:#322b18; }
+  .ls-parks-panel[hidden] { display:none; }
+  .ls-parks-panel:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  .ls-parks-panel h3 { margin:0 0 .3rem; color:#202020; font-size:1.15rem; font-weight:700; line-height:1.25; }
+  .ls-parks-where { margin:0 0 .75rem; color:#68635a; font-size:.76rem; font-weight:600; letter-spacing:.03em; }
+  .ls-parks-note { margin:0 0 1rem; color:#4b463b; font-size:.98rem; line-height:1.75; }
+  /* Label/value rows rather than prose: each fact is one scannable line, and the pairing is
+     carried by a <dl> so the label is programmatically tied to its value. */
+  .ls-parks-facts { display:grid; grid-template-columns:minmax(6.5rem,auto) minmax(0,1fr); gap:0; margin:0 0 1rem; border-top:1px solid #eee2c2; }
+  .ls-parks-facts dt { padding:.55rem .9rem .55rem 0; border-bottom:1px solid #eee2c2; color:#68635a; font-size:.7rem; font-weight:700; letter-spacing:.09em; line-height:1.5; text-transform:uppercase; }
+  .ls-parks-facts dd { margin:0; padding:.55rem 0; border-bottom:1px solid #eee2c2; color:#3f3a31; font-size:.86rem; line-height:1.55; }
+  .ls-parks-extra { margin:0 0 .1rem; color:#68635a; font-size:.82rem; font-style:italic; line-height:1.6; }
+  html.dark .ls-parks-facts { border-top-color:#2e2718; }
+  html.dark :is(.ls-parks-facts dt,.ls-parks-facts dd) { border-bottom-color:#2e2718; }
+  html.dark .ls-parks-facts dt { color:#c8c2ae; }
+  html.dark .ls-parks-facts dd { color:#e1dfd5; }
+  html.dark .ls-parks-extra { color:#c8c2ae; }
+  html.dark .ls-parks-panel { border-color:#5e4e1b; background:#161616; box-shadow:none; }
+  html.dark .ls-parks-panel h3 { color:#fffbeb; }
+  html.dark .ls-parks-where { color:#c8c2ae; }
+  html.dark .ls-parks-note { color:#d2cab1; }
+
+  @media (max-width:820px) {
+    .ls-parks-picker { grid-template-columns:1fr; gap:1rem; }
+    .ls-parks-panels { display:none; }
+    .ls-parks-tab .ls-parks-chev { opacity:1; transform:rotate(90deg); }
+    .ls-parks-tab.is-active .ls-parks-chev { transform:rotate(-90deg); }
+    .ls-parks-panel { padding:1.15rem 1.15rem 1.25rem; }
+  }
+
+  .ls-map { background:#fffbeb; }
+  html.dark .ls-map { background:#111; }
+  /* Map and itinerary share one frame, as in the reference: the map holds its height and the
+     day list scrolls inside the same box rather than lengthening the page. */
+  .ls-map-frame { position:relative; z-index:0; display:grid; overflow:hidden; grid-template-columns:minmax(0,1fr); border:1px solid #e4d9b7; border-radius:12px; background:#fff; box-shadow:0 12px 28px rgb(32 32 32 / 8%); }
+  html.dark .ls-map-frame { border-color:#5e4e1b; background:#141414; box-shadow:none; }
+  .ls-map-pane { position:relative; min-width:0; }
+  .ls-map-canvas { width:100%; height:clamp(380px,62vh,620px); background:#eef1ea; }
+  html.dark .ls-map-canvas { background:#1a1a1a; }
+  .ls-map-canvas.leaflet-container { font-family:inherit; }
+  .ls-map-canvas .leaflet-bar a { color:#604a00; }
+  .ls-map-canvas .leaflet-bar a:hover { background:#fff7dd; }
+  /* Collapsed, the map is a preview that opens on a click anywhere in it, so it carries the
+     pointer cursor and drops the zoom buttons that would compete with that one action. */
+  .ls-map-frame:not(.is-expanded) .ls-map-canvas,
+  .ls-map-frame:not(.is-expanded) .ls-map-canvas .leaflet-marker-icon { cursor:pointer; }
+  .ls-map-frame:not(.is-expanded) .leaflet-control-zoom { display:none; }
+  .ls-map-pin { display:grid; width:26px; height:26px; place-items:center; border:2px solid #fff; border-radius:50%; background:#1f5137; box-shadow:0 2px 6px rgb(0 0 0 / 35%); color:#fff; font-family:Poppins,Arial,sans-serif; font-size:.68rem; font-weight:700; }
+  .ls-map-pin.is-end { background:#cfa100; color:#202020; }
+
+  .ls-map-legend { position:absolute; z-index:500; pointer-events:none; bottom:.7rem; left:.7rem; display:grid; gap:.25rem; padding:.5rem .7rem; border:1px solid #e4d9b7; border-radius:8px; background:rgb(255 255 255 / 92%); color:#3f3a31; font-size:.72rem; }
+  .ls-map-legend span { display:flex; align-items:center; gap:.45rem; }
+  .ls-map-key { width:14px; height:3px; border-radius:2px; }
+  .ls-map-key--safari { background:#a17d00; }
+  .ls-map-key--transfer { background:#1f5137; }
+  html.dark .ls-map-legend { border-color:#5e4e1b; background:rgb(20 20 20 / 92%); color:#e1dfd5; }
+
+  /* The day-by-day panel belongs to the full-screen view only: at the page's own width it
+     would be a column of 16 rows squeezed beside a small map. */
+  .ls-map-side { display:none; min-width:0; min-height:0; flex-direction:column; border-left:1px solid #e9dfc0; background:#fffdf5; }
+
+  .ls-map-expand { position:absolute; z-index:500; top:.7rem; right:.7rem; display:inline-flex; align-items:center; gap:.4rem; padding:.45rem .8rem; border:1px solid #e4d9b7; border-radius:999px; background:rgb(255 255 255 / 94%); color:#604a00; font:inherit; font-size:.78rem; font-weight:700; cursor:pointer; transition:background .18s ease,border-color .18s ease; }
+  .ls-map-expand:hover { border-color:#cfa100; background:#fff7dd; }
+  .ls-map-expand:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  html.dark .ls-map-expand { border-color:#5e4e1b; background:rgb(20 20 20 / 94%); color:#fdcb08; }
+  html.dark .ls-map-expand:hover { background:#322b18; }
+
+  /* The single row has to be capped at the viewport, or the day list sizes the row to its own
+     height, overflows the frame and is clipped by it instead of scrolling. */
+  .ls-map-frame.is-expanded { position:fixed; z-index:200; inset:0; grid-template-rows:minmax(0,1fr); grid-template-columns:minmax(0,1fr) minmax(0,23rem); border:0; border-radius:0; box-shadow:none; }
+  .ls-map-frame.is-expanded .ls-map-side { display:flex; }
+  .ls-map-frame.is-expanded .ls-map-pane { min-height:0; }
+  .ls-map-frame.is-expanded .ls-map-canvas { height:100%; }
+  @media (max-width:900px) {
+    .ls-map-frame.is-expanded { grid-template-rows:minmax(0,1fr) minmax(0,auto); grid-template-columns:1fr; }
+    .ls-map-frame.is-expanded .ls-map-canvas { height:100%; min-height:14rem; }
+    .ls-map-frame.is-expanded .ls-map-days { max-height:none; }
+  }
+  html.dark .ls-map-side { border-left-color:#2e2718; background:#161616; }
+  .ls-map-side-head { flex:0 0 auto; margin:0; padding:.8rem 1rem; border-bottom:1px solid #e9dfc0; color:#68635a; font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+  html.dark .ls-map-side-head { border-bottom-color:#2e2718; color:#c8c2ae; }
+  .ls-map-days { position:relative; min-height:0; flex:1 1 auto; margin:0; padding:.5rem 0; overflow-y:auto; list-style:none; overscroll-behavior:contain; }
+  /* rail behind the dots */
+  .ls-map-days::before { position:absolute; top:1.1rem; bottom:1.1rem; left:1.42rem; width:2px; background:#e6d49a; content:''; }
+  html.dark .ls-map-days::before { background:#4a3f17; }
+
+  .ls-map-day { position:relative; display:grid; width:100%; padding:.5rem 1rem .5rem 2.5rem; border:0; border-left:3px solid transparent; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; transition:background .18s ease,border-color .18s ease; }
+  .ls-map-day::before { position:absolute; top:.78rem; left:calc(1.42rem - 4px); width:10px; height:10px; border:2px solid #fffdf5; border-radius:50%; background:#1f5137; content:''; }
+  .ls-map-day.is-safari::before { background:#a17d00; }
+  html.dark .ls-map-day::before { border-color:#161616; }
+  .ls-map-day-at { color:#202020; font-size:.88rem; font-weight:600; line-height:1.35; }
+  .ls-map-day-title { color:#68635a; font-size:.76rem; line-height:1.45; }
+  .ls-map-day:hover { background:#fffaea; }
+  .ls-map-day.is-active { border-left-color:#cfa100; background:#fff7dd; }
+  .ls-map-day:focus-visible { outline:3px solid #a17d00; outline-offset:-3px; }
+  html.dark .ls-map-day-at { color:#fffbeb; }
+  html.dark .ls-map-day-title { color:#c8c2ae; }
+  html.dark .ls-map-day:hover { background:#1f1f1f; }
+  html.dark .ls-map-day.is-active { border-left-color:#fdcb08; background:#241f12; }
+
+  @media (max-width:900px) {
+    .ls-map-frame { grid-template-columns:1fr; }
+    .ls-map-canvas { height:clamp(300px,46vh,420px); }
+    .ls-map-side { border-top:1px solid #e9dfc0; border-left:0; }
+    html.dark .ls-map-side { border-top-color:#2e2718; }
+    .ls-map-days { max-height:19rem; }
+  }
+  @media (prefers-reduced-motion:reduce) { .ls-map-day { transition:none; } }
+
+  .ls-inex { background:#fffbeb; }
+  html.dark .ls-inex { background:#111; }
+  .ls-inex-intro,.ls-inex-foot { max-width:820px; margin-inline:auto; text-align:center; }
+  .ls-inex-foot { font-size:.9rem; }
+  .ls-inex-grid { display:grid; margin:2.2rem 0 0; gap:clamp(1.2rem,2.4vw,2rem); grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); }
+  .ls-inex-card { padding:clamp(1.5rem,2.6vw,2.2rem); border:1px solid #e4d9b7; border-radius:14px; background:#fff; }
+  /* The two cards are told apart by fill as well as by their headings, so the pair reads at a
+     glance without the colour carrying the meaning on its own. */
+  .ls-inex-card.is-ex { border-color:#eadfc2; background:#faf0dc; }
+  html.dark .ls-inex-card { border-color:#5e4e1b; background:#161616; }
+  html.dark .ls-inex-card.is-ex { border-color:#4a3f17; background:#1c1a14; }
+  .ls-inex-card h3 { display:flex; align-items:center; justify-content:center; gap:.6rem; margin:0 0 1.3rem; color:#202020; font-size:clamp(1.15rem,2vw,1.4rem); font-weight:700; letter-spacing:-.01em; line-height:1.25; text-align:center; }
+  html.dark .ls-inex-card h3 { color:#fffbeb; }
+  .ls-inex-paw { flex:0 0 auto; color:#a17d00; }
+  html.dark .ls-inex-paw { color:#fdcb08; }
+  .ls-inex-list { display:grid; gap:.85rem; margin:0; padding:0; list-style:none; }
+  .ls-inex-list li { position:relative; padding-left:1.85rem; color:#4b463b; font-size:.97rem; line-height:1.7; }
+  .ls-inex-list li::before { position:absolute; top:0; left:0; font-size:.95rem; font-weight:700; line-height:1.7; }
+  .ls-inex-card.is-in .ls-inex-list li::before { color:#7a6200; content:'✓'; }
+  .ls-inex-card.is-ex .ls-inex-list li::before { color:#6b5d3f; content:'✕'; }
+  html.dark .ls-inex-list li { color:#d2cab1; }
+  html.dark .ls-inex-card.is-in .ls-inex-list li::before { color:#fdcb08; }
+  html.dark .ls-inex-card.is-ex .ls-inex-list li::before { color:#a99b7c; }
+
+  .ls-book { background:#fff; }
+  html.dark .ls-book { background:#0b0b0b; }
+  .ls-book-grid { display:grid; margin-top:2.2rem; gap:clamp(1.6rem,3.2vw,3rem); grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); align-items:start; }
+  .ls-book-col h3 { margin:0 0 1.4rem; padding-bottom:.7rem; border-bottom:2px solid #e6d49a; color:#202020; font-size:clamp(1.15rem,2vw,1.4rem); font-weight:700; letter-spacing:-.01em; }
+  html.dark .ls-book-col h3 { border-bottom-color:#4a3f17; color:#fffbeb; }
+  /* The step number is the list counter rather than typed text, so the steps cannot be
+     renumbered wrongly when one is added or dropped. */
+  .ls-book-steps { display:grid; gap:1.3rem; margin:0; padding:0; list-style:none; counter-reset:ls-step; }
+  .ls-book-steps li { position:relative; padding-left:3rem; counter-increment:ls-step; }
+  .ls-book-steps li::before { position:absolute; top:0; left:0; display:flex; width:2rem; height:2rem; align-items:center; justify-content:center; border:1px solid #e4d9b7; border-radius:50%; background:#fffbeb; color:#7a6200; font-size:.85rem; font-weight:700; content:counter(ls-step,decimal-leading-zero); }
+  html.dark .ls-book-steps li::before { border-color:#5e4e1b; background:#1c1a14; color:#fdcb08; }
+  .ls-book-steps h4 { margin:.15rem 0 .35rem; color:#202020; font-size:1rem; font-weight:600; line-height:1.4; }
+  html.dark .ls-book-steps h4 { color:#fffbeb; }
+  .ls-book-steps p { margin:0; color:#4b463b; font-size:.95rem; line-height:1.7; }
+  html.dark .ls-book-steps p { color:#d2cab1; }
+
+  .ls-book-table { width:100%; border-collapse:collapse; margin:0 0 1.4rem; font-size:.95rem; }
+  .ls-book-table caption { padding-bottom:.7rem; color:#68635a; font-size:.82rem; line-height:1.5; text-align:left; }
+  html.dark .ls-book-table caption { color:#c8c2ae; }
+  .ls-book-table th,.ls-book-table td { padding:.65rem .8rem; border-bottom:1px solid #eadfc2; text-align:left; }
+  html.dark .ls-book-table th,html.dark .ls-book-table td { border-bottom-color:#2e2718; }
+  .ls-book-table thead th { background:#fffbeb; color:#68635a; font-size:.74rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  html.dark .ls-book-table thead th { background:#1c1a14; color:#c8c2ae; }
+  .ls-book-table tbody th { color:#4b463b; font-weight:500; }
+  .ls-book-table tbody td { color:#202020; font-weight:600; white-space:nowrap; }
+  html.dark .ls-book-table tbody th { color:#d2cab1; }
+  html.dark .ls-book-table tbody td { color:#fffbeb; }
+  .ls-book-notes { display:grid; gap:.8rem; margin:0; padding:0; list-style:none; }
+  .ls-book-notes li { position:relative; padding-left:1.7rem; color:#4b463b; font-size:.92rem; line-height:1.7; }
+  .ls-book-notes li::before { position:absolute; top:0; left:0; color:#cfa100; font-size:1rem; line-height:1.7; content:'✦'; }
+  .ls-book-notes a { color:#7a6200; text-decoration:underline; text-underline-offset:2px; }
+  .ls-book-notes a:hover { color:#202020; }
+  html.dark .ls-book-notes a { color:#fdcb08; }
+  html.dark .ls-book-notes li { color:#d2cab1; }
+  html.dark .ls-book-notes li::before { color:#fdcb08; }
+  .ls-book-foot { max-width:820px; margin-inline:auto; text-align:center; font-size:.9rem; }
+
+  .ls-more { background:#fffbeb; }
+  html.dark .ls-more { background:#111; }
+  /* A scroll-snap rail rather than a carousel library: it is a native scroller, so a touch
+     swipe, a trackpad, the arrow keys and the Tab key all move it without any script, and the
+     two buttons only page it along. */
+  /* The gutters are what the arrows sit in, so they stand outside the cards without ever
+     reaching past the section and starting a sideways scroll on a narrow screen. */
+  /* Shared by both sliders on the page. --ls-rail-cols is how many cards a view holds; each
+     section sets its own and the breakpoints step it down from there. */
+  .ls-rail-wrap { position:relative; margin-top:2.2rem; padding-inline:5.2rem; }
+  .ls-rail { --ls-rail-gap:clamp(1.1rem,2.2vw,1.6rem); --ls-rail-cols:4; display:grid; margin:0; padding:.25rem; gap:var(--ls-rail-gap); grid-auto-columns:calc((100% - (var(--ls-rail-cols) - 1) * var(--ls-rail-gap)) / var(--ls-rail-cols)); grid-auto-flow:column; overflow-x:auto; list-style:none; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .ls-rail::-webkit-scrollbar { display:none; }
+  .ls-rail:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  .ls-says-rail,.ls-more-rail { --ls-rail-cols:3; }
+  @media (max-width:1100px) { .ls-rail { --ls-rail-cols:3; } }
+  @media (max-width:860px) { .ls-rail { --ls-rail-cols:2; } }
+  @media (max-width:620px) { .ls-rail { grid-auto-columns:82%; } }
+  .ls-rail > li { scroll-snap-align:start; }
+  /* Centred on the card itself. A plain 50% would land below it, because the rail's height
+     also carries its padding and the horizontal scrollbar, and the scrollbar's height differs
+     by platform — so the script measures a card and sets --ls-arrow-top. */
+  .ls-rail-arrow { position:absolute; z-index:2; top:var(--ls-arrow-top,50%); display:flex; width:2.6rem; height:2.6rem; align-items:center; justify-content:center; border:1px solid #e4d9b7; border-radius:50%; background:#fff; color:#202020; box-shadow:0 6px 18px rgb(32 32 32 / 14%); cursor:pointer; transition:background .18s ease,opacity .18s ease; }
+  .ls-rail-arrow.is-prev { left:0; transform:translateY(-50%); }
+  .ls-rail-arrow.is-next { right:0; transform:translateY(-50%); }
+  .ls-rail-arrow:hover { background:#fffbeb; }
+  .ls-rail-arrow:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  html.dark .ls-rail-arrow { border-color:#5e4e1b; background:#161616; color:#fffbeb; box-shadow:none; }
+  html.dark .ls-rail-arrow:hover { background:#1c1a14; }
+  @media (max-width:820px) { .ls-rail-wrap { padding-inline:0; } .ls-rail-arrow { display:none; } }
+  .ls-more-card { display:flex; }
+  /* Centred on the card itself. A plain 50% would land below it, because the rail's height
+     also carries its padding and the horizontal scrollbar, and the scrollbar's height differs
+     by platform — so the script measures a card and sets --ls-arrow-top. */
+  .ls-more-arrow { position:absolute; z-index:2; top:var(--ls-arrow-top,50%); display:flex; width:2.6rem; height:2.6rem; align-items:center; justify-content:center; border:1px solid #e4d9b7; border-radius:50%; background:#fff; color:#202020; box-shadow:0 6px 18px rgb(32 32 32 / 14%); cursor:pointer; transition:background .18s ease,opacity .18s ease; }
+  .ls-more-arrow.is-prev { left:0; transform:translateY(-50%); }
+  .ls-more-arrow.is-next { right:0; transform:translateY(-50%); }
+  .ls-more-arrow:hover { background:#fffbeb; }
+  .ls-more-arrow:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  html.dark .ls-more-arrow { border-color:#5e4e1b; background:#161616; color:#fffbeb; box-shadow:none; }
+  html.dark .ls-more-arrow:hover { background:#1c1a14; }
+  @media (max-width:820px) { .ls-more-slider { padding-inline:0; } .ls-more-arrow { display:none; } }
+  /* The whole card is the link, so the target is the card and not just its title. */
+  .ls-more-card > a { display:flex; width:100%; flex-direction:column; overflow:hidden; border:1px solid #e4d9b7; border-radius:14px; background:#fff; color:inherit; text-decoration:none; transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }
+  .ls-more-card > a:hover { border-color:#cfa100; box-shadow:0 14px 30px rgb(32 32 32 / 12%); transform:translateY(-3px); }
+  .ls-more-card > a:focus-visible { outline:3px solid #a17d00; outline-offset:3px; }
+  html.dark .ls-more-card > a { border-color:#5e4e1b; background:#161616; }
+  html.dark .ls-more-card > a:hover { border-color:#fdcb08; box-shadow:0 14px 30px rgb(0 0 0 / 50%); }
+  .ls-more-card img { display:block; width:100%; height:clamp(170px,17vw,215px); object-fit:cover; background:#16283a; }
+  .ls-more-body { display:flex; flex:1 1 auto; flex-direction:column; padding:1.1rem 1.2rem 1.2rem; }
+  .ls-more-meta { margin:0 0 .4rem; color:#7a6200; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  html.dark .ls-more-meta { color:#fdcb08; }
+  .ls-more-body h3 { display:-webkit-box; overflow:hidden; margin:0 0 .4rem; -webkit-box-orient:vertical; -webkit-line-clamp:2; color:#202020; font-size:1.12rem; font-weight:700; letter-spacing:-.01em; line-height:1.3; }
+  html.dark .ls-more-body h3 { color:#fffbeb; }
+  .ls-more-text { display:-webkit-box; overflow:hidden; margin:0 0 .7rem; -webkit-box-orient:vertical; -webkit-line-clamp:3; color:#4b463b; font-size:.93rem; line-height:1.58; }
+  html.dark .ls-more-text { color:#d2cab1; }
+  .ls-more-cta { margin-top:auto; color:#7a6200; font-size:.88rem; font-weight:700; }
+  html.dark .ls-more-cta { color:#fdcb08; }
+  .ls-more-foot { max-width:760px; margin-inline:auto; text-align:center; font-size:.95rem; }
+  .ls-more-foot a { color:#7a6200; text-decoration:underline; text-underline-offset:2px; }
+  .ls-more-foot a:hover { color:#202020; }
+  html.dark .ls-more-foot a { color:#fdcb08; }
+  @media (prefers-reduced-motion:reduce) { .ls-more-card > a { transition:none; } .ls-more-card > a:hover { transform:none; } .ls-rail-arrow,.ls-ask-submit,.ls-ask-badge { transition:none; } .ls-ask-submit:hover,.ls-ask-badge:hover { transform:none; } }
+
+  .ls-why { background:#fff; }
+  html.dark .ls-why { background:#0b0b0b; }
+  .ls-why-grid { display:grid; gap:clamp(1.8rem,3.6vw,3.2rem); grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); align-items:start; }
+  /* The photo travels with the list the way the overview's does: pinned near the top, and
+     shorter than the column beside it so it has room to move. */
+  .ls-why-figure { position:sticky; top:6rem; margin:0; }
+  /* Taller than it is wide, and capped at the viewport less the sticky offset so the whole
+     photo is always in view while it travels down beside the list. */
+  .ls-why-stack { position:relative; height:clamp(430px,calc(100svh - 9rem),840px); overflow:hidden; border-radius:14px; background:#16283a; box-shadow:0 18px 40px rgb(32 32 32 / 14%); }
+  html.dark .ls-why-stack { box-shadow:0 18px 40px rgb(0 0 0 / 45%); }
+  .ls-why-shot { position:absolute; width:100%; height:100%; inset:0; object-fit:cover; opacity:0; transition:opacity .5s ease; }
+  .ls-why-shot.is-active { opacity:1; }
+  .ls-why-dots { display:flex; justify-content:center; gap:0; margin-top:.4rem; }
+  /* The button is a 44px hit area and the dot you see is the ::before inside it. The dot
+     used to BE the button at 9.6px square, well under the 24px WCAG 2.5.8 floor and far
+     under what a thumb can hit. Sizing the buttons this way makes the targets tile edge to
+     edge; simply laying a 44px overlay over a 9.6px dot would have made neighbouring
+     targets overlap, so taps would land on the wrong slide. */
+  .ls-why-dot { display:grid; width:2.75rem; height:2.75rem; padding:0; border:0; border-radius:50%; background:none; cursor:pointer; place-items:center; }
+  .ls-why-dot::before { width:.6rem; height:.6rem; border-radius:50%; background:#d9cfae; content:''; transition:background .2s ease,transform .2s ease; }
+  .ls-why-dot.is-active::before { background:#a17d00; transform:scale(1.25); }
+  .ls-why-dot:focus-visible { outline:3px solid #a17d00; outline-offset:-8px; }
+  html.dark .ls-why-dot::before { background:#4a3f17; }
+  html.dark .ls-why-dot.is-active::before { background:#fdcb08; }
+  .ls-why-copy h2 { margin:0 0 .9rem; color:#202020; font-size:clamp(1.55rem,3vw,2.3rem); font-weight:700; letter-spacing:-.015em; line-height:1.2; }
+  html.dark .ls-why-copy h2 { color:#fffbeb; }
+  .ls-why-lede { margin:0 0 1.6rem; color:#4b463b; font-size:1rem; line-height:1.8; }
+  html.dark .ls-why-lede { color:#d2cab1; }
+  .ls-why-list { display:grid; gap:.9rem; margin:0; padding:0; list-style:none; }
+  .ls-why-list li { padding:1.05rem 1.2rem; border:1px solid #f0e8d2; border-radius:12px; background:#fffbeb; }
+  html.dark .ls-why-list li { border-color:#2e2718; background:#141414; }
+  .ls-why-list h3 { display:flex; align-items:center; gap:.55rem; margin:0 0 .45rem; color:#202020; font-size:1.02rem; font-weight:700; letter-spacing:-.01em; line-height:1.35; }
+  html.dark .ls-why-list h3 { color:#fffbeb; }
+  .ls-why-list p { margin:0; color:#4b463b; font-size:.95rem; line-height:1.7; }
+  html.dark .ls-why-list p { color:#d2cab1; }
+  @media (max-width:900px) { .ls-why-grid { grid-template-columns:1fr; } .ls-why-figure { position:static; } .ls-why-stack { height:clamp(300px,58vw,460px); } }
+  @media (prefers-reduced-motion:reduce) { .ls-why-shot,.ls-why-dot::before { transition:none; } }
+
+  .ls-says { background:#fffbeb; }
+  html.dark .ls-says { background:#111; }
+  .ls-says-card { display:flex; flex-direction:column; height:100%; padding:clamp(1.3rem,2.2vw,1.7rem); border:1px solid #e4d9b7; border-radius:14px; background:#fff; }
+  html.dark .ls-says-card { border-color:#5e4e1b; background:#161616; }
+  .ls-says-stars { display:flex; align-items:center; gap:.5rem; margin:0 0 .9rem; color:#cfa100; font-size:1rem; letter-spacing:.1em; }
+  .ls-says-stars b { color:#4b463b; font-size:.82rem; font-weight:700; letter-spacing:0; }
+  html.dark .ls-says-stars { color:#fdcb08; }
+  html.dark .ls-says-stars b { color:#d2cab1; }
+  /* The reviews run from 200 to 900 characters. A long one is clipped to a readable depth so
+     the row of cards keeps its shape, and the button under it opens the rest in place rather
+     than hiding words behind an ellipsis for good. */
+  .ls-says-card blockquote { display:-webkit-box; overflow:hidden; margin:0 0 .6rem; color:#4b463b; font-size:.95rem; line-height:1.75; -webkit-box-orient:vertical; -webkit-line-clamp:6; }
+  .ls-says-card.is-open blockquote { display:block; }
+  .ls-says-more { margin:0 0 1.1rem; padding:0; border:0; background:none; color:#7a6200; font:inherit; font-size:.85rem; font-weight:700; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+  .ls-says-more:hover { color:#202020; }
+  .ls-says-more:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  html.dark .ls-says-more { color:#fdcb08; }
+  html.dark .ls-says-card blockquote { color:#d2cab1; }
+  .ls-says-by { display:flex; align-items:center; margin:auto 0 0; padding-top:1rem; border-top:1px solid #f0e8d2; gap:.8rem; }
+  html.dark .ls-says-by { border-top-color:#2e2718; }
+  .ls-says-by img { width:3rem; height:3rem; flex:0 0 auto; border-radius:50%; object-fit:cover; background:#f0e8d2; }
+  .ls-says-by figcaption { display:grid; gap:.1rem; min-width:0; }
+  .ls-says-by b { color:#202020; font-size:.95rem; font-weight:700; }
+  html.dark .ls-says-by b { color:#fffbeb; }
+  .ls-says-by span { color:#68635a; font-size:.78rem; line-height:1.5; }
+  html.dark .ls-says-by span { color:#c8c2ae; }
+  .ls-says-by a { color:#7a6200; text-decoration:underline; text-underline-offset:2px; }
+  .ls-says-by a:hover { color:#202020; }
+  html.dark .ls-says-by a { color:#fdcb08; }
+
+  .ls-gallery { background:#fff; }
+  html.dark .ls-gallery { background:#0b0b0b; }
+  /* A mosaic on a square cell: most take one cell, and in each run of seven the first
+     takes a 2x2, the second a wide one and the third a tall one — an order that leaves no hole
+     at six, four, three or two columns, so the block always ends square. --cell is the column width worked out from the
+     wrap, so the rows are as tall as the columns are wide and the rows line up exactly. */
+  .ls-gallery-grid { --g:.8rem; --cell:calc((min(100vw - 2rem,1180px) - 5 * var(--g)) / 6); display:grid; margin-top:2.2rem; gap:var(--g); grid-auto-flow:dense; grid-auto-rows:var(--cell); grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .ls-gallery-grid figure { height:100%; margin:0; }
+  .ls-gallery-grid figure:nth-child(7n+1) { grid-row:span 2; grid-column:span 2; }
+  .ls-gallery-grid figure:nth-child(7n+2) { grid-column:span 2; }
+  .ls-gallery-grid figure:nth-child(7n+3) { grid-row:span 2; }
+  .ls-gallery-grid img { display:block; width:100%; height:100%; border-radius:10px; background:#f0e8d2; object-fit:cover; }
+  html.dark .ls-gallery-grid img { background:#1c1a14; }
+  @media (max-width:1100px) { .ls-gallery-grid { --cell:calc((min(100vw - 2rem,1180px) - 3 * var(--g)) / 4); grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  @media (max-width:760px) { .ls-gallery-grid { --cell:calc((100vw - 2rem - 2 * var(--g)) / 3); grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media (max-width:520px) {
+    .ls-gallery-grid {
+      --g:.65rem;
+      --cell:clamp(118px,38vw,158px);
+      margin-top:1.4rem;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      grid-auto-rows:var(--cell);
+    }
+    .ls-gallery-grid figure:nth-child(7n+1),
+    .ls-gallery-grid figure:nth-child(7n+8) {
+      grid-row:span 1;
+      grid-column:span 2;
+    }
+    .ls-gallery-grid figure:nth-child(7n+2),
+    .ls-gallery-grid figure:nth-child(7n+3),
+    .ls-gallery-grid figure:nth-child(7n+4),
+    .ls-gallery-grid figure:nth-child(7n+5),
+    .ls-gallery-grid figure:nth-child(7n+6),
+    .ls-gallery-grid figure:nth-child(7n+7) {
+      grid-row:span 1;
+      grid-column:span 1;
+    }
+    .ls-gallery-grid figure:nth-child(7n+1) img,
+    .ls-gallery-grid figure:nth-child(7n+8) img {
+      object-position:center 42%;
+    }
+    .ls-gallery-grid img {
+      border-radius:12px;
+      box-shadow:0 5px 16px rgb(32 32 32 / 10%);
+    }
+  }
+
+  /* ---- At a glance ----------------------------------------------------------------
+     A real table, not a styled list: the facts most often asked for, in the form an
+     answer engine can lift whole. */
+  .ls-facts { width:100%; margin-top:1.8rem; border:1px solid #e8ddc3; border-radius:12px; border-collapse:separate; border-spacing:0; overflow:hidden; font-size:.92rem; }
+  .ls-facts caption { padding:0 0 .65rem; color:#6b5d3f; font-size:.78rem; font-weight:600; letter-spacing:.09em; text-align:left; text-transform:uppercase; }
+  .ls-facts th,.ls-facts td { padding:.7rem .9rem; border-bottom:1px solid #f0e8d6; text-align:left; vertical-align:top; }
+  .ls-facts tr:last-child th,.ls-facts tr:last-child td { border-bottom:0; }
+  .ls-facts th { width:11rem; color:#202020; font-weight:600; }
+  .ls-facts td { color:#4b463b; }
+  .ls-facts tr:nth-child(odd) th,.ls-facts tr:nth-child(odd) td { background:#fffbeb; }
+  html.dark .ls-facts { border-color:#4a3f17; }
+  html.dark .ls-facts caption { color:#c3b998; }
+  html.dark .ls-facts th { border-bottom-color:#2a2616; color:#fffbeb; }
+  html.dark .ls-facts td { border-bottom-color:#2a2616; color:#d2cab1; }
+  html.dark .ls-facts tr:nth-child(odd) th,html.dark .ls-facts tr:nth-child(odd) td { background:#17160f; }
+  @media (max-width:560px) {
+    .ls-facts tr,.ls-facts th,.ls-facts td { display:block; }
+    .ls-facts th { width:auto; padding-bottom:.1rem; border-bottom:0; }
+    .ls-facts tr:nth-child(odd) th { background:transparent; }
+    .ls-facts tr:nth-child(odd) td { background:transparent; }
+    .ls-facts tr:nth-child(odd) { background:#fffbeb; }
+    html.dark .ls-facts tr:nth-child(odd) { background:#17160f; }
+  }
+
+  /* ---- FAQs ----------------------------------------------------------------------- */
+  .ls-faq { background:#fff; }
+  html.dark .ls-faq { background:#0b0b0b; }
+  .ls-faq-list { max-width:62rem; margin:2.2rem auto 0; }
+  .ls-faq-list .faq-question-text { color:#202020; font-size:1.02rem; font-weight:600; line-height:1.45; }
+  html.dark .ls-faq-list .faq-question-text { color:#fffbeb; }
+  .ls-faq-list .faq-answer { max-width:none; color:#4b463b; font-size:.95rem; line-height:1.72; }
+  html.dark .ls-faq-list .faq-answer { color:#d2cab1; }
+  .ls-faq-list .faq-icon { border-color:#e0d4ad; color:#a17d00; }
+  html.dark .ls-faq-list .faq-icon { border-color:#4a3f17; color:#fdcb08; }
+  .ls-faq-list .faq-question:focus-visible { outline:3px solid #a17d00; outline-offset:3px; }
+
+  /* ---- Enquiry band ---------------------------------------------------------------
+     The case for asking on the left, the form on a raised white card: a six-column grid
+     so a row can hold two fields or three without a second grid. Everything is Poppins,
+     the page's one typeface; the warmth comes from the cream ground and the gold rule. */
+  .ls-ask { position:relative; isolation:isolate; background:#0b0d0a; color:#ded6c2; }
+  .ls-ask::before { position:absolute; z-index:-1; inset:0; background:linear-gradient(90deg,rgb(11 13 10 / 90%) 0%,rgb(11 13 10 / 80%) 42%,rgb(11 13 10 / 52%) 100%),var(--ls-ask-bg) center 52%/cover no-repeat; content:''; }
+  /* Single column below 980px: the copy runs the full width, so the scrim has to be even. */
+  @media (max-width:980px) { .ls-ask::before { background:linear-gradient(0deg,rgb(11 13 10 / 90%),rgb(11 13 10 / 82%)),var(--ls-ask-bg) center 52%/cover no-repeat; } }
+  /* The enquiry band is the last section and it is dark, so the footer's hairline reads as a
+     stray light rule rather than a separator. The width has to go, not just the colour: the
+     footer's own ivory background shows through a transparent border. */
+  .site-footer { border-top-width:0; }
+
+  .ls-ask-grid { display:grid; align-items:start; gap:clamp(2rem,3.4vw,3rem); grid-template-columns:minmax(0,.95fr) minmax(0,1fr); }
+  @media (max-width:980px) { .ls-ask-grid { grid-template-columns:1fr; } }
+
+  .ls-ask-intro { padding-top:.4rem; }
+  .ls-ask-eyebrow { display:flex; align-items:center; margin:0 0 .7rem; gap:.55rem; color:#c3b998; font-size:.95rem; letter-spacing:.005em; }
+  .ls-ask-paw { flex:0 0 auto; color:#fdcb08; }
+  .ls-ask-intro h2 { max-width:19ch; margin:0 0 1rem; color:#fffbeb; font-size:clamp(1.7rem,2.9vw,2.25rem); font-weight:700; letter-spacing:-.022em; line-height:1.22; text-wrap:balance; }
+  .ls-ask-lead { max-width:46ch; margin:0 0 1.5rem; color:#ded6c2; font-size:.97rem; line-height:1.72; }
+  .ls-ask-rule { height:1px; margin:.4rem 0 1.6rem; border:0; background:rgb(253 203 8 / 28%); }
+  .ls-ask-talk { margin:0 0 .55rem; color:#fffbeb; font-size:.97rem; font-weight:600; }
+  .ls-ask-contact { margin:0 0 1.6rem; font-size:.97rem; line-height:1.9; }
+  .ls-ask-contact span { color:#c3b998; }
+  .ls-ask-contact a { color:#fdcb08; font-weight:600; text-decoration:none; }
+  .ls-ask-contact a:hover { text-decoration:underline; text-underline-offset:3px; }
+
+  .ls-ask-trust { display:grid; max-width:24rem; margin:0; padding:0; gap:.85rem; grid-template-columns:repeat(2,minmax(0,1fr)); list-style:none; }
+  .ls-ask-badge { display:flex; height:100%; flex-direction:column; align-items:center; padding:1.05rem .8rem 1rem; border:1px solid #ece2cc; border-radius:14px; background:#fff; box-shadow:0 2px 10px rgb(32 32 32 / 5%); color:#1b1b1b; gap:.45rem; text-align:center; text-decoration:none; transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease; }
+  .ls-ask-badge:hover { border-color:#d9bf6f; box-shadow:0 10px 24px rgb(32 32 32 / 10%); transform:translateY(-2px); }
+  .ls-ask-badge:focus-visible { outline:3px solid #a17d00; outline-offset:3px; }
+  .ls-ask-badge-top { display:flex; align-items:center; gap:.4rem; }
+  .ls-ask-badge-top img,.ls-ask-badge-top .ls-ask-google { display:block; width:1.35rem; height:1.35rem; flex:0 0 auto; border-radius:4px; object-fit:contain; }
+  .ls-ask-badge-top em { color:#1b1b1b; font-size:.88rem; font-style:normal; font-weight:600; letter-spacing:-.01em; }
+  .ls-ask-stars { display:flex; color:#c07f00; gap:.1rem; line-height:0; }
+  .ls-ask-badge b { font-size:1.22rem; font-weight:700; letter-spacing:-.01em; line-height:1; }
+  .ls-ask-badge small { color:#6b5d3f; font-size:.73rem; }
+  html.dark .ls-ask-badge { border-color:#4a3f17; background:#171717; box-shadow:none; color:#fffbeb; }
+  html.dark .ls-ask-badge-top em { color:#fffbeb; }
+  html.dark .ls-ask-badge small { color:#c3b998; }
+  html.dark .ls-ask-stars { color:#fdcb08; }
+
+  .ls-ask-form { display:grid; padding:clamp(1.4rem,2.3vw,2.1rem); border:1px solid rgb(255 255 255 / 10%); border-radius:18px; background:#fff; box-shadow:0 24px 60px rgb(0 0 0 / 38%); gap:1.15rem 1.1rem; grid-template-columns:repeat(6,minmax(0,1fr)); }
+  html.dark .ls-ask-form { border-color:#4a3f17; background:#171717; box-shadow:none; }
+  .ls-ask-hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+  .ls-ask-field { margin:0; }
+  .ls-ask-half { grid-column:span 3; }
+  .ls-ask-third { grid-column:span 2; }
+  .ls-ask-wide,.ls-ask-note,.ls-ask-submit,.ls-ask-fine,.ls-ask-form .we-crm-message { grid-column:1 / -1; }
+  @media (max-width:620px) { .ls-ask-half,.ls-ask-third { grid-column:1 / -1; } }
+
+  .ls-ask-field label,.ls-ask-note legend { display:block; margin:0 0 .45rem; padding:0; color:#2e2a22; font-size:.7rem; font-weight:600; letter-spacing:.09em; line-height:1.3; text-transform:uppercase; }
+  .ls-ask-field label b,.ls-ask-note legend b { color:#b43a1c; font-weight:600; }
+  html.dark .ls-ask-field label,html.dark .ls-ask-note legend { color:#e7dfc8; }
+  html.dark .ls-ask-field label b,html.dark .ls-ask-note legend b { color:#f2a08a; }
+
+  .ls-ask-form input[type=text],.ls-ask-form input[type=email],.ls-ask-form input[type=tel],.ls-ask-form input[type=date],.ls-ask-form select,.ls-ask-form textarea { width:100%; height:2.95rem; padding:0 .85rem; border:1px solid #e3dac6; border-radius:8px; background-color:#fff; box-sizing:border-box; color:#1b1b1b; font:inherit; font-size:1rem; transition:border-color .18s ease,box-shadow .18s ease; }
+  .ls-ask-form select { padding-right:2.2rem; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%236b5d3f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m1 1.8 5 4.6 5-4.6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right .85rem center; background-size:.72rem .48rem; cursor:pointer; }
+  .ls-ask-form textarea { height:auto; min-height:7rem; padding:.75rem .85rem; line-height:1.6; resize:vertical; }
+  .ls-ask-form input::placeholder,.ls-ask-form textarea::placeholder { color:#7a7059; }
+  .ls-ask-form input:hover,.ls-ask-form select:hover,.ls-ask-form textarea:hover { border-color:#cbbb93; }
+  .ls-ask-form input:focus-visible,.ls-ask-form select:focus-visible,.ls-ask-form textarea:focus-visible { border-color:#a17d00; box-shadow:0 0 0 3px rgb(161 125 0 / 18%); outline:none; }
+  html.dark .ls-ask-form input[type=text],html.dark .ls-ask-form input[type=email],html.dark .ls-ask-form input[type=tel],html.dark .ls-ask-form input[type=date],html.dark .ls-ask-form select,html.dark .ls-ask-form textarea { border-color:#4a3f17; background-color:#101010; color:#fffbeb; }
+  html.dark .ls-ask-form input::placeholder,html.dark .ls-ask-form textarea::placeholder { color:#9a9079; }
+  html.dark .ls-ask-form select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23c3b998' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m1 1.8 5 4.6 5-4.6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right .85rem center; background-size:.72rem .48rem; }
+
+  .ls-ask-phone { display:flex; overflow:hidden; height:2.95rem; border:1px solid #e3dac6; border-radius:8px; background-color:#fff; transition:border-color .18s ease,box-shadow .18s ease; }
+  .ls-ask-phone:hover { border-color:#cbbb93; }
+  .ls-ask-phone:focus-within { border-color:#a17d00; box-shadow:0 0 0 3px rgb(161 125 0 / 18%); }
+  html.dark .ls-ask-phone { border-color:#4a3f17; background-color:#101010; }
+  .ls-ask-phone .ls-ask-code { width:5.6rem; max-width:5.6rem; height:100%; flex:0 0 auto; padding:0 .3rem 0 .6rem; border:0; border-right:1px solid #e3dac6; border-radius:0; background-position:right .35rem center; color:#2e2a22; font-size:.84rem; }
+  html.dark .ls-ask-phone .ls-ask-code { border-right-color:#4a3f17; background-position:right .35rem center; }
+  .ls-ask-phone input[type=tel] { height:100%; border:0; border-radius:0; }
+  .ls-ask-phone input[type=tel]:focus-visible,.ls-ask-phone .ls-ask-code:focus-visible { box-shadow:none; outline:none; }
+  .ls-ask-hint { display:block; margin-top:.35rem; color:#6b5d3f; font-size:.74rem; }
+  html.dark .ls-ask-hint { color:#c3b998; }
+
+  .ls-ask-note { margin:0; padding:0; border:0; }
+  .ls-ask-check { display:flex; align-items:flex-start; gap:.6rem; color:#5a5346; font-size:.83rem; line-height:1.6; cursor:pointer; }
+  /* Drawn rather than native: the platform checkbox ignores the band's palette, and this
+     one has to sit beside 13px type without looking like a stray black square. */
+  .ls-ask-check input { position:relative; width:1.1rem; height:1.1rem; flex:0 0 auto; margin:.12rem 0 0; border:1.5px solid #cbbb93; border-radius:5px; background:#fff; appearance:none; cursor:pointer; transition:border-color .16s ease,background .16s ease; }
+  .ls-ask-check input:hover { border-color:#a17d00; }
+  .ls-ask-check input:checked { border-color:#7a5a12; background:#7a5a12; }
+  .ls-ask-check input:checked::after { position:absolute; top:.08rem; left:.3rem; width:.26rem; height:.55rem; border:solid #fffbeb; border-width:0 2px 2px 0; content:''; transform:rotate(42deg); }
+  .ls-ask-check input:focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
+  html.dark .ls-ask-check { color:#d2cab1; }
+  html.dark .ls-ask-check input { border-color:#5e4e1b; background:#101010; }
+  html.dark .ls-ask-check input:checked { border-color:#fdcb08; background:#fdcb08; }
+  html.dark .ls-ask-check input:checked::after { border-color:#202020; }
+
+  .ls-ask-submit { justify-self:start; min-width:11.5rem; padding:.88rem 2rem; border:0; border-radius:9px; background:#7a5a12; color:#fffbeb; font-size:.95rem; font-weight:600; letter-spacing:.01em; cursor:pointer; transition:background .2s ease,box-shadow .2s ease,transform .2s ease; }
+  .ls-ask-submit:hover { background:#5f4609; box-shadow:0 10px 22px rgb(122 90 18 / 28%); transform:translateY(-1px); }
+  .ls-ask-submit:focus-visible { outline:3px solid #202020; outline-offset:3px; }
+  html.dark .ls-ask-submit { background:#fdcb08; color:#202020; }
+  html.dark .ls-ask-submit:hover { background:#ffd942; box-shadow:none; }
+  .ls-ask-fine { margin:-.4rem 0 0; color:#6b5d3f; font-size:.78rem; line-height:1.6; }
+  html.dark .ls-ask-fine { color:#c3b998; }
+
+  .ls-itin { background:#fff; }
+  html.dark .ls-itin { background:#0b0b0b; }
+  .ls-itin-intro { max-width:760px; margin-bottom:2.2rem; }
+  .ls-itin-foot { max-width:760px; font-size:.9rem; }
+
+  /* One continuous rail behind every leg, so the trip reads as a single run of days rather
+     than six separate blocks. The paw markers sit on top of it. */
+  /* One size drives the paw, the rail's position and the text indent, so the rail stays
+     centred under the paw instead of three values having to agree by hand. */
+  .ls-itin-list { --ls-paw:22px; position:relative; display:grid; gap:2.2rem; margin:0; padding:0; list-style:none; }
+  .ls-itin-list::before { position:absolute; top:.6rem; bottom:.6rem; left:calc(var(--ls-paw) / 2 - 1px); width:2px; background:#e6d49a; content:''; }
+  html.dark .ls-itin-list::before { background:#4a3f17; }
+
+  .ls-itin-leg { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:1.6rem; align-items:stretch; }
+  .ls-itin-days { display:grid; align-content:start; }
+  .ls-itin-day { position:relative; padding:.25rem 0 1.05rem calc(var(--ls-paw) + .9rem); border-bottom:1px solid #f0e8d2; }
+  .ls-itin-day + .ls-itin-day { padding-top:1.05rem; }
+  .ls-itin-days .ls-itin-day:last-child { border-bottom:0; }
+  html.dark .ls-itin-day { border-bottom-color:#2a2418; }
+
+  .ls-itin-day h3 { display:flex; align-items:flex-start; gap:.75rem; margin:0 0 .4rem; color:#202020; font-size:1.02rem; font-weight:600; line-height:1.4; }
+  .ls-itin-day h3 b { font-weight:700; }
+  .ls-itin-paw { position:absolute; left:0; width:var(--ls-paw); height:var(--ls-paw); flex:0 0 auto; color:#a17d00; }
+  html.dark .ls-itin-paw { color:#fdcb08; }
+  html.dark .ls-itin-day h3 { color:#fffbeb; }
+  .ls-itin-day p { margin:0; color:#4b463b; font-size:.93rem; line-height:1.72; }
+  html.dark .ls-itin-day p { color:#d2cab1; }
+
+  .ls-itin-photo { margin:0; }
+  .ls-itin-photo img { display:block; width:100%; height:100%; min-height:240px; object-fit:cover; border-radius:12px; background:#16283a; box-shadow:0 14px 30px rgb(32 32 32 / 12%); }
+  html.dark .ls-itin-photo img { box-shadow:0 14px 30px rgb(0 0 0 / 45%); }
+
+  @media (max-width:900px) {
+    .ls-itin-leg { grid-template-columns:1fr; gap:1.1rem; }
+    .ls-itin-photo { order:-1; }
+    .ls-itin-photo img { height:auto; min-height:0; aspect-ratio:16/10; }
+    /* Stacked, the photo sits above its days, so the single full-length rail would run down
+       the side of each picture. Give each leg's day list its own rail instead. */
+    .ls-itin-list::before { display:none; }
+    .ls-itin-days { position:relative; }
+    .ls-itin-days::before { position:absolute; top:.6rem; bottom:.6rem; left:calc(var(--ls-paw) / 2 - 1px); width:2px; background:#e6d49a; content:''; }
+    html.dark .ls-itin-days::before { background:#4a3f17; }
+  }
+  @media (max-width:520px) { .ls-itin-list { --ls-paw:18px; } }
+
+  @media (max-width:900px) {
+    .ls-overview-grid { grid-template-columns:1fr; }
+    .ls-overview-figure { position:static; align-self:auto; order:-1; }
+    .ls-overview-figure img { height:auto; aspect-ratio:6/5; }
+  }
+
+  @media (width < 768px) {
+    .luxury-safari .ls-section {
+      padding-block:clamp(2.25rem,7vw,3rem);
+      scroll-margin-top:5rem;
+    }
+    .luxury-safari .ls-wrap { width:calc(100% - 2rem); }
+    .ls-parks-head { margin-bottom:1.25rem; }
+    .ls-parks-picker { margin-top:.85rem; }
+    .ls-parks-intro,.ls-parks-foot { line-height:1.6; }
+    .ls-overview-figure { display:none; }
+    .luxury-safari .ls-overview { padding-top:0; }
+    .ls-overview-copy { padding-left:0; border-left:0; }
+  }
+
+  @media (max-width:639px) {
+    .ls-book-grid, .ls-inex-grid { grid-template-columns:minmax(0,1fr); }
+    .luxury-safari .ls-wrap { width:calc(100% - 1.4rem); }
+    /* A landscape frame in a portrait box crops hard horizontally; the subject is
+       centred in these photographs, so the phone keeps the centre rather than biasing. */
+    .ls-overview-copy { padding-left:0; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .ls-parks-tab,.ls-parks-num,.ls-parks-chev,.ls-parks-more { transition:none; }
+  }

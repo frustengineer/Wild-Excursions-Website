@@ -94,7 +94,7 @@ export const testimonialsByJungle: Record<string, Testimonial[]> = {
         'We visited Tadoba and had a wonderful experience—an amazing safari witnessing tigers on all three drives, a superb stay with yummy food, and a very good experience overall. Great job, Mr Hardik Patel. Thank you so much.',
     },
     {
-      name: 'Vishal Jampekar',
+      name: 'Vishal Jamnekar',
       city: '5 reviews · 6 photos · 2 years ago',
       avatar: vishalGroup,
       avatarInitial: 'V',
@@ -150,7 +150,7 @@ export const testimonialsByJungle: Record<string, Testimonial[]> = {
         'Everything, starting from stay to safari arrangements and the complete experience I had with Hardik is superb. Bagh Kothi is a lovely resort. Definitely a first preference for those staying at Kolara side. This is my 3rd visit to Tadoba and was the best one. Any day anytime my preference will be to book with Wild Excursions and enjoy the trip hassle free.',
     },
     {
-      name: 'Neha Vaidya',
+      name: 'Neha Motta',
       city: 'Mumbai',
       avatar: neha,
       tourSlug: 'tadoba-tiger-safari',
