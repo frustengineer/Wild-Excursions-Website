@@ -1,0 +1,127 @@
+---
+/** Work with us. Open jobs come from data/openings.ts. */
+import LuxuryLayout from '../layouts/LuxuryLayout.astro';
+import { openings } from '../data/openings';
+import jeepDuo from '../../about1.webp';
+import evening from '../../about6.webp';
+import stopPhoto from '../assets/guests/safari-breakfast-stop-tadoba.webp';
+import lodgePhoto from '../assets/guests/guests-and-team-safari-lodge-steps.webp';
+
+const mail = (subject: string) => `mailto:hr@wildexcursions.in?subject=${encodeURIComponent(subject)}`;
+
+const faqs = [
+  ...(openings.length ? [{ question: 'Which jobs are open at Wild Excursions?', answer: `Open now: ${openings.map((job) => `${job.title} (${job.experience.toLowerCase()})`).join(', ')}.` }] : []),
+  { question: 'How do I apply for a job at Wild Excursions?', answer: 'Send your CV and a few lines about yourself to hr@wildexcursions.in. Write the kind of work and your city in the subject line.' },
+  { question: 'Where would I work?', answer: 'Our main office is in Nagpur and our second office is in Umred. Naturalists and drivers work near the reserves.' },
+  { question: 'Can I apply when my kind of work is not listed?', answer: 'Yes. Write to us anyway and tell us what you are good at. If something fits later, we would like to know you already.' },
+  { question: 'I have no degree in tourism. Can I still apply?', answer: 'Yes. For work in the forest we care more about what you know and how you treat people. Tell us which reserve you know, and for how long.' },
+  { question: 'Do I have to pay to apply?', answer: 'No. We never ask for money for an interview, a uniform or a job. If anyone does so in our name, please call us at +91 77559 58493.' },
+];
+---
+
+<LuxuryLayout
+  title="Careers at Wild Excursions: Safari Jobs in Nagpur"
+  description="Jobs at Wild Excursions, Nagpur: sales executive, operations executive, social media manager and web development intern. See each role and how to apply."
+  path="/careers/"
+  breadcrumb="Careers"
+  pageType="WebPage"
+  h1="Careers at Wild Excursions"
+  subtitle="Some people count the days to the weekend. We count the days to October"
+  hero={stopPhoto}
+  strip={[
+    { photo: stopPhoto, alt: 'Guests sharing breakfast beside two safari jeeps under tall trees', position: 'centre' },
+    { photo: lodgePhoto, alt: 'Guests and the lodge team together on the steps of a safari lodge', position: 'centre' },
+    { photo: jeepDuo, alt: 'Two people from Wild Excursions standing in an open safari jeep', position: 'top' },
+    { photo: evening, alt: 'Guests with a local dance group in the evening after a safari', position: 'centre' },
+  ]}
+  overviewTitle="Is this you?"
+  lede={[
+    'You wake up before the alarm when there is a forest at the end of the road. You enjoy people, even at five in the morning. When something goes wrong, you fix it first and explain later.',
+    'Wild Excursions is a small wildlife travel company with offices in Nagpur and Umred. We work with naturalists, drivers, trip planners, and people who write, film and build. To apply, send your CV to <a href="mailto:hr@wildexcursions.in">hr@wildexcursions.in</a>.',
+  ]}
+  points={[
+    { lead: 'Your work is seen.', text: 'In a small team, what you do on Monday reaches a guest by Friday.' },
+    { lead: 'You learn the forest.', text: 'Even in the office, everything we do starts with a real place and a real animal.' },
+    { lead: 'We say what we mean.', text: 'To our guests, and to each other.' },
+  ]}
+  facts={[
+    ['Offices', 'Nagpur (main) and Umred'],
+    ['Open jobs', openings.length ? openings.map((job) => job.title).join(', ') : 'None listed today; CVs welcome'],
+    ['Apply by email', '<a href="mailto:hr@wildexcursions.in">hr@wildexcursions.in</a>'],
+    ['Cost to apply', 'Nothing, ever'],
+  ]}
+  primary={{ label: 'Send your CV', href: mail('Job application: ') }}
+  secondary={{ label: 'Meet the team', href: '/our-team/' }}
+  toc={[
+    { id: 'jobs', label: 'Open jobs' },
+    { id: 'work', label: 'The work we do' },
+    { id: 'apply', label: 'How to apply' },
+    { id: 'faq', label: 'Questions' },
+  ]}
+  faqTitle="Questions about working here"
+  faqs={faqs}
+  schema={[]}
+>
+  <section class="ls-section ls-inex" id="jobs" aria-labelledby="jobs-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="jobs-title">Open jobs</h2></header>
+      {openings.length ? (
+        <div class="ls-inex-grid ca-jobs">
+          {openings.map((job) => (
+            <article class="ls-inex-card is-in ca-job">
+              <h3>{job.title}</h3>
+              <p class="ca-meta">{job.type} · {job.place} · {job.experience}</p>
+              <p>{job.text}</p>
+              <h4>What you will do</h4><ul class="ls-inex-list">{job.duties.map((line) => <li>{line}</li>)}</ul>
+              <h4>What you bring</h4><ul class="ls-inex-list">{job.needs.map((line) => <li>{line}</li>)}</ul>
+              <p><a href={mail(`Job application: ${job.title}`)}>Apply for this job</a></p>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p class="ls-parks-intro ls-inex-intro">No job is listed today. If you think you belong here, <a href={mail('Job application: ')}>write to us anyway</a>. When a job opens, we post it here.</p>
+      )}
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="work" aria-labelledby="work-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="work-title">The work we do</h2></header>
+      <div class="lx-care">
+        <div><h3>In the forest</h3><p>Naturalists and drivers who know one reserve very well, speak kindly, and never take a risk for a photograph.</p></div>
+        <div><h3>With our guests</h3><p>Trip planners who listen first. You will talk about gates, permits and trains, and calm a worried grandmother now and then.</p></div>
+        <div><h3>Behind the scenes</h3><p>Writing, film, photography, marketing and technology. You make people feel the forest before they arrive.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="apply" aria-labelledby="apply-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="apply-title">How to apply</h2></header>
+      <ol class="ls-book-steps ca-steps">
+        <li><h3>Write to us</h3><p>Send your CV to <a href={mail('Job application: ')}>hr@wildexcursions.in</a>, with the work and your city in the subject line.</p></li>
+        <li><h3>Tell us one true story</h3><p>A morning in the forest, a problem you solved, or something you made. Five lines are enough.</p></li>
+        <li><h3>We talk</h3><p>If it looks like a good match, we call you and then meet in Nagpur or Umred.</p></li>
+      </ol>
+    </div>
+  </section>
+</LuxuryLayout>
+
+<style>
+  .ca-job { display: flex; flex-direction: column; }
+  @media (min-width: 760px) { .ca-jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ca-job h3 { margin-bottom: .35rem; }
+  .ca-job h4 { margin: 1.3rem 0 .6rem; color: #202020; font-size: 1rem; font-weight: 600; }
+  .ca-job a { color: #7a5910; font-weight: 600; text-underline-offset: 4px; }
+  .ca-job > p { margin: 0 0 .6rem; text-align: center; }
+  .ca-job > p:last-child { margin: auto 0 0; padding-top: 1.4rem; }
+  :global(html.dark) .ca-job h4 { color: #fffbeb; }
+  :global(html.dark) .ca-job a { color: #e6c15a; }
+  .ca-meta { color: #7a5910; font-weight: 500; }
+  :global(html.dark) .ca-meta { color: #e6c15a; }
+  .ca-steps { max-width: 44rem; margin: 2rem auto 0; }
+  .ca-steps h3 { margin: 0 0 .25rem; color: #202020; font-size: 1.08rem; font-weight: 600; }
+  .ca-steps a { color: #7a5910; text-underline-offset: 4px; }
+  :global(html.dark) .ca-steps h3 { color: #fffbeb; }
+  :global(html.dark) .ca-steps a { color: #e6c15a; }
+</style>

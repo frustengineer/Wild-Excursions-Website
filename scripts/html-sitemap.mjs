@@ -1,5 +1,6 @@
 // Writes dist/sitemap/index.html: a plain HTML list of every URL in the XML sitemaps, grouped by
 // section, so every indexable page is at most two clicks from any page (the footer links here).
+// Also writes dist/llms-full.txt: the same pages with their descriptions, for AI assistants.
 // Runs after `astro build`, when @astrojs/sitemap has already written the XML files.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,11 +11,12 @@ const index = fs.readFileSync(path.join(DIST, 'sitemap-index.xml'), 'utf8');
 const files = [...index.matchAll(/<loc>[^<]*\/(sitemap-[^<]+\.xml)<\/loc>/g)].map(([, f]) => f);
 const urls = files.flatMap((f) => [...fs.readFileSync(path.join(DIST, f), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, u]) => u));
 
-const titleOf = (url) => {
+const describe = (url) => {
   const file = path.join(DIST, new URL(url).pathname, 'index.html');
   const html = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
   const raw = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || new URL(url).pathname;
-  return raw.replace(/\s*[|·–-]\s*Wild Excursions\s*$/i, '').trim();
+  const description = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
+  return { title: raw.replace(/\s*[|·–-]\s*Wild Excursions\s*$/i, '').trim(), description };
 };
 
 const groups = [
@@ -30,7 +32,7 @@ const grouped = new Map(groups.map(([name]) => [name, []]));
 for (const url of urls) {
   const p = new URL(url).pathname;
   const [name] = groups.find(([, test]) => test(p));
-  grouped.get(name).push({ url, title: titleOf(url) });
+  grouped.get(name).push({ url, ...describe(url) });
 }
 
 const esc = (s) => s.replace(/&(?!amp;|lt;|gt;|quot;|#)/g, '&amp;').replace(/</g, '&lt;');
@@ -76,3 +78,11 @@ ${sections}
 fs.mkdirSync(path.join(DIST, 'sitemap'), { recursive: true });
 fs.writeFileSync(path.join(DIST, 'sitemap', 'index.html'), html);
 console.log(`html-sitemap: ${urls.length} URLs from ${files.length} sitemap file(s)`);
+
+const plain = (text) => text.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(code)).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+fs.writeFileSync(path.join(DIST, 'llms-full.txt'), `# Wild Excursions: every page
+
+> Full index of the ${urls.length} public pages on ${SITE}. Company facts, prices and policies are in ${SITE}/llms.txt.
+
+${[...grouped].filter(([, items]) => items.length).map(([name, items]) => `## ${name}\n\n${items.map((i) => plain(`- [${i.title}](${i.url})${i.description ? `: ${i.description}` : ''}`)).join('\n')}`).join('\n\n')}
+`);

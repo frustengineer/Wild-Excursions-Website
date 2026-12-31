@@ -131,7 +131,7 @@ const articleContent = [
       {
         "heading": "Where Wild Excursions Fits In",
         "paragraphs": [
-          "We are based in Umred, near Nagpur — about two hours from Tadoba's gates — and we run safaris here week after week, not once a season. That local presence is the difference between a booking and a plan.",
+          "We have offices in Nagpur and in Umred — about two hours from Tadoba's gates — and we run safaris here week after week, not once a season. That local presence is the difference between a booking and a plan.",
           "When you travel with us, we handle permits across the gates that suit your dates, pair them with resorts on the right side of the reserve so you are not driving an hour before a 6 AM entry, arrange your transfers from Nagpur, and put you with drivers and naturalists who know which tigress has cubs in which compartment this month.",
           "Guests regularly finish a two-night trip with us having seen three to five different tigers. That is not luck — it is zone selection, timing, and knowing the forest."
         ]
@@ -473,7 +473,7 @@ const articleContent = [
       {
         "heading": "Let Us Handle the Logistics",
         "paragraphs": [
-          "We are based in Umred, between Nagpur and the reserve. Airport pickups, resort selection matched to your permit gates, safari bookings and on-ground support are all things we do every week — and being local means we can fix problems in an hour rather than a day.",
+          "We have offices in Nagpur and in Umred, on the road to the reserve. Airport pickups, resort selection matched to your permit gates, safari bookings and on-ground support are all things we do every week — and being local means we can fix problems in an hour rather than a day.",
           "Plan your trip with us or browse our tours."
         ]
       }
@@ -587,7 +587,7 @@ const articleContent = [
       {
         "heading": "Travel With People Who Live Here",
         "paragraphs": [
-          "Wild Excursions is based in Umred. This forest is not a destination on our brochure — it is the one we drive into most often. We know which tigress is showing where, which gate suits your dates, and which driver-guide pairing to put you with.",
+          "Wild Excursions has an office in Umred, besides our main one in Nagpur. This forest is not a destination on our brochure — it is the one we drive into most often. We know which tigress is showing where, which gate suits your dates, and which driver-guide pairing to put you with.",
           "Guests who booked us for Tadoba and added a UKTR day almost always tell us the same thing afterwards: the quiet sighting at Umred-Karhandla was the one they remember.",
           "Plan your Umred-Karhandla safari or see our tours."
         ]

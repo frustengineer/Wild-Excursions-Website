@@ -32,6 +32,8 @@ interface Props {
   options?: 'circuits' | 'parks';
   /** Drops the floating "Inquire now" tab; the form itself stays. */
   hideTab?: boolean;
+  /** The jungles to offer, when a page sells fewer than all of them. */
+  parks?: string[];
 }
 
 const {
@@ -42,6 +44,7 @@ const {
   heading = 'Tell us when you want to see a tiger',
   options = 'parks',
   hideTab = false,
+  parks,
 } = Astro.props;
 
 /**
@@ -65,7 +68,7 @@ const topParks = [
   'Tadoba', 'Pench', 'Kanha', 'Bandhavgarh', 'Satpura', 'Panna',
   'Tipeshwar', 'Nagzira', 'Umred Karhandla',
   'Ranthambore', 'Jim Corbett', 'Kaziranga', 'Gir', 'Sunderban', 'Bandipur',
-].filter((label) => tours.some((tour) => tour.jungleLabel === label));
+].filter((label) => (!parks || parks.includes(label)) && tours.some((tour) => tour.jungleLabel === label));
 
 // Backdrop for the enquiry band. The frame is almost entirely black forest with one
 // side-lit tiger, so it carries a dark band well and needs only a light scrim.

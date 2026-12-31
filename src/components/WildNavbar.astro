@@ -57,17 +57,26 @@ interface Props {
 }
 const { themeToggle = true } = Astro.props;
 
-const links: { href: string; label: string; menu?: 'experiences' | 'tours' | 'tigers' }[] = [
+const links: { href: string; label: string; menu?: 'about' | 'experiences' | 'tours' | 'tigers' }[] = [
   { href: '/', label: 'Home' },
-  { href: '/about/', label: 'About' },
-  { href: '/wildlife-tour-operator-india/', label: 'Why Us' },
+  { href: '/about/', label: 'About', menu: 'about' },
   { href: '/tiger-safari-tours/', label: 'Wildlife Experiences', menu: 'experiences' },
   { href: '/tours/', label: 'Tours', menu: 'tours' },
   { href: '/tigers-of-india/', label: 'Tigers', menu: 'tigers' },
   { href: '/blogs/', label: 'Blogs' },
   { href: '/contact/', label: 'Contact' },
 ];
-const tigerLinks = [
+const aboutLinks = [
+  { href: '/about/', label: 'About Us' },
+  { href: '/our-team/', label: 'Our Team' },
+  { href: '/wildlife-tour-operator-india/', label: 'Why Travel With Us' },
+  { href: '/testimonials/', label: 'Guest Reviews' },
+  { href: '/about/#motto', label: 'Our Motto' },
+  { href: '/our-csr-initiative/', label: 'Our CSR' },
+  { href: '/book-with-confidence/', label: 'Book With Confidence' },
+  { href: '/careers/', label: 'Careers' },
+];
+const tigerLinks: { href: string; label: string; note: string; menu?: undefined }[] = [
   { href: '/sightings', label: 'Tiger Sightings Today', note: 'Reports from each park, zone by zone' },
   { href: '/tigers-of-india/', label: 'Tigers of India', note: 'Named tigers, their stories and family trees' },
 ];
@@ -75,6 +84,7 @@ const tigerLinks = [
 const mobileLinks = links.flatMap((link) => (link.menu === 'tigers' ? tigerLinks : [link]));
 const here = Astro.url.pathname;
 const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(href));
+const isActive = (link: (typeof links)[number]) => isHere(link.href) || (link.menu === 'about' && aboutLinks.some(({ href }) => isHere(href)));
 ---
 
 <style is:inline>
@@ -87,6 +97,9 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
     unicode-range: U+0020, U+0045, U+0057, U+0063, U+0064, U+0065, U+0069, U+006C, U+006E, U+006F, U+0072, U+0073, U+0075, U+0077, U+0078;
   }
   @font-face { font-family: "Poppins"; src: url("/fonts/poppins-700-latin.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
+  /* Only the characters used in the bar (400: + and digits; 500: "Customize trip"): new wording needs a new file. */
+  @font-face { font-family: "Poppins Nav"; src: url("/fonts/poppins-400-nav.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Poppins Nav"; src: url("/fonts/poppins-500-nav.woff2") format("woff2"); font-style: normal; font-weight: 500; font-display: swap; }
 </style>
 <nav class="wild-navbar wild-navbar--glass" aria-label="Main navigation">
   <a href="/" class="wild-navbar-logo">
@@ -97,7 +110,16 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
   <ul class="wild-nav-list">
     {links.map((link) => (
       <li class={link.menu ? 'wild-nav-item wild-nav-item--tours' : undefined}>
-        <a href={link.href} class:list={['wild-nav-link', { 'is-active': isHere(link.href) }]} aria-current={isHere(link.href) ? 'page' : undefined}>{link.label}</a>
+        <a href={link.href} class:list={['wild-nav-link', { 'is-active': isActive(link) }]} aria-current={isHere(link.href) ? 'page' : undefined}>{link.label}{link.menu && <svg class="wild-nav-caret" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>}</a>
+        {link.menu === 'about' && (
+      <div class="wild-tours-menu wild-tours-menu--experiences">
+        <span class="wild-tours-menu-arrow" aria-hidden="true"></span>
+        <p class="wild-tours-menu-heading" id="nav-about">Get to know us</p>
+        <div class="wild-tours-menu-grid" aria-labelledby="nav-about">
+          {aboutLinks.map((item) => <a href={item.href} class="wild-tours-menu-link">{item.label}</a>)}
+        </div>
+      </div>
+        )}
         {link.menu === 'experiences' && (
       <div class="wild-tours-menu wild-tours-menu--experiences">
         <span class="wild-tours-menu-arrow" aria-hidden="true"></span>
@@ -106,12 +128,9 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
           <a href="/tiger-safari-tours/" class="wild-tours-menu-link">Tiger Safari Tours</a>
 
                     <a href="/luxury-tiger-safaris/" class="wild-tours-menu-link">Luxury Tiger Safaris</a>
-          <a href="/tiger-safari-tours/tadoba-luxury-safari/" class="wild-tours-menu-link">Tadoba Luxury Safari</a>
-          <a href="/tiger-safari-tours/luxury-central-india-safari/" class="wild-tours-menu-link">Luxury Central India Safari</a>
           <a href="/wildlife-photography-tours-india/" class="wild-tours-menu-link">Wildlife Photography Tours</a>
-          <a href="/tadoba-photography-safari/" class="wild-tours-menu-link">Tadoba Photography Safari</a>
-          <a href="/pench-photography-safari/" class="wild-tours-menu-link">Pench Photography Safari</a>
-          <a href="/tiger-safari-tours/birding-in-western-ghats/" class="wild-tours-menu-link">Birding in the Western Ghats</a>
+          <a href="/birding-tours-in-india/" class="wild-tours-menu-link">Birding Tours in India</a>
+          <a href="/safari-extension-tours/" class="wild-tours-menu-link">Safari Extension Tours</a>
           <a href="/customize-trip/" class="wild-tours-menu-link">Build your own trip</a>
         </div>
         <a href="/tiger-safari-tours/" class="wild-tours-menu-viewall">See every circuit &rarr;</a>
@@ -144,19 +163,19 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
 
   <div class="wild-nav-actions">
     <button type="button" data-global-journey-open class="nav-round" aria-label="Search destinations">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true">
-        <path d="M19.6,21l-6.3-6.3q-0.75,0.6-1.72,0.95T9.5,16q-2.72,0-4.61-1.89Q3,12.23 3,9.5Q3,6.77 4.89,4.89T9.5,3t4.61,1.89T16,9.5q0,1.1-0.35,2.07T14.7,13.3L21,19.6L19.6,21ZM9.5,14q1.88,0 3.19-1.31T14,9.5T12.69,6.31T9.5,5T6.31,6.31T5,9.5t1.31,3.19T9.5,14Z"></path>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="22" height="22" aria-hidden="true">
+        <circle cx="14" cy="10" r="6.5" /><path d="M9.4 14.6 3.5 20.5" />
       </svg>
     </button>
-    <a href="tel:+917755958493" aria-label="Call +91 7755958493" class="phone-pill">
+    <a href="tel:+917755958493" aria-label="Call +91 77559 58493" class="phone-pill">
       <span class="phone-pill-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" class="h-[13px] w-[13px]" aria-hidden="true">
-            <path d="M164.9 24.6c-7.7-18.6-28-28.5-47.4-23.2l-88 24C12.1 30.2 0 46 0 64C0 311.4 200.6 512 448 512c18 0 33.8-12.1 38.6-29.5l24-88c5.3-19.4-4.6-39.7-23.2-47.4l-96-40c-16.3-6.8-35.2-2.1-46.3 11.6L304.7 368C234.3 334.7 177.3 277.7 144 207.3L184.6 167c13.7-11.1 18.4-30 11.6-46.3l-40-96z"></path>
-          </svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
       </span>
-      <span class="phone-pill-text">+91 7755958493</span>
+      <span class="phone-pill-text">+91 77559 58493</span>
     </a>
-    <a href="/customize-trip/" class="phone-pill customize-pill">Customize Trip</a>
+    <a href="/customize-trip/" class="phone-pill customize-pill">Customize trip</a>
     {themeToggle && (
     <button type="button" data-theme-toggle class="theme-toggle grid h-9 w-9 place-items-center rounded-full" aria-label="Switch theme">
       <!-- sun ⇄ moon morph, rebuilt from the "Light to dark" Lottie (same shapes/timing, no player) -->
@@ -193,7 +212,12 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
   </div>
 
   <div id="mobile-navigation" data-mobile-menu class="mobile-menu hidden">
-    {mobileLinks.map((link) => <a href={link.href} class="mobile-menu-link">{link.label}</a>)}
+    {mobileLinks.map((link) => link.menu === 'about' ? (
+      <details class="mobile-menu-group">
+        <summary class="mobile-menu-link">{link.label}<svg viewBox="0 0 12 12" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg></summary>
+        {aboutLinks.map((item) => <a href={item.href} class="mobile-menu-link">{item.label}</a>)}
+      </details>
+    ) : <a href={link.href} class="mobile-menu-link">{link.label}</a>)}
     <button type="button" data-global-journey-open class="mobile-menu-link">Search</button>
     <a href="tel:+917755958493" class="mobile-menu-link">Call Us</a>
     <a href="/customize-trip/" class="mobile-menu-cta">
@@ -319,37 +343,6 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
 
   initWildNavbar();
 
-
-  function initToursMegaMenu() {
-    const item = document.querySelector<HTMLElement>('.wild-nav-item--tours');
-    if (!item) return;
-
-    let closeTimer: ReturnType<typeof setTimeout> | null = null;
-
-    function open() {
-      if (closeTimer) {
-        clearTimeout(closeTimer);
-        closeTimer = null;
-      }
-      item!.classList.add('is-open');
-    }
-
-    function scheduleClose() {
-      if (closeTimer) clearTimeout(closeTimer);
-      closeTimer = setTimeout(() => {
-        item!.classList.remove('is-open');
-      }, 300);
-    }
-
-    item.addEventListener('mouseenter', open);
-    item.addEventListener('mouseleave', scheduleClose);
-    item.addEventListener('focusin', open);
-    item.addEventListener('focusout', (event) => {
-      if (!item!.contains(event.relatedTarget as Node)) scheduleClose();
-    });
-  }
-
-  initToursMegaMenu();
 
   function initGlobalJourneySearch() {
     const dialog = document.querySelector<HTMLDialogElement>('[data-global-journey-dialog]');
@@ -551,7 +544,7 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
     gap: 0.5rem;
   }
 
-  /* Search, and the phone where its number does not fit: the same round button. */
+  /* Search and the phone number are plain; Customize trip is the one yellow pill. */
   .nav-round,
   .phone-pill {
     display: inline-flex;
@@ -560,22 +553,20 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
     justify-content: center;
     width: 2.5rem;
     height: 2.5rem;
-    border: 1px solid rgba(253, 203, 8, 0.45);
-    border-radius: 999px;
-    background: rgba(253, 203, 8, 0.05);
-    color: #ffffff;
-    font-size: 0.8rem;
-    font-weight: 700;
     white-space: nowrap;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    transition: color 0.2s ease, background-color 0.2s ease;
   }
 
-  .nav-round { color: #fdcb08; cursor: pointer; }
-
+  .nav-round { cursor: pointer; }
+  .nav-round,
+  .phone-pill { color: #ffffff; }
   .nav-round:hover,
-  .phone-pill:hover {
-    border-color: #fdcb08;
-    background: rgba(253, 203, 8, 0.12);
+  .phone-pill:hover { color: #fdcb08; }
+
+  .phone-pill {
+    font-family: "Poppins Nav", "Poppins", Arial, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 400;
   }
 
   .wild-nav-link:focus-visible,
@@ -586,9 +577,12 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
     outline-offset: 2px;
   }
 
-  .phone-pill-icon { display: grid; place-items: center; color: #fdcb08; }
+  .phone-pill-icon { display: grid; place-items: center; }
   .phone-pill-text { display: none; font-variant-numeric: tabular-nums; }
-  .customize-pill { display: none; width: auto; padding-inline: 1rem; letter-spacing: 0.02em; text-transform: uppercase; }
+  .customize-pill { display: none; width: auto; padding-inline: 1.15rem; border-radius: 999px; background: #fdcb08; font-weight: 500; }
+  .customize-pill,
+  .customize-pill:hover { color: #171717; }
+  .customize-pill:hover { background: #ffdb4d; }
 
   .mobile-menu-toggle {
     display: grid;
@@ -624,14 +618,15 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
   }
 
   @media (min-width: 1500px) {
-    .phone-pill:not(.customize-pill) { width: auto; gap: 0.5rem; padding-inline: 0.85rem; }
+    .wild-nav-actions { gap: 0.75rem; }
+    .nav-round { margin-right: -0.25rem; }
+    .phone-pill:not(.customize-pill) { width: auto; gap: 0.55rem; padding-inline: 0.25rem 0.5rem; letter-spacing: 0.02em; }
     .phone-pill-text { display: inline; }
   }
 
   @media (min-width: 1640px) {
     .wild-navbar { padding-inline: 2rem; }
     .wild-nav-list { gap: 1.5rem; letter-spacing: 0.1em; }
-    .nav-round, .phone-pill { font-size: 0.85rem; }
   }
 
   .wild-navbar-brand {
@@ -674,6 +669,22 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
     white-space: nowrap;
     padding-block: 0.6rem;
     transition: color 180ms ease;
+  }
+
+  .wild-nav-caret {
+    flex: none;
+    align-self: center;
+    margin-left: 0.3rem;
+    transition: transform 180ms ease;
+  }
+
+  .wild-nav-item--tours:hover .wild-nav-caret,
+  .wild-nav-item--tours:focus-within .wild-nav-caret {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wild-nav-caret { transition: none; }
   }
 
   .wild-nav-link::before {
@@ -737,11 +748,15 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
     width: 12rem;
     height: 1.4rem;
     transform: translateX(-50%);
+    pointer-events: none;
   }
 
+  /* Only for the hovered item: the strips are wider than the items and would
+     otherwise open the neighbour's panel. */
+  .wild-nav-item--tours:hover::after { pointer-events: auto; }
+
   .wild-nav-item--tours:hover .wild-tours-menu,
-  .wild-nav-item--tours:focus-within .wild-tours-menu,
-  .wild-nav-item--tours.is-open .wild-tours-menu {
+  .wild-nav-item--tours:focus-within .wild-tours-menu {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
@@ -794,11 +809,21 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
   }
 
   .wild-tours-menu--tigers { width: 21rem; }
-  .wild-tours-menu--tigers .wild-tours-menu-grid { grid-template-columns: 1fr; }
+  .wild-tours-menu--experiences { width: 18rem; }
+  :is(.wild-tours-menu--tigers, .wild-tours-menu--experiences) .wild-tours-menu-grid { grid-template-columns: 1fr; }
   .wild-tours-menu-link small { display: block; margin-top: 0.1rem; color: #5f5a4e; font-size: 0.75rem; font-weight: 400; }
 
-  /* Moving to a neighbouring item closes the last panel at once, so two never overlap. */
-  .wild-nav-list:has(.wild-nav-item:hover) .wild-nav-item:not(:hover) .wild-tours-menu { transition-delay: 0s; }
+  /* Moving to a neighbouring item closes the last panel at once, so two never overlap.
+     `transition: none` cancels a delayed close that began in the gap between two items;
+     resetting only the delay would leave it running. */
+  .wild-nav-list:has(> li:hover) > li:not(:hover) .wild-tours-menu {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: none;
+  }
+
+  .wild-nav-list:has(> li:hover) > li:not(:hover) .wild-nav-caret { transform: none; }
 
   .wild-tours-menu-link:hover {
     background: rgba(253, 203, 8, 0.15);
@@ -809,7 +834,7 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
     display: block;
     margin-top: 0.75rem;
     border-top: 1px solid rgba(0, 0, 0, 0.08);
-    padding-top: 0.85rem;
+    padding: 0.85rem 0.5rem 0;
     font-size: 0.78rem;
     font-weight: 800;
     letter-spacing: 0.04em;
@@ -848,6 +873,11 @@ const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(
     transition: background 180ms ease, color 180ms ease, padding 180ms ease;
   }
 
+  .mobile-menu-group summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; }
+  .mobile-menu-group summary::-webkit-details-marker { display: none; }
+  .mobile-menu-group summary svg { transition: transform .2s ease; }
+  .mobile-menu-group[open] summary svg { transform: rotate(180deg); }
+  .mobile-menu-group a { padding-left: 1.75rem; }
   .mobile-menu-link:hover,
   .mobile-menu-link:focus-visible {
     padding-left: 1.25rem;

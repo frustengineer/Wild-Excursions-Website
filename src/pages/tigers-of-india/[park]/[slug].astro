@@ -275,7 +275,7 @@ const schema = [
       <div class="ls-wrap tp-sources">
         <div>
           <h2 id="sources-title">Where this comes from</h2>
-          <p>The facts come from the <a href={origin} target="_blank" rel="noopener">{tiger.n} record in Tigers of India by Ashu Dumps</a>, read on 30 December 2026, which also keeps dated notes on individual sightings. That record is rated {(CONFIDENCE[tiger.r] ?? 'not').toLowerCase()} {CONFIDENCE[tiger.r] ? 'confidence' : 'rated'} by its author.{profiles[tiger.i] ? ' The short profile was checked against press and official reports.' : ' We have not checked every detail ourselves.'}</p>
+          <p>The facts come from the <a href={origin} target="_blank" rel="noopener">{tiger.n} record in Tigers of India by Ashu Dumps</a>, read in December 2026, which also keeps dated notes on individual sightings. That record is rated {(CONFIDENCE[tiger.r] ?? 'not').toLowerCase()} {CONFIDENCE[tiger.r] ? 'confidence' : 'rated'} by its author.{profiles[tiger.i] ? ' The short profile was checked against press and official reports.' : ' We have not checked every detail ourselves.'}</p>
           {!gone && !tiger.k && <p>We do not show where in the forest a living tiger is found, to keep it safe.</p>}
           <p>Seen a mistake? <a href="/contact/">Tell us</a> and we will correct it.</p>
         </div>

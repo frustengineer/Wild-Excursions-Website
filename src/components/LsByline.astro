@@ -1,0 +1,8 @@
+---
+/** Author and last-updated line; the date is the page's own last commit. */
+import { lastModified } from '../utils/lastModified';
+const updated = lastModified(Astro.routePattern);
+const label = updated && new Date(`${updated}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<p class="ls-byline">Written by <a href="/our-team/#hardik-patel">Hardik Patel</a>, Founder, Wild Excursions{label && <> &middot; Updated <time datetime={updated}>{label}</time></>}</p>

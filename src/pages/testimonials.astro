@@ -1,322 +1,285 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import ReviewsSection from '../components/ReviewsSection.astro';
-import FaqAccordion from '../components/FaqAccordion.astro';
-import { testimonialsByJungle } from '../data/testimonials';
-import galleryImage from '../../home_images/wild-excursions-jeep-safari.webp';
+/** Guest reviews: excerpts and guest photos from the Google listing, all in data/googleReviews.ts. */
+import LuxuryLayout from '../layouts/LuxuryLayout.astro';
+import { photoSet } from '../utils/photo';
+import { googleRating as g, googleReviews, googleReviewsUrl, guestGallery, guestPhoto } from '../data/googleReviews';
 
-const allTestimonials = Object.values(testimonialsByJungle).flat();
-const reviewCount = allTestimonials.length;
-const rating = Math.round((allTestimonials.reduce((sum, t) => sum + (t.rating ?? 5), 0) / reviewCount) * 10) / 10;
+const FIRST = 12;
+const p = guestPhoto;
+const cards = await Promise.all(googleReviews.map(async (r) => ({ ...r, image: r.photo ? await photoSet(p(r.photo), [420, 900], { quality: 70 }) : null })));
+const gallery = await Promise.all(guestGallery.map(async (item) => ({ ...item, image: await photoSet(p(item.photo), [420, 900], { quality: 70 }) })));
+const stories = await Promise.all([
+  {
+    title: 'Ten days, at their own pace',
+    who: 'Shashank Upasani, 2026',
+    trip: 'A couple and their grown-up son, in Pench and Tadoba',
+    text: 'Instead of the usual two safaris a day, they arranged seven safaris over ten days, allowing us to enjoy the wilderness at our own pace. … We were truly pampered!',
+    photo: 'tigress-with-cubs-forest-track', alt: 'A tigress leading her cubs along a forest track',
+  },
+  {
+    title: 'Lunch, and a sleeping tiger',
+    who: 'Dominique Jacoy, 2024',
+    trip: 'A group, on a four-day safari',
+    text: 'From start to finish Hardik and his team made sure our trip was top-notch. … We ate lunch next to a sleeping tiger at least twice. It was an experience I will never forget!',
+    photo: 'safari-jeeps-grassland-sunrise', alt: 'Safari jeeps heading into open grassland at sunrise',
+  },
+  {
+    title: 'A call after every safari',
+    who: 'Prabhanjan Behera, 2025',
+    trip: 'Friends, in Tadoba and Pench',
+    text: 'He followed up after every safari and every evening for our experience and room for improvement. In my experience I haven’t seen any other tour organisers getting involved in this level.',
+    photo: 'friends-beside-safari-jeep', alt: 'Five friends standing together beside their safari jeep',
+  },
+].map(async (s) => ({ ...s, image: await photoSet(p(s.photo), [480, 900], { quality: 72 }) })));
 
-const themes = [
-  {
-    title: 'Consistent Tiger Sightings, Not Luck',
-    desc: 'The most repeated theme across these reviews is sightings across multiple drives, not a single lucky one. One guest saw tigers on 6 of 7 safaris, another saw 5 tigers across a single trip, another 3 tigers alongside a bear and a crocodile. That consistency comes from zone strategy built around current activity, not a fixed template.',
-  },
-  {
-    title: 'Hands-On Involvement from the Founder',
-    desc: 'Almost every review names Hardik Patel directly — not a generic "the team," but the founder personally planning, communicating, and in several cases accompanying the safari. Guests describe him as reachable throughout the trip and flexible when plans needed to change on the fly.',
-  },
-  {
-    title: 'Logistics That Actually Hold Up',
-    desc: 'Reviewers repeatedly describe the planning itself as "zero glitches" and "immaculate" — pickup, gypsy booking, resort coordination and permits handled as one connected trip rather than separate bookings guests have to stitch together themselves.',
-  },
-  {
-    title: 'Stays and Food Guests Call Out by Name',
-    desc: 'Several reviews single out specific lodges — Kohka Wilderness Resort, Bagh Kothi — for their service and food quality, alongside the safaris themselves. It’s a detail that’s easy to overlook in trip planning but shows up often in what guests remember afterward.',
-  },
+const filters = [
+  ['all', 'All reviews'],
+  ['photo', 'With photos'],
+  ['families', 'Families'],
+  ['groups', 'Groups'],
+  ['tadoba', 'Tadoba'],
+  ['pench', 'Pench'],
 ];
-
+const initials = (name: string) => name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 const faqs = [
-  {
-    question: 'Are these real Google reviews?',
-    answer: 'Yes — every testimonial on this page is a real guest review, several pulled directly from our Google Business listing (shown with the reviewer’s Google metadata, like "Local Guide" status or photo count). We haven’t edited or invented any of them.',
-  },
-  {
-    question: 'Can I see more reviews before booking?',
-    answer: 'Yes — search "Wild Excursions" on Google to see our full review history directly, or ask us and we’ll point you to recent reviews for the specific park you’re considering.',
-  },
-  {
-    question: 'Do these reviews cover all the parks you run safaris in?',
-    answer: 'Most of our published reviews are from Tadoba, where we run trips most often, plus Umred-Karhandla. We run the same team and process across every reserve we operate in, even where a written review hasn’t been published yet.',
-  },
-  {
-    question: 'Who is "Hardik" that guests keep mentioning?',
-    answer: 'Hardik Patel is the founder of Wild Excursions, and personally involved in planning and, often, accompanying the safaris guests describe in these reviews.',
-  },
+  { question: 'Are these real Google reviews?', answer: `Yes. Every review here is on our Google listing, under the same name. We show the guest’s own words, spelling included. Three dots mean we shortened it. You can open the listing and read each one in full.` },
+  { question: 'What is Wild Excursions rated on Google?', answer: `${g.score} out of 5, from ${g.total} Google reviews as of ${g.asOf}. ${g.five} guests gave five stars, ${g.four} gave four stars, and nobody has given fewer.` },
+  { question: 'Why do you say 1,082+ reviews elsewhere?', answer: 'That number is everything together: Google, other platforms, and what guests have told us in person. The Google part alone is on this page, because anyone can check it.' },
+  { question: 'Many guests saw tigers. Will I?', answer: 'Often, but nobody can promise it. Tigers are wild and every drive is different. We choose good gates and give you enough safaris, and we never sell a guaranteed sighting.' },
+  { question: 'I travelled with you. How do I leave a review?', answer: 'Thank you! Open our Google listing with the yellow button on this page and tap “Write a review”. If you add your own photos, other travellers love seeing them.' },
 ];
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map((f) => ({
-    '@type': 'Question',
-    name: f.question,
-    acceptedAnswer: { '@type': 'Answer', text: f.answer },
-  })),
-};
 ---
 
-<Layout breadcrumb="Testimonials"
-  title="Guest Reviews & Testimonials for Tiger Safari in India"
-  description="Testimonials & guest reviews for Wild Excursions: bespoke wildlife safaris, tiger safari tours, wildlife safari tours and culture tours in India."
-  canonicalPath="/testimonials/"
-  image={galleryImage.src}
+<LuxuryLayout
+  title="Wild Excursions Reviews: What Our Safari Guests Say"
+  description="Wild Excursions is rated 4.9 out of 5 from 99 Google reviews. Read real safari reviews from Tadoba and Pench, with photos our guests took on their trips."
+  path="/testimonials/"
+  breadcrumb="Guest Reviews"
+  pageType="WebPage"
+  h1="Guest Reviews"
+  subtitle="The best part of our story is told by other people"
+  hero={p('tiger-walking-towards-camera')}
+  strip={[
+    { photo: p('tiger-walking-towards-camera'), alt: 'A tiger walking straight towards the camera, photographed by guest Dominique Jacoy', shape: 'tall', focus: '50% 60%' },
+    { photo: p('guests-in-two-safari-jeeps'), alt: 'Guests standing in two safari jeeps, from guest Amol Sirsamkar', shape: 'wide', focus: '50% 60%' },
+    { photo: p('guest-group-lodge-garden'), alt: 'A group of guests in a lodge garden, from guest Hemant Balwani', shape: 'wide', focus: '50% 70%' },
+    { photo: p('kolara-gate-tadoba-safari'), alt: 'The Kolara gate of Tadoba at the start of a safari, from guest Somnath Ghosh', shape: 'tall', focus: '50% 50%' },
+    { photo: p('safari-guests-park-gate-morning'), alt: 'Guests in front of a park gate with long morning shadows, from guest Dominique Jacoy', shape: 'tall', focus: '50% 60%' },
+    { photo: p('tiger-edge-of-forest-clearing'), alt: 'A tiger standing at the edge of a clearing, photographed by guest Shashank Upasani', shape: 'wide', focus: '45% 50%' },
+    { photo: p('friends-madnapur-gate-tadoba'), alt: 'Friends at the Madnapur safari gate of Tadoba, from guest Diwakar Chafale', shape: 'wide', focus: '50% 60%' },
+    { photo: p('tiger-sitting-monsoon-forest'), alt: 'A tiger sitting in green monsoon forest, photographed by guest Riddhi Popat', shape: 'tall', focus: '50% 40%' },
+  ]}
+  overviewTitle="They came home and wrote it down"
+  lede={[
+    `Wild Excursions is rated ${g.score} out of 5 on Google, from ${g.total} reviews. ${g.five} guests gave five stars and ${g.four} gave four.`,
+    'Behind each one is a real morning. A first safari with a one-year-old. A couple who wanted to go slowly. An office team of eighteen, away together. Every photo on this page was taken by a guest too, so you see the forest the way they saw it.',
+  ]}
+  points={[
+    { lead: 'Their words, untouched.', text: 'We shorten long reviews, but we never rewrite them. Even the spelling is theirs.' },
+    { lead: 'Names you can look up.', text: 'Every review is on our Google listing under the same name.' },
+    { lead: 'No promises about tigers.', text: 'Many guests were lucky. We are happy for them, and honest with you: no sighting is ever guaranteed.' },
+  ]}
+  facts={[
+    ['Google rating', `${g.score} out of 5`],
+    ['Google reviews', `${g.total}`],
+    ['Five stars', `${g.five} guests`],
+    ['Four stars', `${g.four} guests`],
+    ['Three stars or fewer', 'None'],
+    ['Checked', g.asOf],
+  ]}
+  primary={{ label: 'Read all reviews on Google', href: googleReviewsUrl }}
+  secondary={{ label: 'See guest photos', href: '#photos' }}
+  toc={[
+    { id: 'stories', label: 'Three trips' },
+    { id: 'reviews', label: 'All reviews' },
+    { id: 'photos', label: 'Guest photos' },
+    { id: 'themes', label: 'What guests mention' },
+    { id: 'faq', label: 'Questions' },
+  ]}
+  faqTitle="About These Reviews"
+  faqs={faqs}
+  schema={[]}
 >
-  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
-
-  <section class="tst-page-hero">
-    <div class="tst-page-wrap">
-      <p class="tst-page-eyebrow"><span></span>Guest Testimonials &amp; Tour Reviews</p>
-      <h1>Guest Testimonials<br />&amp; Tour Reviews</h1>
-      <p class="tst-page-sub">Real reviews from real guests, most pulled directly from our Google Business listing — unedited, name and all. Currently averaging {rating}/5 across {reviewCount} published reviews.</p>
-    </div>
-  </section>
-
-  <section class="tst-page-themes">
-    <div class="tst-page-wrap">
-      <p class="tst-page-kicker"><span></span>Reading between the reviews</p>
-      <h2>What Guests Consistently Mention</h2>
-      <p class="tst-page-themes-lead">We didn't write these patterns first and fit quotes to them — they're what actually repeats across independent reviews left months or years apart.</p>
-      <div class="tst-page-themes-grid">
-        {themes.map((t) => (
-          <div class="tst-page-theme-card">
-            <h3>{t.title}</h3>
-            <p>{t.desc}</p>
+  <section class="ls-section ls-inex" id="stories" aria-labelledby="stories-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="stories-title">Three trips, told by the people who took them</h2></header>
+      {stories.map((s) => (
+        <article class="gr-story">
+          <button type="button" class="gr-zoom" data-full={s.image.src} data-by={s.who.split(',')[0]} aria-label={`Open photo: ${s.alt}`}>
+            <img src={s.image.src} srcset={s.image.srcset} sizes="(max-width:800px) 92vw, 560px" width={s.image.width} height={s.image.height} alt={s.alt} loading="lazy" decoding="async" />
+          </button>
+          <div>
+            <h3>{s.title}</h3>
+            <p class="gr-trip">{s.trip}</p>
+            <blockquote>&ldquo;{s.text}&rdquo;</blockquote>
+            <p class="gr-who">{s.who}</p>
           </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="reviews" aria-labelledby="reviews-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="reviews-title">What our guests wrote on Google</h2></header>
+      <div class="gr-filters" role="group" aria-label="Filter reviews">
+        {filters.map(([key, label], i) => <button type="button" data-filter={key} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>)}
+      </div>
+      <p class="gr-count" aria-live="polite" data-count></p>
+      <ul class="gr-list">
+        {cards.map((r, i) => (
+          <li class="gr-card" data-tags={[...(r.tags ?? []), r.photo && 'photo'].filter(Boolean).join(' ')} hidden={i >= FIRST}>
+            {r.image && (
+              <button type="button" class="gr-zoom" data-full={r.image.src} data-by={r.name} aria-label={`Open photo: ${r.alt}`}>
+                <img src={r.image.src} srcset={r.image.srcset} sizes="(max-width:640px) 92vw, 380px" width={r.image.width} height={r.image.height} alt={r.alt} loading="lazy" decoding="async" />
+              </button>
+            )}
+            <div class="gr-body">
+              <p class="gr-stars" role="img" aria-label={`${r.stars ?? 5} out of 5 stars`}>{'★'.repeat(r.stars ?? 5)}<span>{'★'.repeat(5 - (r.stars ?? 5))}</span></p>
+              <blockquote>&ldquo;{r.text}&rdquo;</blockquote>
+              <div class="gr-person">
+                <span class="gr-initial" aria-hidden="true">{initials(r.name)}</span>
+                <p><b>{r.name}</b><small>Google review, {r.year}{r.note && <><br />{r.note}</>}</small></p>
+              </div>
+            </div>
+          </li>
         ))}
+      </ul>
+      <p class="gr-more"><button type="button" class="gr-btn" data-more>Show more reviews</button><a class="lx-cta" href={googleReviewsUrl} target="_blank" rel="noopener">Read all {g.total} on Google</a></p>
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="photos" aria-labelledby="photos-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="photos-title">The forest, through our guests’ eyes</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Guests shared these with their Google reviews. Tap one to see it larger.</p>
+      <ul class="gr-gallery">
+        {gallery.map((item) => (
+          <li>
+            <button type="button" class="gr-zoom" data-full={item.image.src} data-by={item.by} aria-label={`Open photo: ${item.alt}`}>
+              <img src={item.image.src} srcset={item.image.srcset} sizes="(max-width:640px) 46vw, 300px" width={item.image.width} height={item.image.height} alt={item.alt} loading="lazy" decoding="async" />
+            </button>
+            <p>{item.by}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="themes" aria-labelledby="themes-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="themes-title">What guests mention again and again</h2></header>
+      <div class="lx-care">
+        <div><h3>Someone always answers</h3><p>The word we see most is “touch”, as in “constantly in touch”. Guests write about daily check-ins, and about questions answered with patience.</p></div>
+        <div><h3>The small things worked</h3><p>Cars on time, permits in order, breakfast packed. One guest wrote “zero glitches”. Nobody notices good planning, until they have travelled without it.</p></div>
+        <div><h3>Guides who know the forest</h3><p>Drivers and guides are praised by families and photographers alike. They grew up near these forests, and it shows.</p></div>
       </div>
+      <p class="ls-link-row"><a class="ls-link" href="/customize-trip/">Plan your own story</a></p>
     </div>
   </section>
 
-  <section class="tst-page-body">
-    <div class="tst-page-wrap">
-      <ReviewsSection rating={rating} reviewCount={reviewCount} testimonials={allTestimonials} galleryImage={galleryImage} showBookedTour />
-    </div>
-  </section>
+  <dialog class="gr-dialog" aria-label="Guest photo">
+    <button type="button" class="gr-close" aria-label="Close photo">&times;</button>
+    <img alt="" />
+    <p></p>
+  </dialog>
+</LuxuryLayout>
 
-  <section class="tst-page-faq-section">
-    <div class="tst-page-wrap tst-page-wrap--narrow">
-      <p class="tst-page-kicker"><span></span>Questions</p>
-      <h2>Reviews: FAQs</h2>
-      <FaqAccordion faqs={faqs} />
-    </div>
-  </section>
+<style is:inline>
+  .gr-zoom { display:block; width:100%; padding:0; border:0; background:#e9e2cd; cursor:zoom-in; }
+  .gr-zoom img { display:block; width:100%; height:auto; }
+  .ls-lux :is(.gr-zoom,.gr-filters button,.gr-btn,.gr-close):focus-visible { outline:3px solid #a17d00; outline-offset:2px; }
 
-  <section class="tst-page-cta">
-    <div class="tst-page-wrap tst-page-wrap--narrow">
-      <h2>Ready to Plan Your Own Trip?</h2>
-      <p>Tell us your dates and the park you have in mind &mdash; we&rsquo;ll come back with a costed itinerary, free.</p>
-      <div class="tst-page-cta-actions">
-        <a href="/customize-trip/" class="tst-page-cta-btn">Get a Free Custom Quote</a>
-        <a href="https://wa.me/917755958493" target="_blank" rel="noopener" class="tst-page-cta-whatsapp">Message us on WhatsApp</a>
-      </div>
-    </div>
-  </section>
-</Layout>
+  .gr-story { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); align-items:center; gap:clamp(1.6rem,4vw,3.5rem); margin-top:clamp(2.2rem,4vw,3.2rem); }
+  .gr-story:nth-of-type(even) .gr-zoom { order:2; }
+  .gr-story img { aspect-ratio:3/2; object-fit:cover; object-position:50% 55%; }
+  .gr-story h3 { margin:0 0 .3rem; color:#202020; font-size:clamp(1.3rem,2.2vw,1.65rem); font-weight:600; line-height:1.3; }
+  .gr-story p.gr-trip { margin:0; color:#6b5d3f; font-size:.94rem; }
+  .gr-story blockquote { margin:1.1rem 0; color:#35312a; font-size:clamp(1.05rem,1.5vw,1.2rem); line-height:1.7; }
+  .gr-story p.gr-who { margin:0; color:#202020; font-weight:600; }
 
-<style>
-  :root {
-    --tstp-amber: #fdcb08;
-    --tstp-gold: #cfa100;
-  }
+  .gr-filters { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; }
+  .gr-filters button { min-height:44px; padding:0 1.15rem; border:1px solid #d9cb9c; border-radius:999px; background:transparent; color:#4b463b; font-size:.92rem; font-weight:500; cursor:pointer; transition:background-color .18s ease,border-color .18s ease; }
+  .gr-filters button:hover { border-color:#cfa100; }
+  .gr-filters button[aria-pressed=true] { border-color:#fdcb08; background:#fdcb08; color:#16130a; }
+  .gr-count { margin:1rem 0 0; color:#6b5d3f; font-size:.9rem; text-align:center; }
+  .gr-list { columns:3; column-gap:1.4rem; margin:1.8rem 0 0; padding:0; list-style:none; }
+  .gr-card { break-inside:avoid; margin:0 0 1.4rem; border:1px solid #e4d9b7; background:#fff; }
+  .gr-card[hidden] { display:none; }
+  .gr-card .gr-zoom img { max-height:26rem; object-fit:cover; }
+  .gr-body { padding:1.25rem 1.35rem 1.35rem; }
+  .gr-body .gr-stars { margin:0; color:#e7a100; font-size:1.05rem; letter-spacing:.08em; line-height:1; }
+  .gr-stars span { color:#ddd3b8; }
+  .gr-card blockquote { margin:.8rem 0 1.1rem; color:#35312a; font-size:.98rem; line-height:1.65; overflow-wrap:anywhere; }
+  .gr-person { display:flex; align-items:center; gap:.8rem; }
+  .gr-initial { display:grid; flex:none; width:2.5rem; height:2.5rem; place-items:center; border-radius:50%; background:#faf0dc; color:#6d4f0e; font-size:.82rem; font-weight:600; }
+  .gr-person p { margin:0; line-height:1.4; }
+  .gr-person b { display:block; color:#202020; font-size:.96rem; font-weight:600; }
+  .gr-person small { color:#6b5d3f; font-size:.84rem; }
+  .gr-more { display:flex; flex-wrap:wrap; justify-content:center; gap:.9rem; margin:1.4rem 0 0; }
+  .gr-btn { min-height:48px; padding:0 1.6rem; border:1px solid #cfa100; border-radius:999px; background:transparent; color:#4a3f2a; font-weight:500; cursor:pointer; }
+  .gr-btn[hidden] { display:none; }
 
-  .tst-page-hero {
-    background: #000;
-    padding: 6rem 1.25rem 2.5rem;
-  }
+  .gr-gallery { columns:4; column-gap:1rem; margin:2rem 0 0; padding:0; list-style:none; }
+  .gr-gallery li { break-inside:avoid; margin:0 0 1.1rem; }
+  .gr-gallery p { margin:.4rem 0 0; color:#6b5d3f; font-size:.84rem; }
 
-  .tst-page-wrap {
-    max-width: 64rem;
-    margin: 0 auto;
-  }
+  .gr-dialog { width:fit-content; max-width:94vw; max-height:94dvh; margin:auto; padding:0; border:0; background:#0b0b0b; color:#f3efe0; }
+  .gr-dialog::backdrop { background:rgba(0,0,0,.86); }
+  .gr-dialog img { display:block; max-width:94vw; max-height:84dvh; width:auto; height:auto; }
+  .gr-dialog p { margin:0; padding:.7rem 1rem; font-size:.92rem; }
+  .gr-close { position:absolute; top:.5rem; right:.5rem; width:44px; height:44px; border:0; border-radius:50%; background:rgba(0,0,0,.65); color:#fff; font-size:1.6rem; line-height:1; cursor:pointer; }
 
-  .tst-page-wrap--narrow {
-    max-width: 46rem;
-  }
+  html.dark :is(.gr-story h3,.gr-story p.gr-who,.gr-person b) { color:#fffbeb; }
+  html.dark :is(.gr-story blockquote,.gr-card blockquote) { color:#e1dfd5; }
+  html.dark :is(.gr-story p.gr-trip,.gr-count,.gr-person small,.gr-gallery p) { color:#c3b998; }
+  html.dark .gr-card { border-color:#3a3119; background:#151515; }
+  html.dark .gr-initial { background:#2e2718; color:#fdcb08; }
+  html.dark .gr-stars span { color:#4a4330; }
+  html.dark :is(.gr-filters button:not([aria-pressed=true]),.gr-btn) { border-color:#5e4e1b; color:#d2cab1; }
 
-  .tst-page-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--tstp-amber);
-    margin: 0 0 1rem;
-  }
-
-  .tst-page-eyebrow span {
-    display: inline-block;
-    width: 1.6rem;
-    height: 1px;
-    background: var(--tstp-amber);
-  }
-
-  .tst-page-hero h1 {
-    font-size: clamp(2.1rem, 6vw, 3.4rem);
-    font-weight: 900;
-    line-height: 1.05;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
-    color: #fffbeb;
-    margin: 0 0 1.1rem;
-  }
-
-  .tst-page-sub {
-    max-width: 38rem;
-    font-size: 1rem;
-    line-height: 1.65;
-    color: rgba(255, 251, 235, 0.65);
-  }
-
-  .tst-page-body {
-    background: #000;
-    padding: 4rem 1.25rem;
-  }
-
-  .tst-page-themes {
-    background: #0b0b0b;
-    padding: 4rem 1.25rem;
-  }
-
-  .tst-page-themes h2 {
-    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-    font-weight: 900;
-    text-transform: uppercase;
-    color: #fffbeb;
-    margin: 0 0 1rem;
-  }
-
-  .tst-page-themes-lead {
-    font-size: 0.95rem;
-    line-height: 1.65;
-    color: rgba(255, 251, 235, 0.55);
-    max-width: 42rem;
-    margin: 0 0 2.25rem;
-  }
-
-  .tst-page-themes-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: 1.25rem;
-  }
-
-  .tst-page-theme-card {
-    border-radius: 1rem;
-    border: 1px solid rgba(255, 251, 235, 0.1);
-    background: rgba(255, 251, 235, 0.02);
-    padding: 1.5rem;
-  }
-
-  .tst-page-theme-card h3 {
-    font-size: 1.02rem;
-    font-weight: 800;
-    color: var(--tstp-amber);
-    margin: 0 0 0.6rem;
-  }
-
-  .tst-page-theme-card p {
-    font-size: 0.88rem;
-    line-height: 1.65;
-    color: rgba(255, 251, 235, 0.6);
-    margin: 0;
-  }
-
-  .tst-page-faq-section {
-    background: #0b0b0b;
-    padding: 4rem 1.25rem;
-  }
-
-  .tst-page-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--tstp-gold);
-    margin: 0 0 0.75rem;
-  }
-
-  .tst-page-kicker span {
-    display: inline-block;
-    width: 1.6rem;
-    height: 1px;
-    background: var(--tstp-gold);
-  }
-
-  .tst-page-faq-section h2 {
-    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-    font-weight: 900;
-    text-transform: uppercase;
-    color: #fffbeb;
-    margin: 0 0 1rem;
-  }
-
-  .tst-page-cta {
-    background: linear-gradient(160deg, rgba(253, 203, 8, 0.1) 0%, #000 65%);
-    padding: 4.5rem 1.25rem;
-    text-align: center;
-  }
-
-  .tst-page-cta h2 {
-    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-    font-weight: 900;
-    text-transform: uppercase;
-    color: #fffbeb;
-    margin: 0 0 0.9rem;
-  }
-
-  .tst-page-cta p {
-    color: rgba(255, 251, 235, 0.6);
-    line-height: 1.65;
-    margin: 0 0 2rem;
-  }
-
-  .tst-page-cta-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.85rem;
-    justify-content: center;
-  }
-
-  .tst-page-cta-btn {
-    display: inline-block;
-    background: var(--tstp-amber);
-    color: #111;
-    font-weight: 800;
-    font-size: 0.88rem;
-    padding: 0.95rem 1.7rem;
-    border-radius: 999px;
-    text-decoration: none;
-    box-shadow: 0 8px 24px rgba(253, 203, 8, 0.25);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .tst-page-cta-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 28px rgba(253, 203, 8, 0.35);
-  }
-
-  .tst-page-cta-whatsapp {
-    display: inline-block;
-    background: transparent;
-    border: 1px solid rgba(255, 251, 235, 0.25);
-    color: #fffbeb;
-    font-weight: 700;
-    font-size: 0.88rem;
-    padding: 0.9rem 1.6rem;
-    border-radius: 999px;
-    text-decoration: none;
-    transition: border-color 0.2s ease, color 0.2s ease;
-  }
-
-  .tst-page-cta-whatsapp:hover {
-    border-color: var(--tstp-amber);
-    color: var(--tstp-amber);
+  @media (max-width:1000px) { .gr-list { columns:2; } .gr-gallery { columns:3; } }
+  @media (max-width:800px) { .gr-story { grid-template-columns:minmax(0,1fr); } .gr-story:nth-of-type(even) .gr-zoom { order:0; } }
+  @media (max-width:640px) {
+    .gr-list { columns:1; }
+    .gr-gallery { columns:2; column-gap:.7rem; }
+    .gr-filters { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; }
+    .gr-filters button { flex:none; }
   }
 </style>
+
+<script>
+  const STEP = 12;
+  const cards = [...document.querySelectorAll<HTMLElement>('.gr-card')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const more = document.querySelector<HTMLButtonElement>('[data-more]')!;
+  const count = document.querySelector<HTMLElement>('[data-count]')!;
+  let filter = 'all';
+  let limit = STEP;
+  const show = () => {
+    const match = cards.filter((card) => filter === 'all' || card.dataset.tags!.split(' ').includes(filter));
+    cards.forEach((card) => { card.hidden = !match.slice(0, limit).includes(card); });
+    more.hidden = match.length <= limit;
+    count.textContent = `Showing ${Math.min(limit, match.length)} of ${match.length}`;
+  };
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    filter = chip.dataset.filter!;
+    limit = STEP;
+    chips.forEach((other) => other.setAttribute('aria-pressed', String(other === chip)));
+    show();
+  }));
+  more.addEventListener('click', () => { limit += STEP; show(); });
+  show();
+
+  const dialog = document.querySelector<HTMLDialogElement>('.gr-dialog')!;
+  document.querySelectorAll<HTMLButtonElement>('.gr-zoom').forEach((button) => button.addEventListener('click', () => {
+    const image = dialog.querySelector('img')!;
+    image.src = button.dataset.full!;
+    image.alt = button.querySelector('img')!.alt;
+    dialog.querySelector('p')!.textContent = `${image.alt}. Photo by ${button.dataset.by}, shared on Google.`;
+    dialog.showModal();
+  }));
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog || (event.target as HTMLElement).closest('.gr-close')) dialog.close();
+  });
+</script>

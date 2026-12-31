@@ -1,0 +1,92 @@
+---
+/** Everyone on the team, from data/authors.ts. Article bylines link to the cards here. */
+import LuxuryLayout from '../layouts/LuxuryLayout.astro';
+import TeamCards from '../components/TeamCards.astro';
+import { authorProfiles, personSchema, teamMembers } from '../data/authors';
+import usaPhoto from '../assets/guests/usa-guests-tadoba-safari.webp';
+import lodgePhoto from '../assets/guests/guests-and-team-safari-lodge-steps.webp';
+import stopPhoto from '../assets/guests/safari-breakfast-stop-tadoba.webp';
+import alizanzaPhoto from '../assets/guests/guests-alizanza-gate-tadoba.webp';
+
+const office = teamMembers.filter(({ group }) => !group);
+const field = teamMembers.filter(({ group }) => group === 'field');
+const people = teamMembers.map((member) => ({
+  ...personSchema(member.name),
+  description: authorProfiles[member.slug].bio,
+  image: new URL(authorProfiles[member.slug].photo.src, Astro.site).toString(),
+  ...(member.languages ? { knowsLanguage: member.languages.split(', ') } : {}),
+  ...(member.linkedin ? { sameAs: [member.linkedin] } : {}),
+}));
+const faqs = [
+  { question: 'Who will plan my safari?', answer: 'Hardik Patel or one of our trip planners. You speak to a real person on the phone or on WhatsApp, and the same person follows your trip until you are home.' },
+  { question: 'Who will be with me in the jeep?', answer: 'A local driver and a guide or naturalist who know that forest. In most reserves the forest department also assigns a registered guide at the gate.' },
+  { question: 'Can I ask for a naturalist who speaks my language?', answer: 'Please do, and ask early. English and Hindi are easy to arrange. For other languages we tell you honestly what is possible on your dates.' },
+  { question: 'Who writes the guides on this website?', answer: 'Our own team. Each article carries the name of the person responsible for it, and we explain how we check facts on a separate page.' },
+];
+---
+
+<LuxuryLayout
+  title="Our Team: The People Behind Wild Excursions"
+  description="Meet the Wild Excursions team in Nagpur and Umred: founder Hardik Patel, the people who plan your tiger safari, and the local guides who take you into the forest."
+  path="/our-team/"
+  breadcrumb="Our Team"
+  pageType="AboutPage"
+  h1="Meet Our Team"
+  subtitle="The voices on the phone, and the faces at the gate"
+  hero={usaPhoto}
+  strip={[
+    { photo: usaPhoto, alt: 'Guests from the USA with forest staff and the Wild Excursions team in Tadoba', position: 'centre' },
+    { photo: lodgePhoto, alt: 'Guests and the lodge team together on the steps of a safari lodge', position: 'centre' },
+    { photo: stopPhoto, alt: 'Guests sharing breakfast beside two safari jeeps under tall trees', position: 'centre' },
+    { photo: alizanzaPhoto, alt: 'Guests at the Alizanza gate of Tadoba just after rain', position: 'centre' },
+  ]}
+  overviewTitle="You will know us by name"
+  lede={[
+    'When you travel with a large company, you are a booking number. Here you are the family from Pune who wants to see an owl, or the couple celebrating thirty years together. We remember, because there are only a few of us.',
+    'The Wild Excursions team works from Nagpur and Umred. Hardik Patel founded the company in 2022 and still leads it. The team plans your days, answers your calls and stays with your trip until you are home.',
+  ]}
+  points={[
+    { lead: 'One person for your trip.', text: 'The one who plans it is the one you call.' },
+    { lead: 'Local people in the forest.', text: 'The naturalists and drivers we work with come from the villages and towns around each reserve.' },
+    { lead: 'Real names on everything.', text: 'Our articles, our quotes and our mistakes all have someone behind them.' },
+  ]}
+  facts={[
+    ['Founder', 'Hardik Patel'],
+    ['Offices', 'Nagpur (main) and Umred'],
+    ['Founded', '2022'],
+    ['Call or WhatsApp', '<a href="tel:+917755958493">+91 77559 58493</a>'],
+  ]}
+  primary={{ label: 'Talk to us', href: '#enquire' }}
+  secondary={{ label: 'Work with us', href: '/careers/' }}
+  toc={[
+    { id: 'office', label: 'Our team' },
+    { id: 'field', label: 'In the forest' },
+    { id: 'faq', label: 'Questions' },
+  ]}
+  faqTitle="Questions about our team"
+  faqs={faqs}
+  askTitle="Who would you like to talk to?"
+  crmSource="Our Team"
+  interest="General enquiry"
+  schema={people}
+>
+  <section class="ls-section ls-inex" id="office" aria-labelledby="office-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="office-title">The people behind your trip</h2></header>
+      <TeamCards members={office} />
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="field" aria-labelledby="field-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="field-title">Beside you in the forest</h2></header>
+      {field.length > 0 && <TeamCards members={field} />}
+      <div class="lx-care">
+        <div><h3>Your naturalist</h3><p>Reads the forest for you: a warning call, a bent blade of grass, a print from an hour ago. Asks what you love, and slows down for it.</p></div>
+        <div><h3>Your driver</h3><p>Knows every turn, and where to stop so that the light is behind you. Often the first to see what everyone else has missed.</p></div>
+        <div><h3>The forest guide</h3><p>Assigned at the gate by the forest department in most reserves. Makes sure that the rules are kept and that the animals are left in peace.</p></div>
+      </div>
+      <p class="ls-parks-foot ls-inex-foot">Are you a naturalist or a driver? <a href="/careers/">We would like to hear from you</a>.</p>
+    </div>
+  </section>
+</LuxuryLayout>

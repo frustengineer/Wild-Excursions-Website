@@ -68,3 +68,12 @@ http://wildexcursions.in/*  https://wildexcursions.in/:splat  301!
 /resorts/tipeshwar/  /resorts/#tipeshwar  302
 /resorts/umred-karhandla/  /resorts/#umred-karhandla  302
 /tadoba-packages-from-hyderabad/  /blogs/tadoba-package-from-hyderabad/  301
+/tigers-of-india/pench-mp/chorbahuli-male/  /tigers-of-india/pench-maharashtra/chorbahuli-male/  301
+/tigers-of-india/pench-mp/female-66/  /tigers-of-india/pench-maharashtra/female-66/  301
+/tigers-of-india/pench-mp/t-108-rudra/  /tigers-of-india/pench-maharashtra/t-108-rudra/  301
+/tigers-of-india/pench-mp/t-45-akira/  /tigers-of-india/pench-maharashtra/t-45-akira/  301
+/tigers-of-india/pench-mp/t-67-bakhari-tigress/  /tigers-of-india/pench-maharashtra/t-67-bakhari-tigress/  301
+/tigers-of-india/pench-mp/t-98-mahaveer-male/  /tigers-of-india/pench-maharashtra/t-98-mahaveer-male/  301
+/tigers-of-india/ranthambore/t-120-charger/  /tigers-of-india/ranthambore/t-120-ganesh/  301
+/tigers-of-india/ranthambore/t-121/  /tigers-of-india/ranthambore/t-121-kartik/  301
+/tiger-safari-tours/birding-in-western-ghats/  /birding-tours-in-india/  301

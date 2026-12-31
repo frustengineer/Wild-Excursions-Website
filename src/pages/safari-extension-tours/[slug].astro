@@ -1,0 +1,11 @@
+---
+/** The extension tours that live under this address. Agra, Bharatpur, Ranthambore and Satpura keep their older one. */
+import ExtensionPage from '../../components/ExtensionPage.astro';
+import { extensions } from '../../data/extensions';
+
+export const getStaticPaths = () => extensions
+  .filter(({ href }) => href.startsWith('/safari-extension-tours/'))
+  .map(({ id, href }) => ({ params: { slug: href.split('/')[2] }, props: { id } }));
+---
+
+<ExtensionPage id={Astro.props.id} />

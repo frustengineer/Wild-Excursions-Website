@@ -1,0 +1,41 @@
+---
+/** Team photographs, bios and any details filled in, all from data/authors.ts. */
+import { authorProfiles, type TeamMember } from '../data/authors';
+import { photoImage } from '../utils/photo';
+
+interface Props { members: TeamMember[] }
+const { members } = Astro.props;
+const photos = await Promise.all(members.map(({ slug }) => photoImage(authorProfiles[slug].photo, { width: 440, height: 440, fit: 'cover', position: 'top', quality: 78 })));
+---
+
+<ul class="team">
+  {members.map((member, i) => (
+    <li id={member.slug}>
+      <img src={photos[i].src} width="440" height="440" alt={`${member.name}, ${member.role} at Wild Excursions`} loading="lazy" decoding="async" />
+      <div>
+        <h3>{member.name}</h3>
+        <p class="team-role">{member.role}{member.place && <>, {member.place}</>}</p>
+          <p>{authorProfiles[member.slug].bio}</p>
+          {member.years && <p><strong>Experience:</strong> {member.years}</p>}
+          {member.languages && <p><strong>Speaks:</strong> {member.languages}</p>}
+          {member.linkedin && <p><a href={member.linkedin} target="_blank" rel="noopener">{member.name} on LinkedIn</a></p>}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .team { --gap: 1.6rem; --cols: 4; display: flex; flex-wrap: wrap; justify-content: center; gap: 2.6rem var(--gap); margin: 2.4rem 0 0; padding: 0; list-style: none; }
+  .team li { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); min-width: 0; scroll-margin-top: 7rem; text-align: center; }
+  .team img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 14px; background: #f3e6bf; object-fit: cover; object-position: top; }
+  .team h3 { margin: 1rem 0 .15rem; color: #202020; font-size: 1.12rem; font-weight: 600; line-height: 1.35; }
+  .team p { margin: 0; color: #4b463b; font-size: .98rem; line-height: 1.7; }
+  .team .team-role { margin-bottom: .3rem; color: #7a5910; font-weight: 500; }
+  .team a { color: #7a5910; text-underline-offset: 4px; }
+  :global(html.dark) .team img { background: #2c2718; }
+  :global(html.dark) .team h3 { color: #fffbeb; }
+  :global(html.dark) .team p { color: #d2cab1; }
+  :global(html.dark) .team :is(.team-role, a) { color: #e6c15a; }
+  @media (max-width: 1000px) { .team { --cols: 3; } }
+  @media (max-width: 560px) { .team { --cols: 2; --gap: 1rem; gap: 2rem var(--gap); } .team h3 { font-size: 1rem; } }
+</style>

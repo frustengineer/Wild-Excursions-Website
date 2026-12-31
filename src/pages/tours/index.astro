@@ -12,7 +12,6 @@ import { parkHeroes } from '../../data/parkHeroes';
 import { testimonialsByJungle } from '../../data/testimonials';
 import allFaqs from '../../data/faqs.json';
 import heroTigerJeeps from '../../../tour_images/bengal-tiger-safari-jeep-tour.webp';
-import tripAdvisorLogo from '../../../trip_advisor.webp';
 import wildExcursionsLogo from '../../../we.logo.webp';
 import curatedWhyIcon from '../../../curated.webp';
 import guideWhyIcon from '../../../tour-guide.webp';
@@ -249,16 +248,6 @@ const breadcrumbSchema = {
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-4">
       <div class="tours-trust-badge">
         <span class="tours-trust-icon">
-          <Image src={tripAdvisorLogo} alt="Tripadvisor" width={240} height={240} quality={100} format="png" class="h-full w-full rounded-full object-cover" loading="lazy" />
-        </span>
-        <span>
-          <span class="tours-trust-rating">4.8/5</span>
-          <span class="tours-trust-label">Trip Advisor</span>
-        </span>
-      </div>
-
-      <div class="tours-trust-badge">
-        <span class="tours-trust-icon">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.85A11 11 0 0 0 12 23z" />
@@ -278,7 +267,7 @@ const breadcrumbSchema = {
         </span>
         <span>
           <span class="tours-trust-rating">4.9/5</span>
-          <span class="tours-trust-label">Wild Excursions</span>
+          <span class="tours-trust-label">All platforms</span>
         </span>
       </div>
     </div>
@@ -428,7 +417,7 @@ const breadcrumbSchema = {
   </section>
 
 
-  <section class="theme-aware bg-black px-4 py-10 sm:px-6 lg:px-10">
+  <section class="overflow-x-clip theme-aware bg-black px-4 py-10 sm:px-6 lg:px-10">
     <div class="why-section relative">
       <div class="why-eyebrow flex items-center gap-3">
         <span class="why-eyebrow-line" aria-hidden="true"></span>

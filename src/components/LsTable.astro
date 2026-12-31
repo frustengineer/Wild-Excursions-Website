@@ -1,0 +1,24 @@
+---
+/** Comparison table in the luxury-safari theme. On a phone each row becomes a card, labelled by its column. */
+interface Props {
+  caption: string;
+  head: string[];
+  /** Cells may carry links; the first one names the row. */
+  rows: string[][];
+}
+const { caption, head, rows } = Astro.props;
+---
+
+<table class="ls-cmp">
+  <caption>{caption}</caption>
+  <thead><tr>{head.map((label) => <th scope="col">{label}</th>)}</tr></thead>
+  <tbody>
+    {rows.map((row) => (
+      <tr>
+        {row.map((cell, i) => i === 0
+          ? <th scope="row" set:html={cell} />
+          : <td><span class="ls-cmp-label" aria-hidden="true">{head[i]}</span><span set:html={cell} /></td>)}
+      </tr>
+    ))}
+  </tbody>
+</table>

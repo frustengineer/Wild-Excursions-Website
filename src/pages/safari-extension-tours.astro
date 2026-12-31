@@ -1,0 +1,239 @@
+---
+/**
+ * The 17 short trips a guest can add to a safari, each with a page of its own, plus one longer joined-up route.
+ * Seasons and gateways follow bestTimeGuides.ts; Kuno, Gir, Orchha, Majuli and Hollongapar facts
+ * were checked against the sources listed at the foot. No prices and no sighting rates.
+ */
+import LuxuryLayout from '../layouts/LuxuryLayout.astro';
+import LsTable from '../components/LsTable.astro';
+import LsDays from '../components/LsDays.astro';
+import { photoImage } from '../utils/photo';
+import { refundBands } from '../data/circuitContent';
+import { extensions as all, photoCredits, stockShot, type Extension } from '../data/extensions';
+import type { LuxuryLeg } from '../data/luxurySafaris';
+import lionFace from '../../home_images/asiatic-lion-wildlife-01.webp';
+import rhinoTrack from '../../home_images/one-horned-rhinoceros-wildlife-01.webp';
+import tajRiver from '../../tour_images/taj-mahal-agra-02.webp';
+
+const path = '/safari-extension-tours/';
+const site = (href: string) => new URL(href, Astro.site).toString();
+
+const heritage = all.filter((item) => item.group === 'heritage');
+const wildlife = all.filter((item) => item.group === 'wildlife');
+const northEast = all.filter((item) => item.group === 'north-east');
+
+const withImages = (items: Extension[]) => Promise.all(items.map(async (item) => ({ ...item, image: await photoImage(item.strip[0].photo, { width: 720, height: 480, fit: 'cover', position: item.strip[0].position ?? 'attention', quality: 76 }) })));
+const groups = [
+  { id: 'heritage', title: 'Monuments, rivers and old cities', intro: 'After days of dust and silence, a little marble, music and good food.', items: await withImages(heritage) },
+  { id: 'wildlife', title: 'More wildlife, another kind of forest', intro: 'Lions, leopards, cheetahs, cranes. Each of these places shows you an India the tiger forests do not.', items: await withImages(wildlife) },
+  { id: 'north-east', title: 'Assam and the north-east', intro: 'Three places that sit side by side on the map. Take one, or join all three into nine slow days.', items: await withImages(northEast) },
+];
+
+const longLegs: LuxuryLeg[] = [
+  { park: 'Corbett', days: [
+    { n: '1', title: 'Welcome to Delhi', text: 'We meet you at the airport. Nothing to do today but rest.' },
+    { n: '2', title: 'Delhi to Corbett', text: 'About 275 km, six hours. The plains end, the hills begin, and you sleep near the forest.' },
+    { n: '3 to 5', title: 'Three days in Corbett', text: 'Drives at dawn and in the afternoon, in different zones. If we win a Dhikala permit, you sleep inside the park, above the river.' },
+    { n: '6', title: 'Corbett to Agra', text: 'One last drive, then about 350 km by road. A long day, so we keep the evening empty.' },
+    { n: '7', title: 'The Taj, morning and evening', text: 'Inside at sunrise, Agra Fort after breakfast, and the Taj again from Mehtab Bagh as the light goes.' },
+  ] },
+  { park: 'Ranthambore', days: [
+    { n: '8', title: 'Agra to Ranthambore', text: 'About 265 km, five to six hours. The first evening is for the pool, or for a drive if you are ready.' },
+    { n: '9 and 10', title: 'Lakes, ruins and tigers', text: 'Morning and afternoon drives in different zones, with long lunches in between.' },
+    { n: '11', title: 'To the Pink City', text: 'A last drive at sunrise, then the road to Jaipur and an evening in the bazaars.' },
+    { n: '12', title: 'Jaipur', text: 'Amer Fort early, City Palace and Hawa Mahal later, and time to sit on a rooftop.' },
+    { n: '13 and 14', title: 'Back to Delhi, and home', text: 'About five hours by road, one last good dinner, and your flight the next day.' },
+  ] },
+];
+const longPhotos = [
+  { photo: tajRiver, alt: 'The Taj Mahal under a blue sky, seen from across the river' },
+  stockShot('ranthambore-tiger-safari-gypsy'),
+];
+const strip = [
+  { photo: tajRiver, alt: 'The Taj Mahal seen from across the Yamuna river' },
+  { photo: lionFace, alt: 'Close portrait of a male Asiatic lion in warm light' },
+  stockShot('orchha-cenotaphs-sunset'),
+  { photo: rhinoTrack, alt: 'A one-horned rhinoceros walking down a forest track towards the camera' },
+];
+
+const schema = [
+  {
+    '@type': 'ItemList', '@id': `${site(path)}#extensions`, name: 'Safari extension tours in India', numberOfItems: all.length,
+    itemListElement: all.map((item, i) => ({
+      '@type': 'ListItem', position: i + 1, url: site(item.href), name: item.h1,
+    })),
+  },
+];
+
+const credits = photoCredits([...all.map((item) => item.strip[0]), ...strip, ...longPhotos]);
+
+const faqs = [
+  { question: 'What is a safari extension tour?', answer: 'A short private trip of two to five days that you add before or after your safari. It can be a famous place like the Taj Mahal, another forest, or a quiet river town. We join it to your main trip, so you have one plan, one price and one team.' },
+  { question: 'Which extension goes best with a Tadoba or Pench safari?', answer: 'Nagzira is the closest, about three hours from Nagpur. Satpura is the natural next step from Pench if you would like to walk and take a boat. For the Taj Mahal or Varanasi, we fly you from Nagpur through Delhi.' },
+  { question: 'Which extension goes best with Kanha, Bandhavgarh or Panna?', answer: 'Khajuraho. Its temples are less than an hour from the Madla side of Panna. With two more days you can go on to Orchha, about 175 km further by road.' },
+  { question: 'Which extension goes best with Ranthambore?', answer: 'The Golden Triangle, Agra or Bharatpur, which are all on the same side of India. Kuno is also close, roughly 150 km from Ranthambore by road.' },
+  { question: 'Can I see tigers and the Taj Mahal in one trip?', answer: 'Yes, easily. Ranthambore, Agra and Jaipur join up by road, and our 14-day journey on this page adds Corbett as well. The Taj Mahal is closed on Fridays, so we plan your days around that.' },
+  { question: 'Will I see a cheetah at Kuno?', answer: 'We cannot promise it. Cheetahs move freely, and visitors may drive only in the zones that are open that day. Go for the whole landscape, and let the cheetah be a gift.' },
+  { question: 'When is the best time for an extension?', answer: 'October to March for cities, temples and birds. November to April for Assam. Most tiger parks are open from October to June, and Gir from 16 October to 15 June.' },
+  { question: 'Should I take the extension before or after the safari?', answer: 'After, for most guests. The forest needs early mornings, and a slower place at the end feels like a reward. If you land in Delhi, a few days in Agra first can help you get over the flight.' },
+  { question: 'Can I join two or three extensions?', answer: 'Yes. Kaziranga, Hollongapar and Majuli fit together in nine days. Khajuraho and Orchha make four. Tell us your total number of days and we will say honestly what fits.' },
+  { question: 'Can I book an extension without a safari?', answer: 'Yes. Each one can stand alone, and we plan it with the same care.' },
+];
+---
+
+<LuxuryLayout
+  title="Safari Extension Tours in India: 17 Trips to Add"
+  description="Add 2 to 5 days to your India safari: the Taj Mahal, Varanasi, Khajuraho, Gir lions, Kuno cheetahs, Kaziranga rhinos and more. 17 private trips with day plans."
+  path={path}
+  breadcrumb="Safari Extension Tours"
+  h1="Safari Extension Tours in India"
+  hero={tajRiver}
+  subtitle="You have come this far. Stay a few days more"
+  strip={strip}
+  overviewTitle="The safari ends. The journey does not have to"
+  lede={[
+    'On the last morning of a safari, almost every guest tells us the same thing: we are not ready to go home yet. This page is for that feeling.',
+    'A safari extension is a short private trip of two to five days that you add before or after your tiger safari. We have 17 of them. Some take you to the <a href="#heritage">Taj Mahal, Varanasi or the temples of Khajuraho</a>. Others take you to <a href="#wildlife">lions, leopards and cheetahs</a>, or across the Brahmaputra to <a href="#north-east">an island of mask makers</a>.',
+    'You do not have to plan any of it. Tell us how many days you have left and what you love, and we will join it to your safari so smoothly that you will not notice where one ends and the other begins.',
+  ]}
+  points={[
+    { lead: 'One plan, one team.', text: 'The same people look after your safari and your extension, day and night, before the trip and during it.' },
+    { lead: 'Everything is arranged for you.', text: 'Your car, stays, guides, entry tickets, jeeps and permits, all chosen personally around you.' },
+    { lead: 'We choose what fits your route.', text: 'If a place would cost you two days on the road, we tell you, and offer something closer.' },
+    { lead: 'You set the pace.', text: 'A sunrise at the Taj, or a slow breakfast and no plans at all. Both are good holidays.' },
+  ]}
+  facts={[
+    ['Extensions', '17 private trips'],
+    ['Length', '2 to 5 days'],
+    ['Best months', 'October to March'],
+    ['Easiest to add', 'Agra and the Taj Mahal'],
+    ['With Panna', 'Khajuraho, under an hour away'],
+    ['With Kaziranga', 'Hollongapar and Majuli'],
+  ]}
+  secondary={{ label: 'Compare all 17', href: '#compare' }}
+  toc={[
+    { id: 'compare', label: 'Compare all 17' },
+    { id: 'heritage', label: 'Monuments and cities' },
+    { id: 'wildlife', label: 'More wildlife' },
+    { id: 'north-east', label: 'Assam' },
+    { id: 'long-journey', label: '14-day journey' },
+    { id: 'booking', label: 'Booking' },
+    { id: 'faq', label: 'Questions' },
+  ]}
+  faqTitle="Questions about adding a few days"
+  faqs={faqs}
+  sources={[
+    { label: 'Kuno National Park: how to reach', href: 'https://kunonationalpark.org/tourist/how-to-reach' },
+    { label: 'Gujarat Forest Department: about Gir', href: 'https://girlion.gujarat.gov.in/AboutGir.aspx' },
+    { label: 'Mongabay India: the 2025 lion count', href: 'https://india.mongabay.com/short-article/2025/06/asiatic-lion-population-has-grown-172-in-25-years/' },
+    { label: 'BirdLife International: Hollongapar Gibbon Sanctuary', href: 'https://datazone.birdlife.org/site/factsheet/gibbon-(hollongapar)-sanctuary-iba-india' },
+    { label: 'Incredible India: Samaguri Satra, Majuli', href: 'https://www.incredibleindia.gov.in/en/assam/majuli/samaguri-satra' },
+  ]}
+  sourcesNote={`Distances and seasons were checked in December 2026. Parks can change their dates, so we confirm them again before you pay. Photo credits, all cropped: ${credits}.`}
+  askTitle="How many more days do you have?"
+  crmSource="Safari Extension Tours"
+  interest="Safari extension"
+  parks={['Tadoba', 'Pench', 'Kanha', 'Bandhavgarh', 'Panna', 'Satpura', 'Nagzira', 'Ranthambore', 'Jim Corbett', 'Kaziranga', 'Gir']}
+  schema={schema}
+>
+  <section class="ls-section ls-inex" id="compare" aria-labelledby="compare-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="compare-title">All 17 extensions side by side</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Find the safari you are taking in the last column, then open a name to read its full plan.</p>
+      <LsTable
+        caption="Safari extension tours compared"
+        head={['Extension', 'Days', 'Start and finish', 'Best time', 'Goes well with']}
+        rows={all.map((item) => [`<a href="${item.href}">${item.name}</a>`, String(item.days), item.route, item.months, item.pairs])}
+      />
+      <p class="ls-parks-foot ls-inex-foot">Already in India for work or family, and want to add tigers instead? See our <a href="/tiger-safari-tours/extension-for-tadoba/">Tadoba safari extension</a>.</p>
+    </div>
+  </section>
+
+  {groups.map((group, i) => (
+    <section class:list={['ls-section', i % 2 ? 'ls-inex' : 'ls-book']} id={group.id} aria-labelledby={`${group.id}-title`}>
+      <div class="ls-wrap">
+        <header class="ls-parks-head"><h2 id={`${group.id}-title`}>{group.title}</h2></header>
+        <p class="ls-parks-intro ls-inex-intro">{group.intro}</p>
+        <ul class="lx-exp">
+          {group.items.map((item) => (
+            <li id={item.id} class="ext">
+              <img src={item.image.src} width="720" height="480" alt={item.strip[0].alt} loading="lazy" decoding="async" />
+              <h3><a href={item.href}>{item.name}</a></h3>
+              <p class="ext-meta">{item.days} days &middot; {item.route}<br />{item.months}</p>
+              <p>{item.card}</p>
+              <p class="ext-more" aria-hidden="true">View the full {item.days}-day plan</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="ls-section ls-inex" id="long-journey" aria-labelledby="long-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="long-title">Corbett, the Taj, Ranthambore and Jaipur: 14 days</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">If you would like it all in one journey, this is the one we love: two tiger forests, the Taj Mahal and the Pink City, joined by road from Delhi.</p>
+      <LsDays legs={longLegs} photos={longPhotos} />
+      <p class="ls-parks-foot ls-inex-foot">Shorter on time? Leave out Corbett and it becomes nine days. We redraw it for you either way.</p>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="booking" aria-labelledby="booking-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="booking-title">How we add it to your safari</h2></header>
+      <div class="ls-inex-grid">
+        <article class="ls-inex-card is-in"><h3>Included</h3><ul class="ls-inex-list">
+          <li>A plan made personally for you and joined to your safari.</li>
+          <li>Your own air-conditioned car and driver.</li>
+          <li>Hotels and lodges chosen with you, with the meals named in your quote.</li>
+          <li>Local guides, and entry tickets to the places in your plan.</li>
+          <li>Jeeps, boats, ferries and park permits where your plan has them.</li>
+          <li>24/7 support, before and during the trip.</li>
+        </ul></article>
+        <article class="ls-inex-card is-ex"><h3>Not included</h3><ul class="ls-inex-list">
+          <li>Flights and train tickets, unless your quote names them.</li>
+          <li>Visas and travel insurance.</li>
+          <li>Camera fees, drinks, laundry and tips.</li>
+        </ul></article>
+      </div>
+      <div class="ls-book-grid">
+        <article class="ls-book-col">
+          <h3>Four easy steps</h3>
+          <ol class="ls-book-steps">
+            <li><h4>Tell us your safari</h4><p>Which forest, which dates, and how many days you can still spare.</p></li>
+            <li><h4>We suggest two or three ideas</h4><p>Only places that fit your route and your season.</p></li>
+            <li><h4>You choose, we join them</h4><p>One written plan and one price for the whole trip.</p></li>
+            <li><h4>You simply travel</h4><p>The next driver, guide and room are waiting when you arrive.</p></li>
+          </ol>
+        </article>
+        <article class="ls-book-col">
+          <h3>If you cancel</h3>
+          <table class="ls-book-table">
+            <caption>Refund by the notice we receive in writing</caption>
+            <thead><tr><th scope="col">Notice before departure</th><th scope="col">Refund</th></tr></thead>
+            <tbody>{refundBands.map(([band, refund]) => <tr><th scope="row">{band}</th><td>{refund}</td></tr>)}</tbody>
+          </table>
+          <p>Everything else is in our <a href="/terms/">booking terms</a>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</LuxuryLayout>
+
+<style>
+  /* The link in the heading stretches over the whole card, so the photo opens the tour too. */
+  .ext { position: relative; scroll-margin-top: 7rem; }
+  .ext h3 a { color: inherit; text-decoration: none; }
+  .ext h3 a::after { position: absolute; inset: 0; content: ''; }
+  .ext h3 a:focus-visible { outline: none; }
+  .ext:has(a:focus-visible) { outline: 2px solid #8a6413; outline-offset: 6px; }
+  .ext img { transition: opacity .2s ease; }
+  .ext:hover img { opacity: .88; }
+  .lx-exp .ext-meta { margin: 0 0 .6rem; color: #7a5910; font-size: .92rem; line-height: 1.55; }
+  .lx-exp .ext-more { margin-top: .8rem; color: #7a5910; font-weight: 500; text-decoration: underline; text-decoration-color: #cfa100; text-underline-offset: 4px; }
+  .ext:hover .ext-more { color: #202020; }
+  :global(html.dark) .lx-exp .ext-meta { color: #e6c15a; }
+  :global(html.dark) .lx-exp .ext-more { color: #fdcb08; }
+  :global(html.dark) .ext:hover .ext-more { color: #fffbeb; }
+  @media (prefers-reduced-motion: reduce) { .ext img { transition: none; } }
+</style>

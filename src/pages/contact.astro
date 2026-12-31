@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PhoneCountrySelect from '../components/PhoneCountrySelect.astro';
+import OfficeMap from '../components/OfficeMap.astro';
+import { officeDirections, umredAddress, umredMap } from '../data/contact';
 
 const destinations = [
   { value: 'Tadoba', label: 'Tadoba–Andhari Tiger Reserve' },
@@ -53,12 +55,21 @@ const destinations = [
           <a href="mailto:info@wildexcursions.in"><span>Email us</span><strong>info@wildexcursions.in</strong></a>
           <a
             class="contact-address"
-            href="https://www.google.com/maps/search/?api=1&query=7th+Floor%2C+Shreeji+Park%2C+Plot+No+19%2C+E+High+Ct+Rd%2C+opposite+Kachipura%2C+Shankar+Nagar%2C+Ramdaspeth%2C+Nagpur%2C+Maharashtra+440010"
+            href={officeDirections}
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span>Office address</span>
+            <span>Nagpur, main office</span>
             <strong>7th Floor, Shreeji Park, Plot No. 19, E High Ct Road, opposite Kachipura, Shankar Nagar, Ramdaspeth, Nagpur, Maharashtra 440010</strong>
+          </a>
+          <a
+            class="contact-address"
+            href={umredMap}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>Umred office</span>
+            <strong>{umredAddress.full}</strong>
           </a>
         </div>
       </div>
@@ -235,6 +246,7 @@ const destinations = [
         <p class="contact-crm-message contact-crm-error" data-crm-form-error>We could not send your enquiry. Please check your connection and try again.</p>
       </form>
     </div>
+    <div class="contact-map"><OfficeMap /></div>
   </section>
 </Layout>
 
@@ -250,6 +262,7 @@ const destinations = [
 
   .contact-shell {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     width: min(100%, 76rem);
     margin-inline: auto;
     overflow: hidden;
@@ -275,9 +288,10 @@ const destinations = [
   .contact-phone-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem 1rem; }
   .contact-phone-list a { color: #fff; font-size: .9rem; font-weight: 800; }
   .contact-phone-list a:hover { color: #fdcb08; }
+  .contact-map { width: min(100%, 1200px); margin: clamp(1.5rem, 3vw, 2.5rem) auto 0; }
   .contact-address strong { line-height: 1.45; font-weight: 650; }
 
-  .contact-form { position: relative; display: grid; align-content: center; gap: 1.25rem; overflow: hidden; background: #fffaf0; color: #171717; }
+  .contact-form { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1.25rem; overflow: hidden; background: #fffaf0; color: #171717; }
   .contact-crm-message { display:none; margin:0; border-radius:.85rem; padding:.85rem 1rem; font-size:.82rem; font-weight:750; line-height:1.5; }
   .contact-crm-message.is-visible { display:block; }
   .contact-crm-success { border:1px solid rgba(16,130,72,.28); background:rgba(16,130,72,.08); color:#126b40; }
@@ -317,7 +331,7 @@ const destinations = [
     color: inherit;
   }
 
-  .customize-grid { display: grid; gap: 1.25rem; }
+  .customize-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 
   @media (min-width: 640px) {
     .customize-grid { grid-template-columns: 1fr 1fr; }

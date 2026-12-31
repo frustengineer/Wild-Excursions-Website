@@ -59,7 +59,6 @@ import curatedWhyIcon from '../../../../curated.webp';
 import guideWhyIcon from '../../../../tour-guide.webp';
 import conservationWhyIcon from '../../../../conservation.webp';
 import safetyWhyIcon from '../../../../safety.webp';
-import tripAdvisorLogo from '../../../../trip_advisor.webp';
 import wildExcursionsLogo from '../../../../we.logo.webp';
 import { sightingsPage } from '../../../data/sightings';
 
@@ -463,16 +462,6 @@ const breadcrumbSchema = {
     <div class="tours-trust-row mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-4">
       <div class="tours-trust-badge">
         <span class="tours-trust-icon">
-          <Image layout="fixed" src={tripAdvisorLogo} alt="Tripadvisor" width={240} height={240} quality={100} format="png" class="h-full w-full rounded-full object-cover" loading="lazy" />
-        </span>
-        <span>
-          <span class="tours-trust-rating">4.8/5</span>
-          <span class="tours-trust-label">Trip Advisor</span>
-        </span>
-      </div>
-
-      <div class="tours-trust-badge">
-        <span class="tours-trust-icon">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.85A11 11 0 0 0 12 23z" />
@@ -491,8 +480,8 @@ const breadcrumbSchema = {
           <Image layout="fixed" src={wildExcursionsLogo} alt="Wild Excursions" width={240} height={240} quality={100} format="png" class="h-full w-full rounded-full object-cover" loading="lazy" />
         </span>
         <span>
-          <span class="tours-trust-rating">{avgRating}/5</span>
-          <span class="tours-trust-label">{jungleLabel} Reviews</span>
+          <span class="tours-trust-rating">4.9/5</span>
+          <span class="tours-trust-label">All platforms</span>
         </span>
       </div>
     </div>
@@ -519,7 +508,7 @@ const breadcrumbSchema = {
           <div class="pk-overview-copy">
             <h2 id="park-overview-title">{park.full}: park overview</h2>
             <p class="pk-byline">
-              Written by <a href="/about/#hardik-patel">Hardik Patel</a>, Founder, Wild Excursions
+              Written by <a href="/our-team/#hardik-patel">Hardik Patel</a>, Founder, Wild Excursions
             </p>
             <p class="pk-overview-lede">{park.lead}</p>
             <ul class="pk-overview-points">
@@ -628,12 +617,6 @@ const breadcrumbSchema = {
 
       <div class="expert-dialog-badges">
         <div class="expert-dialog-badge">
-          <Image layout="fixed" src={tripAdvisorLogo} alt="Tripadvisor" width={192} height={192} quality={100} format="png" class="h-6 w-6 rounded-full object-cover" loading="lazy" />
-          <span class="expert-dialog-badge-rating">4.8/5</span>
-          <span class="expert-dialog-badge-label">Trip Advisor</span>
-        </div>
-
-        <div class="expert-dialog-badge">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-6 w-6">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.85A11 11 0 0 0 12 23z" />
@@ -646,8 +629,8 @@ const breadcrumbSchema = {
 
         <div class="expert-dialog-badge">
           <Image layout="fixed" src={wildExcursionsLogo} alt="Wild Excursions" width={192} height={192} quality={100} format="png" class="h-6 w-6 rounded-full object-cover" loading="lazy" />
-          <span class="expert-dialog-badge-rating">{avgRating}/5</span>
-          <span class="expert-dialog-badge-label">Wild Excursions</span>
+          <span class="expert-dialog-badge-rating">4.9/5</span>
+          <span class="expert-dialog-badge-label">All platforms</span>
         </div>
       </div>
     </div>

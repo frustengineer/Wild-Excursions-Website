@@ -385,7 +385,7 @@ const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
             <Image src={authorProfile.photo} alt={`${author.name}, ${author.role} at Wild Excursions`} width={96} height={96} format="webp" quality={82} loading="lazy" />
             <div>
               <p class="trail-author-name">
-                Written by <a href={`/about/#${author.slug}`}>{author.name}</a>
+                Written by <a href={`/our-team/#${author.slug}`}>{author.name}</a>
               </p>
               <p class="trail-author-role">
                 {article.author?.role ?? author.role}
@@ -399,7 +399,7 @@ const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
         {!authorProfile && (
           <p class="trail-byline">
-            Written by <a href={`/about/#${author.slug}`}>{author.name}</a>, {article.author?.role ?? author.role}
+            Written by <a href={`/our-team/#${author.slug}`}>{author.name}</a>, {article.author?.role ?? author.role}
             <span class="trail-author-dot" aria-hidden="true">&middot;</span>
             {article.updatedDate ? `Updated ${article.updatedDate}` : article.date}
           </p>

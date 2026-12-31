@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { socialLinks, officeAddress, registrations } from '../data/contact';
-import tripAdvisorLogo from '../../trip_advisor.webp';
+import { socialLinks, officeAddress, umredAddress, registrations } from '../data/contact';
 import wildExcursionsLogo from '../../we.logo.webp';
 import upiLogo from '../../upi.svg';
 import amexLogo from '../../amex-logo.webp';
@@ -23,6 +22,7 @@ const destinationsByRegion = [
     region: 'Maharashtra',
     jungles: [
       { slug: 'tadoba', label: 'Tadoba' },
+      { slug: 'umred-karhandla', label: 'Umred Karhandla' },
       { slug: 'tipeshwar', label: 'Tipeshwar' },
       { slug: 'nagzira', label: 'Nagzira' },
       { slug: 'bor', label: 'Bor' },
@@ -36,7 +36,6 @@ const destinationsByRegion = [
       { slug: 'pench', label: 'Pench' },
       { slug: 'satpura', label: 'Satpura' },
       { slug: 'panna', label: 'Panna' },
-      { slug: 'umred-karhandla', label: 'Umred Karhandla' },
       { slug: 'sanjay-dubri', label: 'Sanjay Dubri' },
     ],
   },
@@ -83,6 +82,47 @@ const destinationsByRegion = [
     jungles: [{ slug: 'bandipur', label: 'Bandipur' }],
   },
 ];
+
+// The pages that matter most, always visible. Anything here is left out of the lists below.
+const topLinks = [
+  { title: 'Safari Tours', links: [
+    { href: '/tours/', label: 'All Tour Packages' },
+    { href: '/tiger-safari-tours/', label: 'Tiger Safari Tours' },
+    { href: '/luxury-tiger-safaris/', label: 'Luxury Tiger Safaris' },
+    { href: '/wildlife-photography-tours-india/', label: 'Wildlife Photography Tours' },
+    { href: '/birding-tours-in-india/', label: 'Birding Tours in India' },
+    { href: '/safari-extension-tours/', label: 'Safari Extension Tours' },
+    { href: '/customize-trip/', label: 'Customize a Trip' },
+  ] },
+  { title: 'Safari Booking', links: [
+    { href: '/tadoba-jungle-safari-booking/', label: 'Tadoba Safari Booking' },
+    { href: '/pench-jungle-safari-booking/', label: 'Pench Safari Booking' },
+    { href: '/kanha-jungle-safari-booking/', label: 'Kanha Safari Booking' },
+    { href: '/bandhavgarh-jungle-safari-booking/', label: 'Bandhavgarh Safari Booking' },
+    { href: '/ranthambore-jungle-safari-booking/', label: 'Ranthambore Safari Booking' },
+    { href: '/jim-corbett-jungle-safari-booking/', label: 'Jim Corbett Safari Booking' },
+    { href: '/resorts/', label: 'Resorts Near the Parks' },
+  ] },
+  { title: 'Plan Your Trip', links: [
+    { href: '/tiger-safari-cost-india/', label: 'Tiger Safari Cost in India' },
+    { href: '/best-time-for-tiger-safari-india/', label: 'Best Time for a Tiger Safari' },
+    { href: '/best-safari-zone-in-tadoba/', label: 'Best Safari Zone in Tadoba' },
+    { href: '/how-to-reach-tadoba/', label: 'How to Reach Tadoba' },
+    { href: '/india-tiger-safari-for-foreigners/', label: 'Tiger Safari for Foreigners' },
+    { href: '/sightings', label: 'Tiger Sightings Today' },
+    { href: '/tigers-of-india/', label: 'Tigers of India' },
+  ] },
+  { title: 'Wild Excursions', links: [
+    { href: '/wildlife-tour-operator-india/', label: 'Best Wildlife Tour Operator in India' },
+    { href: '/about/', label: 'About Us' },
+    { href: '/our-team/', label: 'Our Team' },
+    { href: '/testimonials/', label: 'Guest Reviews' },
+    { href: '/book-with-confidence/', label: 'Book With Confidence' },
+    { href: '/careers/', label: 'Careers' },
+    { href: '/contact/', label: 'Contact' },
+  ] },
+];
+const isTop = new Set(topLinks.flatMap(({ links }) => links.map(({ href }) => href)));
 
 // Real, routed content only — every link below resolves to an actual page.
 const guideLinks = [
@@ -165,7 +205,12 @@ const articleLinks = [
 
 const companyLinks = [
   { href: '/about/', label: 'About Us' },
-  { href: '/testimonials/', label: 'Traveller Reviews' },
+  { href: '/our-team/', label: 'Our Team' },
+  { href: '/testimonials/', label: 'Guest Reviews' },
+  { href: '/our-csr-initiative/', label: 'Our CSR' },
+  { href: '/book-with-confidence/', label: 'Book With Confidence' },
+  { href: '/how-we-check-our-facts/', label: 'How We Check Our Facts' },
+  { href: '/careers/', label: 'Careers' },
   { href: '/wildlife-tour-operator-india/', label: 'Wildlife Tour Operator India' },
   { href: '/tours/', label: 'All Tour Packages' },
   { href: '/customize-trip/', label: 'Customize a Trip' },
@@ -194,14 +239,7 @@ const photoCredits = [
 ];
 
 const trustBadges = [
-  {
-    logo: tripAdvisorLogo,
-    alt: 'Tripadvisor',
-    rating: '4.8/5',
-    label: 'TRIPADVISOR',
-    href: 'https://www.tripadvisor.in/Attraction_Review-g662323-d27514308-Reviews-Wild_Excursions-Nagpur_Nagpur_District_Maharashtra.html',
-  },
-  { logo: wildExcursionsLogo, alt: 'Wild Excursions', rating: '4.9/5', label: 'WILD EXCURSIONS' },
+  { logo: wildExcursionsLogo, alt: 'Wild Excursions', rating: '4.9/5', label: 'ALL PLATFORMS', href: '/testimonials/' },
 ];
 
 
@@ -272,14 +310,27 @@ const paymentBadges = [{ label: 'Visa', text: 'VISA', color: '#1a1f71' }];
     </div>
   </div>
 
+  <nav aria-label="Important links" class="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 border-t border-brand-carbon/10 px-4 py-8 dark:border-brand-ivory/10 sm:px-6 md:grid-cols-4 lg:px-10">
+    {topLinks.map(({ title, links }) => (
+      <div>
+        <p class="footer-col-heading">{title}</p>
+        <ul class="mt-2 text-sm text-brand-carbon/70 dark:text-brand-ivory/70">
+          {links.map((link) => (
+            <li><a href={link.href} class="block py-1.5 hover:text-brand-gold dark:hover:text-brand-amber">{link.label}</a></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </nav>
+
   <div class="mx-auto grid max-w-6xl grid-cols-1 gap-y-1 border-t border-brand-carbon/10 px-4 py-6 dark:border-brand-ivory/10 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-4 sm:px-6 sm:py-8 lg:px-10 md:grid-cols-5">
     <details class="footer-accordion">
       <summary class="footer-col-heading footer-accordion-summary">
-        Popular Guides
+        More Guides
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" class="footer-accordion-chevron"><path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </summary>
       <ul class="mt-3 space-y-2 text-sm text-brand-carbon/70 dark:text-brand-ivory/70">
-        {guideLinks.map((link) => (
+        {guideLinks.filter(({ href }) => !isTop.has(href)).map((link) => (
           <li><a href={link.href} class="hover:text-brand-gold dark:hover:text-brand-amber">{link.label}</a></li>
         ))}
       </ul>
@@ -303,7 +354,7 @@ const paymentBadges = [{ label: 'Visa', text: 'VISA', color: '#1a1f71' }];
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" class="footer-accordion-chevron"><path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </summary>
       <ul class="mt-3 space-y-2 text-sm text-brand-carbon/70 dark:text-brand-ivory/70">
-        {companyLinks.map((link) => (
+        {companyLinks.filter(({ href }) => !isTop.has(href)).map((link) => (
           <li><a href={link.href} class="hover:text-brand-gold dark:hover:text-brand-amber">{link.label}</a></li>
         ))}
       </ul>
@@ -378,7 +429,8 @@ const paymentBadges = [{ label: 'Visa', text: 'VISA', color: '#1a1f71' }];
   <div class="footer-bottom border-t border-brand-carbon/10 dark:border-brand-ivory/10">
     <div class="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-6 text-center text-xs text-brand-carbon/60 dark:text-brand-ivory/60 sm:px-6 lg:px-10">
       <address class="not-italic">
-        Wild Excursions, {officeAddress.lines.join(', ')}, {officeAddress.city}, {officeAddress.region} {officeAddress.postalCode}
+        <span class="block">Nagpur (main office): {officeAddress.lines.join(', ')}, {officeAddress.city}, {officeAddress.region} {officeAddress.postalCode}</span>
+        <span class="mt-1 block">Umred office: {umredAddress.full}</span>
       </address>
       {registrations.some((item) => item.value) && (
         <p>

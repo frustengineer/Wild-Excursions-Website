@@ -15,7 +15,6 @@ import safariHero from '../assets/hero-carousel/bengal-tiger-forest-hero-06.webp
 import operatorHero from '../assets/hero-carousel/bengal-tiger-running-hero-03.webp';
 import customHero from '../../tour_images/forest-safari-road-tour.webp';
 import luxuryHero from '../../home_images/spotted-deer-wetland-01.webp';
-import photoHero from '../../home_images/bengal-tiger-wildlife-29.webp';
 import comparisonHero from '../../tour_images/bengal-tiger-safari-jeep-tour.webp';
 import departureHero from '../../travellers_images/traveller-20-safari-friends.webp';
 import corporateHero from '../../travellers_images/traveller-02-large-group.webp';
@@ -30,7 +29,7 @@ const germanPath = !de && GERMAN_LIVE ? germanPaths[page.path as keyof typeof ge
 const t = de
   ? {
       home: 'Startseite', updated: 'Aktualisiert', minRead: 'Min. Lesezeit', sources: 'Quellen', checked: 'geprüft', quickAnswer: 'Kurz gesagt',
-      toc: 'Inhalt', tocTitle: 'Inhaltsverzeichnis', guests: 'verifizierte Gäste', reserves: 'indische Reservate', since: 'Seit 2022', based: 'Sitz in Nagpur',
+      toc: 'Inhalt', tocTitle: 'Inhaltsverzeichnis', guests: 'Gästebewertungen, alle Quellen', reserves: 'indische Reservate', since: 'Seit 2022', based: 'Sitz in Nagpur',
       fieldNote: 'Hinweis', explore: 'Mehr:', answers: 'Klare Antworten', planTitle: 'Mit uns planen',
       planText: 'Nennen Sie uns Ihre Reisedaten. Sie erhalten innerhalb von 24 Stunden ein kostenloses Angebot.', askWhatsApp: 'Per WhatsApp fragen',
       nextStep: 'Ihr nächster Schritt', otherLang: 'English version', ratings: 'Gästebewertungen', aside: 'Inhalt und Reiseplanung',
@@ -38,7 +37,7 @@ const t = de
     }
   : {
       home: 'Home', updated: 'Updated', minRead: 'min read', sources: 'Sources', checked: 'checked', quickAnswer: 'Quick answer',
-      toc: 'Table of contents', tocTitle: 'Table of Contents', guests: 'verified guests', reserves: 'Indian reserves', since: 'Since 2022', based: 'Based in Nagpur',
+      toc: 'Table of contents', tocTitle: 'Table of Contents', guests: 'guest reviews, all sources', reserves: 'Indian reserves', since: 'Since 2022', based: 'Based in Nagpur',
       fieldNote: 'Field note', explore: 'Explore', answers: 'Straight answers', planTitle: 'Plan it with us',
       planText: 'Share your dates for a free quote within 24 hours.', askWhatsApp: 'Ask on WhatsApp',
       nextStep: 'Your next step', otherLang: 'Deutsch', ratings: 'Guest ratings', aside: 'Contents and trip planning',
@@ -53,7 +52,6 @@ const heroImages: Record<string, ImageMetadata> = {
   guide: safariHero,
   custom: customHero,
   luxury: luxuryHero,
-  photography: photoHero,
   comparison: comparisonHero,
   departures: departureHero,
   corporate: corporateHero,
@@ -192,7 +190,7 @@ const promoTour = tours
 
           {page.commercial && (
             <div class="ed-trust" aria-label={t.ratings}>
-              <div><strong>5.0★</strong><span>Google</span></div>
+              <div><strong>4.9★</strong><span>Google</span></div>
               <div><strong>4.9★</strong><span>JustDial</span></div>
               <div><strong>1,082+</strong><span>{t.guests}</span></div>
               <div><strong>24</strong><span>{t.reserves}</span></div>
@@ -277,7 +275,7 @@ const promoTour = tours
 
           {!page.commercial && (
             <div class="ed-trust" aria-label={t.ratings}>
-              <div><strong>5.0★</strong><span>Google</span></div>
+              <div><strong>4.9★</strong><span>Google</span></div>
               <div><strong>4.9★</strong><span>JustDial</span></div>
               <div><strong>1,082+</strong><span>{t.guests}</span></div>
               <div><strong>{t.since}</strong><span>{t.based}</span></div>
