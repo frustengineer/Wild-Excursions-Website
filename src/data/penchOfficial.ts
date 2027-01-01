@@ -126,7 +126,7 @@ export const penchIdRules = [
 
 export const penchConduct = [
   { rule: 'Leaving the vehicle in the core', detail: 'Strictly prohibited. Only safaris on designated routes are allowed' },
-  { rule: 'Phones', detail: 'Allowed on the MP side, but kept on silent' },
+  { rule: 'Phones', detail: 'Not allowed in the core. The MP booking portal now forbids mobile phones inside protected areas' },
   { rule: 'Feeding or teasing animals', detail: 'Prohibited' },
   { rule: 'Clothing', detail: 'Avoid bright colours. Wear warm layers from November to February' },
   { rule: 'Plants and streams', detail: 'Don\'t touch plants, eat leaves or fruit, or drink from streams' },

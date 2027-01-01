@@ -292,7 +292,7 @@ export const parkFaqsByJungle: Record<string, ParkFaq[]> = {
     {
       question: 'Do safari timings change with the season?',
       answer:
-        'Yes — winter safaris run roughly 7:30–10:30 AM and 3:00–5:30 PM, while summer safaris shift earlier and later, around 6:30–9:30 AM and 4:00–6:30 PM, to work around sunrise and sunset.',
+        'Yes — winter safaris run roughly 7:00–10:30 AM and 2:00–5:30 PM, while summer safaris shift earlier and later, around 6:00–9:30 AM and 3:00–6:30 PM, to work around sunrise and sunset.',
     },
     {
       question: 'Which zones are best for a first-time visitor?',

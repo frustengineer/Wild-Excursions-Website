@@ -1,0 +1,11 @@
+---
+import NationalParkPage from '../../components/NationalParkPage.astro';
+import { nationalParks, PARKS_HUB } from '../../data/nationalParks';
+
+/** Kanha and Bandhavgarh keep their older addresses outside this folder. */
+export const getStaticPaths = () => nationalParks
+  .filter((park) => park.href.startsWith(PARKS_HUB))
+  .map((park) => ({ params: { slug: park.href.slice(PARKS_HUB.length, -1) }, props: { id: park.id } }));
+---
+
+<NationalParkPage id={Astro.props.id} />

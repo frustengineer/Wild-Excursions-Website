@@ -115,6 +115,7 @@ export default defineConfig({
         pench: (item) => (/^\/(pench|how-to-reach-pench)[/-]/.test(new URL(item.url).pathname) ? item : undefined),
         resorts: (item) => (/^\/resorts\//.test(new URL(item.url).pathname) ? item : undefined),
         tigers: (item) => (/^\/tigers-of-india\//.test(new URL(item.url).pathname) ? item : undefined),
+        parks: (item) => (/^\/(national-parks|kanha-national-park|bandhavgarh-national-park)\//.test(new URL(item.url).pathname) ? item : undefined),
         wildlife: (item) => (/^\/(wildlife|wildlife-encyclopedia)\//.test(new URL(item.url).pathname) ? item : undefined),
       },
       serialize(item) {

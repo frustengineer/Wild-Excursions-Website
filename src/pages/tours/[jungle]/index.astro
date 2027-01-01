@@ -6,6 +6,7 @@ import TripPlannerModal from '../../../components/TripPlannerModal.astro';
 import PhoneCountrySelect from '../../../components/PhoneCountrySelect.astro';
 import TourCard from '../../../components/TourCard.astro';
 import { CIRCUIT_PARKS } from '../../../data/circuitParks';
+import { parkGuideById } from '../../../data/nationalParks';
 import { parkHeroes } from '../../../data/parkHeroes';
 import PriceSwitch from '../../../components/PriceSwitch.astro';
 import { foreignerUplift } from '../../../data/pricing';
@@ -516,6 +517,7 @@ const breadcrumbSchema = {
                 <li><strong>{point.lead}:</strong> {point.text}</li>
               ))}
             </ul>
+            <p class="pk-overview-lede"><a class="underline decoration-brand-yellow underline-offset-4" href={parkGuideById[jungle].href}>Read our full {parkGuideById[jungle].name} guide</a>: zones, wildlife, best months and how to get there.</p>
           </div>
           <figure class="pk-overview-figure">
             <Image src={park.photo} alt={park.alt} width={900} height={1120} format="webp" quality={82} loading="lazy" />
@@ -525,6 +527,7 @@ const breadcrumbSchema = {
         <>
           <p class="tours-intro" data-intro-text>{representative.description}</p>
           <button type="button" class="tours-intro-toggle" data-intro-toggle>Read More</button>
+          <p class="mt-4"><a class="underline decoration-brand-yellow underline-offset-4" href={parkGuideById[jungle].href}>Read our full {parkGuideById[jungle].name} guide</a>: zones, wildlife, best months and how to get there.</p>
         </>
       )}
       {sightings && (

@@ -44,7 +44,7 @@ export const stockShot = (name: string, position?: string): Shot => {
   const entry = (stockCredits as Record<string, Credit>)[slug];
   return { photo: stockFiles[`../assets/stock/${slug}.webp`].default, alt: entry.alt, position, credit: entry.credit.license.startsWith('CC') ? entry.credit : undefined };
 };
-const own = (photo: ImageMetadata, alt: string, position?: string): Shot => ({ photo, alt, position });
+export const own = (photo: ImageMetadata, alt: string, position?: string): Shot => ({ photo, alt, position });
 /** Credit line for the photos that need one. */
 export const photoCredits = (shots: Shot[]) => {
   const seen = new Map(shots.filter((shot) => shot.credit).map((shot) => [shot.credit!.source, shot]));

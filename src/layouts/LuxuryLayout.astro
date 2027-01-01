@@ -33,6 +33,8 @@ interface Props {
   lede: string | string[];
   points: { lead: string; text: string }[];
   facts: [string, string][];
+  /** Many facts: show them in two columns under the overview instead of in the narrow sidebar. */
+  factsWide?: boolean;
   secondary: { label: string; href: string };
   toc: { id: string; label: string }[];
   /** Onward cards; leave out when the page already links on. */
@@ -127,6 +129,10 @@ const graph = {
             {p.points.map((point) => <li><strong>{point.lead}{point.lead.endsWith('.') ? '' : ':'}</strong> <Fragment set:html={point.text} /></li>)}
           </ul>
           <p class="lx-actions"><a class="lx-cta" href={p.primary?.href ?? '#enquire'} {...(p.primary?.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{p.primary?.label ?? 'Request a quote'}</a><a class="lx-text" href={p.secondary.href}>{p.secondary.label}</a></p>
+          {p.factsWide && <div class="lx-card lx-card-wide">
+            <h3>At a glance</h3>
+            <dl>{p.facts.map(([label, value]) => <div><dt>{label}</dt><dd set:html={value} /></div>)}</dl>
+          </div>}
           <slot name="copy" />
         </div>
         <aside class="lx-side" aria-label="Trip facts and reviews">
@@ -145,10 +151,10 @@ const graph = {
             </figure>
             <a href={googleReviewsUrl} target="_blank" rel="noopener">Read our Google reviews</a>
           </div>
-          <div class="lx-card">
+          {!p.factsWide && <div class="lx-card">
             <h3>At a glance</h3>
             <dl>{p.facts.map(([label, value]) => <div><dt>{label}</dt><dd set:html={value} /></div>)}</dl>
-          </div>
+          </div>}
           <slot name="side" />
         </aside>
       </div>
@@ -239,7 +245,9 @@ const graph = {
   .lx-cta { padding:0 1.6rem; border-radius:999px; background:#fdcb08; color:#16130a; text-decoration:none; transition:background-color .18s ease; }
   .lx-cta:hover { background:#ffd93f; }
   .lx-text { color:#4a3f2a; text-decoration:underline; text-decoration-color:#cfa100; text-underline-offset:5px; }
-  .lx-side { display:grid; gap:1rem; }
+  .lx-side { display:grid; gap:1rem; align-content:start; }
+  .lx-card-wide { margin-top:2.2rem; }
+  @media (min-width:600px) { .lx-card-wide dl { display:grid; grid-template-columns:1fr 1fr; column-gap:2rem; } }
   .lx-card { padding:1.25rem 1.35rem; border:1px solid #e4d9b7; background:#fff; color:#4b463b; }
   .lx-review figure { margin:0; }
   .lx-review figure + figure { margin-top:1rem; padding-top:.1rem; border-top:1px solid rgba(122,98,0,.22); }
@@ -281,7 +289,7 @@ const graph = {
   .ls-link-row { margin:2rem 0 0; text-align:center; }
 
   .ls-cmp { width:100%; margin:0; border:1px solid #e4d9b7; border-radius:14px; border-collapse:separate; border-spacing:0; overflow:hidden; background:#fff; font-size:.94rem; line-height:1.6; }
-  .ls-cmp caption { padding:0 0 .8rem; color:#6b5d3f; font-size:.86rem; line-height:1.5; text-align:left; }
+  .ls-cmp caption { padding:0 1rem .8rem; color:#6b5d3f; font-size:.86rem; line-height:1.5; text-align:left; }
   .ls-cmp th,.ls-cmp td { padding:.85rem 1rem; border-bottom:1px solid #f0e8d6; text-align:left; vertical-align:top; }
   .ls-cmp tr:last-child > * { border-bottom:0; }
   .ls-cmp thead th { border-bottom:1px solid #e4d9b7; background:#faf0dc; color:#4b463b; font-size:.84rem; font-weight:600; }
@@ -315,9 +323,11 @@ const graph = {
   .lx-mosaic li { min-width:0; min-height:0; }
   .lx-mosaic .tall { grid-row:span 2; }
   .lx-mosaic img { height:100%; aspect-ratio:auto; }
-  @media (max-width:1000px) {
-    .lx-mosaic { height:320px; aspect-ratio:auto; grid-template-columns:repeat(6,240px); overflow-x:auto; scroll-snap-type:x proximity; scroll-padding-left:.75rem; scrollbar-width:none; }
-    .lx-mosaic li { scroll-snap-align:start; }
+  @media (max-width:1000px) { .lx-mosaic { aspect-ratio:3.6; } }
+  /* Phone: the first five photos as a collage that fits the screen, with nothing cut at the edge. */
+  @media (max-width:620px) {
+    .lx-mosaic { grid-template:repeat(4,25vw) / repeat(2,minmax(0,1fr)); grid-auto-flow:row dense; aspect-ratio:auto; }
+    .lx-mosaic li:nth-child(n+6) { display:none; }
   }
 
   @media (max-width:900px) { .lx-body { grid-template-columns:minmax(0,1fr); } }
@@ -326,12 +336,12 @@ const graph = {
     .lx-strip { gap:6px; }
     .lx-strip:not(.lx-mosaic) { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .lx-title { margin-top:2rem; }
-    .lx-mosaic { height:290px; }
     .lx-title img { width:96px; height:96px; margin-bottom:.9rem; }
     .ls-cmp { border:0; border-radius:0; background:transparent; overflow:visible; }
     html.dark .ls-cmp { background:transparent; }
     .ls-cmp thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
     .ls-cmp :is(tbody,tr,tbody th,td,caption) { display:block; }
+    .ls-cmp caption { padding-inline:0; }
     .ls-cmp tbody tr { margin:0 0 .9rem; padding:1rem 1.05rem; border:1px solid #e4d9b7; border-radius:12px; background:#fff; }
     .ls-cmp :is(tbody th,tbody td) { padding:0; border:0; }
     .ls-cmp tbody th { margin-bottom:.5rem; font-size:1.02rem; }

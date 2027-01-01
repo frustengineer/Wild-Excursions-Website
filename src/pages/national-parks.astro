@@ -1,0 +1,195 @@
+---
+/** The national parks section: every park we run safaris in, each with a guide of its own. */
+import LuxuryLayout from '../layouts/LuxuryLayout.astro';
+import LsTable from '../components/LsTable.astro';
+import { photoImage } from '../utils/photo';
+import { nationalParks, PARKS_HUB, parkGuideById } from '../data/nationalParks';
+import { parkPhotos } from '../data/nationalParks/photos';
+import { own, photoCredits, stockShot } from '../data/extensions';
+import tigerPortrait from '../../home_images/bengal-tiger-wildlife-37.webp';
+import tigerFamily from '../../home_images/bengal-tiger-wildlife-29.webp';
+import elephantLake from '../../home_images/asian-elephant-wildlife-05.webp';
+import lionFace from '../../home_images/asiatic-lion-wildlife-01.webp';
+import leopardFerns from '../../home_images/indian-leopard-wildlife-07.webp';
+import tigerTree from '../../home_images/bengal-tiger-wildlife-31.webp';
+import { circuits } from '../data/circuits';
+import { tours } from '../data/tours';
+import { indiaParks, INDIA_PARKS_SOURCE } from '../data/nationalParks/india';
+import { NTCA_LIST, NTCA_PROFILE, TIGERS_2022, COURT } from '../data/nationalParks/types';
+
+const site = (href: string) => new URL(href, Astro.site).toString();
+const count = nationalParks.length;
+const link = (id: string, text = parkGuideById[id].name) => `<a href="${parkGuideById[id].href}">${text}</a>`;
+const price = (id: string) => `₹${Math.min(...tours.filter((tour) => tour.jungle === id).map((tour) => tour.price)).toLocaleString('en-IN')}`;
+
+// Names in the ministry list that differ from our guide ids.
+const guideFor: Record<string, string> = { Corbett: 'jim-corbett', Nawegaon: 'nagzira', Sundarbans: 'sunderban' };
+const guideId = (name: string) => guideFor[name] ?? nationalParks.find((park) => park.name === name)?.id;
+const indiaRows = indiaParks.map(([state, area, names]) => [state, String(names.length), area.toLocaleString('en-IN'), names.map((name) => { const id = guideId(name); return id ? link(id, name) : name; }).join(', ')]);
+
+const groupInfo = [
+  { id: 'central', title: 'Central India: the home of the tiger', intro: 'Madhya Pradesh and Maharashtra, teak and sal, and the forests of the Jungle Book. We live here, and most first safaris begin here.' },
+  { id: 'north', title: 'North India: where the mountains begin', intro: 'Elephants, rivers and tall grass at the foot of the Himalaya, in Uttarakhand and Uttar Pradesh.' },
+  { id: 'west', title: 'West India: lions, leopards and old kingdoms', intro: 'Dry hills, forts and granite in Rajasthan, and the only wild lions of Asia in Gujarat.' },
+  { id: 'east', title: 'East and south India: rhinos, mangroves and blue hills', intro: 'Assam, Bengal and Karnataka show you an India that looks nothing like the tiger forests.' },
+] as const;
+const groups = await Promise.all(groupInfo.map(async (group) => ({
+  ...group,
+  items: await Promise.all(nationalParks.filter((park) => park.group === group.id).map(async (park) => {
+    const shot = parkPhotos[park.id][0];
+    return { ...park, shot, image: await photoImage(shot.photo, { width: 720, height: 480, fit: 'cover', position: shot.position ?? 'attention', quality: 74 }) };
+  })),
+})));
+
+const strip: { photo: ImageMetadata; alt: string; shape: 'tall' | 'wide'; focus: string }[] = [
+  { ...own(tigerPortrait, 'A young tiger looking at the camera among bright green leaves'), shape: 'tall', focus: '50% 50%' },
+  { ...own(tigerFamily, 'A tigress walking down a red forest road with two cubs'), shape: 'wide', focus: '50% 60%' },
+  { ...own(elephantLake, 'Elephants and deer beside a blue lake below forested hills'), shape: 'wide', focus: '50% 70%' },
+  { ...own(lionFace, 'Close portrait of a male lion in warm light'), shape: 'tall', focus: '50% 50%' },
+  { ...own(leopardFerns, 'A leopard looking out from green forest plants'), shape: 'tall', focus: '47% 50%' },
+  { ...stockShot('kaziranga-rhino-calf'), shape: 'wide', focus: '50% 60%' },
+  { ...stockShot('satpura-boat-sunset'), shape: 'wide', focus: '50% 50%' },
+  { ...own(tigerTree, 'A tiger standing up against a tree to mark it'), shape: 'tall', focus: '52% 50%' },
+];
+const credits = photoCredits([...strip, ...nationalParks.map((park) => parkPhotos[park.id][0])]);
+
+const schema = [{
+  '@type': 'ItemList', '@id': `${site(PARKS_HUB)}#parks`, name: 'National parks in India for a wildlife safari', numberOfItems: count,
+  itemListElement: nationalParks.map((park, i) => ({ '@type': 'ListItem', position: i + 1, url: site(park.href), name: park.h1 })),
+}];
+
+const faqs = [
+  { question: 'Which is the best national park in India for a tiger safari?', answer: 'For a first tiger safari we suggest Tadoba, Bandhavgarh, Kanha or Ranthambore. Bandhavgarh has many tigers in a small area, Tadoba is easy to reach from Nagpur, Kanha is the most beautiful, and Ranthambore is close to Jaipur. No park can promise a tiger, so plan at least three or four drives.' },
+  { question: 'How many national parks are there in India?', answer: 'The list of the environment ministry from February 2025 has 106 national parks, covering 44,853 square kilometres. Some newer lists say 107. Madhya Pradesh has the most, with 11 on the ministry list.' },
+  { question: 'Which is the largest national park in India?', answer: 'Hemis National Park in Ladakh, with 3,350 square kilometres. It is high, cold and the home of the snow leopard. The Desert National Park in Rajasthan is second with 3,162 square kilometres.' },
+  { question: 'Which national park in India has the most tigers?', answer: 'Jim Corbett, with 260 tigers in the count of 2022. Bandipur came second with 150. The number alone does not decide your chances, because tigers in tall grass or thick forest are harder to see.' },
+  { question: 'What is the first national park of India?', answer: 'Jim Corbett National Park in Uttarakhand. It was founded in 1936 as Hailey National Park, and it covers 520.82 square kilometres.' },
+  { question: 'Where can I see lions in India?', answer: 'Only in Gujarat, in and around Gir National Park. The count of 2025 found 891 wild Asiatic lions there.' },
+  { question: 'Where can I see rhinos in India?', answer: 'Kaziranga in Assam is the surest place, with 2,613 rhinos in the count of 2022. Manas and Dudhwa have smaller groups.' },
+  { question: 'What is the best time to visit national parks in India?', answer: 'October to June for most parks. November to February is cool and pleasant, and March to early June is hot but best for tigers at the water. Many core zones close in the monsoon, from July to September.' },
+  { question: 'Which national parks are close to Nagpur?', answer: 'Umred Karhandla, Bor, Pench, Tadoba, Nagzira and Tipeshwar can all be reached from Nagpur by road, and Kanha is a longer drive. Nagpur is our home, so these are the forests we know best.' },
+  { question: 'How many national parks can I visit in one trip?', answer: 'One park in three days, two in a week and three in ten days is a comfortable pace. Our longest circuit joins five parks in 16 days.' },
+  { question: 'Are night safaris allowed in Indian tiger reserves?', answer: 'No. On 17 November 2025 the Supreme Court of India ordered an end to night tourism in tiger reserves. All our drives are in the morning and in the afternoon.' },
+  { question: 'Is a national park the same as a tiger reserve?', answer: 'Not quite. A national park is the strictly protected area itself. A tiger reserve usually has a national park or sanctuary as its core, with a wider buffer around it where people also live.' },
+];
+---
+
+<LuxuryLayout
+  title={`National Parks in India: ${count} Safari Parks Compared`}
+  description={`All ${count} national parks and wildlife reserves where we run safaris: tigers, lions, rhinos, zones, best months, how to reach, prices, tours and circuits.`}
+  path={PARKS_HUB}
+  breadcrumb="National Parks"
+  h1="National Parks in India for a Wildlife Safari"
+  hero={tigerFamily}
+  subtitle={`${count} forests, and one that will feel like yours`}
+  strip={strip}
+  overviewTitle="Which forest should you choose?"
+  lede={[
+    `The national parks in India are home to tigers, lions, leopards, elephants and rhinos, and no two of them feel the same. We run safaris in ${count} national parks, sanctuaries and reserves across nine states, and each one has its own full guide here.`,
+    `If this is your first tiger safari, start with ${link('tadoba')}, ${link('kanha')}, ${link('bandhavgarh')} or ${link('ranthambore')}. For lions there is only ${link('gir')}. For rhinos go to ${link('kaziranga')}, and for leopards to ${link('jawai-bera', 'Jawai')}.`,
+    'Do not worry about the long list. Tell us your dates and what you dream of seeing, and we will tell you honestly which two or three would suit you.',
+  ]}
+  points={[
+    { lead: 'For tigers', text: `${link('tadoba')}, ${link('bandhavgarh')}, ${link('kanha')}, ${link('pench')}, ${link('ranthambore')}` },
+    { lead: 'For lions and leopards', text: `${link('gir')}, ${link('jawai-bera')}, ${link('jhalana')}` },
+    { lead: 'For elephants and rhinos', text: `${link('kaziranga')}, ${link('jim-corbett')}, ${link('bandipur')}, ${link('dudhwa')}` },
+    { lead: 'For peace and quiet', text: `${link('satpura')}, ${link('sanjay-dubri')}, ${link('nagzira')}, ${link('bor')}` },
+  ]}
+  factsWide
+  facts={[
+    ['National parks in India', '<a href="#all-india">106, on the 2025 list</a>'],
+    ['We run safaris in', `${count} parks, in nine states`],
+    ['Best months', 'October to June'],
+    ['Most tigers', `${link('jim-corbett')}, 260 in 2022`],
+    ['Only lions', link('gir')],
+    ['Most rhinos', link('kaziranga')],
+    ['Near Nagpur', `${link('umred-karhandla', 'Umred')}, ${link('bor')}, ${link('pench')}, ${link('tadoba')}`],
+    ['How you travel', 'Private jeep, or boat in the Sundarbans'],
+  ]}
+  secondary={{ label: `Compare all ${count}`, href: '#compare' }}
+  toc={[
+    { id: 'compare', label: `Compare all ${count}` },
+    { id: 'central', label: 'Central India' },
+    { id: 'north', label: 'North' },
+    { id: 'west', label: 'West' },
+    { id: 'east', label: 'East and south' },
+    { id: 'circuits', label: 'Circuits' },
+    { id: 'all-india', label: 'Parks by state' },
+    { id: 'faq', label: 'Questions' },
+  ]}
+  faqTitle="Questions about India’s national parks"
+  faqs={faqs}
+  sources={[INDIA_PARKS_SOURCE, NTCA_LIST, NTCA_PROFILE, TIGERS_2022, COURT, { label: 'Mongabay India: the 2025 lion count', href: 'https://india.mongabay.com/short-article/2025/06/asiatic-lion-population-has-grown-172-in-25-years/' }]}
+  sourcesNote={`Each park guide lists its own sources. Seasons and rules were checked in December 2026 and January 2027, and we confirm them again before you pay. Photo credits, all cropped: ${credits}.`}
+  askTitle="Tell us your dates, and we will suggest the forest"
+  crmSource="National Parks"
+  interest="National park safari"
+  parks={['Tadoba', 'Pench', 'Kanha', 'Bandhavgarh', 'Panna', 'Satpura', 'Ranthambore', 'Jim Corbett', 'Kaziranga', 'Gir']}
+  schema={schema}
+>
+  <section class="ls-section ls-inex" id="compare" aria-labelledby="compare-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="compare-title">All {count} national parks side by side</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Open a name to read the full guide: zones, seasons, wildlife, how to get there, and every tour and circuit we run.</p>
+      <LsTable
+        caption="Starting price per person for Indian citizens, in a group of four, for our shortest private trip"
+        head={['Park', 'State', 'Go for', 'Best months', 'From']}
+        rows={nationalParks.map((park) => [`<a href="${park.href}">${park.name}</a>`, park.state, park.goFor, park.months, price(park.id)])}
+      />
+    </div>
+  </section>
+
+  {groups.map((group, i) => (
+    <section class:list={['ls-section', i % 2 ? 'ls-inex' : 'ls-book']} id={group.id} aria-labelledby={`${group.id}-title`}>
+      <div class="ls-wrap">
+        <header class="ls-parks-head"><h2 id={`${group.id}-title`}>{group.title}</h2></header>
+        <p class="ls-parks-intro ls-inex-intro">{group.intro}</p>
+        <ul class="ls-cards">
+          {group.items.map((park) => (
+            <li class="ls-more-card" id={park.id}>
+              <a href={park.href}>
+                <img src={park.image.src} width="720" height="480" alt={park.shot.alt} loading="lazy" decoding="async" />
+                <div class="ls-more-body">
+                  <p class="ls-more-meta">{park.state}</p>
+                  <h3>{park.h1}</h3>
+                  <p class="ls-more-text">{park.card}</p>
+                  <span class="ls-more-cta" aria-hidden="true">Read the park guide &rarr;</span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="ls-section ls-book" id="circuits" aria-labelledby="circuits-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="circuits-title">See more than one park: our {circuits.length} circuits</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Each circuit joins two or more forests into one private journey, with one car, one plan and one team from the first day to the last.</p>
+      <LsTable
+        caption="Multi-park safari circuits"
+        head={['Circuit', 'Parks', 'Length', 'Start and finish']}
+        rows={circuits.map((circuit) => [
+          `<a href="${circuit.href}">${circuit.name}</a>`,
+          circuit.parks.map((name) => { const park = nationalParks.find((item) => item.circuit === name); return park ? `<a href="${park.href}">${name}</a>` : name; }).join(', '),
+          circuit.duration.replace(' / ', ', ').toLowerCase(), circuit.route.replaceAll('→', 'to'),
+        ])}
+      />
+      <p class="ls-parks-foot ls-inex-foot">Still choosing? Read <a href="/best-wildlife-national-parks-india/">our ranking of the best wildlife parks</a>, see <a href="/best-time-for-tiger-safari-india/">the best time for a tiger safari</a>, or add lions, rhinos or the Taj Mahal with a <a href="/safari-extension-tours/">safari extension</a>.</p>
+    </div>
+  </section>
+  <section class="ls-section ls-inex" id="all-india" aria-labelledby="india-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="india-title">List of national parks in India by state</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">India has 106 national parks on the 2025 list of the environment ministry. Together they cover 44,853 square kilometres. Corbett, from 1936, is the oldest, and Hemis in Ladakh is the largest. An underlined name opens our own guide.</p>
+      <LsTable caption="National parks of India, environment ministry list, February 2025" head={['State or territory', 'Parks', 'Area in sq km', 'Names']} rows={indiaRows} />
+      <p class="ls-parks-foot ls-inex-foot">Many famous safari forests, such as Jawai, Tipeshwar and Umred Karhandla, are sanctuaries or reserves and not national parks. That is why you find them in <a href="#compare">our own list</a> and not in this one.</p>
+    </div>
+  </section>
+</LuxuryLayout>
+
+<style is:global>
+  /* The eight opening photos, larger here than on the company pages. */
+  @media (min-width: 1001px) { .lx-strip.lx-mosaic { grid-template-columns: repeat(2, 1.1fr 1.43fr 1.1fr); aspect-ratio: 4; } }
+</style>

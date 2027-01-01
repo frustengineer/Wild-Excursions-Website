@@ -1,0 +1,254 @@
+---
+/** One national park guide, drawn from data/nationalParks in the same layout as the luxury and extension pages. */
+import LuxuryLayout from '../layouts/LuxuryLayout.astro';
+import LsTable from './LsTable.astro';
+import { parkGuideById, PARKS_HUB } from '../data/nationalParks';
+import { parkPlans } from '../data/nationalParks/plan';
+import { parkPhotos } from '../data/nationalParks/photos';
+import { photoCredits } from '../data/extensions';
+import { tours } from '../data/tours';
+import { circuits } from '../data/circuits';
+import { photoImage } from '../utils/photo';
+
+interface Props { id: string }
+const park = parkGuideById[Astro.props.id];
+const site = (href: string) => new URL(href, Astro.site).toString();
+const url = site(park.href);
+const shots = parkPhotos[park.id];
+const plan = parkPlans[park.id];
+const near = park.near.map((id) => parkGuideById[id]);
+const credits = photoCredits([...shots, ...near.map((item) => parkPhotos[item.id][0])]);
+
+const parkTours = tours.filter((tour) => tour.jungle === park.id).sort((a, b) => a.price - b.price);
+const tourHref = (tour: (typeof tours)[number]) => `/tours/${tour.jungle}/${tour.slug}/`;
+const parkCircuits = circuits.filter((circuit) => park.circuit && circuit.parks.includes(park.circuit));
+const circuitImages = await Promise.all(parkCircuits.map((circuit) => photoImage(circuit.photo, { width: 640, height: 420, fit: 'cover', quality: 74 })));
+const extension = park.links.find(([, href]) => href.includes('/safari-extension-tours/') || href.includes('/tiger-safari-tours/extension'));
+const lowest = `₹${parkTours[0].price.toLocaleString('en-IN')}`;
+// The three questions people type most, before the ones about the forest itself.
+const faqs = [
+  { question: `What are the ${park.name} safari timings?`, answer: plan.timing },
+  { question: `How much does a ${park.name} safari cost?`, answer: `Our private ${park.name} trips, with stay and safaris, start at ${lowest} a person for Indian citizens in a group of four. The price depends on your dates, the lodge and the number of drives. Tell us what you have in mind, and we will send you one clear total.` },
+  { question: `How do I book a ${park.name} safari?`, answer: plan.book.map(([step, text]) => `${step}. ${text}`).join(' ') },
+  ...park.faqs,
+];
+const sources = [...park.sources, ...plan.sources].filter((source, i, all) => all.findIndex((other) => other.href === source.href) === i);
+const route = (text: string) => text.replaceAll('→', 'to');
+
+const schema = [
+  {
+    '@type': ['TouristAttraction', 'Park'], '@id': `${url}#park`, name: park.h1, description: park.description, url,
+    image: shots.map((shot) => site(shot.photo.src)),
+    geo: { '@type': 'GeoCoordinates', latitude: park.lat, longitude: park.lng },
+    address: { '@type': 'PostalAddress', addressRegion: park.state, addressCountry: 'IN' },
+    touristType: ['Wildlife safari', 'Nature and photography'],
+  },
+  {
+    '@type': 'ItemList', '@id': `${url}#tours`, name: `${park.name} safari tours`, numberOfItems: parkTours.length + parkCircuits.length,
+    itemListElement: [...parkTours.map((tour) => [tour.name, tourHref(tour)]), ...parkCircuits.map((circuit) => [circuit.name, circuit.href])]
+      .map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, url: site(href) })),
+  },
+];
+---
+
+<LuxuryLayout
+  title={park.title}
+  description={park.description}
+  path={park.href}
+  breadcrumb={park.h1}
+  h1={park.h1}
+  hero={shots[0].photo}
+  subtitle={park.subtitle}
+  strip={shots}
+  overviewTitle={park.overviewTitle}
+  lede={park.lede}
+  points={park.points}
+  factsWide
+  facts={park.facts}
+  secondary={{ label: `See ${park.name} tours`, href: '#tours' }}
+  toc={[
+    { id: 'about', label: `About ${park.name}` },
+    { id: 'wildlife', label: 'Wildlife' },
+    { id: 'zones', label: 'Safari zones' },
+    { id: 'timings', label: 'Timings' },
+    { id: 'booking', label: 'How to book' },
+    { id: 'best-time', label: 'Best time' },
+    { id: 'how-to-reach', label: 'How to reach' },
+    { id: 'nearby', label: 'Places nearby' },
+    { id: 'tours', label: 'Tours' },
+    ...(parkCircuits.length ? [{ id: 'circuits', label: 'Circuits' }] : []),
+    { id: 'faq', label: 'Questions' },
+  ]}
+  more={near.map((item) => ({ name: item.h1, meta: item.state, text: item.card, href: item.href, cta: 'Read the park guide', photo: parkPhotos[item.id][0].photo, alt: parkPhotos[item.id][0].alt }))}
+  moreTitle="Parks you may love next"
+  moreIntro={`Every forest has its own character. You can also <a href="${PARKS_HUB}#compare">compare all our national parks</a>.`}
+  faqTitle={`Questions about ${park.name}`}
+  faqs={faqs}
+  sources={sources}
+  sourcesNote={`Figures, dates and rules were checked in December 2026 and January 2027. Parks can change them, so we confirm everything again before you pay.${credits ? ` Photo credits, all cropped: ${credits}.` : ''}`}
+  askTitle={`Shall we plan your ${park.name} safari?`}
+  crmSource={`${park.name} national park guide`}
+  interest={`${park.name} safari`}
+  parks={[...new Set([park.name, ...near.map((item) => item.name), 'Tadoba', 'Pench', 'Kanha', 'Bandhavgarh'])].slice(0, 6)}
+  schema={schema}
+>
+  <section class="ls-section ls-inex" id="about" aria-labelledby="about-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="about-title">{park.aboutTitle}</h2></header>
+      <div class="ls-prose">{park.about.map((text) => <p set:html={text} />)}</div>
+      <div class="np-pair">
+        <LsTable caption={`${park.name}: land and size`} head={['Feature', 'Detail']} rows={park.land} />
+        <figure class="np-map">
+          <iframe src={`https://maps.google.com/maps?q=${park.lat},${park.lng}&z=8&output=embed`} title={`Map showing where ${park.h1} is`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </figure>
+      </div>
+      <div class="ls-prose np-story">
+        <h3>{park.storyTitle}</h3>
+        {park.story.map((text) => <p set:html={text} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="wildlife" aria-labelledby="wildlife-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="wildlife-title">{park.animalsTitle}</h2></header>
+      <div class="lx-care">
+        {park.animals.map(([name, text]) => <div><h3>{name}</h3><p class="np-links" set:html={text} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="zones" aria-labelledby="zones-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="zones-title">{park.name} safari zones</h2></header>
+      <p class="ls-parks-intro ls-inex-intro" set:html={park.zonesIntro} />
+      <LsTable caption={`Safari areas of ${park.name}`} head={['Zone or area', 'Where', 'What to expect']} rows={park.zones} />
+      <p class="ls-parks-foot ls-inex-foot" set:html={park.zoneNote} />
+      <h3 class="ls-sub">Ways to explore {park.name}</h3>
+      <div class="lx-care np-tight">
+        {park.ways.map(([name, text]) => <div><h3>{name}</h3><p class="np-links" set:html={text} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="timings" aria-labelledby="timings-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="timings-title">{park.name} safari timings</h2></header>
+      <p class="ls-parks-intro ls-inex-intro"><strong>This season:</strong> {plan.now}</p>
+      <LsTable caption={`${park.name} safari timings`} head={['When', 'Morning', 'Afternoon']} rows={plan.hours} />
+      <p class="ls-parks-foot ls-inex-foot" set:html={plan.hoursNote} />
+      {plan.jeeps && <LsTable {...plan.jeeps} />}
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="booking" aria-labelledby="booking-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="booking-title">How to book a {park.name} safari</h2></header>
+      <div class="ls-book-grid">
+        <article class="ls-book-col">
+          <h3>Step by step</h3>
+          <ol class="ls-book-steps">{plan.book.map(([step, text]) => <li><h4>{step}</h4><p>{text}</p></li>)}</ol>
+        </article>
+        <article class="ls-book-col">
+          <h3>Rules, and what to bring</h3>
+          <ul class="np-list">
+            {plan.rules.map((rule) => <li>{rule}</li>)}
+            <li>Wear green, brown or grey. Bring a warm layer for winter mornings, and a hat and water for summer.</li>
+          </ul>
+          <p>Would you rather not think about portals? <a href="#enquire">Send us your dates</a>. We book the permit, the jeep and the room together, and you get one plan and one price.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="best-time" aria-labelledby="time-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="time-title">Best time to visit {park.name}</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">In short: {park.months}. Here is the year, season by season.</p>
+      <LsTable caption={`${park.name} through the year`} head={['Months', 'Weather', 'Good for']} rows={park.seasons} />
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="how-to-reach" aria-labelledby="reach-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="reach-title">How to reach {park.name}</h2></header>
+      <LsTable caption="Road times change with traffic and the gate you use" head={['From', 'Distance and time']} rows={park.reach} />
+      <div class="ls-prose np-story">
+        <h3>Where to stay</h3>
+        {park.stay.map((text) => <p set:html={text} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-book" id="nearby" aria-labelledby="nearby-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="nearby-title">Places to visit near {park.name}</h2></header>
+      <div class="lx-care np-four">
+        {plan.places.map(([name, text]) => <div><h3>{name}</h3><p>{text}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-section ls-inex" id="tours" aria-labelledby="tours-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="tours-title">{park.name} safari tours</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">Private trips to {park.name} only, from two days to five. We change the dates, the lodge and the number of drives around you.</p>
+      <LsTable
+        caption="Starting price per person for Indian citizens, in a group of four"
+        head={['Tour', 'Length', 'From', 'What it is']}
+        rows={parkTours.map((tour) => [`<a href="${tourHref(tour)}">${tour.name.replace(/ — /g, ': ')}</a>`, tour.duration.replace('&', 'and'), `₹${tour.price.toLocaleString('en-IN')}`, tour.highlights[0].replace(/ — /g, ': ')])}
+      />
+      <p class="ls-parks-foot ls-inex-foot">Travelling on a foreign passport? Park fees differ, so we send you a <a href="#enquire">personal quote</a>. See also <a href={`/tours/${park.id}/`}>all {park.name} packages</a>.</p>
+      {!parkCircuits.length && <p class="ls-parks-foot ls-inex-foot">Want to see more than one place? {extension ? <>Add {park.name} to another safari with our <a href={extension[1]}>{park.name} extension</a>, or look at</> : 'Look at'} <a href="/tiger-safari-tours/">our multi-park circuits</a>.</p>}
+    </div>
+  </section>
+
+  {parkCircuits.length > 0 && <section class="ls-section ls-book" id="circuits" aria-labelledby="circuits-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="circuits-title">Circuits that include {park.name}</h2></header>
+      <p class="ls-parks-intro ls-inex-intro">{parkCircuits.length === 1 ? 'One longer journey passes' : `${parkCircuits.length} longer journeys pass`} through {park.name} and other parks, with one car, one plan and one team.</p>
+      <ul class="ls-cards">
+        {parkCircuits.map((circuit, i) => (
+          <li class="ls-more-card">
+            <a href={circuit.href}>
+              <img src={circuitImages[i].src} width="640" height="420" alt={`Tiger photograph for the ${circuit.name} tour`} loading="lazy" decoding="async" />
+              <div class="ls-more-body">
+                <p class="ls-more-meta">{circuit.duration}</p>
+                <h3>{circuit.name}</h3>
+                <p class="ls-more-text">{circuit.parks.join(', ')}. {route(circuit.route)}.</p>
+                <span class="ls-more-cta" aria-hidden="true">See the day plan &rarr;</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>}
+
+  <section class:list={['ls-section', 'np-read', parkCircuits.length ? 'ls-inex' : 'ls-book']} aria-labelledby="read-title">
+    <div class="ls-wrap">
+      <header class="ls-parks-head"><h2 id="read-title">Read more about {park.name}</h2></header>
+      <nav class="ls-toc" aria-label={`More pages about ${park.name}`}><ul>{park.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul></nav>
+    </div>
+  </section>
+</LuxuryLayout>
+
+<style is:global>
+  .np-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; align-items: stretch; }
+  .np-map { display: flex; margin: 2.1rem 0 0; overflow: hidden; border: 1px solid #e4d9b7; border-radius: 14px; }
+  .np-map iframe { display: block; width: 100%; height: 100%; min-height: 320px; border: 0; background: #eee6d2; }
+  .ls-prose.np-story { margin-bottom: 0; }
+  .np-story h3 { font-family: 'Bodoni Moda', Georgia, serif; }
+  .lx-care.np-tight { margin-top: 1.2rem; }
+  .np-links a { color: #7a6200; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+  #timings .ls-parks-foot + .ls-cmp { margin-top: 2.4rem; }
+  @media (min-width: 1001px) { .lx-care.np-four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 621px) and (max-width: 1000px) { .lx-care.np-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .np-list { margin: 0 0 1rem; padding-left: 1.1rem; list-style: disc; }
+  .np-list li { margin-bottom: .55rem; }
+  .np-read .ls-toc { padding-top: 0; border-top: 0; }
+  .np-read .ls-toc ul { justify-content: center; }
+  html.dark .np-map { border-color: #5e4e1b; }
+  html.dark .np-links a { color: #fdcb08; }
+  @media (max-width: 900px) { .np-pair { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+</style>
