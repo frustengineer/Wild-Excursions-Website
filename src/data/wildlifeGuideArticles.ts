@@ -727,7 +727,7 @@ export const wildlifeGuideArticles: Article[] = [
       {
         paragraphs: [
           `India’s national parks protect an astonishing range of country: cold deserts where snow leopards hunt blue sheep, Himalayan meadows, the tall grass of the Terai, the teak and sal forests of central India, the rainforests of the Western Ghats, the floodplains of the Brahmaputra and the mangroves of the Sundarbans.`,
-          `This page is the fact sheet: the numbers, the records and the rules. If you are choosing a park for a tiger safari, our hand-picked list of <a href="/blogs/national-parks/">the best national parks in India for tiger safari</a> goes deeper on each one, and our guide to <a href="/best-wildlife-national-parks-india/">the best wildlife national parks in India</a> covers parks beyond tigers.`,
+          `This page is the fact sheet: the numbers, the records and the rules. For zones, seasons and tours, open our <a href="/national-parks/">guides to 24 national parks and reserves</a>. If you are choosing a park for a tiger safari, our hand-picked list of <a href="/blogs/national-parks/">the best national parks in India for tiger safari</a> goes deeper on each one, and our guide to <a href="/best-wildlife-national-parks-india/">the best wildlife national parks in India</a> covers parks beyond tigers.`,
         ],
       },
       {

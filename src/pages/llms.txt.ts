@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { tours } from '../data/tours';
 import { circuits } from '../data/circuits';
 import { buildCircuitPlan, nightBreakdown, numberWord, safariBreakdown } from '../data/circuitContent';
+import { nationalParks } from '../data/nationalParks';
 import { foreignerUplift } from '../data/pricing';
 import { generateDepartures } from '../utils/departures';
 import { googleRating, googleReviewsUrl } from '../data/googleReviews';
@@ -101,6 +102,10 @@ ${circuitLines.join('\n')}
 - [Black panther in India](${url('/blogs/black-panther-in-india/')}): melanistic leopards, Kabini, Pench's Bagheera
 - [Pench and The Jungle Book](${url('/blogs/pench-jungle-book-mowgli/')}): Kipling's Seeonee and the real wildlife
 
+## National park guides
+
+${nationalParks.map((park) => `- [${park.h1}](${url(park.href)}), ${park.state}: ${park.goFor}. Best months: ${park.months}.`).join('\n')}
+
 ## More
 
 - [Every page on this site, with descriptions](${url('/llms-full.txt')})
@@ -108,6 +113,7 @@ ${circuitLines.join('\n')}
 - [Wildlife photography tours](${url('/wildlife-photography-tours-india/')})
 - [Birding tours in India](${url('/birding-tours-in-india/')})
 - [Safari extension tours](${url('/safari-extension-tours/')})
+- [National parks in India](${url('/national-parks/')}): one full guide for each park
 - [Resorts near the parks](${url('/resorts/')})
 - [Our team](${url('/our-team/')})
 - [How we check our facts](${url('/how-we-check-our-facts/')})

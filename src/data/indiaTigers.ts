@@ -55,6 +55,13 @@ export const parkLinks: Record<string, { href: string; label: string }> = {
   dudhwa: { href: '/tours/terai-arc-dudhwa-kishanpur-pilibhit/', label: 'See the Dudhwa and Pilibhit tour' },
   pilibhit: { href: '/tours/terai-arc-dudhwa-kishanpur-pilibhit/', label: 'See the Dudhwa and Pilibhit tour' },
   rajaji: { href: '/tours/corbett-rajaji-tiger-safari/', label: 'See the Corbett and Rajaji tour' },
+  'nagzira': { href: '/national-parks/nawegaon-nagzira-tiger-reserve/', label: 'Read the Nagzira park guide' },
+  'navegaon-nagzira': { href: '/national-parks/nawegaon-nagzira-tiger-reserve/', label: 'Read the Nagzira park guide' },
+  'bor': { href: '/national-parks/bor-tiger-reserve/', label: 'Read the Bor park guide' },
+  'kaziranga': { href: '/national-parks/kaziranga-national-park/', label: 'Read the Kaziranga park guide' },
+  'manas': { href: '/national-parks/manas-national-park/', label: 'Read the Manas park guide' },
+  'sundarbans': { href: '/national-parks/sundarbans-national-park/', label: 'Read the Sundarbans park guide' },
+  'bandipur': { href: '/national-parks/bandipur-national-park/', label: 'Read the Bandipur park guide' },
 };
 
 /** The twelve profiles we checked against press and forest-department reports. */

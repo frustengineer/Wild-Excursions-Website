@@ -48,7 +48,7 @@ const flagshipTours = tours
 
 /**
  * The one menu of the whole website: every page, the home page included, and copied by
- * the sightings app at /sightings (components/SiteNav.tsx there). Logo on the left, the
+ * the sightings app at /sightings (components/SiteNav.tsx and lib/siteNav.ts there: change those too). Logo on the left, the
  * links in the middle of the bar, search, phone and Customize Trip on the right.
  */
 interface Props {
@@ -76,12 +76,26 @@ const aboutLinks = [
   { href: '/book-with-confidence/', label: 'Book With Confidence' },
   { href: '/careers/', label: 'Careers' },
 ];
-const tigerLinks: { href: string; label: string; note: string; menu?: undefined }[] = [
+const tigerLinks: { href: string; label: string; note: string }[] = [
   { href: '/sightings', label: 'Tiger Sightings Today', note: 'Reports from each park, zone by zone' },
   { href: '/tigers-of-india/', label: 'Tigers of India', note: 'Named tigers, their stories and family trees' },
 ];
-// The phone menu has no panels, so it lists the two tiger pages themselves.
-const mobileLinks = links.flatMap((link) => (link.menu === 'tigers' ? tigerLinks : [link]));
+const experienceLinks = [
+  { href: '/tiger-safari-tours/', label: 'Tiger Safari Tours' },
+  { href: '/luxury-tiger-safaris/', label: 'Luxury Tiger Safaris' },
+  { href: '/wildlife-photography-tours-india/', label: 'Wildlife Photography Tours' },
+  { href: '/birding-tours-in-india/', label: 'Birding Tours in India' },
+  { href: '/safari-extension-tours/', label: 'Safari Extension Tours' },
+  { href: '/national-parks/', label: 'National Parks' },
+  { href: '/customize-trip/', label: 'Build your own trip' },
+];
+// Every dropdown's links, for the phone menu, where each one opens in place.
+const mobileGroups: Record<string, { href: string; label: string }[]> = {
+  about: aboutLinks,
+  experiences: experienceLinks,
+  tours: [{ href: '/tours/', label: 'All Tours' }, ...flagshipTours.map((t) => ({ href: `/tours/${t.jungle}/`, label: t.name }))],
+  tigers: tigerLinks,
+};
 const here = Astro.url.pathname;
 const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(href));
 const isActive = (link: (typeof links)[number]) => isHere(link.href) || (link.menu === 'about' && aboutLinks.some(({ href }) => isHere(href)));
@@ -125,13 +139,7 @@ const isActive = (link: (typeof links)[number]) => isHere(link.href) || (link.me
         <span class="wild-tours-menu-arrow" aria-hidden="true"></span>
         <p class="wild-tours-menu-heading" id="nav-experiences">Ways to travel</p>
         <div class="wild-tours-menu-grid" aria-labelledby="nav-experiences">
-          <a href="/tiger-safari-tours/" class="wild-tours-menu-link">Tiger Safari Tours</a>
-
-                    <a href="/luxury-tiger-safaris/" class="wild-tours-menu-link">Luxury Tiger Safaris</a>
-          <a href="/wildlife-photography-tours-india/" class="wild-tours-menu-link">Wildlife Photography Tours</a>
-          <a href="/birding-tours-in-india/" class="wild-tours-menu-link">Birding Tours in India</a>
-          <a href="/safari-extension-tours/" class="wild-tours-menu-link">Safari Extension Tours</a>
-          <a href="/customize-trip/" class="wild-tours-menu-link">Build your own trip</a>
+          {experienceLinks.map((item) => <a href={item.href} class="wild-tours-menu-link">{item.label}</a>)}
         </div>
         <a href="/tiger-safari-tours/" class="wild-tours-menu-viewall">See every circuit &rarr;</a>
       </div>
@@ -212,10 +220,10 @@ const isActive = (link: (typeof links)[number]) => isHere(link.href) || (link.me
   </div>
 
   <div id="mobile-navigation" data-mobile-menu class="mobile-menu hidden">
-    {mobileLinks.map((link) => link.menu === 'about' ? (
-      <details class="mobile-menu-group">
+    {links.map((link) => link.menu ? (
+      <details class="mobile-menu-group" name="mobile-menu">
         <summary class="mobile-menu-link">{link.label}<svg viewBox="0 0 12 12" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg></summary>
-        {aboutLinks.map((item) => <a href={item.href} class="mobile-menu-link">{item.label}</a>)}
+        {mobileGroups[link.menu].map((item) => <a href={item.href} class="mobile-menu-link">{item.label}</a>)}
       </details>
     ) : <a href={link.href} class="mobile-menu-link">{link.label}</a>)}
     <button type="button" data-global-journey-open class="mobile-menu-link">Search</button>
