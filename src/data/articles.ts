@@ -95,6 +95,7 @@ import { resorts as tadobaStays } from './tadobaResorts';
 import { penchResorts as penchStays } from './penchResorts';
 import { monthGuideParks, type MonthGuide, type ParkMonthConfig } from './monthGuides';
 import { bestTimeGuides, type BestTimeGuide } from './bestTimeGuides';
+import { weeklyArticles } from './weeklyArticles';
 import { wildlifeGuideArticles } from './wildlifeGuideArticles';
 
 export interface ArticleSection {
@@ -104,6 +105,8 @@ export interface ArticleSection {
   paragraphs: string[];
   /** Bulleted list shown under the paragraphs; each item may contain links. */
   list?: string[];
+  /** Numbers the list, for steps that go in order. */
+  ordered?: boolean;
   /** Stock photo slug in src/assets/stock, shown under the paragraphs with the credit its licence requires. */
   image?: string;
   /** Data table rendered under the paragraphs, in the same style as the quick-answer fact table. */
@@ -143,6 +146,8 @@ export interface Article {
   hidePrices?: boolean;
   sections: ArticleSection[];
   faqs?: { question: string; answer: string }[];
+  /** Replaces the "Frequently Asked Questions" heading above the questions. */
+  faqHeading?: string;
   relatedLink?: { label: string; href: string; text: string };
 }
 
@@ -533,6 +538,7 @@ const bestTimeArticles: Article[] = bestTimeGuides.map(bestTimeArticle);
 
 const allArticles: Article[] = [
   ...wildlifeGuideArticles,
+  ...weeklyArticles,
   ...bestTimeArticles,
   {
     slug: 'satpura-wildlife-safari-package',
